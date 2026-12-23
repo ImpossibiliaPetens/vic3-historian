@@ -1,1 +1,1 @@
-gui/vic3_historian_bingbu.gui = vic3_historian_bingbu_window
+﻿gui/vic3_historian_bingbu.gui = vic3_historian_bingbu_window

@@ -129,7 +129,7 @@ def c_doctor(a):
     d = paths.save_dir()
     row(d.exists(), f"存档目录：{d}")
     row(setup_game.current() == setup_game.WANT, "存档格式：" + ("已设为文本压缩" if setup_game.current() == setup_game.WANT else "未设置，请运行 首次设置.bat"))
-    auto = setup_game.current("autosave")
+    auto = setup_game.current("autosave") or "monthly"  # 每月是游戏默认值，游戏不写进文件
     print(f"[　] 自动存档：{setup_game.AUTOSAVE.get(auto, auto)}（史官随存档更新）")
     exe = find_claude()
     row(bool(exe), f"Claude Code：{exe or '未安装'}")

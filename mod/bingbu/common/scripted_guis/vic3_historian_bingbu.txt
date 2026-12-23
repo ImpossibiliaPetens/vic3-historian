@@ -82,3 +82,13 @@ bingbu_toggle_promote = {
 		}
 	}
 }
+
+# 指挥上限要过些时候才刷新，同一将领三十日内只晋升一次，免得连升数级
+bingbu_mark_promoted = {
+	scope = character
+	is_shown = { always = yes }
+	is_valid = { NOT = { has_variable = bingbu_promoted } }
+	effect = {
+		set_variable = { name = bingbu_promoted value = 1 days = 30 }
+	}
+}

@@ -64,4 +64,4 @@ AUTOSAVE = {"monthly": "每月", "quarteryear": "每季", "halfyear": "每半年
 
 
 def autosave(value: str) -> str:
-    return "已是如此，无需改动。" if current("autosave") == value else _change("autosave", value)
+    return "已是如此，无需改动。" if (current("autosave") or "monthly") == value else _change("autosave", value)
