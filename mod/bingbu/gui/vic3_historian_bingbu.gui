@@ -1,0 +1,265 @@
+﻿# 兵部：代为执行游戏自带的升级、指派、招募、晋升命令，与手动点按钮等效，照常付出代价。
+widget = {
+	name = "vic3_historian_bingbu_window"
+	visible = "[And(GetMetaPlayer.GetPlayedOrObservedCountry.IsValid, Not(GetMetaPlayer.IsObserver))]"
+	parentanchor = left|bottom
+	position = { 70 -150 }
+	size = { 270 200 }
+	layer = windows_layer
+	alwaystransparent = yes
+
+	# ---- 办事 ----
+	container = {
+		alwaystransparent = yes
+		# 陆军
+		flowcontainer = {
+			datamodel = "[AccessPlayer.GetMilitaryFormationsArmy]"
+			item = {
+				flowcontainer = {
+				# 逐兵种升级为该部队的默认兵种
+				flowcontainer = {
+					visible = "[GetScriptedGui('bingbu_can_upgrade').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+					datamodel = "[MilitaryFormation.GetEligibleGroups]"
+					item = {
+						widget = {
+							size = { 1 1 }
+							alwaystransparent = yes
+							visible = "[And(GetScriptedGui('bingbu_can_upgrade').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), IsValid(MilitaryFormation.GetUpgradeUnitGroupCommand( CombatUnitGroup.Self )))]"
+							state = {
+								name = _show
+								duration = 2
+								next = bingbu_work
+							}
+							state = {
+								name = bingbu_work
+								duration = 3
+								on_start = "[Execute( MilitaryFormation.GetUpgradeUnitGroupCommand( CombatUnitGroup.Self ) )]"
+								next = bingbu_work
+							}
+							state = {
+								name = _hide
+								duration = 0
+							}
+						}
+					}
+				}
+				# 先用闲置将领
+				flowcontainer = {
+					visible = "[And(GetScriptedGui('bingbu_can_assign').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), And(Not(MilitaryFormation.HasCommander), GreaterThanOrEqualTo_int32(MilitaryFormation.GetNumCombatUnits, '(int32)10')))]"
+					datamodel = "[MilitaryFormation.AccessCountry.GetUnassignedGenerals]"
+					item = {
+						widget = {
+							size = { 1 1 }
+							alwaystransparent = yes
+							visible = "[And(And(GetScriptedGui('bingbu_can_assign').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), And(Not(MilitaryFormation.HasCommander), GreaterThanOrEqualTo_int32(MilitaryFormation.GetNumCombatUnits, '(int32)10'))), And(EqualTo_int32(PdxGuiWidget.GetIndexInDataModel, '(int32)0'), IsValid(Character.AssignToFormation(MilitaryFormation.Self))))]"
+							state = {
+								name = _show
+								duration = 2
+								next = bingbu_work
+							}
+							state = {
+								name = bingbu_work
+								duration = 3
+								on_start = "[Execute( Character.AssignToFormation(MilitaryFormation.Self) )]"
+								next = bingbu_work
+							}
+							state = {
+								name = _hide
+								duration = 0
+							}
+						}
+					}
+				}
+				# 无人可用时招募新将
+				flowcontainer = {
+					visible = "[And3(GetScriptedGui('bingbu_can_recruit').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), And(Not(MilitaryFormation.HasCommander), GreaterThanOrEqualTo_int32(MilitaryFormation.GetNumCombatUnits, '(int32)10')), IsDataModelEmpty(MilitaryFormation.AccessCountry.GetUnassignedGenerals))]"
+					datamodel = "[MilitaryFormation.AccessCountry.AccessGeneralsOffer]"
+					item = {
+						widget = {
+							size = { 1 1 }
+							alwaystransparent = yes
+							visible = "[And(And3(GetScriptedGui('bingbu_can_recruit').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), And(Not(MilitaryFormation.HasCommander), GreaterThanOrEqualTo_int32(MilitaryFormation.GetNumCombatUnits, '(int32)10')), IsDataModelEmpty(MilitaryFormation.AccessCountry.GetUnassignedGenerals)), And(EqualTo_int32(PdxGuiWidget.GetIndexInDataModel, '(int32)0'), IsValid(Character.GetRecruitCommand(MilitaryFormation.Self))))]"
+							state = {
+								name = _show
+								duration = 2
+								next = bingbu_work
+							}
+							state = {
+								name = bingbu_work
+								duration = 3
+								on_start = "[Execute( Character.GetRecruitCommand(MilitaryFormation.Self) )]"
+								next = bingbu_work
+							}
+							state = {
+								name = _hide
+								duration = 0
+							}
+						}
+					}
+				}
+				# 指挥上限不够时晋升主将
+				widget = {
+					size = { 1 1 }
+					visible = "[And3(GetScriptedGui('bingbu_can_promote').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), MilitaryFormation.HasCommander, LessThan_int32(MilitaryFormation.GetCommandLimitRaw, MilitaryFormation.GetNumCombatUnits))]"
+					datacontext = "[MilitaryFormation.GetCommander]"
+					widget = {
+						size = { 1 1 }
+						alwaystransparent = yes
+						visible = "[And(And3(GetScriptedGui('bingbu_can_promote').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), MilitaryFormation.HasCommander, LessThan_int32(MilitaryFormation.GetCommandLimitRaw, MilitaryFormation.GetNumCombatUnits)), IsValid(Character.GetPromoteCommand))]"
+						state = {
+							name = _show
+							duration = 2
+							next = bingbu_work
+						}
+						state = {
+							name = bingbu_work
+							duration = 3
+							on_start = "[Execute( Character.GetPromoteCommand )]"
+							next = bingbu_work
+						}
+						state = {
+							name = _hide
+							duration = 0
+						}
+					}
+				}
+				}
+			}
+		}
+
+		# 舰队
+		flowcontainer = {
+			datamodel = "[AccessPlayer.GetMilitaryFormationsFleet]"
+			item = {
+				flowcontainer = {
+				# 先用闲置将领
+				flowcontainer = {
+					visible = "[And(GetScriptedGui('bingbu_can_assign').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), And(Not(MilitaryFormation.HasCommander), GreaterThanOrEqualTo_int32(MilitaryFormation.GetNumCombatUnits, '(int32)10')))]"
+					datamodel = "[MilitaryFormation.AccessCountry.GetUnassignedAdmirals]"
+					item = {
+						widget = {
+							size = { 1 1 }
+							alwaystransparent = yes
+							visible = "[And(And(GetScriptedGui('bingbu_can_assign').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), And(Not(MilitaryFormation.HasCommander), GreaterThanOrEqualTo_int32(MilitaryFormation.GetNumCombatUnits, '(int32)10'))), And(EqualTo_int32(PdxGuiWidget.GetIndexInDataModel, '(int32)0'), IsValid(Character.AssignToFormation(MilitaryFormation.Self))))]"
+							state = {
+								name = _show
+								duration = 2
+								next = bingbu_work
+							}
+							state = {
+								name = bingbu_work
+								duration = 3
+								on_start = "[Execute( Character.AssignToFormation(MilitaryFormation.Self) )]"
+								next = bingbu_work
+							}
+							state = {
+								name = _hide
+								duration = 0
+							}
+						}
+					}
+				}
+				# 无人可用时招募新将
+				flowcontainer = {
+					visible = "[And3(GetScriptedGui('bingbu_can_recruit').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), And(Not(MilitaryFormation.HasCommander), GreaterThanOrEqualTo_int32(MilitaryFormation.GetNumCombatUnits, '(int32)10')), IsDataModelEmpty(MilitaryFormation.AccessCountry.GetUnassignedAdmirals))]"
+					datamodel = "[MilitaryFormation.AccessCountry.AccessAdmiralsOffer]"
+					item = {
+						widget = {
+							size = { 1 1 }
+							alwaystransparent = yes
+							visible = "[And(And3(GetScriptedGui('bingbu_can_recruit').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), And(Not(MilitaryFormation.HasCommander), GreaterThanOrEqualTo_int32(MilitaryFormation.GetNumCombatUnits, '(int32)10')), IsDataModelEmpty(MilitaryFormation.AccessCountry.GetUnassignedAdmirals)), And(EqualTo_int32(PdxGuiWidget.GetIndexInDataModel, '(int32)0'), IsValid(Character.GetRecruitCommand(MilitaryFormation.Self))))]"
+							state = {
+								name = _show
+								duration = 2
+								next = bingbu_work
+							}
+							state = {
+								name = bingbu_work
+								duration = 3
+								on_start = "[Execute( Character.GetRecruitCommand(MilitaryFormation.Self) )]"
+								next = bingbu_work
+							}
+							state = {
+								name = _hide
+								duration = 0
+							}
+						}
+					}
+				}
+				# 指挥上限不够时晋升主将
+				widget = {
+					size = { 1 1 }
+					visible = "[And3(GetScriptedGui('bingbu_can_promote').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), MilitaryFormation.HasCommander, LessThan_int32(MilitaryFormation.GetCommandLimitRaw, MilitaryFormation.GetNumCombatUnits))]"
+					datacontext = "[MilitaryFormation.GetCommander]"
+					widget = {
+						size = { 1 1 }
+						alwaystransparent = yes
+						visible = "[And(And3(GetScriptedGui('bingbu_can_promote').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), MilitaryFormation.HasCommander, LessThan_int32(MilitaryFormation.GetCommandLimitRaw, MilitaryFormation.GetNumCombatUnits)), IsValid(Character.GetPromoteCommand))]"
+						state = {
+							name = _show
+							duration = 2
+							next = bingbu_work
+						}
+						state = {
+							name = bingbu_work
+							duration = 3
+							on_start = "[Execute( Character.GetPromoteCommand )]"
+							next = bingbu_work
+						}
+						state = {
+							name = _hide
+							duration = 0
+						}
+					}
+				}
+				}
+			}
+		}
+	}
+
+	# ---- 牌面 ----
+	flowcontainer = {
+		parentanchor = left|bottom
+		direction = vertical
+
+		flowcontainer = {
+			visible = "[GetVariableSystem.Exists('bingbu_open')]"
+			direction = vertical
+			spacing = 4
+			margin = { 10 10 }
+			background = { using = entry_bg_simple_solid }
+			button_checkbox_label = {
+				onclick = "[GetScriptedGui('bingbu_toggle_upgrade').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				tooltip = "BINGBU_UPGRADE_TT"
+				blockoverride "checkbox" { checked = "[Not(GetPlayer.MakeScope.Var('bingbu_no_upgrade').IsSet)]" }
+				blockoverride "text" { text = "BINGBU_UPGRADE" }
+			}
+			button_checkbox_label = {
+				onclick = "[GetScriptedGui('bingbu_toggle_assign').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				tooltip = "BINGBU_ASSIGN_TT"
+				blockoverride "checkbox" { checked = "[Not(GetPlayer.MakeScope.Var('bingbu_no_assign').IsSet)]" }
+				blockoverride "text" { text = "BINGBU_ASSIGN" }
+			}
+			button_checkbox_label = {
+				onclick = "[GetScriptedGui('bingbu_toggle_promote').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				tooltip = "BINGBU_PROMOTE_TT"
+				blockoverride "checkbox" { checked = "[GetPlayer.MakeScope.Var('bingbu_promote').IsSet]" }
+				blockoverride "text" { text = "BINGBU_PROMOTE" }
+			}
+		}
+
+		button = {
+			using = default_button
+			size = { 90 34 }
+			onclick = "[GetVariableSystem.Toggle('bingbu_open')]"
+			tooltip = "BINGBU_TT"
+			textbox = {
+				parentanchor = center
+				autoresize = yes
+				align = nobaseline
+				alwaystransparent = yes
+				text = "BINGBU_NAME"
+			}
+		}
+	}
+}

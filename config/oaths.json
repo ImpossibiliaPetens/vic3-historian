@@ -1,0 +1,23 @@
+[
+ {"id": "laissez_faire", "name": "自由放任民主", "text": "不办官厂，扩大选举，不以武力对付人民。",
+  "red": [{"type": "no_tag", "tags": ["violent_suppression", "ig_suppression"], "text": "动用暴力镇压"},
+          {"type": "no_tag", "tags": ["nationalize"], "text": "将民产收归国有"},
+          {"type": "law_not", "laws": ["law_command_economy", "law_outlawed_dissent", "law_autocracy", "law_single_party_state"], "text": "推行专制或统制之法"}],
+  "aim": [{"type": "axis_min", "axis": "economy", "value": 25, "text": "经济保持自由"}, {"type": "axis_min", "axis": "politics", "value": 20, "text": "政治走向民主"},
+          {"type": "stat_max", "stat": "state_share", "value": 0.2, "text": "官办产业不过两成"}]},
+ {"id": "iron_blood", "name": "铁血统一", "text": "以国家之力兴工业，以刀剑成一统。",
+  "red": [{"type": "no_tag", "tags": ["land_lost"], "text": "丢失国土"}, {"type": "law_not", "laws": ["law_isolationism", "law_multicultural"], "text": "闭关或弃民族国家之本"}],
+  "aim": [{"type": "axis_max", "axis": "economy", "value": 30, "text": "国家主导经济"}, {"type": "axis_min", "axis": "foreign", "value": 25, "text": "对外进取"}]},
+ {"id": "divine_crown", "name": "神圣君主", "text": "护国教，固君权，拒世俗之潮。",
+  "red": [{"type": "law_not", "laws": ["law_presidential_republic", "law_parliamentary_republic", "law_council_republic", "law_total_separation", "law_state_atheism"], "text": "废君主或弃国教"}],
+  "aim": [{"type": "axis_max", "axis": "politics", "value": -20, "text": "君权稳固"}, {"type": "axis_max", "axis": "society", "value": -10, "text": "守护传统"}]},
+ {"id": "workers", "name": "工人共和", "text": "工厂归于劳动者，终成合作或计划之经济。",
+  "red": [{"type": "no_tag", "tags": ["privatize"], "text": "将官产售予资本家"}, {"type": "law_not", "laws": ["law_laissez_faire", "law_anti_strike_laws", "law_combination_acts"], "text": "压制工人结社或放任资本"}],
+  "aim": [{"type": "axis_max", "axis": "economy", "value": -20, "text": "经济社会化"}, {"type": "axis_min", "axis": "society", "value": 30, "text": "社会进步"}]},
+ {"id": "constitutional", "name": "君主立宪", "text": "君与民共治，法在上，言路开。",
+  "red": [{"type": "no_tag", "tags": ["violent_suppression", "ig_suppression"], "text": "以暴力对付异议"}, {"type": "law_not", "laws": ["law_autocracy", "law_neo_absolutism", "law_outlawed_dissent", "law_single_party_state"], "text": "重归专制"}],
+  "aim": [{"type": "axis_min", "axis": "politics", "value": 15, "text": "宪政日进"}, {"type": "law_any", "laws": ["law_monarchy", "law_social_monarchy"], "text": "保有君主"}]},
+ {"id": "no_empire", "name": "绝不称霸", "text": "不侵一寸土，不收一藩属。",
+  "red": [{"type": "no_tag", "tags": ["aggression", "war_offensive", "subject_gained", "land_gained"], "text": "对外扩张"}],
+  "aim": [{"type": "axis_max", "axis": "foreign", "value": 10, "text": "对外克制"}]}
+]

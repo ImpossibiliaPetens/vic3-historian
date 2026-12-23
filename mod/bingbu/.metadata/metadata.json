@@ -1,0 +1,10 @@
+{
+  "name": "史官·兵部",
+  "id": "vic3-historian-bingbu",
+  "version": "1.0",
+  "supported_game_version": "1.15.*",
+  "short_description": "自动升级军队、为无主将的部队任命将领。",
+  "tags": ["Utilities"],
+  "relationships": [],
+  "game_custom_data": { "multiplayer_synchronized": true }
+}

@@ -1,0 +1,84 @@
+﻿# 兵部的开关与行事条件。升级与任命默认开启，晋升默认关闭。
+
+bingbu_can_upgrade = {
+	scope = country
+	is_valid = {
+		is_player = yes
+		NOT = { has_variable = bingbu_no_upgrade }
+		# 升级中的部队会解除动员，战时与外交博弈中一律不动
+		is_at_war = no
+		is_diplomatic_play_committed_participant = no
+	}
+}
+
+bingbu_can_assign = {
+	scope = country
+	is_valid = {
+		is_player = yes
+		NOT = { has_variable = bingbu_no_assign }
+	}
+}
+
+# 招募新将每人占用官僚力，留出余量
+bingbu_can_recruit = {
+	scope = country
+	is_valid = {
+		is_player = yes
+		NOT = { has_variable = bingbu_no_assign }
+		bureaucracy >= 20
+	}
+}
+
+bingbu_can_promote = {
+	scope = country
+	is_valid = {
+		is_player = yes
+		has_variable = bingbu_promote
+		bureaucracy >= 20
+	}
+}
+
+bingbu_toggle_upgrade = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { is_player = yes }
+	effect = {
+		if = {
+			limit = { has_variable = bingbu_no_upgrade }
+			remove_variable = bingbu_no_upgrade
+		}
+		else = {
+			set_variable = bingbu_no_upgrade
+		}
+	}
+}
+
+bingbu_toggle_assign = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { is_player = yes }
+	effect = {
+		if = {
+			limit = { has_variable = bingbu_no_assign }
+			remove_variable = bingbu_no_assign
+		}
+		else = {
+			set_variable = bingbu_no_assign
+		}
+	}
+}
+
+bingbu_toggle_promote = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { is_player = yes }
+	effect = {
+		if = {
+			limit = { has_variable = bingbu_promote }
+			remove_variable = bingbu_promote
+		}
+		else = {
+			set_variable = bingbu_promote
+		}
+	}
+}

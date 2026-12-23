@@ -1,0 +1,9 @@
+﻿l_simp_chinese:
+ BINGBU_NAME: "兵部"
+ BINGBU_TT: "代为升级军队、任命将领。点开可逐项开关。"
+ BINGBU_UPGRADE: "自动升级军队"
+ BINGBU_UPGRADE_TT: "把各部队升级为其默认兵种。升级期间部队会解除动员，因此战时与外交博弈中暂停。"
+ BINGBU_ASSIGN: "自动任命将领"
+ BINGBU_ASSIGN_TT: "十个单位以上而无主将的部队，先派闲置将领，无人可用再招募。官僚力余量不足 20 时不招新将。"
+ BINGBU_PROMOTE: "自动晋升将领"
+ BINGBU_PROMOTE_TT: "主将指挥上限不够时予以晋升。会多占官僚力，并增加其所属利益集团的势力。"
