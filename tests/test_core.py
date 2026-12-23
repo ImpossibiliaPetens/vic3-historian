@@ -6,13 +6,14 @@ import sys
 import tempfile
 import time
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from historian import autostart, digest, economy, events, ideology, leviathan, mcp_server, nation, oath, paths, report, store, worldstats  # noqa: E402
+from historian import autostart, digest, economy, events, melt, ideology, leviathan, mcp_server, nation, oath, paths, report, store, worldstats  # noqa: E402
 from historian.brain import Brain, _json, clean_env, period  # noqa: E402
 from historian.gamedata import GameData  # noqa: E402
 from historian.savefile import BinarySaveError, SaveFile  # noqa: E402
@@ -358,6 +359,13 @@ class Misc(unittest.TestCase):
             seen = autostart.step(seen, running, lambda: n.append(1))
         self.assertEqual(len(n), 2)
 
+    def test_many_writers_at_once(self):
+        with tempfile.TemporaryDirectory() as d, ThreadPoolExecutor(8) as ex:
+            f = Path(d) / "a.json"
+            list(ex.map(lambda i: paths.write_json(f, {"i": i, "x": "字" * 20000}), range(60)))
+            self.assertEqual(len(json.loads(f.read_text(encoding="utf-8"))["x"]), 20000)
+            self.assertEqual([x.name for x in Path(d).iterdir()], ["a.json"])
+
     def test_png(self):
         self.assertTrue(png(2, 2, bytes(12)).startswith(b"\x89PNG"))
 
@@ -391,7 +399,6 @@ class Misc(unittest.TestCase):
 @unittest.skipUnless((ROOT / "samples" / "qing_1893.v3").exists(), "没有样本存档")
 class RealSaves(unittest.TestCase):
     def test_text_and_zip_give_same_snapshot(self):
-        from concurrent.futures import ThreadPoolExecutor
         with ThreadPoolExecutor(2) as ex:
             a, b = ex.map(lambda n: parse_in_child(ROOT / "samples" / n), ("qing_1893.v3", "ziptext_1893.v3"))
         self.assertTrue(a["ok"] and b["ok"], (a.get("error"), b.get("error")))
@@ -408,15 +415,28 @@ class RealSaves(unittest.TestCase):
         self.assertAlmostEqual(work / 171_745_605, 1, delta=.002)
         self.assertEqual([y for y, _ in nation.growth(a["history"])["years"]], list(range(1836, 1893)))
 
-    def test_binary_save_is_refused_politely(self):
+    def test_binary_save_is_converted(self):
+        f = ROOT / "save-backup" / "autosave_exit.v3"  # 与文本样本是同一天
+        if not (f.exists() and melt.available()):
+            self.skipTest("没有二进制样本或对照表")
+        with ThreadPoolExecutor(2) as ex:
+            a, b = ex.map(parse_in_child, (f, ROOT / "samples" / "ziptext_1893.v3"))
+        self.assertTrue(a["ok"] and b["ok"], (a.get("error"), b.get("error")))
+        a, b = a["snapshot"], b["snapshot"]
+        for k in ("date", "laws", "igs", "government", "states", "treaties", "techs", "institutions"):
+            self.assertEqual(a[k], b[k], k)
+        self.assertEqual(a["stats"]["pop"], b["stats"]["pop"])
+        for k in ("income", "expense", "money"):  # 两份由不同版本的游戏写出，收支本就差千分之几
+            self.assertAlmostEqual(a["budget"][k] / b["budget"][k], 1, delta=.01)
+
+    def test_binary_save_without_table_is_refused_politely(self):
         f = next((x for x in sorted((ROOT / "save-backup").glob("*.v3"))), None)
         if f is None:
             self.skipTest("没有二进制样本")
-        with self.assertRaises(BinarySaveError):
-            SaveFile(f)
-        r = parse_in_child(f)
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, VIC3_HISTORIAN_DATA=d):
+            r = parse_in_child(f)
         self.assertTrue(r["binary"])
-        self.assertIn("二进制", r["error"])
+        self.assertIn("对照表", r["error"])
 
 
 if __name__ == "__main__":

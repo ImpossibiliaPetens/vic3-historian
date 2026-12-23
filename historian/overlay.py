@@ -10,7 +10,7 @@ import tkinter as tk
 from tkinter import font as tkfont
 
 from . import brain as brain_mod
-from . import autostart, digest, economy, paths, report, setup_game, store, winapi
+from . import autostart, digest, economy, melt, paths, report, setup_game, store, winapi
 from . import nation as nation_mod
 from . import oath as oath_mod
 from .gamedata import GameData
@@ -739,7 +739,7 @@ class Overlay:
         x.configure(state="disabled")
         if not self.game:
             self.say("史馆", "史馆初开。在游戏里存一次档（或等下一次自动存档），史官便会开卷。")
-            if setup_game.current() != setup_game.WANT:
+            if setup_game.current() != setup_game.WANT and not melt.available():
                 self.say("史馆", "存档格式尚未设置，史官读不懂默认的二进制存档。请退出游戏后运行“首次设置.bat”。")
             return
         for r in self.game.chronicle(40):

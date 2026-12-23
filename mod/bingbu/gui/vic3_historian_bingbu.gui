@@ -2,8 +2,8 @@
 widget = {
 	name = "vic3_historian_bingbu_window"
 	visible = "[And(GetMetaPlayer.GetPlayedOrObservedCountry.IsValid, Not(GetMetaPlayer.IsObserver))]"
-	parentanchor = left|bottom
-	position = { 620 -100 }
+	parentanchor = left|top
+	position = { 425 120 }
 	size = { 270 200 }
 	layer = windows_layer
 	alwaystransparent = yes
@@ -163,10 +163,25 @@ widget = {
 		}
 	}
 
-	# ---- 牌面 ----
+	# ---- 牌面：只在军事界面打开时，出现在它的标题栏里 ----
 	flowcontainer = {
-		parentanchor = left|bottom
+		visible = "[InformationPanelBar.IsPanelOpen('military')]"
 		direction = vertical
+		spacing = 4
+
+		button = {
+			using = default_button
+			size = { 80 34 }
+			onclick = "[GetVariableSystem.Toggle('bingbu_open')]"
+			tooltip = "BINGBU_TT"
+			textbox = {
+				parentanchor = center
+				autoresize = yes
+				align = nobaseline
+				alwaystransparent = yes
+				text = "BINGBU_NAME"
+			}
+		}
 
 		flowcontainer = {
 			visible = "[GetVariableSystem.Exists('bingbu_open')]"
@@ -194,18 +209,5 @@ widget = {
 			}
 		}
 
-		button = {
-			using = default_button
-			size = { 90 34 }
-			onclick = "[GetVariableSystem.Toggle('bingbu_open')]"
-			tooltip = "BINGBU_TT"
-			textbox = {
-				parentanchor = center
-				autoresize = yes
-				align = nobaseline
-				alwaystransparent = yes
-				text = "BINGBU_NAME"
-			}
-		}
 	}
 }

@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import json
 import os
+import threading
+import time
 import re
 from pathlib import Path
 
@@ -39,11 +41,20 @@ def save_config(changes: dict) -> None:
 
 
 def write_json(path: Path, obj, compact=False) -> None:
-    """先写临时文件再替换，避免中途断电留下半个文件。"""
+    """先写临时文件再替换，读者不会看到写了一半的内容。多个进程可同时写，临时文件各用各的。"""
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(path.name + ".tmp")
+    tmp = path.with_name(f"{path.name}.{os.getpid()}.{threading.get_ident()}.tmp")
     tmp.write_text(json.dumps(obj, ensure_ascii=False, indent=None if compact else 1, separators=(",", ":") if compact else None), encoding="utf-8")
-    os.replace(tmp, path)
+    try:
+        for i in range(20):
+            try:
+                return os.replace(tmp, path)
+            except PermissionError:  # 别的进程正开着这个文件，稍候再试
+                if i == 19:
+                    raise
+                time.sleep(.05)
+    finally:
+        tmp.unlink(missing_ok=True)
 
 
 def user_dir() -> Path:

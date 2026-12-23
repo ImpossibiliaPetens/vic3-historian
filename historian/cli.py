@@ -23,6 +23,9 @@ def main() -> int:
     sub.add_parser("guard")  # 内部使用：守候游戏启动
     sub.add_parser("setup", help="设置游戏的存档格式")
     sub.add_parser("doctor", help="检查各项环境是否就绪")
+    p = sub.add_parser("learn", help="由同一局面的二进制与文本存档生成字段对照表")
+    p.add_argument("binary", type=Path)
+    p.add_argument("text", type=Path)
     sub.add_parser("report", help="导出当前这局的史书")
     sub.add_parser("mcp", help="启动 MCP 服务")
     p = sub.add_parser("analyze", help="分析存档并记入史册；可按时间顺序给多份")
@@ -42,6 +45,12 @@ def c_run(a):
 def c_guard(a):
     from .autostart import guard
     return guard()
+
+
+def c_learn(a):
+    from . import melt
+    print(melt.learn(a.binary, a.text))
+    return 0
 
 
 def c_autosave(a):
@@ -66,8 +75,8 @@ def c_snap(a):
     from .snapshot import build
     try:
         r = {"ok": True, "snapshot": build(SaveFile(a.save), GameData.load())}
-    except BinarySaveError:
-        r = {"ok": False, "binary": True, "error": f"《{a.save.stem}》是二进制存档，史官读不懂。存档格式设好后，在游戏里重新存一次即可。"}
+    except BinarySaveError as e:
+        r = {"ok": False, "binary": True, "error": f"《{a.save.stem}》读不了：{e}"}
     except SaveError as e:
         r = {"ok": False, "error": f"《{a.save.stem}》读取失败：{e}"}
     except Exception as e:
@@ -129,6 +138,8 @@ def c_doctor(a):
     d = paths.save_dir()
     row(d.exists(), f"存档目录：{d}")
     row(setup_game.current() == setup_game.WANT, "存档格式：" + ("已设为文本压缩" if setup_game.current() == setup_game.WANT else "未设置，请运行 首次设置.bat"))
+    from . import melt
+    print(f"[{'好' if melt.available() else '　'}] 二进制存档：{'可直接读' if melt.available() else '缺少对照表，只能读文本存档'}")
     auto = setup_game.current("autosave") or "monthly"  # 每月是游戏默认值，游戏不写进文件
     print(f"[　] 自动存档：{setup_game.AUTOSAVE.get(auto, auto)}（史官随存档更新）")
     exe = find_claude()

@@ -1,4 +1,4 @@
-"""读取维多利亚3 的文本存档（纯文本或压缩文本），按区块惰性解析。
+"""读取维多利亚3 存档，按区块惰性解析；二进制存档先由 melt 转成文本。
 
 存档约 220MB，整体解析成对象会非常慢、非常占内存，所以这里只用字节查找定位
 区块和条目，仅对真正需要的条目做完整解析。
@@ -7,12 +7,14 @@ from __future__ import annotations
 
 import io
 import re
+import subprocess
 import zipfile
 from pathlib import Path
 from typing import Iterator
 
 NONE_ID = 4294967295  # 存档里表示“无”的编号
 
+_BINARY = b"\xad\x55"  # 二进制正文以 meta_data 的编号开头
 _SECTION = re.compile(rb"\n([a-z_]+)=\{\n\tdatabase=\{\n")
 _TOKEN = re.compile(r'"((?:[^"\\]|\\.)*)"|([{}=])|([^\s{}="]+)')
 
@@ -22,7 +24,7 @@ class SaveError(Exception):
 
 
 class BinarySaveError(SaveError):
-    """存档是二进制格式，需要在游戏设置里改成文本。"""
+    """存档是二进制格式，且未能转换。"""
 
 
 def _scalar(s: str):
@@ -101,6 +103,17 @@ def as_list(v) -> list:
     return list(v) if isinstance(v, list) else [v]
 
 
+def read_body(path: Path) -> bytes:
+    """存档正文，解开压缩但不转换格式。"""
+    raw = Path(path).read_bytes()
+    if raw[:3] != b"SAV":
+        raise SaveError("不是维多利亚3 存档")
+    if raw.find(b"PK\x03\x04", 0, 1 << 20) >= 0:
+        with zipfile.ZipFile(io.BytesIO(raw)) as z:
+            return z.read("gamestate")
+    return raw[raw.index(b"\n") + 1:]
+
+
 class SaveFile:
     def __init__(self, path: str | Path):
         self.path = Path(path)
@@ -109,21 +122,13 @@ class SaveFile:
 
     @staticmethod
     def _read(path: Path) -> bytes:
-        raw = path.read_bytes()
-        if raw[:3] != b"SAV":
-            raise SaveError("不是维多利亚3 存档")
-        kind = raw[5:7]
-        if kind in (b"01", b"03", b"05"):
-            raise BinarySaveError(
-                "存档是二进制格式。请把游戏的 save_file_format 设为 zip_text_all（运行 setup 命令）。")
-        zip_at = raw.find(b"PK\x03\x04", 0, 1 << 20)
-        if zip_at >= 0:
-            with zipfile.ZipFile(io.BytesIO(raw)) as z:
-                body = z.read("gamestate")
-            if body[:2] == b"\xad\x55" or b"meta_data" not in body[:200] and b"=" not in body[:200]:
-                raise BinarySaveError("压缩包里的内容是二进制格式")
-        else:
-            body = raw[raw.index(b"\n") + 1:]
+        body = read_body(path)
+        if body[:2] == _BINARY:
+            from . import melt
+            try:
+                body = melt.to_text(body)
+            except (melt.MeltError, OSError, subprocess.SubprocessError) as e:
+                raise BinarySaveError(f"存档是二进制格式，转换未成：{e}") from e
         if b"\r\n" in body[:2000]:
             body = body.replace(b"\r\n", b"\n")
         return b"\n" + body
