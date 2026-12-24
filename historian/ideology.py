@@ -49,6 +49,15 @@ def years_between(a: str, b: str) -> float:
     return (y[0] - x[0]) + (y[1] - x[1]) / 12 + (y[2] - x[2]) / 365
 
 
+def law_axes(laws: dict, w: dict) -> dict[str, int]:
+    """只看法律的五轴得分。"""
+    out = {}
+    for ax in AXES:
+        rows = [(w["laws"][l["law"]][ax], w["group_weight"].get(g, 1)) for g, l in laws.items() if ax in w["laws"].get(l["law"], {})]
+        out[ax] = round(sum(v * k for v, k in rows) / sum(k for _, k in rows)) if rows else 0
+    return out
+
+
 def score(s: dict, events: list[dict], gd: GameData, w: dict | None = None) -> dict:
     w = w or load_weights()
     curves = w["curves"]

@@ -7,7 +7,7 @@ import time
 from pathlib import Path
 
 from . import events as ev_mod
-from . import economy, ideology, leviathan, nation, oath, paths
+from . import economy, ideology, leviathan, nation, oath, paths, strife
 from .gamedata import GameData
 from .snapshot import date_key
 
@@ -80,7 +80,7 @@ class Game:
         """返回 {"status": first|new|same|rewind, "events": [...]}。"""
         date, status = s["date"], "new"
         if self.timeline and date_key(date) == date_key(self.date):
-            return {"status": "same", "events": []}
+            return {"status": "same", "events": self._fill(s, gd)}
         if self.timeline and date_key(date) < date_key(self.date):
             status = "rewind"
             self._rewind(date)
@@ -96,7 +96,7 @@ class Game:
             self.save()
             return {"status": status, "events": []}
         else:
-            fresh = ev_mod.diff(self.snapshot(), s, gd, marks)
+            fresh = ev_mod.diff(self.snapshot(), s, gd, marks, self._told())
         self._add(fresh)
         sc = ideology.score(s, self.events, gd)
         broken = oath.check(self.oath, s, sc, fresh)
@@ -112,6 +112,20 @@ class Game:
         self.save()
         paths.write_json(paths.DATA_DIR / "current.json", {"game": self.id})
         return {"status": status, "events": fresh + broken + told}
+
+    def _told(self) -> set:
+        return {e["data"].get("war") for e in self.live_events() if "civil_war_sides" in e["tags"]}
+
+    def _fill(self, s: dict, gd: GameData) -> list[dict]:
+        """重读同一存档时，补上旧版漏记的内战。"""
+        old = self.snapshot()
+        fresh = strife.news(old, s, gd, ev_mod._ev, self._told()) if old else []
+        if not old or "strife" in old and not fresh:
+            return []
+        self._add(fresh)
+        paths.write_json(self.dir / "snapshots" / f"{self.date}.json", {**old, "strife": s.get("strife") or []}, compact=True)
+        self.save()
+        return fresh
 
     def _gdp_drop(self, s: dict, gd: GameData, marks: dict) -> list[dict]:
         """GDP 自高点跌去百分之三，便记一笔，并写明拖累者。"""

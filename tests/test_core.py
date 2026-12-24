@@ -13,7 +13,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from historian import autostart, digest, economy, events, melt, ideology, leviathan, mcp_server, nation, oath, paths, report, store, worldstats  # noqa: E402
+from historian import autostart, digest, economy, events, melt, ideology, leviathan, mcp_server, nation, oath, paths, report, store, strife, worldstats  # noqa: E402
 from historian.brain import Brain, _json, clean_env, period  # noqa: E402
 from historian.gamedata import GameData  # noqa: E402
 from historian.savefile import BinarySaveError, SaveFile  # noqa: E402
@@ -82,6 +82,70 @@ class Events(unittest.TestCase):
         two = {"1": {"region": "STATE_A", "inc": 1, "pop": 1}, "2": {"region": "STATE_B", "inc": 1, "pop": 1}}
         self.assertIn("land_gained", self.tags(snap(), snap("1851.1.1", states=two)))
         self.assertIn("land_lost", self.tags(snap(states=two), snap("1851.1.1")))
+
+
+def war(risen=True, **kw):
+    side = {"government": "gov_x", "ruler": {"name": "某君", "ideology": None}, "pop": 1e6, "soldiers": 1e4, "gdp": 1, "states": 1}
+    law = lambda l, d="1836.1.1": {"lawgroup_distribution_of_power": {"law": l, "since": d}}  # noqa: E731
+    ig = {"ig": "ig_landowners", "clout": .3, "gov": True, "approval": -20, "leader": None}
+    w = {"key": "c1", "type": "revolution", "me": "court", "progress": 1, "movement": "movement_x", "ideology": "ideology_x", "capital": "STATE_A",
+         "igs": [ig], "regions": ["STATE_A", "STATE_B"], "places": 2, "since": "1850.2.1" if risen else None, "war": False,
+         "court": {**side, "name": "测试国", "laws": law("law_universal_suffrage", "1849.6.1"), "gov": [], "allies": [], "dead": 0, "support": None},
+         "rebel": {**side, "name": "叛军", "laws": law("law_autocracy"), "gov": [ig], "allies": ["甲国"], "dead": 20000, "support": None} if risen else None}
+    return copy.deepcopy({**w, **kw})
+
+
+class Strife(unittest.TestCase):
+    gd = GameData(GD.names, GD.law_groups, progress={"law_autocracy": -100, "law_universal_suffrage": 100},
+                  stances={"ideology_x": {"law_autocracy": 2, "law_universal_suffrage": -2}})
+
+    def texts(self, a, b):
+        return [e["text"] for e in events.diff(a, b, self.gd) if e["kind"] == "内乱"]
+
+    def test_rising_tells_who_why_and_what_differs(self):
+        t = "".join(self.texts(snap(strife=[]), snap("1850.3.1", strife=[war()])))
+        for want in ("地主", "1849.6.1 所行《普选》，正犯其忌", "朝廷行《普选》，叛党行《专制》", "朝廷为进步一方，叛党为守旧一方", "助叛党者甲国"):
+            self.assertIn(want, t)
+
+    def test_plot_names_the_demand_before_any_rebel_state_exists(self):
+        t = self.texts(snap(strife=[]), snap("1850.3.1", strife=[war(False)]))
+        self.assertEqual(len(t), 1)
+        self.assertIn("废《普选》、行《专制》", t[0])
+        self.assertIn("对朝廷好感 -20", t[0])
+
+    def test_progressive_rebels(self):
+        w = war()
+        w["court"]["laws"], w["rebel"]["laws"] = w["rebel"]["laws"], w["court"]["laws"]
+        self.assertEqual(strife.leaning(w, self.gd)[0], "rebel")
+        w["rebel"]["laws"] = w["court"]["laws"]
+        self.assertIsNone(strife.leaning(w, self.gd)[0])
+        self.assertIn("所争不在新旧", strife.verdict(w, self.gd))
+
+    def test_told_once_then_only_changes(self):
+        a, w = snap("1850.3.1", strife=[war()]), war()
+        self.assertEqual(self.texts(a, snap("1850.4.1", strife=[war()])), [])
+        w["rebel"]["allies"] = []
+        self.assertEqual(self.texts(a, snap("1850.4.1", strife=[w])), ["甲国不再助叛党。"])
+        self.assertIn("从乱 2 州今有 1 州在我版图", self.texts(a, snap("1850.5.1", strife=[]))[0])
+        self.assertIn("天下易主", self.texts(a, snap("1850.5.1", strife=[], player={"id": 2}))[0])
+
+    def test_old_record_is_filled_in_once(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(paths, "DATA_DIR", Path(d)):
+            g = store.Game("p1")
+            g.ingest(snap(), self.gd)
+            s = snap(strife=[war()])
+            self.assertEqual(len(g.ingest(s, self.gd)["events"]), 2)
+            self.assertEqual(store.Game("p1").ingest(s, self.gd)["events"], [])
+
+    def test_untold_war_is_filled_in_even_if_snapshot_has_it(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(paths, "DATA_DIR", Path(d)):
+            g = store.Game("p1")
+            g.ingest(snap(strife=[war()]), self.gd)
+            g.events.clear()  # 旧版程序存下了快照，却不会写内战
+            ev = g.ingest(snap("1850.3.1", strife=[war()]), self.gd)["events"]
+            self.assertEqual(sum("civil_war_sides" in e["tags"] for e in ev), 1)
+            ev = g.ingest(snap("1850.4.1", strife=[war()]), self.gd)["events"]
+            self.assertEqual([e for e in ev if e["kind"] == "内乱"], [])
 
 
 class Ideology(unittest.TestCase):

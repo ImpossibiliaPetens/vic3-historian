@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 
-from . import economy, worldstats
+from . import economy, strife, worldstats
 from .gamedata import GameData
 from .savefile import NONE_ID, SaveError, SaveFile, as_list
 
@@ -206,15 +206,7 @@ def build(save: SaveFile, gd: GameData) -> dict:
     ruler = None
     for k, v in save.entries("character_manager", mark):
         if k == me.get("ruler"):
-            first, last = gd.name(v.get("first_name"), ""), gd.name(v.get("last_name"), "")
-            if last == "爱新觉罗":
-                full = f"{last}·{first}"
-            elif tags[pid] in ("CHI", "JAP", "KOR", "DAI") and len(last + first) <= 5:
-                full = last + first  # 东亚姓名姓在前
-            else:
-                full = f"{first}·{last}".strip("·")
-            ruler = {"id": k, "name": full,
-                     "ideology": v.get("ideology")}
+            ruler = {"id": k, "name": strife.person(v, gd, tags[pid]), "ideology": v.get("ideology")}
 
     ps = me.get("pop_statistics", {})
     budget = me.get("budget", {})
@@ -256,7 +248,8 @@ def build(save: SaveFile, gd: GameData) -> dict:
         "queue": queue, "institutions": institutions, "decrees": decrees, "movements": movements,
         "companies": companies, "techs": techs,
         "treaties": {str(k): v for k, v in treaties.items()}, "subjects": subjects, "overlord": overlord,
-        "pacts": pacts, "plays": plays, "civil_wars": civil_wars, "suppressing": suppressing, "bloc": bloc,
+        "pacts": pacts, "plays": plays, "civil_wars": civil_wars,
+        "strife": strife.collect(save, gd, pid, cn, tags, short_date), "suppressing": suppressing, "bloc": bloc,
         "last_civil_war": short_date(me["last_civil_war_date"]) if me.get("last_civil_war_date") else None,
         "movement_defeats": dead_moves,
     }

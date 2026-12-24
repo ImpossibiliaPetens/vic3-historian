@@ -28,9 +28,11 @@ _FALLBACK = {
 
 class GameData:
     def __init__(self, names: dict[str, str], law_groups: dict[str, str], sectors: dict[str, str] | None = None,
-                 goods: list | None = None):
+                 goods: list | None = None, progress: dict[str, int] | None = None, stances: dict | None = None):
         self.names = names
         self.law_groups = law_groups
+        self.progress = progress or {}  # 法律 → 游戏标定的进步度
+        self.stances = stances or {}  # 主张 → {法律: 好恶，-2 至 2}
         self.goods = goods or []  # [内部名, 基准价]，次序即存档里的商品编号
         self.sectors = sectors or {}  # 建筑 → 农 / 采 / 工 / 城 / 公
 
@@ -67,14 +69,16 @@ class GameData:
             try:
                 c = json.loads(cache.read_text(encoding="utf-8"))
                 if c["stamp"] == stamp:
-                    return cls(c["names"], c["law_groups"], c["sectors"], c["goods"])
+                    return cls(c["names"], c["law_groups"], c["sectors"], c["goods"], c["progress"], c["stances"])
             except (ValueError, KeyError):
                 pass
         names, groups, sectors = _build(roots)
         goods = _goods(roots)
+        progress, stances = _opinions(roots)
         if roots:
-            paths.write_json(cache, {"stamp": stamp, "names": names, "law_groups": groups, "sectors": sectors, "goods": goods})
-        return cls(names, groups, sectors, goods)
+            paths.write_json(cache, {"stamp": stamp, "names": names, "law_groups": groups, "sectors": sectors, "goods": goods,
+                                     "progress": progress, "stances": stances}, compact=True)
+        return cls(names, groups, sectors, goods, progress, stances)
 
 
 def _loc_files(root: Path) -> list[Path]:
@@ -122,6 +126,24 @@ def _build(roots: list[Path]):
 def _blocks(text: str):
     """顶层的 名字 = { … } 块。"""
     return re.findall(r"^(?:\w+:)?(\w+)\s*=\s*\{(.*?)^\}", re.sub(r"#.*", "", text), re.S | re.M)
+
+
+def _opinions(roots: list[Path]):
+    """每条法律的进步度，以及各种主张对法律的好恶。"""
+    level = {"strongly_disapprove": -2, "disapprove": -1, "neutral": 0, "approve": 1, "strongly_approve": 2}
+    progress, stances = {}, {}
+    for r in roots:
+        for f in sorted((r / "common" / "laws").glob("*.txt")):
+            for name, body in _blocks(f.read_text(encoding="utf-8-sig", errors="replace")):
+                m = re.search(r"\bprogressiveness\s*=\s*(-?\d+)", body)
+                if m:
+                    progress[name] = int(m.group(1))
+        for f in sorted((r / "common" / "ideologies").glob("*.txt")):
+            for name, body in _blocks(f.read_text(encoding="utf-8-sig", errors="replace")):
+                found = re.findall(r"\b(law_\w+)\s*=\s*(" + "|".join(level) + r")\b", body)
+                if found:
+                    stances[name] = {k: level[v] for k, v in found}
+    return progress, stances
 
 
 def _goods(roots: list[Path]) -> list:

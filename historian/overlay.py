@@ -10,7 +10,7 @@ import tkinter as tk
 from tkinter import font as tkfont
 
 from . import brain as brain_mod
-from . import autostart, digest, economy, melt, paths, report, setup_game, store, winapi
+from . import autostart, digest, economy, melt, paths, report, setup_game, store, strife, winapi
 from . import nation as nation_mod
 from . import oath as oath_mod
 from .gamedata import GameData
@@ -550,6 +550,10 @@ class Overlay:
             self._load_history()
         st = res["status"]
         if st == "same":
+            if res["events"]:
+                self.record("史馆", f"补录内战 {len(res['events'])} 事，见“纪事”。")
+                self.pending += res["events"]
+                self.maybe_remark()
             self.refresh()
             return
         self.set_options([])
@@ -850,6 +854,8 @@ class Overlay:
             self.show_all = not self.show_all
             self._render("纪事")
         self._link(x, "只看要事\n" if self.show_all else "显示常事\n", flip)
+        for w in g.snapshot().get("strife") or []:
+            self._strife(x, w)
         evs = sorted(g.search(limit=10**6, min_level=1 if self.show_all else 2), key=lambda e: (date_key(e["date"]), e["id"]), reverse=True)
         year = None
         for e in evs[:300]:
@@ -862,6 +868,43 @@ class Overlay:
             x.insert("end", "○ " if big else "　 ", "seal")  # 大事朱圈
             x.insert("end", f"{md}　{e['kind']}　", "dim")
             x.insert("end", e["text"] + "\n")
+
+    def _strife(self, x, w):
+        """眼下的内战：朝廷与叛党左右对照。"""
+        gd, px, c, r = self.gd, self.px, w["court"], w["rebel"]
+        if not r:
+            x.insert("end", f"内乱酝酿　{w['progress']:.0%}\n", "title")
+            return x.insert("end", strife.plot_text(w, gd, self.game.date) + "\n\n")
+        x.insert("end", f"内战：{r['name']}\n", "title")
+        side, _ = strife.leaning(w, gd)
+        name = lambda p: p["name"] if p else "不详"  # noqa: E731
+        who = lambda s: "、".join(gd.name(i["ig"]) for i in s["gov"][:3]) or "无"  # noqa: E731
+        mood = lambda s: "难分新旧" if side is None else "进步" if side == s else "守旧"  # noqa: E731
+        rows = [("", "朝廷" + ("（我）" if w["me"] == "court" else ""), "叛党" + ("（我）" if w["me"] == "rebel" else "")),
+                ("法度", mood("court"), mood("rebel")), ("国体", gd.name(c["government"]), gd.name(r["government"])),
+                ("主政", name(c["ruler"]), name(r["ruler"])), ("执政", who(c), who(r))]
+        rows += [(gd.name(d["group"]), gd.name(d["court"]), gd.name(d["rebel"])) for d in strife.disputes(w, gd)[:6]]
+        rows += [(AXIS_NAME[a], f"{p:+d}", f"{q:+d}") for a, p, q in strife.axes_gap(w)]
+        rows += [("人口", *(f"{s['pop'] / 1e4:,.0f} 万" for s in (c, r))), ("在伍", *(f"{s['soldiers'] / 1e4:.1f} 万" for s in (c, r))),
+                 ("死者", *(f"{s.get('dead', 0) / 1e4:.1f} 万" for s in (c, r)))]
+        if c.get("support") is not None and r.get("support") is not None:
+            rows.append(("战意", f"{c['support']:.0f}", f"{r['support']:.0f}"))
+        cv, wd = self._canvas(x, 21 * len(rows) + 4), px(self.cw)
+        for i, (k, a, b) in enumerate(rows):
+            y = px(21 * i + 11)
+            f = self.f_body if i < 2 else self.f_small
+            red = i == 1 and side
+            cv.create_text(0, y, text=a, font=f, fill=C.red if red == "court" else C.ink, anchor="w")
+            cv.create_text(wd / 2, y, text=k, font=self.f_small, fill=C.dim)
+            cv.create_text(wd, y, text=b, font=f, fill=C.red if red == "rebel" else C.ink, anchor="e")
+            cv.create_line(0, y + px(10), wd, y + px(10), fill=C.line)
+        for k, t in (("挑起者", strife.makers(w, gd)), ("由来", strife.movement(w["movement"], gd) if w["movement"] else ""), ("起因", strife.cause_text(w, gd)),
+                     ("助朝廷", "、".join(c.get("allies") or [])), ("助叛党", "、".join(r.get("allies") or []))):
+            if t:
+                x.insert("end", k + "　", "brass")
+                x.insert("end", t + "\n")
+        ax = "；".join(f"{AXIS_NAME[a]}以负为{AXES[a][0]}、正为{AXES[a][1]}" for a, *_ in strife.axes_gap(w))
+        x.insert("end", "法度新旧依游戏所标进步度" + (f"。{ax}，只按法律算" if ax else "") + "\n\n", "dim")
 
     def _canvas(self, x, h):
         c = tk.Canvas(x, width=self.px(self.cw), height=self.px(h), bg=C.paper, highlightthickness=0, cursor="arrow")

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 
+from . import strife
 from .gamedata import GameData
 from .snapshot import date_key
 
@@ -56,6 +57,7 @@ def founding(s: dict, gd: GameData) -> list[dict]:
         out.append(_ev(d, 3, "内乱", "一场政治运动起兵失败，被朝廷平定。", ["revolt_crushed"]))
     if s["last_civil_war"] and s["last_civil_war"] not in s["movement_defeats"]:
         out.append(_ev(s["last_civil_war"], 3, "内乱", "国中内战。", ["civil_war"]))
+    out += strife.news({"date": s["date"], "strife": []}, s, gd, _ev)
     out.sort(key=lambda e: date_key(e["date"]))
     for e in out:
         e["text"] = "（追记）" + e["text"]
@@ -71,7 +73,7 @@ def _articles(t, gd) -> str:
     return "、".join(dict.fromkeys(parts)) or "条款不详"
 
 
-def diff(a: dict, b: dict, gd: GameData, marks: dict | None = None) -> list[dict]:
+def diff(a: dict, b: dict, gd: GameData, marks: dict | None = None, told: set | None = None) -> list[dict]:
     """marks 记着缓变数值上次见诸记载时的水平，存档再勤也不会漏掉慢慢累积的变化。"""
     out: list[dict] = []
     d = b["date"]
@@ -144,6 +146,7 @@ def diff(a: dict, b: dict, gd: GameData, marks: dict | None = None) -> list[dict
         out.append(_ev(d, 1, "科技", f"新得技术：{'、'.join(nt)}。", ["tech"]))
 
     out += _diplomacy(a, b, gd)
+    out += strife.news(a, b, gd, _ev, told)
     out += _unrest(a, b, gd, {} if marks is None else marks)
     out.sort(key=lambda e: date_key(e["date"]))
     return out
@@ -243,7 +246,8 @@ def _diplomacy(a, b, gd):
 
     for k, p in b["plays"].items():
         o = a["plays"].get(k)
-        if not o:
+        civil = p["type"] in strife.PLAYS and p["role"] in ("发起方", "目标")  # 起事本末由 strife 记
+        if not o and not civil:
             tags = ["play"]
             if p["role"] == "发起方":
                 tags.append("play_started")
@@ -257,9 +261,9 @@ def _diplomacy(a, b, gd):
             out.append(_ev(after(p["since"]), 3, "外交", text, tags))
         if p["war"] and not (o and o["war"]):
             out.append(_ev(d, 3, "战争", f"战端既开：{p['initiator']}与{p['target']}交战，我为{p['role']}。",
-                           ["war"] + (["war_offensive"] if p["role"] in ("发起方", "进攻方盟友") else [])))
+                           ["war"] + (["war_offensive"] if p["role"] in ("发起方", "进攻方盟友") and not civil else [])))
     for k, p in a["plays"].items():
-        if k not in b["plays"]:
+        if k not in b["plays"] and not (p["type"] in strife.PLAYS and p["role"] in ("发起方", "目标") and "strife" in a):
             out.append(_ev(d, 3 if p["war"] else 2, "战争" if p["war"] else "外交",
                            f"与{p['initiator'] if p['role'] != '发起方' else p['target']}之{'战事' if p['war'] else '争端'}了结。",
                            ["peace"]))
@@ -287,8 +291,6 @@ def _unrest(a, b, gd, marks):
         x, y = a["movements"][k]["radicalism"], b["movements"][k]["radicalism"]
         if x < 0.5 <= y:
             out.append(_ev(d, 2, "民情", f"{_movement(k, gd)}日趋激进，有作乱之虞。", ["movement_radical"]))
-    if len(b["civil_wars"]) > len(a["civil_wars"]):
-        out.append(_ev(d, 3, "内乱", "国中有人图谋起兵。", ["civil_war"]))
     for x in b["movement_defeats"]:
         if x not in a["movement_defeats"]:
             out.append(_ev(x, 3, "内乱", "一场政治运动起兵失败，被朝廷平定。", ["revolt_crushed"]))
