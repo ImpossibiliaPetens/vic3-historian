@@ -10,7 +10,7 @@ import tkinter as tk
 from tkinter import font as tkfont
 
 from . import brain as brain_mod
-from . import autostart, digest, economy, melt, paths, report, setup_game, store, strife, winapi
+from . import aftermath, autostart, digest, economy, melt, paths, report, setup_game, store, strife, winapi
 from . import nation as nation_mod
 from . import oath as oath_mod
 from .gamedata import GameData
@@ -898,6 +898,11 @@ class Overlay:
             cv.create_text(wd / 2, y, text=k, font=self.f_small, fill=C.dim)
             cv.create_text(wd, y, text=b, font=f, fill=C.red if red == "rebel" else C.ink, anchor="e")
             cv.create_line(0, y + px(10), wd, y + px(10), fill=C.line)
+        log = aftermath.log(self.game, w["key"])
+        if len(log) > 1:
+            self._duel(x, "战意", log, lambda v: v["support"], "{:.0f}".format)
+            self._duel(x, "累计死者", log, lambda v: v["dead"], lambda v: f"{v / 1e4:.1f} 万")
+            x.insert("end", "墨线朝廷，朱线叛党。" + aftermath.trend_text(log) + "\n", "dim")
         for k, t in (("挑起者", strife.makers(w, gd)), ("由来", strife.movement(w["movement"], gd) if w["movement"] else ""), ("起因", strife.cause_text(w, gd)),
                      ("助朝廷", "、".join(c.get("allies") or [])), ("助叛党", "、".join(r.get("allies") or []))):
             if t:
@@ -905,6 +910,37 @@ class Overlay:
                 x.insert("end", t + "\n")
         ax = "；".join(f"{AXIS_NAME[a]}以负为{AXES[a][0]}、正为{AXES[a][1]}" for a, *_ in strife.axes_gap(w))
         x.insert("end", "法度新旧依游戏所标进步度" + (f"。{ax}，只按法律算" if ax else "") + "\n\n", "dim")
+
+    def _duel(self, x, title, rows, get, fmt):
+        """朝廷与叛党两条线，横轴为时间。"""
+        from .ideology import years_between
+        rows = [r for r in rows if get(r["court"]) is not None and get(r["rebel"]) is not None]
+        if len(rows) < 2:
+            return
+        px, w, h = self.px, self.cw, 92
+        c = self._canvas(x, h)
+        d0, span = rows[0]["date"], years_between(rows[0]["date"], rows[-1]["date"]) or 1
+        vals = [get(r[k]) for r in rows for k in strife.SIDES]
+        lo, hi = min(0, *vals), max(1, *vals)
+        X = lambda d: px(2 + years_between(d0, d) / span * (w - 62))  # noqa: E731
+        Y = lambda v: px(26 + (hi - v) / (hi - lo) * (h - 50))  # noqa: E731
+        c.create_text(0, px(8), text=title, font=self.f_small, fill=C.gold, anchor="w")
+        c.create_line(0, Y(0), px(w - 58), Y(0), fill=C.edge)
+        ends = {k: Y(get(rows[-1][k])) for k in strife.SIDES}
+        if abs(ends["court"] - ends["rebel"]) < px(16):  # 两线末端相近时，数字上下错开
+            mid, up = sum(ends.values()) / 2, "court" if ends["court"] <= ends["rebel"] else "rebel"
+            ends = {k: mid + (-px(8) if k == up else px(8)) for k in ends}
+        for k, col in (("rebel", C.red), ("court", C.ink)):
+            c.create_line([z for r in rows for z in (X(r["date"]), Y(get(r[k])))], fill=col, width=px(2), joinstyle="round")
+            c.create_text(px(w), ends[k], text=fmt(get(rows[-1][k])), font=self.f_small, fill=col, anchor="e")
+        c.create_text(0, px(h - 8), text=d0, font=self.f_small, fill=C.dim, anchor="w")
+        c.create_text(px(w - 58), px(h - 8), text=rows[-1]["date"], font=self.f_small, fill=C.dim, anchor="e")
+
+        def tip(e):
+            r = min(rows, key=lambda r: abs(X(r["date"]) - e.x))
+            self._foot(f"{r['date']}　{title}　朝廷 {fmt(get(r['court']))}，叛党 {fmt(get(r['rebel']))}", C.ink)
+        c.bind("<Motion>", tip)
+        c.bind("<Leave>", lambda e: self._foot())
 
     def _canvas(self, x, h):
         c = tk.Canvas(x, width=self.px(self.cw), height=self.px(h), bg=C.paper, highlightthickness=0, cursor="arrow")

@@ -13,7 +13,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from historian import autostart, digest, economy, events, melt, ideology, leviathan, mcp_server, nation, oath, paths, report, store, strife, worldstats  # noqa: E402
+from historian import aftermath, autostart, digest, economy, events, melt, ideology, leviathan, mcp_server, nation, oath, paths, report, store, strife, worldstats  # noqa: E402
 from historian.brain import Brain, _json, clean_env, period  # noqa: E402
 from historian.gamedata import GameData  # noqa: E402
 from historian.savefile import BinarySaveError, SaveFile  # noqa: E402
@@ -146,6 +146,54 @@ class Strife(unittest.TestCase):
             self.assertEqual(sum("civil_war_sides" in e["tags"] for e in ev), 1)
             ev = g.ingest(snap("1850.4.1", strife=[war()]), self.gd)["events"]
             self.assertEqual([e for e in ev if e["kind"] == "内乱"], [])
+
+
+class Aftermath(unittest.TestCase):
+    """从战前、开战、僵持到了结、周年、废法，走完一整场。"""
+    law = staticmethod(lambda l: {"lawgroup_distribution_of_power": {"law": l, "since": "1849.6.1"}})
+
+    def play(self, d, **end):
+        g = store.Game("p1")
+        ours = {"laws": self.law("law_universal_suffrage"), "states": {"1": {"region": "STATE_A", "inc": 1, "pop": 1}}}
+        g.ingest(snap("1850.1.1", strife=[], **ours), Strife.gd)
+        for i, m in enumerate((3, 4, 5, 6)):
+            w = war(war=True)
+            for k, sup in (("court", 80 - 20 * i), ("rebel", 90)):
+                w[k].update(support=sup, dead=10000 * (i + 1))
+            g.ingest(snap(f"1850.{m}.1", strife=[w], **ours), Strife.gd)
+        self.ours = ours
+        return g
+
+    def run(self, result=None):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(paths, "DATA_DIR", Path(d)):
+            return super().run(result)
+
+    def test_progress(self):
+        rows = aftermath.log(self.play(0), "c1")
+        self.assertEqual([r["court"]["support"] for r in rows], [80, 60, 40, 20])
+        self.assertIn("战意月减 20.", aftermath.trend_text(rows))
+        self.assertIn("约 1 个月后归零", aftermath.trend_text(rows))
+        self.assertEqual(aftermath.trend_text(rows[:1]), "")
+
+    def test_account_year_later_and_reversal(self):
+        g = self.play(0)
+        igs = {"ig_landowners": {"clout": .1, "gov": False, "approval": 0}}
+        text = lambda r: "".join(e["text"] for e in r["events"] if e["kind"] == "内乱")  # noqa: E731
+        t = text(g.ingest(snap("1850.7.1", strife=[], **{**self.ours, "igs": igs}), Strife.gd))
+        for want in ("历时 5 个月", "朝廷 4.0 万、叛党 4.0 万", "比之战前（1850.1.1）", "地主 50% → 10%，在野", "朝廷《普选》仍行"):
+            self.assertIn(want, t)
+        self.assertEqual(text(g.ingest(snap("1851.1.1", strife=[], **{**self.ours, "igs": igs}), Strife.gd)), "")
+        self.assertIn("已满一年", text(g.ingest(snap("1851.7.1", strife=[], **{**self.ours, "igs": igs}), Strife.gd)))
+        t = text(g.ingest(snap("1851.8.1", strife=[], **{**self.ours, "igs": igs, "laws": self.law("law_autocracy")}), Strife.gd))
+        self.assertIn("今此法竟废，改行《专制》，正是对方所求", t)
+        self.assertNotIn("已满一年", t)
+
+    def test_rewind_forgets_what_came_after(self):
+        g = self.play(0)
+        g.ingest(snap("1850.7.1", strife=[], **self.ours), Strife.gd)
+        g.ingest(snap("1850.4.15", strife=[war(war=True)], **self.ours), Strife.gd)
+        self.assertEqual([r["date"] for r in aftermath.log(g, "c1")], ["1850.3.1", "1850.4.1", "1850.4.15"][:len(g.timeline) - 1])
+        self.assertFalse(any("civil_war_account" in e["tags"] for e in g.live_events()))
 
 
 class Ideology(unittest.TestCase):

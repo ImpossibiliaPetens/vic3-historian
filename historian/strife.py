@@ -278,14 +278,13 @@ def news(a: dict, b: dict, gd: GameData, ev, told: set | None = None) -> list[di
                     out.append(ev(d, 2, "内乱", f"{_people(sorted(x - y))}不再助{name}。", ["civil_war_allies"]))
     for k, w in old.items():
         if k not in new:
-            out.append(ev(d, 3 if w["rebel"] else 2, "内乱", _ending(w, a, b, gd), ["civil_war_end"]))
+            out.append(ev(d, 3 if w["rebel"] else 2, "内乱", _ending(w, a, b, gd), ["civil_war_end"], war=k))
     return out
 
 
 def _ending(w, a, b, gd) -> str:
     if not w["rebel"]:
         return f"{movement(w['movement'], gd)}起兵之谋已息。"
-    dead = w["court"].get("dead", 0) + w["rebel"].get("dead", 0)
     held = {v["region"] for v in b["states"].values()}
     back = [r for r in w["regions"] if r in held]
     t = f"内战了结：{w['rebel']['name']}之乱"
@@ -296,4 +295,4 @@ def _ending(w, a, b, gd) -> str:
     side, _ = leaning(w, gd)
     if side:
         t += f"。{SIDES[side]}为进步一方"
-    return t + (f"。上次存档时双方死者已逾 {dead / 1e4:.1f} 万" if dead >= 1000 else "") + "。"
+    return t + "。"

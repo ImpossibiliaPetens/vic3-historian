@@ -7,7 +7,7 @@ import time
 from pathlib import Path
 
 from . import events as ev_mod
-from . import economy, ideology, leviathan, nation, oath, paths, strife
+from . import aftermath, economy, ideology, leviathan, nation, oath, paths, strife
 from .gamedata import GameData
 from .snapshot import date_key
 
@@ -96,7 +96,14 @@ class Game:
             self.save()
             return {"status": status, "events": []}
         else:
-            fresh = ev_mod.diff(self.snapshot(), s, gd, marks, self._told())
+            old = self.snapshot()
+            fresh = ev_mod.diff(old, s, gd, marks, self._told())
+            more = aftermath.later(self, old, s, fresh, gd)
+            ended = {e["data"].get("war") for e in fresh if "civil_war_end" in e["tags"]}
+            for w in old.get("strife") or []:
+                if w["key"] in ended and w["rebel"]:
+                    more += aftermath.settle(self, w, s, gd)
+            fresh += more
         self._add(fresh)
         sc = ideology.score(s, self.events, gd)
         broken = oath.check(self.oath, s, sc, fresh)

@@ -6,7 +6,7 @@ from collections import defaultdict
 from . import economy as economy_mod
 from . import nation as nation_mod
 from . import oath as oath_mod
-from . import strife
+from . import aftermath, strife
 from .gamedata import GameData
 from .ideology import AXES, AXIS_NAME, describe, years_between
 from .store import Game
@@ -37,7 +37,11 @@ def state(g: Game, gd: GameData) -> str:
         lines.append("宿敌：" + "、".join(foes) + "。")
     for p in s["plays"].values():
         lines.append(f"{'战争' if p['war'] else '外交争端'}：{p['initiator']} 对 {p['target']}（{gd.name(p['type'])}），我为{p['role']}。")
-    lines += [strife.digest(w, gd, s["date"]) for w in s.get("strife") or []]
+    for w in s.get("strife") or []:
+        lines.append(strife.digest(w, gd, s["date"]))
+        rows = aftermath.log(g, w["key"]) if w["rebel"] else []
+        if len(rows) > 1:
+            lines += [aftermath.table(rows), aftermath.trend_text(rows)]
     if t.get("nation"):
         lines.append(nation(g, brief=True))
     lines.append(ideology(g, brief=True))
