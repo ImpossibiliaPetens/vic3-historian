@@ -1,0 +1,10 @@
+﻿l_simp_chinese:
+ # 国库不设上限以后，原版说“超限便蒸发”的几句不再成立
+ GOLD_RESERVE_LIMIT: "厚实线：#N @money!$LIMIT|Dv$#!，约合一年产出的两成。\n户部已撤去国库上限：过了这条线照样存得进。这条线只用来衡量家底厚不厚。[ConcatIfNeitherEmpty('\n','$MODIFIER|q$')]\n\n[concept_gold_reserves_desc]"
+ country_gold_reserve_limit_mult: "国库厚实线"
+ country_gold_reserve_limit_mult_desc: "衡量[concept_gold_reserves]厚不厚的尺子。国库不设上限，过线照样存得进。"
+ concept_gold_reserves_desc: "[Concept('concept_country','$concept_country_possessive|q$')]的每周预算盈余积累在其$concept_gold_reserves$中。如果预算结余为负，$concept_gold_reserves$中的任何[concept_money]会首先被消耗，然后$concept_country$会开始借入[concept_loans]。国库不设上限，盈余进多少存多少。"
+ alert_stockpiling_gold_alert_name: "国库厚实"
+ alert_stockpiling_gold_alert_desc: "你的[concept_treasury]存银已超过一年产出的两成。"
+ alert_stockpiling_gold_alert_hint: "国库不设上限，可以接着存，也可以拿去还债、办厂、减税。"
+ stockpiling_gold_alert_setting_name: "国库厚实"

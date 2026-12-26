@@ -1,0 +1,14 @@
+﻿# 天下。各以一为一单位，倍数由 hb_world.txt 每月算
+hb_w_cycle = {	# 列强盛衰
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	building_throughput_add = 0.01
+}
+hb_w_interest = {	# 列强官定利率
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_negative.dds
+	country_loan_interest_rate_add = 0.01
+}
+hb_w_trade = {	# 汇率高低
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	state_export_advantage_mult = 0.01
+	state_import_advantage_mult = -0.01
+}

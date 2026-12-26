@@ -7,6 +7,7 @@ from . import economy as economy_mod
 from . import nation as nation_mod
 from . import oath as oath_mod
 from . import aftermath, strife
+from . import wealth as wealth_mod
 from .gamedata import GameData
 from .ideology import AXES, AXIS_NAME, describe, years_between
 from .store import Game
@@ -44,6 +45,8 @@ def state(g: Game, gd: GameData) -> str:
             lines += [aftermath.table(rows), aftermath.trend_text(rows)]
     if t.get("nation"):
         lines.append(nation(g, brief=True))
+    if s.get("wealth"):
+        lines.append(wealth(g, gd, brief=True))
     lines.append(ideology(g, brief=True))
     return "\n".join(lines)
 
@@ -69,6 +72,47 @@ def nation(g: Game, brief=False) -> str:
     for r in n["rivals"]:
         out.append(f"参照{r['name']}：GDP {nation_mod.money(r['gdp'])}，人均 {r['gdp_pc']:.2f} 镑，识字率 {r['literacy']:.0%}，生活水准 {r['sol']:.1f}，失业率 {r['unemployment']:.1%}，"
                    f"基尼 {r['gini'] or 0:.2f}，工矿就业 {r['industry']:.0%}，城镇 {r['urban']:.0%}，科技 {r['tech']} 项，发展指数 {r['hdi'] or 0:.2f}。")
+    return "\n".join(out)
+
+
+def wealth(g: Game, gd: GameData, brief=False) -> str:
+    """钱在谁手里、堆在哪里、谁家在发。"""
+    s = g.snapshot()
+    w = s.get("wealth")
+    if not w:
+        return "此局旧档未录财富，下次存档后便有。"
+    m, sh, gap = wealth_mod.money, wealth_mod.shares(w), wealth_mod.gap(w)
+    out = [f"财富：最富 1% 的人得全国收入 {w['top1'] or 0:.0%}" + (f"，上层人均收入为下层 {gap:,.0f} 倍" if gap else "")
+           + f"；投资池（民间闲钱）{m(w['pool'])}，国库现银 {m(w['cash'])}，国债 {m(w['debt'])}。"]
+    ph = wealth_mod.phase(w)
+    if ph:
+        out.append(f"金融（户部模组，数字为衙门奏报，或有迟误）：时处“{wealth_mod.PHASE[ph]}”；"
+                   + "，".join(f"{x['name']} {x['text']}（{x['mood']}）" for x in wealth_mod.gauges(w)) + "。")
+    if brief:
+        return "\n".join(out)
+    out.append("三阶层（占人口，占收入，人均周入）：" + "；".join(f"{n} {sh[k][0]:.1%}，{sh[k][1]:.0%}，{sh[k][2]:.3f} 镑" for k, n in wealth_mod.STRATA.items())
+               + f"。全国每周工资 {m(w['wages'])}，分红 {m(w['dividends'])}。上层指贵族与资本家。")
+    past = g.rich_past()
+    if not past:
+        out.append("财富自此次起记，尚无旧数可比，不可妄言增减。")
+    else:
+        p = past["wealth"]
+        out.append(f"较 {past['date']}：最富 1% 所得由 {p['top1'] or 0:.1%} 至 {w['top1'] or 0:.1%}；投资池{wealth_mod.change(p['pool'], w['pool'])}，"
+                   f"国库{wealth_mod.change(p['cash'], w['cash'])}，国债{wealth_mod.change(p['debt'], w['debt'])}。")
+        up, down = wealth_mod.ranking((g.snapshot(past["date"]) or {}).get("wealth"), w)
+        for lab, rows in (("名下产业增最多", up), ("减最多", down)):
+            if rows:
+                out.append(f"{lab}（自 {past['date']}）：" + "；".join(f"{wealth_mod.house(k, gd)} {a} → {b} 级" for k, a, b in rows) + "。")
+    top = list(w["holdings"].items())[:6]
+    if top:
+        out.append("名下产业最多者：" + "；".join(f"{wealth_mod.house(k, gd)} {n} 级" for k, n in top) + "。")
+    pts = [t for t in g.timeline if t.get("wealth") and t["wealth"]["top1"] is not None]
+    if len(pts) > 2:
+        step = max(1, len(pts) // 12)
+        out.append("历次最富 1% 所得占比：" + "，".join(f"{t['date']} {t['wealth']['top1']:.0%}" for t in pts[::step]) + "。")
+    evs = [e for e in g.search(kind="财富", limit=8)]
+    if evs:
+        out.append("相关纪事：\n" + events(evs))
     return "\n".join(out)
 
 

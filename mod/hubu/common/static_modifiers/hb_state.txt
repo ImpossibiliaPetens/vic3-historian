@@ -1,0 +1,38 @@
+﻿# 国债。除注明外，都由 hb_st_mods 每月按轻重重挂
+hb_m_pledge = {	# 关税、盐税押给洋行
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_negative.dds
+	state_tax_waste_add = 0.02
+	state_trade_advantage_mult = -0.05
+	country_legitimacy_base_add = -2
+	country_authority_mult = -0.02
+}
+hb_m_default = {	# 赖过账，十年慢慢消
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	country_prestige_mult = -0.15
+	country_loan_interest_rate_add = 0.04
+	country_influence_mult = -0.1
+}
+hb_m_gold = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	country_minting_mult = -0.2
+	country_loan_interest_rate_add = -0.01
+	country_prestige_mult = 0.03
+}
+hb_m_paper = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	country_minting_mult = 0.2
+	country_loan_interest_rate_add = 0.01
+}
+hb_m_demob = {	# 战后军工订单没了，兵丁遣散
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_rifle_negative.dds
+	building_group_bg_military_industry_throughput_add = -0.05
+	state_lower_strata_standard_of_living_add = -0.15
+}
+hb_m_gran_in = {	# 倍数＝占全国粮产的几成
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_negative.dds
+	goods_output_grain_mult = -1
+}
+hb_m_gran_out = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	goods_output_grain_mult = 1
+}

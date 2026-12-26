@@ -1,0 +1,7 @@
+﻿# 秘书的手令。由 tools/hubu_sec_gen.py 据 historian/orders.py 译出，勿手改
+on_monthly_pulse_country = {
+	on_actions = { hb_on_sec }
+}
+hb_on_sec = {
+	effect = { hb_sec_month = yes }
+}

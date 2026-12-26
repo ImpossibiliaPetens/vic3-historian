@@ -1,0 +1,647 @@
+﻿# 户部内核：初始化、每月调度、真钱、修正、奏报、自动驾驶、按钮。六刻度的方程在 hb_model.txt
+
+hb_init = {
+	set_variable = { name = hb_rate value = 8 }
+	set_variable = { name = hb_reserve value = 20 }
+	set_variable = { name = hb_margin value = 50 }
+	set_variable = { name = hb_felt value = 8 }
+	set_variable = { name = hb_credit value = 10 }
+	set_variable = { name = hb_spec value = 2 }
+	set_variable = { name = hb_bad value = 2 }
+	set_variable = { name = hb_liq value = 50 }
+	set_variable = { name = hb_fund value = 100 }
+	set_variable = { name = hb_heat value = 1 }
+	set_variable = { name = hb_stock value = 100 }
+	set_variable = { name = hb_lfund value = 100 }
+	set_variable = { name = hb_lheat value = 1 }
+	set_variable = { name = hb_land value = 100 }
+	set_variable = { name = hb_infl value = 0 }
+	set_variable = { name = hb_price value = 100 }
+	set_variable = { name = hb_par value = 100 } # 金银的本价，纸币时跟着物价走
+	set_variable = { name = hb_conf value = 60 }
+	set_variable = { name = hb_phase value = 1 }
+	set_variable = { name = hb_moral value = 0 }
+	set_variable = { name = hb_top value = 45 }
+	set_variable = { name = hb_std value = 1 }
+	set_variable = { name = hb_fx value = 100 }
+	set_variable = { name = hb_hot value = 0 }
+	set_variable = { name = hb_bond value = 0 }
+	set_variable = { name = hb_bondrate value = 6 }
+	set_variable = { name = hb_fdebt value = 0 }
+	set_variable = { name = hb_cred value = 60 }
+	set_variable = { name = hb_gran value = 3 }
+	set_variable = { name = hb_stat value = 0 }
+	set_variable = { name = hb_shock_conf value = 0 }
+	set_variable = { name = hb_shock_heat value = 0 }
+	set_variable = { name = hb_shock_liq value = 0 }
+	set_variable = { name = hb_shock_infl value = 0 }
+	set_variable = { name = hb_greed value = 0.2 }
+	set_variable = { name = hb_mom value = 0 }
+	set_variable = { name = hb_cg value = 0 }
+	set_variable = { name = hb_forced value = 0 }
+	set_variable = { name = hb_lost value = 0 }
+	set_variable = { name = hb_frag value = 0 }
+	set_variable = { name = hb_sev value = 0 }
+	set_variable = { name = hb_out value = 0 }
+	set_variable = { name = hb_pm value = 0 }
+	set_variable = { name = hb_lheat0 value = 1 }
+	set_variable = { name = hb_tick value = 0 }
+	hb_read_depth = yes
+	set_variable = { name = hb_depth value = var:hb_depth_goal }
+	# 开局的贷款早已放出去，不再补进投资池
+	set_variable = { name = hb_lent value = { value = gdp multiply = var:hb_credit multiply = 0.0025 } }
+	set_variable = { name = hb_sol_low value = 0 }
+	set_variable = { name = hb_sol_mid value = 0 }
+	set_variable = { name = hb_sol_up value = 0 }
+	set_variable = { name = hb_rate_slow value = var:hb_rate }
+	set_variable = { name = hb_margin_slow value = var:hb_margin }
+	# 1 稳物价 2 保增长 3 防泡沫；0 亲理 1 委派
+	set_variable = { name = hb_pol_money value = 1 }
+	set_variable = { name = hb_del_money value = 0 }
+	set_variable = { name = hb_mscar value = 0 }
+	set_variable = { name = hb_flow value = 0 }
+	set_variable = { name = hb_r_rate value = var:hb_rate }
+	set_variable = { name = hb_r_lag value = 3 }
+	hb_init_lag = { X = stock }
+	hb_init_lag = { X = land }
+	hb_init_lag = { X = infl }
+	hb_init_lag = { X = liq }
+	hb_init_lag = { X = conf }
+	hb_init_lag = { X = fx }
+	hb_init_lag = { X = credit }
+	hb_init_lag = { X = spec }
+	hb_init_lag = { X = bad }
+	hb_init_lag = { X = price }
+	hb_init_lag = { X = fund }
+	hb_init_lag = { X = lfund }
+	hb_init_lag = { X = heat }
+	hb_init_lag = { X = phase }
+	hb_init_series = { X = stock }
+	hb_init_series = { X = land }
+	hb_init_series = { X = infl }
+	hb_init_series = { X = liq }
+	hb_init_series = { X = conf }
+	hb_init_series = { X = fx }
+	hb_init_series = { X = fund }
+	hb_init_series = { X = lfund }
+	set_variable = hb_full	# 供别的模块认出跑全套的国家
+	set_variable = hb_ready
+	if = {
+		limit = { is_ai = yes }
+		set_global_variable = hb_debug
+	}
+}
+
+hb_init_lag = {
+	set_variable = { name = hb_l_$X$_0 value = var:hb_$X$ }
+	set_variable = { name = hb_l_$X$_1 value = var:hb_$X$ }
+	set_variable = { name = hb_l_$X$_2 value = var:hb_$X$ }
+	set_variable = { name = hb_l_$X$_3 value = var:hb_$X$ }
+	set_variable = { name = hb_r_$X$ value = var:hb_$X$ }
+}
+
+hb_init_series = {
+	set_variable = { name = hb_h_$X$_1 value = var:hb_$X$ }
+	set_variable = { name = hb_h_$X$_2 value = var:hb_$X$ }
+	set_variable = { name = hb_h_$X$_3 value = var:hb_$X$ }
+	set_variable = { name = hb_h_$X$_4 value = var:hb_$X$ }
+	set_variable = { name = hb_h_$X$_5 value = var:hb_$X$ }
+	set_variable = { name = hb_h_$X$_6 value = var:hb_$X$ }
+	set_variable = { name = hb_h_$X$_7 value = var:hb_$X$ }
+	set_variable = { name = hb_h_$X$_8 value = var:hb_$X$ }
+	set_variable = { name = hb_h_$X$_9 value = var:hb_$X$ }
+	set_variable = { name = hb_h_$X$_10 value = var:hb_$X$ }
+	set_variable = { name = hb_h_$X$_11 value = var:hb_$X$ }
+	set_variable = { name = hb_h_$X$_12 value = var:hb_$X$ }
+	set_variable = { name = hb_h_$X$_13 value = var:hb_$X$ }
+	set_variable = { name = hb_h_$X$_14 value = var:hb_$X$ }
+	set_variable = { name = hb_h_$X$_15 value = var:hb_$X$ }
+	set_variable = { name = hb_h_$X$_16 value = var:hb_$X$ }
+	set_variable = { name = hb_h_$X$_17 value = var:hb_$X$ }
+	set_variable = { name = hb_h_$X$_18 value = var:hb_$X$ }
+	set_variable = { name = hb_h_$X$_19 value = var:hb_$X$ }
+	set_variable = { name = hb_h_$X$_20 value = var:hb_$X$ }
+	set_variable = { name = hb_h_$X$_21 value = var:hb_$X$ }
+	set_variable = { name = hb_h_$X$_22 value = var:hb_$X$ }
+	set_variable = { name = hb_h_$X$_23 value = var:hb_$X$ }
+	set_variable = { name = hb_h_$X$_24 value = var:hb_$X$ }
+}
+
+hb_month = {
+	if = {
+		limit = { NOT = { has_variable = hb_ready } }
+		hb_init = yes
+	}
+	# 旧存档补上后来才有的变量
+	if = {
+		limit = { NOT = { has_variable = hb_par } }
+		set_variable = { name = hb_par value = var:hb_price }
+	}
+	hb_read = yes
+	hb_world_in = yes
+	hb_core = yes
+	hb_market = yes
+	hb_state = yes
+	hb_fx_update = yes
+	hb_apply = yes
+	hb_events = yes
+	hb_report = yes
+	hb_clerk_money = yes
+}
+
+# ---- 读真实数据 ----
+hb_read = {
+	change_variable = { name = hb_tick add = 1 }
+	hb_read_depth = yes
+	# 新机构要几年才铺得开
+	set_variable = { name = hb_depth value = { value = var:hb_depth_goal subtract = var:hb_depth min = -0.5 max = 0.5 add = var:hb_depth } }
+	# 闲钱：投资池里趴着的钱相当于几年的产值
+	set_variable = { name = hb_idle value = 0 }
+	if = {
+		limit = { gdp > 1000 }
+		set_variable = { name = hb_idle value = { value = investment_pool divide = gdp min = 0 max = 1 } }
+	}
+	# 累进税把财富往下拉
+	set_variable = { name = hb_levy value = 0 }
+	if = {
+		limit = { has_law = law_type:law_graduated_taxation }
+		set_variable = { name = hb_levy value = 10 }
+	}
+	else_if = {
+		limit = { has_law = law_type:law_proportional_taxation }
+		set_variable = { name = hb_levy value = 4 }
+	}
+	# 别的模块会直接加减这些存量，先夹住再用
+	set_variable = { name = hb_credit value = { value = var:hb_credit min = 0 max = 200 } }
+	set_variable = { name = hb_spec value = { value = var:hb_spec min = 0 max = 100 } }
+	set_variable = { name = hb_bad value = { value = var:hb_bad min = 0 max = 60 } }
+	set_variable = { name = hb_top value = { value = var:hb_top min = 0 max = 100 } }
+	set_variable = { name = hb_moral value = { value = var:hb_moral min = 0 max = 100 } }
+	set_variable = { name = hb_conf value = { value = var:hb_conf min = 0 max = 100 } }
+	set_variable = { name = hb_rate value = { value = var:hb_rate min = 1 max = 20 } }
+	set_variable = { name = hb_reserve value = { value = var:hb_reserve min = 5 max = 50 } }
+	set_variable = { name = hb_margin value = { value = var:hb_margin min = 10 max = 100 } }
+	set_variable = { name = hb_lheat value = { value = var:hb_lheat min = 0.3 max = 4 } }
+}
+
+# 金融深度 0–100：只有票号钱庄时约二成，机构一样样添上去才深
+hb_read_depth = {
+	set_variable = {
+		name = hb_depth_goal
+		value = {
+			value = 20
+			if = { limit = { has_technology_researched = banking } add = 15 }
+			if = { limit = { has_technology_researched = stock_exchange } add = 20 }
+			if = { limit = { has_technology_researched = central_banking } add = 10 }
+			if = { limit = { has_technology_researched = mutual_funds } add = 10 }
+			if = { limit = { has_technology_researched = investment_banks } add = 10 }
+			if = { limit = { has_technology_researched = modern_financial_instruments } add = 5 }
+			every_company = { add = 1 }
+			max = 100
+		}
+	}
+}
+
+# ---- 六刻度 ----
+hb_core = {
+	# 只有这两个骰子：市价的零碎起伏，和导火索落在哪个月
+	set_local_variable = { name = hb_noise value = { fixed_range = { min = -1 max = 1 } } }
+	set_local_variable = { name = hb_spark value = { fixed_range = { min = 0 max = 1 } } }
+	if = {
+		limit = { has_global_variable = hb_debug }
+		# 供 hubu_sim.py --check 逐月核对
+		set_variable = { name = hb_d_noise value = local_var:hb_noise }
+		set_variable = { name = hb_d_spark value = local_var:hb_spark }
+		hb_log_in = yes
+	}
+	hb_model = yes
+	hb_money = yes
+}
+
+# 真钱。来处：银号放实业贷款，四分之一变成盖厂的闲钱，进投资池；去处：收回贷款时原样抽走。
+# 强平亏掉的炒作贷款是存户的本钱，也抽四分之一。每月不超过投资池月收入的三成，差额下月再补，故账总是平的
+hb_money = {
+	set_variable = { name = hb_flow value = { value = gdp multiply = var:hb_credit multiply = 0.0025 subtract = var:hb_lent } }
+	set_local_variable = { name = hb_cap value = { value = investment_pool_gross_income multiply = 1.3 min = 0 } }
+	if = {
+		limit = { var:hb_flow > local_var:hb_cap }
+		set_variable = { name = hb_flow value = local_var:hb_cap }
+	}
+	set_local_variable = { name = hb_cap value = { value = local_var:hb_cap multiply = -1 } }
+	if = {
+		limit = { var:hb_flow < local_var:hb_cap }
+		set_variable = { name = hb_flow value = local_var:hb_cap }
+	}
+	change_variable = { name = hb_lent add = var:hb_flow }
+	set_local_variable = { name = hb_burn value = { value = gdp multiply = var:hb_lost multiply = 0.0025 min = 0 max = { value = investment_pool multiply = 0.1 min = 0 } } }
+	change_variable = { name = hb_flow subtract = local_var:hb_burn }
+	# 池里没那么多就只抽得走两成
+	set_local_variable = { name = hb_cap value = { value = investment_pool multiply = -0.2 max = 0 } }
+	if = {
+		limit = { var:hb_flow < local_var:hb_cap }
+		change_variable = { name = hb_lent subtract = var:hb_flow }
+		change_variable = { name = hb_lent add = local_var:hb_cap }
+		set_variable = { name = hb_flow value = local_var:hb_cap }
+	}
+	if = {
+		limit = { var:hb_flow != 0 }
+		add_investment_pool = var:hb_flow
+	}
+}
+
+# ---- 刷修正 ----
+hb_apply = {
+	# 产出，−20%～+5%
+	set_local_variable = { name = hb_v value = { value = var:hb_out } }
+	hb_put = { M = hb_mod_output }
+	# 朝廷借钱的利息跟着市面走
+	set_local_variable = { name = hb_v value = { value = var:hb_felt subtract = 8 multiply = 0.5 min = -3 max = 6 } }
+	hb_put = { M = hb_mod_rate }
+	# 民间盖厂：有信心、钱便宜才肯盖
+	set_local_variable = { name = hb_v value = { value = var:hb_conf subtract = 57 multiply = 0.4 add = { value = 8 subtract = var:hb_felt multiply = 1.5 } min = -30 max = 15 } }
+	hb_put = { M = hb_mod_build }
+	# 工料涨价
+	set_local_variable = { name = hb_v value = { value = var:hb_infl subtract = 1 multiply = 0.8 min = -5 max = 25 } }
+	hb_put = { M = hb_mod_cost }
+	# 民生：谁得谁担，三层各算各的。减产对工钱、红利的影响引擎自己会算，这里只补它不知道的
+	hb_livelihood = yes
+	set_local_variable = { name = hb_v value = var:hb_sol_low }
+	hb_put = { M = hb_mod_life_low }
+	set_local_variable = { name = hb_v value = var:hb_sol_mid }
+	hb_put = { M = hb_mod_life_mid }
+	set_local_variable = { name = hb_v value = var:hb_sol_up }
+	hb_put = { M = hb_mod_life_up }
+	# 各家的脸色：看的是这一两年动了多少，不是点了几下，所以来回按刷不出好感
+	set_local_variable = { name = hb_v value = var:hb_mood_rate }
+	hb_put = { M = hb_mod_mood_rate }
+	set_local_variable = { name = hb_v value = var:hb_mood_margin }
+	hb_put = { M = hb_mod_mood_margin }
+	# 统计衙门占用的官力
+	set_local_variable = { name = hb_v value = { value = var:hb_stat } }
+	hb_put = { M = hb_mod_stat }
+}
+
+hb_put = {
+	if = {
+		limit = { has_modifier = $M$ }
+		remove_modifier = $M$
+	}
+	if = {
+		limit = { local_var:hb_v != 0 }
+		add_modifier = { name = $M$ multiplier = local_var:hb_v days = 62 }
+	}
+}
+
+# ---- 奏报 ----
+# 衙门越差，数字越迟、越好听：信心往高报，坏账炒作往少报，物价说得平稳，股价之虚说成底子厚，狂热只称繁荣
+hb_report = {
+	hb_shift_lag = { X = stock }
+	hb_shift_lag = { X = land }
+	hb_shift_lag = { X = infl }
+	hb_shift_lag = { X = liq }
+	hb_shift_lag = { X = conf }
+	hb_shift_lag = { X = fx }
+	hb_shift_lag = { X = credit }
+	hb_shift_lag = { X = spec }
+	hb_shift_lag = { X = bad }
+	hb_shift_lag = { X = price }
+	hb_shift_lag = { X = fund }
+	hb_shift_lag = { X = lfund }
+	hb_shift_lag = { X = heat }
+	hb_shift_lag = { X = phase }
+	set_variable = { name = hb_r_rate value = var:hb_rate }
+	set_variable = { name = hb_r_lag value = { value = 3 subtract = var:hb_stat min = 0 max = 3 } }
+	if = {
+		limit = { var:hb_r_lag = 0 }
+		hb_take_lag = { X = stock N = 0 }
+		hb_take_lag = { X = land N = 0 }
+		hb_take_lag = { X = infl N = 0 }
+		hb_take_lag = { X = liq N = 0 }
+		hb_take_lag = { X = conf N = 0 }
+		hb_take_lag = { X = fx N = 0 }
+		hb_take_lag = { X = credit N = 0 }
+		hb_take_lag = { X = spec N = 0 }
+		hb_take_lag = { X = bad N = 0 }
+		hb_take_lag = { X = price N = 0 }
+		hb_take_lag = { X = fund N = 0 }
+		hb_take_lag = { X = lfund N = 0 }
+		hb_take_lag = { X = heat N = 0 }
+		hb_take_lag = { X = phase N = 0 }
+	}
+	else_if = {
+		limit = { var:hb_r_lag = 1 }
+		hb_take_lag = { X = stock N = 1 }
+		hb_take_lag = { X = land N = 1 }
+		hb_take_lag = { X = infl N = 1 }
+		hb_take_lag = { X = liq N = 1 }
+		hb_take_lag = { X = conf N = 1 }
+		hb_take_lag = { X = fx N = 1 }
+		hb_take_lag = { X = credit N = 1 }
+		hb_take_lag = { X = spec N = 1 }
+		hb_take_lag = { X = bad N = 1 }
+		hb_take_lag = { X = price N = 1 }
+		hb_take_lag = { X = fund N = 1 }
+		hb_take_lag = { X = lfund N = 1 }
+		hb_take_lag = { X = heat N = 1 }
+		hb_take_lag = { X = phase N = 1 }
+	}
+	else_if = {
+		limit = { var:hb_r_lag = 2 }
+		hb_take_lag = { X = stock N = 2 }
+		hb_take_lag = { X = land N = 2 }
+		hb_take_lag = { X = infl N = 2 }
+		hb_take_lag = { X = liq N = 2 }
+		hb_take_lag = { X = conf N = 2 }
+		hb_take_lag = { X = fx N = 2 }
+		hb_take_lag = { X = credit N = 2 }
+		hb_take_lag = { X = spec N = 2 }
+		hb_take_lag = { X = bad N = 2 }
+		hb_take_lag = { X = price N = 2 }
+		hb_take_lag = { X = fund N = 2 }
+		hb_take_lag = { X = lfund N = 2 }
+		hb_take_lag = { X = heat N = 2 }
+		hb_take_lag = { X = phase N = 2 }
+	}
+	else_if = {
+		limit = { var:hb_r_lag = 3 }
+		hb_take_lag = { X = stock N = 3 }
+		hb_take_lag = { X = land N = 3 }
+		hb_take_lag = { X = infl N = 3 }
+		hb_take_lag = { X = liq N = 3 }
+		hb_take_lag = { X = conf N = 3 }
+		hb_take_lag = { X = fx N = 3 }
+		hb_take_lag = { X = credit N = 3 }
+		hb_take_lag = { X = spec N = 3 }
+		hb_take_lag = { X = bad N = 3 }
+		hb_take_lag = { X = price N = 3 }
+		hb_take_lag = { X = fund N = 3 }
+		hb_take_lag = { X = lfund N = 3 }
+		hb_take_lag = { X = heat N = 3 }
+		hb_take_lag = { X = phase N = 3 }
+	}
+	set_local_variable = {
+		name = hb_lie
+		value = {
+			value = 1
+			if = { limit = { var:hb_stat = 1 } value = 0.6 }
+			if = { limit = { var:hb_stat = 2 } value = 0.25 }
+			if = { limit = { var:hb_stat >= 3 } value = 0 }
+		}
+	}
+	set_variable = { name = hb_r_conf value = { value = 100 subtract = var:hb_r_conf multiply = 0.25 multiply = local_var:hb_lie add = var:hb_r_conf } }
+	hb_shade = { X = spec K = 0.45 }
+	hb_shade = { X = bad K = 0.6 }
+	hb_shade = { X = infl K = 0.5 }
+	if = {
+		limit = { var:hb_r_liq < 50 }
+		set_variable = { name = hb_r_liq value = { value = 50 subtract = var:hb_r_liq multiply = 0.4 multiply = local_var:hb_lie add = var:hb_r_liq } }
+	}
+	if = {
+		limit = { var:hb_r_stock > var:hb_r_fund }
+		set_variable = { name = hb_r_fund value = { value = var:hb_r_stock subtract = var:hb_r_fund multiply = 0.5 multiply = local_var:hb_lie add = var:hb_r_fund } }
+	}
+	if = {
+		limit = { var:hb_r_land > var:hb_r_lfund }
+		set_variable = { name = hb_r_lfund value = { value = var:hb_r_land subtract = var:hb_r_lfund multiply = 0.5 multiply = local_var:hb_lie add = var:hb_r_lfund } }
+	}
+	if = {
+		limit = { var:hb_r_phase = 3 var:hb_stat <= 1 }
+		set_variable = { name = hb_r_phase value = 2 }
+	}
+	hb_shift_series = { X = stock }
+	hb_shift_series = { X = land }
+	hb_shift_series = { X = infl }
+	hb_shift_series = { X = liq }
+	hb_shift_series = { X = conf }
+	hb_shift_series = { X = fx }
+	hb_shift_series = { X = fund }
+	hb_shift_series = { X = lfund }
+	if = {
+		limit = { has_global_variable = hb_debug }
+		hb_log = yes
+	}
+}
+
+hb_shade = {
+	set_variable = { name = hb_r_$X$ value = { value = var:hb_r_$X$ multiply = { value = 1 subtract = { value = $K$ multiply = local_var:hb_lie } } } }
+}
+
+hb_shift_lag = {
+	set_variable = { name = hb_l_$X$_3 value = var:hb_l_$X$_2 }
+	set_variable = { name = hb_l_$X$_2 value = var:hb_l_$X$_1 }
+	set_variable = { name = hb_l_$X$_1 value = var:hb_l_$X$_0 }
+	set_variable = { name = hb_l_$X$_0 value = var:hb_$X$ }
+}
+
+hb_take_lag = { set_variable = { name = hb_r_$X$ value = var:hb_l_$X$_$N$ } }
+
+# 24 个月序列存的是奏报上的数，1 最新
+hb_shift_series = {
+	set_variable = { name = hb_h_$X$_24 value = var:hb_h_$X$_23 }
+	set_variable = { name = hb_h_$X$_23 value = var:hb_h_$X$_22 }
+	set_variable = { name = hb_h_$X$_22 value = var:hb_h_$X$_21 }
+	set_variable = { name = hb_h_$X$_21 value = var:hb_h_$X$_20 }
+	set_variable = { name = hb_h_$X$_20 value = var:hb_h_$X$_19 }
+	set_variable = { name = hb_h_$X$_19 value = var:hb_h_$X$_18 }
+	set_variable = { name = hb_h_$X$_18 value = var:hb_h_$X$_17 }
+	set_variable = { name = hb_h_$X$_17 value = var:hb_h_$X$_16 }
+	set_variable = { name = hb_h_$X$_16 value = var:hb_h_$X$_15 }
+	set_variable = { name = hb_h_$X$_15 value = var:hb_h_$X$_14 }
+	set_variable = { name = hb_h_$X$_14 value = var:hb_h_$X$_13 }
+	set_variable = { name = hb_h_$X$_13 value = var:hb_h_$X$_12 }
+	set_variable = { name = hb_h_$X$_12 value = var:hb_h_$X$_11 }
+	set_variable = { name = hb_h_$X$_11 value = var:hb_h_$X$_10 }
+	set_variable = { name = hb_h_$X$_10 value = var:hb_h_$X$_9 }
+	set_variable = { name = hb_h_$X$_9 value = var:hb_h_$X$_8 }
+	set_variable = { name = hb_h_$X$_8 value = var:hb_h_$X$_7 }
+	set_variable = { name = hb_h_$X$_7 value = var:hb_h_$X$_6 }
+	set_variable = { name = hb_h_$X$_6 value = var:hb_h_$X$_5 }
+	set_variable = { name = hb_h_$X$_5 value = var:hb_h_$X$_4 }
+	set_variable = { name = hb_h_$X$_4 value = var:hb_h_$X$_3 }
+	set_variable = { name = hb_h_$X$_3 value = var:hb_h_$X$_2 }
+	set_variable = { name = hb_h_$X$_2 value = var:hb_h_$X$_1 }
+	set_variable = { name = hb_h_$X$_1 value = var:hb_r_$X$ }
+}
+
+# ---- 日志 ----
+hb_log = {
+	debug_log = "HB|[TimeKeeper.GetCurrentDate.GetString]|[THIS.GetCountry.GetNameNoFormatting]|rate=[THIS.GetCountry.MakeScope.Var('hb_rate').GetValue|2]|felt=[THIS.GetCountry.MakeScope.Var('hb_felt').GetValue|2]|reserve=[THIS.GetCountry.MakeScope.Var('hb_reserve').GetValue|2]|margin=[THIS.GetCountry.MakeScope.Var('hb_margin').GetValue|2]|credit=[THIS.GetCountry.MakeScope.Var('hb_credit').GetValue|2]|spec=[THIS.GetCountry.MakeScope.Var('hb_spec').GetValue|2]|bad=[THIS.GetCountry.MakeScope.Var('hb_bad').GetValue|2]|liq=[THIS.GetCountry.MakeScope.Var('hb_liq').GetValue|2]|fund=[THIS.GetCountry.MakeScope.Var('hb_fund').GetValue|2]|heat=[THIS.GetCountry.MakeScope.Var('hb_heat').GetValue|2]|stock=[THIS.GetCountry.MakeScope.Var('hb_stock').GetValue|2]|lfund=[THIS.GetCountry.MakeScope.Var('hb_lfund').GetValue|2]|lheat=[THIS.GetCountry.MakeScope.Var('hb_lheat').GetValue|2]|land=[THIS.GetCountry.MakeScope.Var('hb_land').GetValue|2]|infl=[THIS.GetCountry.MakeScope.Var('hb_infl').GetValue|2]|price=[THIS.GetCountry.MakeScope.Var('hb_price').GetValue|2]|conf=[THIS.GetCountry.MakeScope.Var('hb_conf').GetValue|2]|phase=[THIS.GetCountry.MakeScope.Var('hb_phase').GetValue|2]|moral=[THIS.GetCountry.MakeScope.Var('hb_moral').GetValue|2]|top=[THIS.GetCountry.MakeScope.Var('hb_top').GetValue|2]|std=[THIS.GetCountry.MakeScope.Var('hb_std').GetValue|2]|fx=[THIS.GetCountry.MakeScope.Var('hb_fx').GetValue|2]|hot=[THIS.GetCountry.MakeScope.Var('hb_hot').GetValue|2]|bond=[THIS.GetCountry.MakeScope.Var('hb_bond').GetValue|2]|fdebt=[THIS.GetCountry.MakeScope.Var('hb_fdebt').GetValue|2]|cred=[THIS.GetCountry.MakeScope.Var('hb_cred').GetValue|2]|gran=[THIS.GetCountry.MakeScope.Var('hb_gran').GetValue|2]|stat=[THIS.GetCountry.MakeScope.Var('hb_stat').GetValue|2]|depth=[THIS.GetCountry.MakeScope.Var('hb_depth').GetValue|2]|idle=[THIS.GetCountry.MakeScope.Var('hb_idle').GetValue|2]|greed=[THIS.GetCountry.MakeScope.Var('hb_greed').GetValue|2]|frag=[THIS.GetCountry.MakeScope.Var('hb_frag').GetValue|2]|sev=[THIS.GetCountry.MakeScope.Var('hb_sev').GetValue|2]|out=[THIS.GetCountry.MakeScope.Var('hb_out').GetValue|2]|forced=[THIS.GetCountry.MakeScope.Var('hb_forced').GetValue|2]|pm=[THIS.GetCountry.MakeScope.Var('hb_pm').GetValue|2]"
+	debug_log = "HB|[TimeKeeper.GetCurrentDate.GetString]|[THIS.GetCountry.GetNameNoFormatting]|flow=[THIS.GetCountry.MakeScope.Var('hb_flow').GetValue|0]|lent=[THIS.GetCountry.MakeScope.Var('hb_lent').GetValue|0]|r_conf=[THIS.GetCountry.MakeScope.Var('hb_r_conf').GetValue|2]|r_bad=[THIS.GetCountry.MakeScope.Var('hb_r_bad').GetValue|2]|r_spec=[THIS.GetCountry.MakeScope.Var('hb_r_spec').GetValue|2]|r_phase=[THIS.GetCountry.MakeScope.Var('hb_r_phase').GetValue|2]|pol_money=[THIS.GetCountry.MakeScope.Var('hb_pol_money').GetValue|0]|del_money=[THIS.GetCountry.MakeScope.Var('hb_del_money').GetValue|0]|sol_low=[THIS.GetCountry.MakeScope.Var('hb_sol_low').GetValue|2]|sol_mid=[THIS.GetCountry.MakeScope.Var('hb_sol_mid').GetValue|2]|sol_up=[THIS.GetCountry.MakeScope.Var('hb_sol_up').GetValue|2]|mood_rate=[THIS.GetCountry.MakeScope.Var('hb_mood_rate').GetValue|2]|mood_margin=[THIS.GetCountry.MakeScope.Var('hb_mood_margin').GetValue|2]|r_stock=[THIS.GetCountry.MakeScope.Var('hb_r_stock').GetValue|2]"
+}
+
+# 当月方程的全部输入
+hb_log_in = {
+	debug_log = "HBI|[TimeKeeper.GetCurrentDate.GetString]|[THIS.GetCountry.GetNameNoFormatting]|tick=[THIS.GetCountry.MakeScope.Var('hb_tick').GetValue|5]|rate=[THIS.GetCountry.MakeScope.Var('hb_rate').GetValue|5]|reserve=[THIS.GetCountry.MakeScope.Var('hb_reserve').GetValue|5]|margin=[THIS.GetCountry.MakeScope.Var('hb_margin').GetValue|5]|felt=[THIS.GetCountry.MakeScope.Var('hb_felt').GetValue|5]|credit=[THIS.GetCountry.MakeScope.Var('hb_credit').GetValue|5]|spec=[THIS.GetCountry.MakeScope.Var('hb_spec').GetValue|5]|bad=[THIS.GetCountry.MakeScope.Var('hb_bad').GetValue|5]|liq=[THIS.GetCountry.MakeScope.Var('hb_liq').GetValue|5]|heat=[THIS.GetCountry.MakeScope.Var('hb_heat').GetValue|5]|lheat=[THIS.GetCountry.MakeScope.Var('hb_lheat').GetValue|5]|infl=[THIS.GetCountry.MakeScope.Var('hb_infl').GetValue|5]|price=[THIS.GetCountry.MakeScope.Var('hb_price').GetValue|5]|par=[THIS.GetCountry.MakeScope.Var('hb_par').GetValue|5]|std=[THIS.GetCountry.MakeScope.Var('hb_std').GetValue|5]|conf=[THIS.GetCountry.MakeScope.Var('hb_conf').GetValue|5]|phase=[THIS.GetCountry.MakeScope.Var('hb_phase').GetValue|5]|pm=[THIS.GetCountry.MakeScope.Var('hb_pm').GetValue|5]|moral=[THIS.GetCountry.MakeScope.Var('hb_moral').GetValue|5]|top=[THIS.GetCountry.MakeScope.Var('hb_top').GetValue|5]|sev=[THIS.GetCountry.MakeScope.Var('hb_sev').GetValue|5]|out=[THIS.GetCountry.MakeScope.Var('hb_out').GetValue|5]|depth=[THIS.GetCountry.MakeScope.Var('hb_depth').GetValue|5]|idle=[THIS.GetCountry.MakeScope.Var('hb_idle').GetValue|5]|cg=[THIS.GetCountry.MakeScope.Var('hb_cg').GetValue|5]|greed=[THIS.GetCountry.MakeScope.Var('hb_greed').GetValue|5]|mom=[THIS.GetCountry.MakeScope.Var('hb_mom').GetValue|5]|lheat0=[THIS.GetCountry.MakeScope.Var('hb_lheat0').GetValue|5]|levy=[THIS.GetCountry.MakeScope.Var('hb_levy').GetValue|5]|shock_conf=[THIS.GetCountry.MakeScope.Var('hb_shock_conf').GetValue|5]|shock_heat=[THIS.GetCountry.MakeScope.Var('hb_shock_heat').GetValue|5]|shock_liq=[THIS.GetCountry.MakeScope.Var('hb_shock_liq').GetValue|5]|shock_infl=[THIS.GetCountry.MakeScope.Var('hb_shock_infl').GetValue|5]|d_noise=[THIS.GetCountry.MakeScope.Var('hb_d_noise').GetValue|5]|d_spark=[THIS.GetCountry.MakeScope.Var('hb_d_spark').GetValue|5]"
+}
+
+# ---- 钱法属官：AI 朝廷一向交给他，玩家委派了也归他 ----
+hb_clerk_money = {
+	if = {
+		limit = { NOT = { has_variable = hb_pol_money } }
+		set_variable = { name = hb_pol_money value = 1 }
+		set_variable = { name = hb_del_money value = 0 }
+		set_variable = { name = hb_mscar value = 0 }
+	}
+	if = {
+		limit = { is_ai = yes }
+		hb_court_money = yes
+	}
+	if = {
+		limit = { hb_core_runs_money = yes }
+		set_local_variable = { name = hb_slip value = { fixed_range = { min = 0 max = 1 } } }
+		hb_deputy = yes
+		# 走同一套按钮，代价也同一套；玩家半年内亲手动过的那一项不碰
+		set_variable = hb_by_clerk
+		if = {
+			limit = { NOT = { has_variable = hb_own_rate } }
+			if = {
+				limit = { local_var:hb_sr > 0 hb_can_rate_up = yes }
+				hb_act_rate_up = yes
+				hb_did_money = { N = 1 }
+			}
+			else_if = {
+				limit = { local_var:hb_sr < 0 hb_can_rate_down = yes }
+				hb_act_rate_down = yes
+				hb_did_money = { N = 2 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_variable = hb_own_reserve } }
+			if = {
+				limit = { local_var:hb_ss > 0 hb_can_reserve_up = yes }
+				hb_act_reserve_up = yes
+				hb_did_money = { N = 3 }
+			}
+			else_if = {
+				limit = { local_var:hb_ss < 0 hb_can_reserve_down = yes }
+				hb_act_reserve_down = yes
+				hb_did_money = { N = 4 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_variable = hb_own_margin } }
+			if = {
+				limit = { local_var:hb_sm > 0 hb_can_margin_up = yes }
+				hb_act_margin_up = yes
+				hb_did_money = { N = 5 }
+			}
+			else_if = {
+				limit = { local_var:hb_sm < 0 hb_can_margin_down = yes }
+				hb_act_margin_down = yes
+				hb_did_money = { N = 6 }
+			}
+		}
+		remove_variable = hb_by_clerk
+		# 贪墨：玩家委派时，国库每月漏一点，进了私人腰包，也就是投资池。衙门数字越准，漏得越少
+		if = {
+			limit = { is_player = yes }
+			set_local_variable = { name = hb_x value = { value = fixed_income multiply = 0.02 multiply = { value = 1 subtract = { value = var:hb_stat multiply = 0.25 } } min = 0 } }
+			add_investment_pool = local_var:hb_x
+			set_local_variable = { name = hb_x value = { value = local_var:hb_x multiply = -1 } }
+			add_treasury = local_var:hb_x
+		}
+	}
+}
+
+# 1 加息 2 降息 3 提准备金 4 降准备金 5 提保证金 6 降保证金；一个月后作废，奏报据此取话
+hb_did_money = { set_variable = { name = hb_did_money value = $N$ days = 30 } }
+
+# AI 朝廷的方针：疼过就防泡沫（记八年），物价跳得凶就稳物价，日子久了又只想着增长
+hb_court_money = {
+	set_variable = { name = hb_mscar value = { value = var:hb_mscar subtract = 1 min = 0 } }
+	if = {
+		limit = { var:hb_r_phase = 4 }
+		set_variable = { name = hb_mscar value = 96 }
+	}
+	set_variable = { name = hb_pol_money value = 2 }
+	if = {
+		limit = { var:hb_r_phase < 4 OR = { var:hb_r_infl > 3 var:hb_r_infl < -3 } }
+		set_variable = { name = hb_pol_money value = 1 }
+	}
+	else_if = {
+		limit = { var:hb_r_phase < 4 var:hb_mscar > 0 }
+		set_variable = { name = hb_pol_money value = 3 }
+	}
+}
+
+# 委派与方针。朝令夕改，市面不知该信哪句
+hb_act_del_money = {
+	set_variable = { name = hb_del_money value = { value = 1 subtract = var:hb_del_money } }
+	remove_variable = hb_own_rate
+	remove_variable = hb_own_reserve
+	remove_variable = hb_own_margin
+}
+hb_act_pol_money_1 = { hb_set_pol_money = { N = 1 } }
+hb_act_pol_money_2 = { hb_set_pol_money = { N = 2 } }
+hb_act_pol_money_3 = { hb_set_pol_money = { N = 3 } }
+hb_set_pol_money = {
+	set_variable = { name = hb_pol_money value = $N$ }
+	if = {
+		limit = { var:hb_del_money = 1 }
+		change_variable = { name = hb_shock_conf subtract = 2 }
+	}
+}
+
+# ---- 按钮：代价写在当场 ----
+# 加息：放出风声就伤信心，真正见效要大半年；降息：市面高兴，但胆子也大了
+hb_act_rate_up = {
+	hb_mark_own = { X = rate }
+	change_variable = { name = hb_rate add = 1 }
+	change_variable = { name = hb_shock_conf subtract = 1.5 }
+	hb_rate_moved = yes
+}
+hb_act_rate_down = {
+	hb_mark_own = { X = rate }
+	change_variable = { name = hb_rate subtract = 1 }
+	change_variable = { name = hb_shock_conf add = 0.5 }
+	hb_rate_moved = yes
+}
+hb_rate_moved = {
+	set_variable = { name = hb_rate value = { value = var:hb_rate min = 1 max = 20 } }
+	set_variable = { name = hb_r_rate value = var:hb_rate }
+	# 官定利率一月只动一次
+	set_variable = { name = hb_cd_rate value = 1 days = 25 }
+}
+# 提准备金：钱庄稳了，市面立刻紧；降则反过来
+hb_act_reserve_up = {
+	hb_mark_own = { X = reserve }
+	set_variable = { name = hb_reserve value = { value = var:hb_reserve add = 5 max = 50 } }
+	change_variable = { name = hb_shock_liq subtract = 4 }
+	set_variable = { name = hb_cd_reserve value = 1 days = 25 }
+}
+hb_act_reserve_down = {
+	hb_mark_own = { X = reserve }
+	set_variable = { name = hb_reserve value = { value = var:hb_reserve subtract = 5 min = 5 } }
+	change_variable = { name = hb_shock_liq add = 3 }
+	set_variable = { name = hb_cd_reserve value = 1 days = 25 }
+}
+# 提保证金：借钱的人当场要补钱或卖股；降则放他们再借
+hb_act_margin_up = {
+	hb_mark_own = { X = margin }
+	set_variable = { name = hb_margin value = { value = var:hb_margin add = 10 max = 100 } }
+	change_variable = { name = hb_shock_heat subtract = { value = var:hb_spec multiply = 0.003 min = 0.01 max = 0.1 } }
+	change_variable = { name = hb_shock_conf subtract = 1.5 }
+	set_variable = { name = hb_cd_margin value = 1 days = 25 }
+}
+hb_act_margin_down = {
+	hb_mark_own = { X = margin }
+	set_variable = { name = hb_margin value = { value = var:hb_margin subtract = 10 min = 10 } }
+	change_variable = { name = hb_shock_heat add = 0.02 }
+	set_variable = { name = hb_cd_margin value = 1 days = 25 }
+}
+# 扩充统计衙门：国库出一笔开办费，此后每级常年占用官力；头一回报真数，难看的都露出来
+hb_act_stat_up = {
+	add_treasury = { value = hb_stat_cost multiply = -1 }
+	# 开办费发给书吏、印局、脚夫，落回民间
+	add_investment_pool = hb_stat_cost
+	change_variable = { name = hb_shock_conf subtract = { value = var:hb_bad multiply = 0.4 max = 8 } }
+	change_variable = { name = hb_stat add = 1 }
+}
+
+# 不是属官按的，便是主上亲手定的：半年内属官不改这一项
+hb_mark_own = {
+	if = {
+		limit = { NOT = { has_variable = hb_by_clerk } }
+		set_variable = { name = hb_own_$X$ value = 1 days = 180 }
+	}
+}

@@ -1,0 +1,23 @@
+{
+  "name": "户部·各省",
+  "id": "vic3-hubu-difang",
+  "version": "0.1",
+  "supported_game_version": "1.15.*",
+  "short_description": "央地：一收就死，一放就乱。须与“户部”一同启用。",
+  "tags": [
+    "Economy",
+    "Gameplay"
+  ],
+  "relationships": [
+    {
+      "rel_type": "dependency",
+      "id": "vic3-hubu",
+      "display_name": "户部",
+      "resource_type": "mod",
+      "version": "0.*"
+    }
+  ],
+  "game_custom_data": {
+    "multiplayer_synchronized": true
+  }
+}

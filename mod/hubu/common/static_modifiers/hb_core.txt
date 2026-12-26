@@ -1,0 +1,44 @@
+﻿# 都是“一分”的量，乘多少由 hb_apply 定
+hb_mod_output = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_positive.dds
+	building_throughput_add = 0.01
+}
+hb_mod_rate = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	country_loan_interest_rate_add = 0.01
+}
+hb_mod_build = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_positive.dds
+	country_private_construction_allocation_mult = 0.01
+}
+hb_mod_cost = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	country_construction_goods_cost_mult = 0.01
+}
+hb_mod_life_low = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	state_lower_strata_standard_of_living_add = 1
+}
+hb_mod_life_mid = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	state_middle_strata_standard_of_living_add = 1
+}
+hb_mod_life_up = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	state_upper_strata_standard_of_living_add = 1
+}
+# 加息：收租放债的略喜，借钱开厂的不满；降息相反
+hb_mod_mood_rate = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	interest_group_ig_landowners_approval_add = 0.3
+	interest_group_ig_industrialists_approval_add = -0.5
+}
+# 每提一成保证金
+hb_mod_mood_margin = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	interest_group_ig_industrialists_approval_add = -0.5
+}
+hb_mod_stat = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_positive.dds
+	country_bureaucracy_add = -40
+}

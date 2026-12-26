@@ -1,0 +1,3 @@
+﻿gui/hb_sec.gui = hb_sec_window
+gui/hb_sec.gui = hb_sec_box
+gui/hb_sec_keys.gui = hb_sec_keys

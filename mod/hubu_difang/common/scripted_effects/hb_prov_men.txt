@@ -1,0 +1,1215 @@
+﻿# 督抚从哪里来、信什么、结什么派。入口都在 hb_prov.txt 里
+# 国：hb_p_sys 1 任命 2 选举 3 军人 4 世袭 5 公社 6 领地议会；hb_p_auto 自动任命；hb_f_1–4_* 派系；hb_p_l* 各项国法给各省的加减
+# 省：hb_p_ig 督抚属哪一家集团 hb_p_term 还剩几月 hb_p_ten 在任几月 hb_p_name 姓名号 hb_p_fit 与本地合不合（−1～1）hb_p_top 本地最大一家
+#     hb_p_vac 等着点人 hb_p_c1–3_ig / _type / _name 三名候选 hb_p_fac 派系号
+# 集团：hb_x_land mkt arm edu rel eq state free，由它对各条法律的态度逐条算出，换了领袖、换了主张，这里跟着变
+
+# ———— 国法 → 各省的规矩（country，每月）————
+hb_p_laws = {
+	set_local_variable = { name = hb_q_sys value = 1 }
+	if = {
+		limit = { has_law = law_type:law_crownland_diets }
+		set_local_variable = { name = hb_q_sys value = 6 }
+	}
+	else_if = {
+		limit = { has_law_or_variant = law_type:law_hereditary_bureaucrats }
+		set_local_variable = { name = hb_q_sys value = 4 }
+	}
+	else_if = {
+		limit = { has_law_or_variant = law_type:law_military_bureaucrats }
+		set_local_variable = { name = hb_q_sys value = 3 }
+	}
+	else_if = {
+		limit = { has_law_or_variant = law_type:law_elected_bureaucrats }
+		set_local_variable = { name = hb_q_sys value = 2 }
+	}
+	else_if = {
+		limit = { has_law_or_variant = law_type:law_communal_administration }
+		set_local_variable = { name = hb_q_sys value = 5 }
+	}
+	if = {
+		limit = { NOT = { has_variable = hb_p_sys } }
+		set_variable = { name = hb_p_sys value = local_var:hb_q_sys }
+		set_variable = { name = hb_p_auto value = 1 }
+		set_variable = { name = hb_p_avoid value = 0 }
+	}
+	else_if = {
+		limit = { NOT = { var:hb_p_sys = local_var:hb_q_sys } }
+		hb_p_newsys = yes
+	}
+	# 向心、办事、瞒报、实力的底数；私截好不好截；团练好不好练；厂与地
+	set_local_variable = { name = hb_l_ol value = 4 }
+	set_local_variable = { name = hb_l_ow value = 0 }
+	set_local_variable = { name = hb_l_oh value = 0 }
+	set_local_variable = { name = hb_l_op value = 0 }
+	set_local_variable = { name = hb_q_tk value = 1 }
+	set_local_variable = { name = hb_q_armk value = 1 }
+	if = {
+		limit = { var:hb_p_sys = 2 }
+		set_local_variable = { name = hb_l_ol value = -7 }
+		set_local_variable = { name = hb_l_ow value = 8 }
+		set_local_variable = { name = hb_l_oh value = -8 }
+		set_local_variable = { name = hb_l_op value = 3 }
+	}
+	else_if = {
+		limit = { var:hb_p_sys = 3 }
+		set_local_variable = { name = hb_l_ol value = -3 }
+		set_local_variable = { name = hb_l_ow value = 2 }
+		set_local_variable = { name = hb_l_oh value = 4 }
+		set_local_variable = { name = hb_l_op value = 10 }
+	}
+	else_if = {
+		limit = { OR = { var:hb_p_sys = 4 var:hb_p_sys = 6 } }
+		# 遇强主最稳，遇弱主便想自立
+		set_local_variable = { name = hb_l_ol value = { value = var:hb_p_w subtract = 48 multiply = 0.4 min = -14 max = 10 } }
+		set_local_variable = { name = hb_l_ow value = -6 }
+		set_local_variable = { name = hb_l_oh value = 3 }
+		set_local_variable = { name = hb_l_op value = 2 }
+	}
+	else_if = {
+		limit = { var:hb_p_sys = 5 }
+		# 向心靠民情，见 hb_p_offs
+		set_local_variable = { name = hb_l_ol value = 0 }
+		set_local_variable = { name = hb_l_ow value = 6 }
+		set_local_variable = { name = hb_l_oh value = -6 }
+		set_local_variable = { name = hb_l_op value = -2 }
+	}
+	# 换了官制，三年里章程不熟
+	if = {
+		limit = { has_variable = hb_p_shift }
+		change_local_variable = { name = hb_l_ow add = -8 }
+	}
+	# 税制：地税好截，所得税最难
+	if = {
+		limit = { has_law_or_variant = law_type:law_graduated_taxation }
+		set_local_variable = { name = hb_q_tk value = 0.4 }
+	}
+	else_if = {
+		limit = { has_law_or_variant = law_type:law_proportional_taxation }
+		set_local_variable = { name = hb_q_tk value = 0.6 }
+	}
+	# 警政
+	if = {
+		limit = { has_law_or_variant = law_type:law_local_police }
+		change_local_variable = { name = hb_l_op add = 3 }
+	}
+	else_if = {
+		limit = { has_law_or_variant = law_type:law_militarized_police }
+		change_local_variable = { name = hb_l_op add = -3 }
+		change_local_variable = { name = hb_l_ow add = 2 }
+	}
+	else_if = {
+		limit = { has_law_or_variant = law_type:law_dedicated_police }
+		change_local_variable = { name = hb_l_op add = -1 }
+	}
+	# 军制
+	if = {
+		limit = { OR = { has_law_or_variant = law_type:law_national_militia has_law_or_variant = law_type:law_mass_conscription } }
+		set_local_variable = { name = hb_q_armk value = 1.5 }
+	}
+	else_if = {
+		limit = { has_law_or_variant = law_type:law_professional_army }
+		set_local_variable = { name = hb_q_armk value = 0.5 }
+	}
+	# 内部安全
+	if = {
+		limit = { has_law_or_variant = law_type:law_secret_police }
+		change_local_variable = { name = hb_l_oh add = -8 }
+	}
+	# 言论
+	if = {
+		limit = { has_law_or_variant = law_type:law_protected_speech }
+		change_local_variable = { name = hb_l_oh add = -8 }
+	}
+	else_if = {
+		limit = { has_law_or_variant = law_type:law_right_of_assembly }
+		change_local_variable = { name = hb_l_oh add = -4 }
+	}
+	else_if = {
+		limit = { has_law_or_variant = law_type:law_outlawed_dissent }
+		change_local_variable = { name = hb_l_oh add = 6 }
+	}
+	else_if = {
+		limit = { has_law_or_variant = law_type:law_censorship }
+		change_local_variable = { name = hb_l_oh add = 3 }
+	}
+	# 回避本籍：外乡人不熟地方，也不好结党
+	if = {
+		limit = { var:hb_p_avoid = 1 }
+		change_local_variable = { name = hb_l_ol add = 3 }
+		change_local_variable = { name = hb_l_ow add = -5 }
+	}
+	# 两派相斗：政务停摆，倒也互相揭短
+	if = {
+		limit = { has_variable = hb_f_feud }
+		change_local_variable = { name = hb_l_ow add = -5 }
+		change_local_variable = { name = hb_l_oh add = -5 }
+	}
+	# 地主制下，卖地的钱多半归了地主
+	if = {
+		limit = { OR = { has_law = law_type:law_manorialism has_law = law_type:law_latifundias has_law = law_type:law_expanded_latifundias } }
+		change_local_variable = { name = hb_q_buymax multiply = 0.5 }
+	}
+	# 各家信什么，一季问一次
+	set_local_variable = { name = hb_v value = { value = var:hb_p_tick modulo = 3 } }
+	if = {
+		limit = { local_var:hb_v = 1 }
+		hb_p_creed = yes
+	}
+}
+hb_p_creed = {
+	every_interest_group = {
+		save_temporary_scope_as = hb_q_g
+		set_variable = { name = hb_x_land value = 0 }
+		set_variable = { name = hb_x_mkt value = 0 }
+		set_variable = { name = hb_x_arm value = 0 }
+		set_variable = { name = hb_x_edu value = 0 }
+		set_variable = { name = hb_x_rel value = 0 }
+		set_variable = { name = hb_x_eq value = 0 }
+		set_variable = { name = hb_x_state value = 0 }
+		set_variable = { name = hb_x_free value = 0 }
+		if = {
+			limit = { law_stance = { law = law_type:law_manorialism value > neutral } }
+			change_variable = { name = hb_x_land add = 1 }
+		}
+		if = {
+			limit = { law_stance = { law = law_type:law_agrarianism value > neutral } }
+			change_variable = { name = hb_x_land add = 1 }
+		}
+		if = {
+			limit = { law_stance = { law = law_type:law_traditionalism value > neutral } }
+			change_variable = { name = hb_x_land add = 0.5 }
+		}
+		if = {
+			limit = { law_stance = { law = law_type:law_laissez_faire value > neutral } }
+			change_variable = { name = hb_x_mkt add = 1 }
+			change_variable = { name = hb_x_free add = 1 }
+		}
+		if = {
+			limit = { law_stance = { law = law_type:law_interventionism value > neutral } }
+			change_variable = { name = hb_x_mkt add = 0.5 }
+			change_variable = { name = hb_x_state add = 0.5 }
+		}
+		if = {
+			limit = { law_stance = { law = law_type:law_free_trade value > neutral } }
+			change_variable = { name = hb_x_mkt add = 0.5 }
+		}
+		if = {
+			limit = { law_stance = { law = law_type:law_professional_army value > neutral } }
+			change_variable = { name = hb_x_arm add = 1 }
+		}
+		if = {
+			limit = { law_stance = { law = law_type:law_mass_conscription value > neutral } }
+			change_variable = { name = hb_x_arm add = 0.5 }
+		}
+		if = {
+			limit = { law_stance = { law = law_type:law_militarized_police value > neutral } }
+			change_variable = { name = hb_x_arm add = 0.5 }
+		}
+		if = {
+			limit = { law_stance = { law = law_type:law_public_schools value > neutral } }
+			change_variable = { name = hb_x_edu add = 1 }
+		}
+		if = {
+			limit = { law_stance = { law = law_type:law_protected_speech value > neutral } }
+			change_variable = { name = hb_x_edu add = 0.5 }
+		}
+		if = {
+			limit = { law_stance = { law = law_type:law_total_separation value > neutral } }
+			change_variable = { name = hb_x_edu add = 0.5 }
+		}
+		if = {
+			limit = { law_stance = { law = law_type:law_religious_schools value > neutral } }
+			change_variable = { name = hb_x_rel add = 1 }
+		}
+		if = {
+			limit = { law_stance = { law = law_type:law_state_religion value > neutral } }
+			change_variable = { name = hb_x_rel add = 1 }
+		}
+		if = {
+			limit = { law_stance = { law = law_type:law_graduated_taxation value > neutral } }
+			change_variable = { name = hb_x_eq add = 1 }
+		}
+		if = {
+			limit = { law_stance = { law = law_type:law_worker_protections value > neutral } }
+			change_variable = { name = hb_x_eq add = 1 }
+		}
+		if = {
+			limit = { law_stance = { law = law_type:law_cooperative_ownership value > neutral } }
+			change_variable = { name = hb_x_eq add = 0.5 }
+		}
+		if = {
+			limit = { law_stance = { law = law_type:law_command_economy value > neutral } }
+			change_variable = { name = hb_x_state add = 1 }
+		}
+	}
+}
+# state：把当家那一家的主张读进局部量
+hb_p_creed_load = {
+	set_local_variable = { name = hb_x_land value = 0 }
+	set_local_variable = { name = hb_x_mkt value = 0 }
+	set_local_variable = { name = hb_x_arm value = 0 }
+	set_local_variable = { name = hb_x_edu value = 0 }
+	set_local_variable = { name = hb_x_rel value = 0 }
+	set_local_variable = { name = hb_x_eq value = 0 }
+	set_local_variable = { name = hb_x_state value = 0 }
+	set_local_variable = { name = hb_x_free value = 0 }
+	var:hb_p_ig ?= {
+		if = {
+			limit = { has_variable = hb_x_land }
+			set_local_variable = { name = hb_x_land value = var:hb_x_land }
+			set_local_variable = { name = hb_x_mkt value = var:hb_x_mkt }
+			set_local_variable = { name = hb_x_arm value = var:hb_x_arm }
+			set_local_variable = { name = hb_x_edu value = var:hb_x_edu }
+			set_local_variable = { name = hb_x_rel value = var:hb_x_rel }
+			set_local_variable = { name = hb_x_eq value = var:hb_x_eq }
+			set_local_variable = { name = hb_x_state value = var:hb_x_state }
+			set_local_variable = { name = hb_x_free value = var:hb_x_free }
+		}
+	}
+}
+
+# 换了官制（country）：选举制换任命制，现任做满任期；换选举或公社，一年内各省陆续开选；其余一两年里陆续换过来
+hb_p_newsys = {
+	set_variable = { name = hb_p_sysold value = var:hb_p_sys }
+	set_variable = { name = hb_p_sys value = local_var:hb_q_sys }
+	set_variable = { name = hb_p_shift value = 1 months = 36 }
+	every_scope_state = {
+		limit = { is_incorporated = yes has_variable = hb_p_term }
+		if = {
+			limit = { has_variable = hb_p_vac }
+			remove_variable = hb_p_vac
+		}
+		if = {
+			limit = { scope:hb_pc = { OR = { var:hb_p_sys = 2 var:hb_p_sys = 5 } } }
+			set_variable = { name = hb_p_term value = { integer_range = { min = 1 max = 12 } } }
+		}
+		else_if = {
+			limit = { scope:hb_pc = { NOT = { var:hb_p_sys = 1 } } }
+			set_variable = { name = hb_p_term value = { integer_range = { min = 1 max = 24 } } }
+		}
+		else = { set_variable = { name = hb_p_term value = { value = var:hb_p_term min = 1 max = 48 } } }
+	}
+	if = {
+		limit = { NOT = { has_variable = hb_p_c_16 } }
+		set_variable = { name = hb_p_c_16 value = 1 months = 12 }
+		trigger_event = { id = hb_prov.16 }
+	}
+}
+
+# ———— 一省的官制加减（state，每月）————
+hb_p_offs = {
+	set_local_variable = { name = hb_q_ol value = local_var:hb_l_ol }
+	set_local_variable = { name = hb_q_ow value = { value = local_var:hb_l_ow add = { value = var:hb_p_fit multiply = 5 } } }
+	set_local_variable = { name = hb_q_oh value = local_var:hb_l_oh }
+	set_local_variable = { name = hb_q_op value = local_var:hb_l_op }
+	# 督抚那一家不在朝：地方与中央不同心
+	if = {
+		limit = { NOT = { var:hb_p_ig ?= { is_in_government = yes } } }
+		change_local_variable = { name = hb_q_ol subtract = 6 }
+	}
+	if = {	# 世袭：一代比一代扎得深
+		limit = { scope:hb_pc = { OR = { var:hb_p_sys = 4 var:hb_p_sys = 6 } } }
+		change_local_variable = { name = hb_q_op add = { value = var:hb_p_ten divide = 24 max = 12 } }
+		if = {	# 领地议会：别族的省要自治
+			limit = { scope:hb_pc = { var:hb_p_sys = 6 } NOT = { is_homeland_of_country_cultures = scope:hb_pc } }
+			change_local_variable = { name = hb_q_ol subtract = 8 }
+		}
+	}
+	else_if = {	# 公社：民情好就齐心，民情坏就各走各的
+		limit = { scope:hb_pc = { var:hb_p_sys = 5 } }
+		change_local_variable = { name = hb_q_ol add = { value = 8 subtract = { value = turmoil multiply = 90 } } }
+		change_local_variable = { name = hb_q_ow subtract = { value = turmoil multiply = 60 max = 25 } }
+	}
+	if = {	# 门下之人：互相包庇，替自己人说话；向心随头领走
+		limit = { var:hb_p_fac > 0 }
+		change_local_variable = { name = hb_q_oh add = 6 }
+		change_local_variable = { name = hb_q_ow add = 3 }
+		change_local_variable = { name = hb_q_op add = 3 }
+		change_local_variable = { name = hb_q_ol add = { value = var:hb_p_facloy subtract = var:hb_p_loy multiply = 0.2 min = -8 max = 8 } }
+	}
+}
+
+# ———— 补人 ————
+# 某一家在这一格里有多大分量。M：1 执政各家按势力 2 本省各家按占比（最大的大致胜出）3 军方 4 地主 5 本省农工，兼及别家 7 本省不在朝的
+hb_p_igw = {
+	set_local_variable = { name = hb_q_iw value = 0 }
+	save_temporary_scope_as = hb_q_g
+	if = {
+		limit = { local_var:hb_q_mode = 1 }
+		if = {
+			limit = { is_in_government = yes }
+			set_local_variable = { name = hb_q_iw value = { value = ig_clout multiply = 100 } }
+		}
+	}
+	else_if = {
+		limit = { local_var:hb_q_mode = 3 }
+		if = {
+			limit = { is_interest_group_type = ig_armed_forces }
+			set_local_variable = { name = hb_q_iw value = 1 }
+		}
+	}
+	else_if = {
+		limit = { local_var:hb_q_mode = 4 }
+		if = {
+			limit = { is_interest_group_type = ig_landowners }
+			set_local_variable = { name = hb_q_iw value = 1 }
+		}
+	}
+	else = {
+		scope:hb_q_s = { set_local_variable = { name = hb_q_iw value = "ig_state_pol_strength_share(scope:hb_q_g)" } }
+		set_local_variable = { name = hb_q_iw value = { value = local_var:hb_q_iw multiply = local_var:hb_q_iw multiply = 100 } }
+		if = {
+			limit = {
+				OR = {
+					AND = { local_var:hb_q_mode = 5 NOR = { is_interest_group_type = ig_rural_folk is_interest_group_type = ig_trade_unions } }
+					AND = { local_var:hb_q_mode = 7 is_in_government = yes }
+				}
+			}
+			set_local_variable = { name = hb_q_iw value = { value = local_var:hb_q_iw multiply = 0.02 } }
+		}
+	}
+	set_variable = { name = hb_x_w value = local_var:hb_q_iw }
+}
+# 抽一家：结果在 local_var:hb_q_ig
+hb_p_pickig = {
+	save_temporary_scope_as = hb_q_s
+	set_local_variable = { name = hb_q_sum value = 0 }
+	scope:hb_pc = {
+		every_interest_group = {
+			hb_p_igw = yes
+			change_local_variable = { name = hb_q_sum add = local_var:hb_q_iw }
+		}
+		set_local_variable = { name = hb_q_r value = { fixed_range = { min = 0 max = 1 } } }
+		set_local_variable = { name = hb_q_r value = { value = local_var:hb_q_r multiply = local_var:hb_q_sum } }
+		set_local_variable = { name = hb_q_got value = 0 }
+		ordered_interest_group = {	# 先垫一个底，免得一家也没抽中
+			order_by = ig_clout
+			max = 1
+			check_range_bounds = no
+			set_local_variable = { name = hb_q_ig value = this }
+		}
+		every_interest_group = {
+			limit = { local_var:hb_q_got = 0 }
+			if = {
+				limit = { var:hb_x_w > 0 local_var:hb_q_r <= var:hb_x_w }
+				set_local_variable = { name = hb_q_ig value = this }
+				set_local_variable = { name = hb_q_got value = 1 }
+			}
+			else = { change_local_variable = { name = hb_q_r subtract = var:hb_x_w } }
+		}
+	}
+	# 性情看他信什么：重农重教的多守旧，信买卖的多洋务，尚武的多拥兵，读书的、讲平等的多能吏
+	set_local_variable = { name = hb_q_k value = -1 }
+	local_var:hb_q_ig = {
+		if = {
+			limit = { NOT = { has_variable = hb_x_land } }
+			set_variable = { name = hb_x_land value = 0 }
+			set_variable = { name = hb_x_mkt value = 0 }
+			set_variable = { name = hb_x_arm value = 0 }
+			set_variable = { name = hb_x_edu value = 0 }
+			set_variable = { name = hb_x_rel value = 0 }
+			set_variable = { name = hb_x_eq value = 0 }
+			set_variable = { name = hb_x_state value = 0 }
+			set_variable = { name = hb_x_free value = 0 }
+		}
+		set_local_variable = { name = hb_w1 value = { value = 10 add = { value = var:hb_x_edu multiply = 15 } add = { value = var:hb_x_eq multiply = 9 } add = { value = var:hb_x_rel multiply = 4 } } }
+		set_local_variable = { name = hb_w2 value = { value = 16 add = { value = var:hb_x_land multiply = 9 } add = { value = var:hb_x_mkt multiply = 5 } } }
+		set_local_variable = { name = hb_w3 value = { value = 4 add = { value = var:hb_x_mkt multiply = 16 } add = { value = var:hb_x_edu multiply = 8 } } }
+		set_local_variable = { name = hb_w4 value = { value = 10 add = { value = var:hb_x_land multiply = 14 } add = { value = var:hb_x_rel multiply = 14 } } }
+		set_local_variable = { name = hb_w5 value = { value = 2 add = { value = var:hb_x_arm multiply = 14 } } }
+	}
+	if = {
+		limit = { local_var:hb_q_mode = 5 }	# 随时能罢免，贪不起来
+		set_local_variable = { name = hb_w2 value = 2 }
+	}
+	set_local_variable = { name = hb_q_r value = { fixed_range = { min = 0 max = 1 } } }
+	set_local_variable = { name = hb_q_r value = { value = local_var:hb_w1 add = local_var:hb_w2 add = local_var:hb_w3 add = local_var:hb_w4 add = local_var:hb_w5 multiply = local_var:hb_q_r } }
+	hb_p_draw = { N = 1 }
+	hb_p_draw = { N = 2 }
+	hb_p_draw = { N = 3 }
+	hb_p_draw = { N = 4 }
+	hb_p_draw = { N = 5 }
+	if = {
+		limit = { local_var:hb_q_k < 1 }
+		set_local_variable = { name = hb_q_k value = 4 }
+	}
+	set_local_variable = { name = hb_q_nm value = { integer_range = { min = 1 max = 30 } } }
+}
+# 出缺补人（state）。玩家关了自动任命，就先摆三名候选，旧官署理
+hb_p_governor = {
+	if = {
+		limit = { scope:hb_pc = { OR = { is_ai = no has_variable = hb_p_asplayer } var:hb_p_sys = 1 var:hb_p_auto = 0 var:hb_del_prov = 0 } has_variable = hb_p_ig }
+		hb_p_cands = yes
+	}
+	else = {
+		set_local_variable = { name = hb_q_mode value = scope:hb_pc.var:hb_p_sys }
+		if = {
+			limit = { local_var:hb_q_mode = 6 }
+			set_local_variable = { name = hb_q_mode value = 4 }
+		}
+		hb_p_pickig = yes
+		hb_p_seat = yes
+	}
+}
+hb_p_cands = {
+	set_local_variable = { name = hb_q_mode value = 1 }
+	hb_p_pickig = yes
+	set_variable = { name = hb_p_c1_ig value = local_var:hb_q_ig }
+	set_variable = { name = hb_p_c1_type value = local_var:hb_q_k }
+	set_variable = { name = hb_p_c1_name value = local_var:hb_q_nm }
+	set_local_variable = { name = hb_q_mode value = 1 }
+	hb_p_pickig = yes
+	set_variable = { name = hb_p_c2_ig value = local_var:hb_q_ig }
+	set_variable = { name = hb_p_c2_type value = local_var:hb_q_k }
+	set_variable = { name = hb_p_c2_name value = local_var:hb_q_nm }
+	set_local_variable = { name = hb_q_mode value = 7 }
+	hb_p_pickig = yes
+	set_variable = { name = hb_p_c3_ig value = local_var:hb_q_ig }
+	set_variable = { name = hb_p_c3_type value = local_var:hb_q_k }
+	set_variable = { name = hb_p_c3_name value = local_var:hb_q_nm }
+	set_variable = { name = hb_p_vac value = 6 }	# 等六个月，再不点就由吏部掣签
+	set_variable = { name = hb_p_term value = 1 }
+}
+# 到任：hb_q_ig 哪一家，hb_q_k 性情，hb_q_nm 姓名
+hb_p_seat = {
+	set_variable = { name = hb_p_ig value = local_var:hb_q_ig }
+	set_variable = { name = hb_p_type value = local_var:hb_q_k }
+	set_variable = { name = hb_p_name value = local_var:hb_q_nm }
+	set_variable = { name = hb_p_ten value = 0 }
+	set_variable = { name = hb_p_did value = 0 }
+	if = {
+		limit = { has_variable = hb_p_vac }
+		remove_variable = hb_p_vac
+	}
+	set_variable = { name = hb_p_term value = 60 }
+	if = {
+		limit = { scope:hb_pc = { var:hb_p_sys = 2 } }
+		set_variable = { name = hb_p_term value = 48 }
+	}
+	else_if = {
+		limit = { scope:hb_pc = { var:hb_p_sys = 5 } }
+		set_variable = { name = hb_p_term value = 24 }
+	}
+	else_if = {
+		limit = { scope:hb_pc = { OR = { var:hb_p_sys = 4 var:hb_p_sys = 6 } } }
+		set_variable = { name = hb_p_term value = { integer_range = { min = 144 max = 360 } } }
+	}
+	# 点了哪一家的人，哪一家高兴一年；没消退之前再点也不加
+	if = {
+		limit = { scope:hb_pc = { OR = { var:hb_p_sys = 1 var:hb_p_sys = 3 } } }
+		var:hb_p_ig ?= {
+			if = {
+				limit = { NOT = { has_modifier = hb_p_mod_ig_yes } }
+				add_modifier = { name = hb_p_mod_ig_yes days = 365 is_decaying = yes }
+			}
+		}
+	}
+	hb_p_fitness = yes
+	hb_p_joinfac = yes
+	if = {	# 军人治省，到任先带兵来
+		limit = { scope:hb_pc = { var:hb_p_sys = 3 } var:hb_p_arm < 10 }
+		set_variable = { name = hb_p_arm value = 10 }
+	}
+}
+# 与本地合不合：他那一家在本省的占比，对本省最大一家
+hb_p_fitness = {
+	save_temporary_scope_as = hb_q_s
+	set_local_variable = { name = hb_q_big value = 0 }
+	scope:hb_pc = {
+		every_interest_group = {
+			save_temporary_scope_as = hb_q_g
+			scope:hb_q_s = { set_local_variable = { name = hb_v value = "ig_state_pol_strength_share(scope:hb_q_g)" } }
+			set_variable = { name = hb_x_w value = local_var:hb_v }
+			if = {
+				limit = { local_var:hb_v > local_var:hb_q_big }
+				set_local_variable = { name = hb_q_big value = local_var:hb_v }
+				scope:hb_q_s = { set_variable = { name = hb_p_top value = scope:hb_q_g } }
+			}
+		}
+	}
+	set_variable = { name = hb_p_topsh value = local_var:hb_q_big }
+	set_local_variable = { name = hb_v value = 0 }
+	var:hb_p_ig ?= {
+		if = {
+			limit = { has_variable = hb_x_w }
+			set_local_variable = { name = hb_v value = var:hb_x_w }
+		}
+	}
+	set_variable = { name = hb_p_fit value = { value = local_var:hb_v divide = { value = local_var:hb_q_big min = 0.01 } multiply = 2 subtract = 1 min = -1 max = 1 } }
+}
+# 任期（state，每月）
+hb_p_tenure = {
+	change_variable = { name = hb_p_ten add = 1 }
+	change_variable = { name = hb_p_term subtract = 1 }
+	if = {
+		limit = { has_variable = hb_p_vac }
+		change_variable = { name = hb_p_vac subtract = 1 }
+		change_variable = { name = hb_p_work subtract = 1 }	# 缺久悬，事便积压
+		clamp_variable = { name = hb_p_work min = 0 max = 100 }
+		set_variable = { name = hb_p_term value = 1 }
+		if = {
+			limit = { var:hb_p_vac <= 0 }
+			hb_p_pick_1 = yes
+		}
+	}
+	else_if = {	# 公社：民情一坏，随时罢免
+		limit = { scope:hb_pc = { var:hb_p_sys = 5 } turmoil > 0.25 var:hb_p_ten >= 6 }
+		hb_p_governor = yes
+	}
+	else_if = {
+		limit = { var:hb_p_term <= 0 }
+		set_local_variable = { name = hb_q_beg value = { fixed_range = { min = 0 max = 1 } } }
+		set_local_variable = { name = hb_q_beg value = { value = local_var:hb_q_beg multiply = 100 divide = { value = 110 subtract = scope:hb_pc.var:hb_p_w min = 10 } } }
+		if = {	# 任命来的官，翅膀硬了就赖着不走
+			limit = { var:hb_p_stage >= 3 scope:hb_pc = { OR = { var:hb_p_sys = 1 var:hb_p_sys = 3 } } }
+			set_variable = { name = hb_p_term value = 12 }
+		}
+		else_if = {	# 一派之首，门生联名请留，六成留得住；朝廷分量越重，越留不住
+			limit = { hb_p_ishead = yes var:hb_p_pow >= 40 scope:hb_pc = { OR = { var:hb_p_sys = 1 var:hb_p_sys = 3 } } local_var:hb_q_beg < 1 }
+			set_variable = { name = hb_p_term value = 60 }
+		}
+		else = {
+			set_variable = { name = hb_p_fav value = { value = var:hb_p_fav multiply = 0.5 } }
+			hb_p_governor = yes
+		}
+	}
+}
+hb_p_pick_1 = {
+	set_local_variable = { name = hb_q_ig value = var:hb_p_c1_ig }
+	set_local_variable = { name = hb_q_k value = var:hb_p_c1_type }
+	set_local_variable = { name = hb_q_nm value = var:hb_p_c1_name }
+	hb_p_seat = yes
+}
+hb_act_p_pick_1 = {
+	if = {
+		limit = { hb_can_p_pick_1 = yes }
+		owner = { save_temporary_scope_as = hb_pc }
+		hb_p_pick_1 = yes
+		if = {	# 摆上来又没点到的那家，脸上挂不住
+			limit = { NOT = { var:hb_p_c2_ig = var:hb_p_ig } }
+			var:hb_p_c2_ig ?= {
+				if = {
+					limit = { NOT = { has_modifier = hb_p_mod_ig_pass } }
+					add_modifier = { name = hb_p_mod_ig_pass days = 365 is_decaying = yes }
+				}
+			}
+		}
+		if = {	# 摆上来又没点到的那家，脸上挂不住
+			limit = { NOT = { var:hb_p_c3_ig = var:hb_p_ig } }
+			var:hb_p_c3_ig ?= {
+				if = {
+					limit = { NOT = { has_modifier = hb_p_mod_ig_pass } }
+					add_modifier = { name = hb_p_mod_ig_pass days = 365 is_decaying = yes }
+				}
+			}
+		}
+		set_variable = { name = hb_own_p value = 1 months = 6 }
+	}
+}
+hb_p_pick_2 = {
+	set_local_variable = { name = hb_q_ig value = var:hb_p_c2_ig }
+	set_local_variable = { name = hb_q_k value = var:hb_p_c2_type }
+	set_local_variable = { name = hb_q_nm value = var:hb_p_c2_name }
+	hb_p_seat = yes
+}
+hb_act_p_pick_2 = {
+	if = {
+		limit = { hb_can_p_pick_2 = yes }
+		owner = { save_temporary_scope_as = hb_pc }
+		hb_p_pick_2 = yes
+		if = {	# 摆上来又没点到的那家，脸上挂不住
+			limit = { NOT = { var:hb_p_c1_ig = var:hb_p_ig } }
+			var:hb_p_c1_ig ?= {
+				if = {
+					limit = { NOT = { has_modifier = hb_p_mod_ig_pass } }
+					add_modifier = { name = hb_p_mod_ig_pass days = 365 is_decaying = yes }
+				}
+			}
+		}
+		if = {	# 摆上来又没点到的那家，脸上挂不住
+			limit = { NOT = { var:hb_p_c3_ig = var:hb_p_ig } }
+			var:hb_p_c3_ig ?= {
+				if = {
+					limit = { NOT = { has_modifier = hb_p_mod_ig_pass } }
+					add_modifier = { name = hb_p_mod_ig_pass days = 365 is_decaying = yes }
+				}
+			}
+		}
+		set_variable = { name = hb_own_p value = 1 months = 6 }
+	}
+}
+hb_p_pick_3 = {
+	set_local_variable = { name = hb_q_ig value = var:hb_p_c3_ig }
+	set_local_variable = { name = hb_q_k value = var:hb_p_c3_type }
+	set_local_variable = { name = hb_q_nm value = var:hb_p_c3_name }
+	hb_p_seat = yes
+}
+hb_act_p_pick_3 = {
+	if = {
+		limit = { hb_can_p_pick_3 = yes }
+		owner = { save_temporary_scope_as = hb_pc }
+		hb_p_pick_3 = yes
+		if = {	# 摆上来又没点到的那家，脸上挂不住
+			limit = { NOT = { var:hb_p_c1_ig = var:hb_p_ig } }
+			var:hb_p_c1_ig ?= {
+				if = {
+					limit = { NOT = { has_modifier = hb_p_mod_ig_pass } }
+					add_modifier = { name = hb_p_mod_ig_pass days = 365 is_decaying = yes }
+				}
+			}
+		}
+		if = {	# 摆上来又没点到的那家，脸上挂不住
+			limit = { NOT = { var:hb_p_c2_ig = var:hb_p_ig } }
+			var:hb_p_c2_ig ?= {
+				if = {
+					limit = { NOT = { has_modifier = hb_p_mod_ig_pass } }
+					add_modifier = { name = hb_p_mod_ig_pass days = 365 is_decaying = yes }
+				}
+			}
+		}
+		set_variable = { name = hb_own_p value = 1 months = 6 }
+	}
+}
+# 点选：叫一省把候选摆上来（state）；自动任命开关（country）
+hb_act_p_auto = {
+	if = {
+		limit = { hb_can_p_auto = yes }
+		set_variable = { name = hb_p_auto value = { value = 1 subtract = var:hb_p_auto } }
+	}
+}
+hb_act_p_avoid = {
+	if = {
+		limit = { hb_can_p_avoid = yes }
+		set_variable = { name = hb_p_avoid value = { value = 1 subtract = var:hb_p_avoid } }
+		set_variable = { name = hb_p_cd_avoid value = 1 months = 24 }
+	}
+}
+# 选举制下，专制的朝廷可以把刚选出来的人驳回一次，再选一回
+hb_act_p_veto = {
+	if = {
+		limit = { hb_can_p_veto = yes }
+		owner = {
+			save_temporary_scope_as = hb_pc
+			if = {
+				limit = { has_modifier = hb_p_mod_veto }
+				remove_modifier = hb_p_mod_veto
+			}
+			add_modifier = { name = hb_p_mod_veto days = 730 }
+			set_variable = { name = hb_p_cd_veto value = 1 months = 12 }
+		}
+		hb_p_governor = yes
+		hb_p_favor = { N = -10 }
+		add_radicals_in_state = { value = 0.03 }
+	}
+}
+# 领地议会：拿钱换点头，一年之内留成可动（country）。国库 → 各省省库
+hb_act_p_diet = {
+	if = {
+		limit = { hb_can_p_diet = yes }
+		add_treasury = { value = hb_p_sv_diet multiply = -1 }
+		every_scope_state = {
+			limit = { is_incorporated = yes has_variable = hb_p_loy }
+			change_variable = { name = hb_p_purse add = var:hb_p_tax }
+			hb_p_favor = { N = 2 }
+		}
+		set_variable = { name = hb_p_dietok value = 1 months = 12 }
+	}
+}
+
+# ———— 人情网：最多四派 ————
+# 国：hb_f_i_head 头领所在省 hb_f_i_home 起家之省（派名从它来）hb_f_i_n 几省 hb_f_i_pow 占全国钱粮实力几成 hb_f_i_loy 向心
+hb_p_joinfac = {	# 新官是谁的门生：哪一派势大，荐的人就多；朝廷正用着谁，更多
+	set_variable = { name = hb_p_fac value = 0 }
+	set_variable = { name = hb_p_facloy value = 50 }
+	if = {
+		limit = { scope:hb_pc = { NOT = { var:hb_p_sys = 5 } } }
+		set_local_variable = { name = hb_q_r value = { fixed_range = { min = 0 max = 100 } } }
+		if = {
+			limit = { scope:hb_pc = { var:hb_p_avoid = 1 } }
+			change_local_variable = { name = hb_q_r multiply = 1.7 }
+		}
+		if = {
+			limit = { var:hb_p_fac = 0 scope:hb_pc = { has_variable = hb_f_1_head } }
+			set_local_variable = { name = hb_v value = { value = scope:hb_pc.var:hb_f_1_pow max = 25 multiply = 0.7 add = 6 if = { limit = { scope:hb_pc = { has_variable = hb_f_1_use } } multiply = 2.5 } } }
+			if = {
+				limit = { local_var:hb_q_r < local_var:hb_v }
+				set_variable = { name = hb_p_fac value = 1 }
+				set_variable = { name = hb_p_facloy value = scope:hb_pc.var:hb_f_1_loy }
+			}
+			else = { change_local_variable = { name = hb_q_r subtract = local_var:hb_v } }
+		}
+		if = {
+			limit = { var:hb_p_fac = 0 scope:hb_pc = { has_variable = hb_f_2_head } }
+			set_local_variable = { name = hb_v value = { value = scope:hb_pc.var:hb_f_2_pow max = 25 multiply = 0.7 add = 6 if = { limit = { scope:hb_pc = { has_variable = hb_f_2_use } } multiply = 2.5 } } }
+			if = {
+				limit = { local_var:hb_q_r < local_var:hb_v }
+				set_variable = { name = hb_p_fac value = 2 }
+				set_variable = { name = hb_p_facloy value = scope:hb_pc.var:hb_f_2_loy }
+			}
+			else = { change_local_variable = { name = hb_q_r subtract = local_var:hb_v } }
+		}
+		if = {
+			limit = { var:hb_p_fac = 0 scope:hb_pc = { has_variable = hb_f_3_head } }
+			set_local_variable = { name = hb_v value = { value = scope:hb_pc.var:hb_f_3_pow max = 25 multiply = 0.7 add = 6 if = { limit = { scope:hb_pc = { has_variable = hb_f_3_use } } multiply = 2.5 } } }
+			if = {
+				limit = { local_var:hb_q_r < local_var:hb_v }
+				set_variable = { name = hb_p_fac value = 3 }
+				set_variable = { name = hb_p_facloy value = scope:hb_pc.var:hb_f_3_loy }
+			}
+			else = { change_local_variable = { name = hb_q_r subtract = local_var:hb_v } }
+		}
+		if = {
+			limit = { var:hb_p_fac = 0 scope:hb_pc = { has_variable = hb_f_4_head } }
+			set_local_variable = { name = hb_v value = { value = scope:hb_pc.var:hb_f_4_pow max = 25 multiply = 0.7 add = 6 if = { limit = { scope:hb_pc = { has_variable = hb_f_4_use } } multiply = 2.5 } } }
+			if = {
+				limit = { local_var:hb_q_r < local_var:hb_v }
+				set_variable = { name = hb_p_fac value = 4 }
+				set_variable = { name = hb_p_facloy value = scope:hb_pc.var:hb_f_4_loy }
+			}
+			else = { change_local_variable = { name = hb_q_r subtract = local_var:hb_v } }
+		}
+	}
+}
+# 每省记进本派的账（state，月末）
+hb_p_facadd = {
+	if = {
+		limit = { var:hb_p_fac = 1 }
+		change_local_variable = { name = hb_f_1_a add = { value = var:hb_p_pow multiply = var:hb_p_tax } }
+		change_local_variable = { name = hb_f_1_l add = { value = var:hb_p_loy multiply = var:hb_p_tax } }
+		change_local_variable = { name = hb_f_1_t add = var:hb_p_tax }
+		change_local_variable = { name = hb_f_1_c add = 1 }
+		if = {
+			limit = { scope:hb_pc = { has_variable = hb_f_1_loy } }
+			set_variable = { name = hb_p_facloy value = scope:hb_pc.var:hb_f_1_loy }
+		}
+		else = { set_variable = { name = hb_p_fac value = 0 } }
+	}
+	else_if = {
+		limit = { var:hb_p_fac = 2 }
+		change_local_variable = { name = hb_f_2_a add = { value = var:hb_p_pow multiply = var:hb_p_tax } }
+		change_local_variable = { name = hb_f_2_l add = { value = var:hb_p_loy multiply = var:hb_p_tax } }
+		change_local_variable = { name = hb_f_2_t add = var:hb_p_tax }
+		change_local_variable = { name = hb_f_2_c add = 1 }
+		if = {
+			limit = { scope:hb_pc = { has_variable = hb_f_2_loy } }
+			set_variable = { name = hb_p_facloy value = scope:hb_pc.var:hb_f_2_loy }
+		}
+		else = { set_variable = { name = hb_p_fac value = 0 } }
+	}
+	else_if = {
+		limit = { var:hb_p_fac = 3 }
+		change_local_variable = { name = hb_f_3_a add = { value = var:hb_p_pow multiply = var:hb_p_tax } }
+		change_local_variable = { name = hb_f_3_l add = { value = var:hb_p_loy multiply = var:hb_p_tax } }
+		change_local_variable = { name = hb_f_3_t add = var:hb_p_tax }
+		change_local_variable = { name = hb_f_3_c add = 1 }
+		if = {
+			limit = { scope:hb_pc = { has_variable = hb_f_3_loy } }
+			set_variable = { name = hb_p_facloy value = scope:hb_pc.var:hb_f_3_loy }
+		}
+		else = { set_variable = { name = hb_p_fac value = 0 } }
+	}
+	else_if = {
+		limit = { var:hb_p_fac = 4 }
+		change_local_variable = { name = hb_f_4_a add = { value = var:hb_p_pow multiply = var:hb_p_tax } }
+		change_local_variable = { name = hb_f_4_l add = { value = var:hb_p_loy multiply = var:hb_p_tax } }
+		change_local_variable = { name = hb_f_4_t add = var:hb_p_tax }
+		change_local_variable = { name = hb_f_4_c add = 1 }
+		if = {
+			limit = { scope:hb_pc = { has_variable = hb_f_4_loy } }
+			set_variable = { name = hb_p_facloy value = scope:hb_pc.var:hb_f_4_loy }
+		}
+		else = { set_variable = { name = hb_p_fac value = 0 } }
+	}
+}
+hb_p_faczero = {
+	set_local_variable = { name = hb_f_1_a value = 0 }
+	set_local_variable = { name = hb_f_1_l value = 0 }
+	set_local_variable = { name = hb_f_1_t value = 0 }
+	set_local_variable = { name = hb_f_1_c value = 0 }
+	set_local_variable = { name = hb_f_2_a value = 0 }
+	set_local_variable = { name = hb_f_2_l value = 0 }
+	set_local_variable = { name = hb_f_2_t value = 0 }
+	set_local_variable = { name = hb_f_2_c value = 0 }
+	set_local_variable = { name = hb_f_3_a value = 0 }
+	set_local_variable = { name = hb_f_3_l value = 0 }
+	set_local_variable = { name = hb_f_3_t value = 0 }
+	set_local_variable = { name = hb_f_3_c value = 0 }
+	set_local_variable = { name = hb_f_4_a value = 0 }
+	set_local_variable = { name = hb_f_4_l value = 0 }
+	set_local_variable = { name = hb_f_4_t value = 0 }
+	set_local_variable = { name = hb_f_4_c value = 0 }
+}
+# 每派一个月（country）
+hb_p_facsum = {
+	if = {
+		limit = { has_variable = hb_f_$I$_head }
+		if = {	# 门下无人，散了
+			limit = { local_var:hb_f_$I$_c < 1 }
+			hb_f_drop = { I = $I$ }
+		}
+		else = {
+			set_variable = { name = hb_f_$I$_n value = local_var:hb_f_$I$_c }
+			set_variable = { name = hb_f_$I$_pow value = { value = local_var:hb_f_$I$_a multiply = 100 divide = { value = local_var:hb_a_pow min = 1 } } }
+			set_variable = { name = hb_f_$I$_loy value = { value = local_var:hb_f_$I$_l divide = { value = local_var:hb_f_$I$_t min = 1 } } }
+			if = {	# 头领调走、死了：门下最强的接着做；朝廷压得住时，一半的时候就此散伙
+				limit = {
+					OR = {
+						NOT = { var:hb_f_$I$_head ?= { owner = scope:hb_pc has_variable = hb_p_fac } }
+						var:hb_f_$I$_head ?= { NOT = { var:hb_p_fac = $I$ } }
+					}
+				}
+				set_local_variable = { name = hb_v value = { fixed_range = { min = 0 max = 100 } } }
+				if = {
+					limit = { local_var:hb_v < var:hb_p_w }
+					hb_f_drop = { I = $I$ }
+				}
+				else = {
+					ordered_scope_state = {
+						limit = { has_variable = hb_p_fac var:hb_p_fac = $I$ }
+						order_by = var:hb_p_pow
+						max = 1
+						check_range_bounds = no
+						save_temporary_scope_as = hb_p_it
+						scope:hb_pc = { set_variable = { name = hb_f_$I$_head value = scope:hb_p_it } }
+					}
+				}
+			}
+		}
+	}
+}
+hb_f_drop = {
+	every_scope_state = {
+		limit = { has_variable = hb_p_fac var:hb_p_fac = $I$ }
+		set_variable = { name = hb_p_fac value = 0 }
+	}
+	remove_variable = hb_f_$I$_head
+	remove_variable = hb_f_$I$_home
+	set_variable = { name = hb_f_$I$_n value = 0 }
+	set_variable = { name = hb_f_$I$_pow value = 0 }
+	set_variable = { name = hb_f_$I$_loy value = 50 }
+	if = {
+		limit = { has_variable = hb_f_$I$_use }
+		remove_variable = hb_f_$I$_use
+	}
+}
+# 自成一派：连任五年以上、实力过人的一省，一季看一回，一回至多出一派（country）
+hb_p_facs = {
+	hb_p_facsum = { I = 1 }
+	hb_p_facsum = { I = 2 }
+	hb_p_facsum = { I = 3 }
+	hb_p_facsum = { I = 4 }
+	set_local_variable = { name = hb_v value = { value = var:hb_p_tick modulo = 3 } }
+	if = {
+		limit = {
+			local_var:hb_v = 2
+			OR = { NOT = { has_variable = hb_f_1_head } NOT = { has_variable = hb_f_2_head } NOT = { has_variable = hb_f_3_head } NOT = { has_variable = hb_f_4_head } }
+		}
+		random_scope_state = {
+			limit = {
+				is_incorporated = yes
+				has_variable = hb_p_fac
+				var:hb_p_fac = 0
+				var:hb_p_ten >= 48
+				var:hb_p_pow >= 45
+			}
+			save_temporary_scope_as = hb_p_it
+			random = {
+				chance = 12
+				scope:hb_pc = {
+					if = {
+						limit = { NOT = { has_variable = hb_f_1_head } }
+						hb_f_found = { I = 1 }
+					}
+					else_if = {
+						limit = { NOT = { has_variable = hb_f_2_head } }
+						hb_f_found = { I = 2 }
+					}
+					else_if = {
+						limit = { NOT = { has_variable = hb_f_3_head } }
+						hb_f_found = { I = 3 }
+					}
+					else_if = {
+						limit = { NOT = { has_variable = hb_f_4_head } }
+						hb_f_found = { I = 4 }
+					}
+				}
+			}
+		}
+	}
+	# 两派都占去一成八，便斗；一派占去三成二，朝廷说话也轻了
+	set_local_variable = { name = hb_q_k value = 0 }
+	set_local_variable = { name = hb_q_big value = 0 }
+	if = {
+		limit = { has_variable = hb_f_1_head }
+		if = {
+			limit = { var:hb_f_1_pow >= 18 }
+			change_local_variable = { name = hb_q_k add = 1 }
+		}
+		if = {
+			limit = { var:hb_f_1_pow > local_var:hb_q_big }
+			set_local_variable = { name = hb_q_big value = var:hb_f_1_pow }
+		}
+	}
+	if = {
+		limit = { has_variable = hb_f_2_head }
+		if = {
+			limit = { var:hb_f_2_pow >= 18 }
+			change_local_variable = { name = hb_q_k add = 1 }
+		}
+		if = {
+			limit = { var:hb_f_2_pow > local_var:hb_q_big }
+			set_local_variable = { name = hb_q_big value = var:hb_f_2_pow }
+		}
+	}
+	if = {
+		limit = { has_variable = hb_f_3_head }
+		if = {
+			limit = { var:hb_f_3_pow >= 18 }
+			change_local_variable = { name = hb_q_k add = 1 }
+		}
+		if = {
+			limit = { var:hb_f_3_pow > local_var:hb_q_big }
+			set_local_variable = { name = hb_q_big value = var:hb_f_3_pow }
+		}
+	}
+	if = {
+		limit = { has_variable = hb_f_4_head }
+		if = {
+			limit = { var:hb_f_4_pow >= 18 }
+			change_local_variable = { name = hb_q_k add = 1 }
+		}
+		if = {
+			limit = { var:hb_f_4_pow > local_var:hb_q_big }
+			set_local_variable = { name = hb_q_big value = var:hb_f_4_pow }
+		}
+	}
+	set_variable = { name = hb_f_big value = local_var:hb_q_big }
+	if = {
+		limit = { local_var:hb_q_k >= 2 }
+		set_variable = { name = hb_f_feud value = 1 months = 2 }
+	}
+}
+hb_f_found = {
+	set_variable = { name = hb_f_$I$_head value = scope:hb_p_it }
+	set_variable = { name = hb_f_$I$_home value = scope:hb_p_it }
+	set_variable = { name = hb_f_$I$_n value = 1 }
+	set_variable = { name = hb_f_$I$_pow value = 4 }
+	set_variable = { name = hb_f_$I$_loy value = scope:hb_p_it.var:hb_p_loy }
+	set_variable = { name = hb_f_new value = $I$ }
+	scope:hb_p_it = { set_variable = { name = hb_p_fac value = $I$ } }
+	# 他在别省带过的旧部、同年，跟着认他作老师：至多三人
+	random_scope_state = {
+		limit = { is_incorporated = yes has_variable = hb_p_fac var:hb_p_fac = 0 var:hb_p_ig = scope:hb_p_it.var:hb_p_ig }
+		set_variable = { name = hb_p_fac value = $I$ }
+	}
+	random_scope_state = {
+		limit = { is_incorporated = yes has_variable = hb_p_fac var:hb_p_fac = 0 var:hb_p_ig = scope:hb_p_it.var:hb_p_ig }
+		set_variable = { name = hb_p_fac value = $I$ }
+	}
+	random_scope_state = {
+		limit = { is_incorporated = yes has_variable = hb_p_fac var:hb_p_fac = 0 var:hb_p_type = scope:hb_p_it.var:hb_p_type }
+		set_variable = { name = hb_p_fac value = $I$ }
+	}
+	if = {
+		limit = { local_var:hb_a_ev = 0 NOT = { has_variable = hb_p_c_18 } }
+		scope:hb_p_it = { hb_p_fire = { N = 18 CD = 60 } }
+	}
+}
+# 动一人，得罪一派（state）
+hb_p_facsting = {
+	if = {
+		limit = { has_variable = hb_p_fac var:hb_p_fac > 0 }
+		set_local_variable = { name = hb_q_f value = var:hb_p_fac }
+		save_temporary_scope_as = hb_q_me
+		owner = {
+			every_scope_state = {
+				limit = { has_variable = hb_p_fac var:hb_p_fac = local_var:hb_q_f NOT = { this = scope:hb_q_me } }
+				hb_p_favor = { N = $N$ }
+				change_variable = { name = hb_p_hide add = 4 }
+				clamp_variable = { name = hb_p_hide min = 0 max = 100 }
+			}
+		}
+	}
+}
+# 重用第 1 派：三年里多用他们的人；别人看着
+hb_act_f_use_1 = {
+	if = {
+		limit = { hb_can_f_use_1 = yes }
+		set_variable = { name = hb_f_1_use value = 1 months = 36 }
+		every_scope_state = {
+			limit = { is_incorporated = yes has_variable = hb_p_fac }
+			if = {
+				limit = { var:hb_p_fac = 1 }
+				hb_p_favor = { N = 8 }
+			}
+			else = { hb_p_favor = { N = -4 } }
+		}
+	}
+}
+# 分化第 1 派：许银子给头领以外最强的一人，叫他自立门户。国库 → 那一省省库
+hb_act_f_split_1 = {
+	if = {
+		limit = { hb_can_f_split_1 = yes }
+		set_variable = { name = hb_f_cd_split value = 1 months = 12 }
+		save_temporary_scope_as = hb_pc
+		ordered_scope_state = {
+			limit = { has_variable = hb_p_fac var:hb_p_fac = 1 NOT = { scope:hb_pc.var:hb_f_1_head = this } }
+			order_by = var:hb_p_pow
+			max = 1
+			check_range_bounds = no
+			hb_p_facsting = { N = -6 }
+			set_variable = { name = hb_p_fac value = 0 }
+			set_local_variable = { name = hb_v value = { value = hb_p_sv_aid max = { value = owner.hb_sv_purse min = 0 } } }
+			set_local_variable = { name = hb_q_x value = { value = local_var:hb_v divide = { value = hb_p_sv_aid min = 1 } multiply = 18 } }
+			hb_p_favor = { N = local_var:hb_q_x }	# 给足半年钱粮才有十八分
+			change_variable = { name = hb_p_purse add = local_var:hb_v }
+			owner = { add_treasury = { value = local_var:hb_v multiply = -1 } }
+		}
+	}
+}
+# 重用第 2 派：三年里多用他们的人；别人看着
+hb_act_f_use_2 = {
+	if = {
+		limit = { hb_can_f_use_2 = yes }
+		set_variable = { name = hb_f_2_use value = 1 months = 36 }
+		every_scope_state = {
+			limit = { is_incorporated = yes has_variable = hb_p_fac }
+			if = {
+				limit = { var:hb_p_fac = 2 }
+				hb_p_favor = { N = 8 }
+			}
+			else = { hb_p_favor = { N = -4 } }
+		}
+	}
+}
+# 分化第 2 派：许银子给头领以外最强的一人，叫他自立门户。国库 → 那一省省库
+hb_act_f_split_2 = {
+	if = {
+		limit = { hb_can_f_split_2 = yes }
+		set_variable = { name = hb_f_cd_split value = 1 months = 12 }
+		save_temporary_scope_as = hb_pc
+		ordered_scope_state = {
+			limit = { has_variable = hb_p_fac var:hb_p_fac = 2 NOT = { scope:hb_pc.var:hb_f_2_head = this } }
+			order_by = var:hb_p_pow
+			max = 1
+			check_range_bounds = no
+			hb_p_facsting = { N = -6 }
+			set_variable = { name = hb_p_fac value = 0 }
+			set_local_variable = { name = hb_v value = { value = hb_p_sv_aid max = { value = owner.hb_sv_purse min = 0 } } }
+			set_local_variable = { name = hb_q_x value = { value = local_var:hb_v divide = { value = hb_p_sv_aid min = 1 } multiply = 18 } }
+			hb_p_favor = { N = local_var:hb_q_x }	# 给足半年钱粮才有十八分
+			change_variable = { name = hb_p_purse add = local_var:hb_v }
+			owner = { add_treasury = { value = local_var:hb_v multiply = -1 } }
+		}
+	}
+}
+# 重用第 3 派：三年里多用他们的人；别人看着
+hb_act_f_use_3 = {
+	if = {
+		limit = { hb_can_f_use_3 = yes }
+		set_variable = { name = hb_f_3_use value = 1 months = 36 }
+		every_scope_state = {
+			limit = { is_incorporated = yes has_variable = hb_p_fac }
+			if = {
+				limit = { var:hb_p_fac = 3 }
+				hb_p_favor = { N = 8 }
+			}
+			else = { hb_p_favor = { N = -4 } }
+		}
+	}
+}
+# 分化第 3 派：许银子给头领以外最强的一人，叫他自立门户。国库 → 那一省省库
+hb_act_f_split_3 = {
+	if = {
+		limit = { hb_can_f_split_3 = yes }
+		set_variable = { name = hb_f_cd_split value = 1 months = 12 }
+		save_temporary_scope_as = hb_pc
+		ordered_scope_state = {
+			limit = { has_variable = hb_p_fac var:hb_p_fac = 3 NOT = { scope:hb_pc.var:hb_f_3_head = this } }
+			order_by = var:hb_p_pow
+			max = 1
+			check_range_bounds = no
+			hb_p_facsting = { N = -6 }
+			set_variable = { name = hb_p_fac value = 0 }
+			set_local_variable = { name = hb_v value = { value = hb_p_sv_aid max = { value = owner.hb_sv_purse min = 0 } } }
+			set_local_variable = { name = hb_q_x value = { value = local_var:hb_v divide = { value = hb_p_sv_aid min = 1 } multiply = 18 } }
+			hb_p_favor = { N = local_var:hb_q_x }	# 给足半年钱粮才有十八分
+			change_variable = { name = hb_p_purse add = local_var:hb_v }
+			owner = { add_treasury = { value = local_var:hb_v multiply = -1 } }
+		}
+	}
+}
+# 重用第 4 派：三年里多用他们的人；别人看着
+hb_act_f_use_4 = {
+	if = {
+		limit = { hb_can_f_use_4 = yes }
+		set_variable = { name = hb_f_4_use value = 1 months = 36 }
+		every_scope_state = {
+			limit = { is_incorporated = yes has_variable = hb_p_fac }
+			if = {
+				limit = { var:hb_p_fac = 4 }
+				hb_p_favor = { N = 8 }
+			}
+			else = { hb_p_favor = { N = -4 } }
+		}
+	}
+}
+# 分化第 4 派：许银子给头领以外最强的一人，叫他自立门户。国库 → 那一省省库
+hb_act_f_split_4 = {
+	if = {
+		limit = { hb_can_f_split_4 = yes }
+		set_variable = { name = hb_f_cd_split value = 1 months = 12 }
+		save_temporary_scope_as = hb_pc
+		ordered_scope_state = {
+			limit = { has_variable = hb_p_fac var:hb_p_fac = 4 NOT = { scope:hb_pc.var:hb_f_4_head = this } }
+			order_by = var:hb_p_pow
+			max = 1
+			check_range_bounds = no
+			hb_p_facsting = { N = -6 }
+			set_variable = { name = hb_p_fac value = 0 }
+			set_local_variable = { name = hb_v value = { value = hb_p_sv_aid max = { value = owner.hb_sv_purse min = 0 } } }
+			set_local_variable = { name = hb_q_x value = { value = local_var:hb_v divide = { value = hb_p_sv_aid min = 1 } multiply = 18 } }
+			hb_p_favor = { N = local_var:hb_q_x }	# 给足半年钱粮才有十八分
+			change_variable = { name = hb_p_purse add = local_var:hb_v }
+			owner = { add_treasury = { value = local_var:hb_v multiply = -1 } }
+		}
+	}
+}
+# 能吏调往最难的一省（本省 state）：本省另补新人；那一省照调任的规矩撵旧官、停摆半年
+hb_p_swap = {
+	owner = { save_temporary_scope_as = hb_pc }
+	save_temporary_scope_as = hb_q_from
+	set_local_variable = { name = hb_s_ig value = var:hb_p_ig }
+	set_local_variable = { name = hb_s_type value = var:hb_p_type }
+	set_local_variable = { name = hb_s_name value = var:hb_p_name }
+	hb_p_governor = yes
+	owner = {
+		ordered_scope_state = {
+			limit = { is_incorporated = yes has_variable = hb_p_ig NOT = { this = scope:hb_q_from } }
+			order_by = hb_p_sv_danger
+			max = 1
+			check_range_bounds = no
+			hb_p_ousted = yes
+			hb_p_facsting = { N = -4 }
+			set_local_variable = { name = hb_q_ig value = local_var:hb_s_ig }
+			set_local_variable = { name = hb_q_k value = local_var:hb_s_type }
+			set_local_variable = { name = hb_q_nm value = local_var:hb_s_name }
+			hb_p_seat = yes
+			set_variable = { name = hb_p_cd_gov value = 1 months = 36 }
+			change_variable = { name = hb_p_loy add = 15 }
+			clamp_variable = { name = hb_p_loy min = 0 max = 100 }
+			change_variable = { name = hb_p_pow subtract = 4 }
+			clamp_variable = { name = hb_p_pow min = 0 max = 100 }
+			change_variable = { name = hb_p_work multiply = 0.6 }
+			hb_p_halt = yes
+		}
+	}
+}
+hb_p_halt = {	# 衙门停摆半年
+	if = {
+		limit = { has_modifier = hb_p_mod_idle }
+		remove_modifier = hb_p_mod_idle
+	}
+	add_modifier = { name = hb_p_mod_idle days = 180 }
+}

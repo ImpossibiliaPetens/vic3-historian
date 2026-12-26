@@ -1,0 +1,1634 @@
+﻿# 央地的事。派发在 common/scripted_effects/hb_prov.txt；单省的事，那一省存作 scope:hb_p_st
+# 控制台 event hb_prov.99：在有 hb_debug 时，把全部事件逐日触发一遍
+namespace = hb_prov
+
+# 解京的银子少了一箱
+hb_prov.1 = {
+	type = country_event
+	placement = scope:hb_p_st
+
+	title = hb_prov.1.t
+	desc = hb_prov.1.d
+	flavor = hb_prov.1.f
+
+	duration = 3
+
+	event_image = {
+		video = "ip3_official_reading_dictate"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_scales.dds"
+
+	immediate = {
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_prov.1"
+		}
+	}
+
+	option = {
+		name = hb_prov.1.a
+		ai_chance = {
+			base = 35
+		}
+		custom_tooltip = {
+			text = hb_prov.1.a_tt
+			scope:hb_p_st ?= {
+				hb_do_p_audit = yes
+			}
+		}
+	}
+
+	option = {
+		name = hb_prov.1.b
+		ai_chance = {
+			base = 30
+		}
+		custom_tooltip = {
+			text = hb_prov.1.b_tt
+			scope:hb_p_st ?= {
+				change_variable = { name = hb_p_loy add = -4 }
+				clamp_variable = { name = hb_p_loy min = 0 max = 100 }
+				change_variable = { name = hb_p_pow add = -3 }
+				clamp_variable = { name = hb_p_pow min = 0 max = 100 }
+			}
+		}
+	}
+
+	option = {
+		name = hb_prov.1.c
+		default_option = yes
+		ai_chance = {
+			base = 20
+		}
+		custom_tooltip = {
+			text = hb_prov.1.c_tt
+			scope:hb_p_st ?= {
+				hb_p_favor = { N = 8 }
+			}
+			every_scope_state = {
+				limit = { is_incorporated = yes has_variable = hb_p_loy }
+				hb_p_favor = { N = -1 }
+			}
+		}
+	}
+}
+
+# 调令到了，人没动
+hb_prov.2 = {
+	type = country_event
+	placement = scope:hb_p_st
+
+	title = hb_prov.2.t
+	desc = hb_prov.2.d
+	flavor = hb_prov.2.f
+
+	duration = 3
+
+	event_image = {
+		video = "votp_hostile_court"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_portrait.dds"
+
+	immediate = {
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_prov.2"
+		}
+	}
+
+	option = {
+		name = hb_prov.2.a
+		ai_chance = {
+			base = 40
+		}
+		custom_tooltip = {
+			text = hb_prov.2.a_tt
+			scope:hb_p_st ?= {
+				hb_do_p_transfer = yes
+			}
+		}
+	}
+
+	option = {
+		name = hb_prov.2.b
+		ai_chance = {
+			base = 25
+		}
+		custom_tooltip = {
+			text = hb_prov.2.b_tt
+			scope:hb_p_st ?= {
+				set_local_variable = { name = hb_v value = { value = var:hb_p_purse multiply = 0.6 max = { value = owner.hb_sv_room min = 0 } } }
+				change_variable = { name = hb_p_purse subtract = local_var:hb_v }
+				change_variable = { name = hb_p_pow add = -6 }
+				clamp_variable = { name = hb_p_pow min = 0 max = 100 }
+				hb_p_favor = { N = -15 }
+				owner = { add_treasury = local_var:hb_v }
+			}
+		}
+	}
+
+	option = {
+		name = hb_prov.2.c
+		default_option = yes
+		ai_chance = {
+			base = 20
+		}
+		custom_tooltip = {
+			text = hb_prov.2.c_tt
+			scope:hb_p_st ?= {
+				hb_p_favor = { N = 12 }
+			}
+			every_scope_state = {
+				limit = { is_incorporated = yes has_variable = hb_p_loy }
+				hb_p_favor = { N = -2 }
+			}
+		}
+	}
+}
+
+# 互保
+hb_prov.3 = {
+	type = country_event
+	placement = scope:hb_p_st
+
+	title = hb_prov.3.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				desc = hb_prov.3.d_1
+				trigger = { is_at_war = yes }
+			}
+			triggered_desc = {
+				desc = hb_prov.3.d_2
+				trigger = { always = yes }
+			}
+		}
+	}
+	flavor = hb_prov.3.f
+
+	duration = 3
+
+	event_image = {
+		video = "votp_conspiring"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+
+	immediate = {
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_prov.3"
+		}
+	}
+
+	option = {
+		name = hb_prov.3.a
+		ai_chance = {
+			base = 30
+		}
+		custom_tooltip = {
+			text = hb_prov.3.a_tt
+			scope:hb_p_st ?= {
+				hb_p_favor = { N = 15 }
+			}
+			every_scope_state = {
+				limit = { is_incorporated = yes has_variable = hb_p_loy }
+				hb_p_favor = { N = -3 }
+			}
+		}
+	}
+
+	option = {
+		name = hb_prov.3.b
+		trigger = {
+			hb_ev_can_m1p = yes
+		}
+		ai_chance = {
+			base = 30
+		}
+		custom_tooltip = {
+			text = hb_prov.3.b_tt
+			add_treasury = { value = hb_ev_m1 multiply = -1 }
+			add_investment_pool = hb_ev_m1
+			scope:hb_p_st ?= {
+				change_variable = { name = hb_p_loy add = 12 }
+				clamp_variable = { name = hb_p_loy min = 0 max = 100 }
+				change_variable = { name = hb_p_pow add = -10 }
+				clamp_variable = { name = hb_p_pow min = 0 max = 100 }
+				add_radicals_in_state = { value = 0.06 }
+			}
+		}
+	}
+
+	option = {
+		name = hb_prov.3.c
+		default_option = yes
+		ai_chance = {
+			base = 25
+		}
+		custom_tooltip = {
+			text = hb_prov.3.c_tt
+			every_scope_state = {
+				limit = { is_incorporated = yes has_variable = hb_p_loy }
+				hb_p_favor = { N = -1.5 }
+			}
+			scope:hb_p_st ?= {
+				change_variable = { name = hb_p_loy add = 5 }
+				clamp_variable = { name = hb_p_loy min = 0 max = 100 }
+				hb_p_favor = { N = 1.5 }
+			}
+		}
+	}
+}
+
+# 请准自办团练
+hb_prov.4 = {
+	type = country_event
+	placement = scope:hb_p_st
+
+	title = hb_prov.4.t
+	desc = hb_prov.4.d
+	flavor = hb_prov.4.f
+
+	duration = 3
+
+	event_image = {
+		video = "ip3_officer_inspecting_peasant_conscripts"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_military.dds"
+
+	immediate = {
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_prov.4"
+		}
+	}
+
+	option = {
+		name = hb_prov.4.a
+		trigger = {
+			NOT = { AND = { has_variable = hb_pol_prov var:hb_pol_prov = 1 is_ai = yes } }
+		}
+		ai_chance = {
+			base = 50
+		}
+		custom_tooltip = {
+			text = hb_prov.4.a_tt
+			scope:hb_p_st ?= {
+				hb_do_p_militia = yes
+			}
+		}
+	}
+
+	option = {
+		name = hb_prov.4.b
+		default_option = yes
+		ai_chance = {
+			base = 20
+		}
+		custom_tooltip = {
+			text = hb_prov.4.b_tt
+			scope:hb_p_st ?= {
+				hb_p_favor = { N = -8 }
+				add_radicals_in_state = { value = 0.05 }
+			}
+		}
+	}
+
+	option = {
+		name = hb_prov.4.c
+		trigger = {
+			hb_ev_can_m1p = yes
+		}
+		ai_chance = {
+			base = 30
+		}
+		custom_tooltip = {
+			text = hb_prov.4.c_tt
+			add_treasury = { value = hb_ev_m1 multiply = -0.5 }
+			add_investment_pool = { value = hb_ev_m1 multiply = 0.5 }
+			scope:hb_p_st ?= {
+				change_variable = { name = hb_p_arm add = 6 }
+				clamp_variable = { name = hb_p_arm min = 0 max = 50 }
+				change_variable = { name = hb_p_pow add = 2 }
+				clamp_variable = { name = hb_p_pow min = 0 max = 100 }
+				change_variable = { name = hb_p_loy add = 4 }
+				clamp_variable = { name = hb_p_loy min = 0 max = 100 }
+				add_radicals_in_state = { value = -0.03 }
+				set_variable = { name = hb_p_clk value = 6 }
+			}
+		}
+	}
+}
+
+# 省里还不起钱了
+hb_prov.5 = {
+	type = country_event
+	placement = scope:hb_p_st
+
+	title = hb_prov.5.t
+	desc = hb_prov.5.d
+	flavor = hb_prov.5.f
+
+	duration = 3
+
+	event_image = {
+		video = "unspecific_signed_contract"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_scales.dds"
+
+	immediate = {
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_prov.5"
+		}
+	}
+
+	option = {
+		name = hb_prov.5.a
+		trigger = {
+			scope:hb_p_st ?= { hb_can_p_bailout = yes }
+		}
+		ai_chance = {
+			base = 25
+		}
+		custom_tooltip = {
+			text = hb_prov.5.a_tt
+			scope:hb_p_st ?= {
+				hb_do_p_bailout = yes
+			}
+		}
+	}
+
+	option = {
+		name = hb_prov.5.b
+		default_option = yes
+		ai_chance = {
+			base = 35
+		}
+		custom_tooltip = {
+			text = hb_prov.5.b_tt
+			scope:hb_p_st ?= {
+				hb_p_default = yes
+			}
+		}
+	}
+
+	option = {
+		name = hb_prov.5.c
+		ai_chance = {
+			base = 30
+		}
+		custom_tooltip = {
+			text = hb_prov.5.c_tt
+			scope:hb_p_st ?= {
+				change_variable = { name = hb_p_debt multiply = 1.1 }
+			}
+			change_variable = { name = hb_shock_liq add = -4 }
+			change_variable = { name = hb_moral add = 3 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+		}
+	}
+}
+
+# 乱平了，勇没散
+hb_prov.6 = {
+	type = country_event
+	placement = scope:hb_p_st
+
+	title = hb_prov.6.t
+	desc = hb_prov.6.d
+	flavor = hb_prov.6.f
+
+	duration = 3
+
+	event_image = {
+		video = "unspecific_military_parade"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_military.dds"
+
+	immediate = {
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_prov.6"
+		}
+	}
+
+	option = {
+		name = hb_prov.6.a
+		ai_chance = {
+			base = 30
+		}
+		custom_tooltip = {
+			text = hb_prov.6.a_tt
+			scope:hb_p_st ?= {
+				change_variable = { name = hb_p_arm add = -24 }
+				clamp_variable = { name = hb_p_arm min = 0 max = 50 }
+				change_variable = { name = hb_p_pow add = -6 }
+				clamp_variable = { name = hb_p_pow min = 0 max = 100 }
+				hb_p_favor = { N = -15 }
+				add_radicals_in_state = { value = 0.06 strata = lower }
+				set_variable = { name = hb_p_clk value = 6 }
+			}
+		}
+	}
+
+	option = {
+		name = hb_prov.6.b
+		trigger = {
+			hb_ev_can_m1p = yes
+		}
+		ai_chance = {
+			base = 35
+		}
+		custom_tooltip = {
+			text = hb_prov.6.b_tt
+			add_treasury = { value = hb_ev_m1 multiply = -1 }
+			add_investment_pool = hb_ev_m1
+			scope:hb_p_st ?= {
+				change_variable = { name = hb_p_arm add = -12 }
+				clamp_variable = { name = hb_p_arm min = 0 max = 50 }
+				change_variable = { name = hb_p_loy add = 6 }
+				clamp_variable = { name = hb_p_loy min = 0 max = 100 }
+				set_variable = { name = hb_p_clk value = 6 }
+			}
+		}
+	}
+
+	option = {
+		name = hb_prov.6.c
+		default_option = yes
+		ai_chance = {
+			base = 20
+		}
+		custom_tooltip = {
+			text = hb_prov.6.c_tt
+			scope:hb_p_st ?= {
+				hb_p_favor = { N = 5 }
+				change_variable = { name = hb_p_pow add = 4 }
+				clamp_variable = { name = hb_p_pow min = 0 max = 100 }
+			}
+		}
+	}
+}
+
+# 风调雨顺
+hb_prov.7 = {
+	type = country_event
+	placement = scope:hb_p_st
+
+	title = hb_prov.7.t
+	desc = hb_prov.7.d
+	flavor = hb_prov.7.f
+
+	duration = 3
+
+	event_image = {
+		video = "asia_poor_people_moving"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_skull.dds"
+
+	immediate = {
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_prov.7"
+		}
+	}
+
+	option = {
+		name = hb_prov.7.a
+		trigger = {
+			hb_ev_can_m1p = yes
+		}
+		ai_chance = {
+			base = 35
+		}
+		custom_tooltip = {
+			text = hb_prov.7.a_tt
+			add_treasury = { value = hb_ev_m1 multiply = -1 }
+			add_investment_pool = hb_ev_m1
+			scope:hb_p_st ?= {
+				owner = { save_temporary_scope_as = hb_pc }
+				hb_p_ousted = yes
+				hb_p_governor = yes
+				hb_p_halt = yes
+				change_variable = { name = hb_p_hide add = -20 }
+				clamp_variable = { name = hb_p_hide min = 0 max = 100 }
+				add_radicals_in_state = { value = -0.04 }
+				hb_p_favor = { N = -4 }
+			}
+		}
+	}
+
+	option = {
+		name = hb_prov.7.b
+		trigger = {
+			scope:hb_p_st ?= { var:hb_p_purse >= { value = var:hb_p_tax multiply = 2 } }
+		}
+		ai_chance = {
+			base = 30
+		}
+		custom_tooltip = {
+			text = hb_prov.7.b_tt
+			scope:hb_p_st ?= {
+				set_local_variable = { name = hb_v value = { value = var:hb_p_purse multiply = 0.5 } }
+				change_variable = { name = hb_p_purse subtract = local_var:hb_v }
+				change_variable = { name = hb_p_hide add = -10 }
+				clamp_variable = { name = hb_p_hide min = 0 max = 100 }
+				hb_p_favor = { N = -5 }
+				add_radicals_in_state = { value = -0.02 }
+			}
+			add_investment_pool = local_var:hb_v
+		}
+	}
+
+	option = {
+		name = hb_prov.7.c
+		default_option = yes
+		ai_chance = {
+			base = 10
+		}
+		custom_tooltip = {
+			text = hb_prov.7.c_tt
+			scope:hb_p_st ?= {
+				hb_p_favor = { N = -4 }
+				change_variable = { name = hb_p_hide add = 10 }
+				clamp_variable = { name = hb_p_hide min = 0 max = 100 }
+				add_radicals_in_state = { value = 0.08 strata = lower }
+			}
+		}
+	}
+}
+
+# 一省之内，三倍的铁
+hb_prov.8 = {
+	type = country_event
+	placement = scope:hb_p_st
+
+	title = hb_prov.8.t
+	desc = hb_prov.8.d
+	flavor = hb_prov.8.f
+
+	duration = 3
+
+	event_image = {
+		video = "unspecific_gears_pistons"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_industry.dds"
+
+	immediate = {
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_prov.8"
+		}
+	}
+
+	option = {
+		name = hb_prov.8.a
+		ai_chance = {
+			base = 30
+		}
+		custom_tooltip = {
+			text = hb_prov.8.a_tt
+			scope:hb_p_st ?= {
+				change_variable = { name = hb_p_hide add = -20 }
+				clamp_variable = { name = hb_p_hide min = 0 max = 100 }
+				hb_p_favor = { N = -12 }
+			}
+			every_scope_state = {
+				limit = { is_incorporated = yes has_variable = hb_p_hide }
+				change_variable = { name = hb_p_hide add = -3 }
+				clamp_variable = { name = hb_p_hide min = 0 max = 100 }
+			}
+			scope:hb_p_st ?= {
+				change_variable = { name = hb_p_work add = -6 }
+				clamp_variable = { name = hb_p_work min = 0 max = 100 }
+			}
+		}
+	}
+
+	option = {
+		name = hb_prov.8.b
+		ai_chance = {
+			base = 25
+		}
+		custom_tooltip = {
+			text = hb_prov.8.b_tt
+			set_variable = { name = hb_p_goal value = 2 }
+		}
+	}
+
+	option = {
+		name = hb_prov.8.c
+		default_option = yes
+		ai_chance = {
+			base = 20
+		}
+		custom_tooltip = {
+			text = hb_prov.8.c_tt
+			scope:hb_p_st ?= {
+				change_variable = { name = hb_p_hide add = 8 }
+				clamp_variable = { name = hb_p_hide min = 0 max = 100 }
+			}
+			change_variable = { name = hb_moral add = 4 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+			change_variable = { name = hb_shock_conf add = 2 }
+		}
+	}
+}
+
+# 衙门改行卖地
+hb_prov.9 = {
+	type = country_event
+	placement = scope:hb_p_st
+
+	title = hb_prov.9.t
+	desc = hb_prov.9.d
+	flavor = hb_prov.9.f
+
+	duration = 3
+
+	event_image = {
+		video = "votp_realist_household"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+
+	immediate = {
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_prov.9"
+		}
+	}
+
+	option = {
+		name = hb_prov.9.a
+		ai_chance = {
+			base = 30
+		}
+		custom_tooltip = {
+			text = hb_prov.9.a_tt
+			scope:hb_p_st ?= {
+				set_local_variable = { name = hb_v value = { value = var:hb_p_purse multiply = 0.3 max = { value = owner.hb_sv_room min = 0 } } }
+				change_variable = { name = hb_p_purse subtract = local_var:hb_v }
+				hb_p_favor = { N = -8 }
+				owner = { add_treasury = local_var:hb_v }
+			}
+			change_variable = { name = hb_lheat add = -0.08 }
+			clamp_variable = { name = hb_lheat min = 0.3 max = 4 }
+		}
+	}
+
+	option = {
+		name = hb_prov.9.b
+		ai_chance = {
+			base = 20
+		}
+		custom_tooltip = {
+			text = hb_prov.9.b_tt
+			every_scope_state = {
+				limit = { is_incorporated = yes has_variable = hb_p_loy }
+				hb_p_favor = { N = -4 }
+			}
+			change_variable = { name = hb_lheat add = -0.2 }
+			clamp_variable = { name = hb_lheat min = 0.3 max = 4 }
+			change_variable = { name = hb_shock_conf add = -4 }
+		}
+	}
+
+	option = {
+		name = hb_prov.9.c
+		default_option = yes
+		ai_chance = {
+			base = 30
+		}
+		custom_tooltip = {
+			text = hb_prov.9.c_tt
+			scope:hb_p_st ?= {
+				hb_p_favor = { N = 4 }
+			}
+			change_variable = { name = hb_lheat add = 0.08 }
+			clamp_variable = { name = hb_lheat min = 0.3 max = 4 }
+			change_variable = { name = hb_moral add = 4 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+		}
+	}
+}
+
+# 衙门里只剩一口钟
+hb_prov.10 = {
+	type = country_event
+	placement = scope:hb_p_st
+
+	title = hb_prov.10.t
+	desc = hb_prov.10.d
+	flavor = hb_prov.10.f
+
+	duration = 3
+
+	event_image = {
+		video = "unspecific_factory_closed"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_fire.dds"
+
+	immediate = {
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_prov.10"
+		}
+	}
+
+	option = {
+		name = hb_prov.10.a
+		trigger = {
+			scope:hb_p_st ?= { hb_can_p_subsidy = yes }
+		}
+		ai_chance = {
+			base = 40
+		}
+		custom_tooltip = {
+			text = hb_prov.10.a_tt
+			scope:hb_p_st ?= {
+				hb_do_p_subsidy = yes
+			}
+		}
+	}
+
+	option = {
+		name = hb_prov.10.b
+		trigger = {
+			hb_can_keep_up = yes
+		}
+		ai_chance = {
+			base = 30
+		}
+		custom_tooltip = {
+			text = hb_prov.10.b_tt
+			hb_do_keep_up = yes
+		}
+	}
+
+	option = {
+		name = hb_prov.10.c
+		default_option = yes
+		ai_chance = {
+			base = 15
+		}
+		custom_tooltip = {
+			text = hb_prov.10.c_tt
+			scope:hb_p_st ?= {
+				hb_p_favor = { N = -6 }
+				change_variable = { name = hb_p_hide add = 10 }
+				clamp_variable = { name = hb_p_hide min = 0 max = 100 }
+				add_radicals_in_state = { value = 0.04 strata = lower }
+			}
+		}
+	}
+}
+
+# 万民伞
+hb_prov.11 = {
+	type = country_event
+	placement = scope:hb_p_st
+
+	title = hb_prov.11.t
+	desc = hb_prov.11.d
+	flavor = hb_prov.11.f
+
+	duration = 3
+
+	event_image = {
+		video = "asia_farmers_market"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_portrait.dds"
+
+	immediate = {
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_prov.11"
+		}
+	}
+
+	option = {
+		name = hb_prov.11.a
+		ai_chance = {
+			base = 40
+		}
+		custom_tooltip = {
+			text = hb_prov.11.a_tt
+			scope:hb_p_st ?= {
+				change_variable = { name = hb_p_loy add = 6 }
+				clamp_variable = { name = hb_p_loy min = 0 max = 100 }
+				change_variable = { name = hb_p_work add = 12 }
+				clamp_variable = { name = hb_p_work min = 0 max = 100 }
+				change_variable = { name = hb_p_pow add = 5 }
+				clamp_variable = { name = hb_p_pow min = 0 max = 100 }
+			}
+		}
+	}
+
+	option = {
+		name = hb_prov.11.b
+		trigger = {
+			scope:hb_p_st ?= { has_variable = hb_p_ig } any_scope_state = { is_incorporated = yes has_variable = hb_p_ig NOT = { this = scope:hb_p_st } }
+		}
+		ai_chance = {
+			base = 35
+		}
+		custom_tooltip = {
+			text = hb_prov.11.b_tt
+			scope:hb_p_st ?= {
+				hb_p_swap = yes
+				hb_p_favor = { N = -4 }
+				add_radicals_in_state = { value = 0.02 }
+			}
+		}
+	}
+
+	option = {
+		name = hb_prov.11.c
+		default_option = yes
+		ai_chance = {
+			base = 20
+		}
+		custom_tooltip = {
+			text = hb_prov.11.c_tt
+			scope:hb_p_st ?= {
+				hb_p_governor = yes
+			}
+			every_scope_state = {
+				limit = { is_incorporated = yes has_variable = hb_p_loy }
+				hb_p_favor = { N = 1 }
+			}
+			scope:hb_p_st ?= {
+				add_radicals_in_state = { value = 0.01 }
+			}
+		}
+	}
+}
+
+# 人人都办同一样
+hb_prov.12 = {
+	type = country_event
+	placement = scope:hb_p_st
+
+	title = hb_prov.12.t
+	desc = hb_prov.12.d
+	flavor = hb_prov.12.f
+
+	duration = 3
+
+	event_image = {
+		video = "unspecific_world_fair"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_industry.dds"
+
+	immediate = {
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_prov.12"
+		}
+	}
+
+	option = {
+		name = hb_prov.12.a
+		ai_chance = {
+			base = 30
+		}
+		custom_tooltip = {
+			text = hb_prov.12.a_tt
+			set_variable = { name = hb_p_goal value = 2 }
+			change_variable = { name = hb_shock_conf add = -3 }
+			every_scope_state = {
+				limit = { is_incorporated = yes has_variable = hb_p_loy }
+				hb_p_favor = { N = -3 }
+			}
+		}
+	}
+
+	option = {
+		name = hb_prov.12.b
+		ai_chance = {
+			base = 35
+		}
+		custom_tooltip = {
+			text = hb_prov.12.b_tt
+			set_variable = { name = hb_p_spread value = 1 months = 24 }
+			every_scope_state = {
+				limit = { is_incorporated = yes has_variable = hb_p_loy }
+				hb_p_favor = { N = -1 }
+				change_variable = { name = hb_p_work add = -4 }
+				clamp_variable = { name = hb_p_work min = 0 max = 100 }
+			}
+		}
+	}
+
+	option = {
+		name = hb_prov.12.c
+		default_option = yes
+		ai_chance = {
+			base = 20
+		}
+		custom_tooltip = {
+			text = hb_prov.12.c_tt
+			change_variable = { name = hb_moral add = 5 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+			change_variable = { name = hb_shock_conf add = 2 }
+		}
+	}
+}
+
+# 诏书只贴到城门口
+hb_prov.13 = {
+	type = country_event
+	placement = ROOT
+
+	title = hb_prov.13.t
+	desc = hb_prov.13.d
+	flavor = hb_prov.13.f
+
+	duration = 3
+
+	event_image = {
+		video = "votp_barricade"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_revolutionary_flag.dds"
+
+	immediate = {
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_prov.13"
+		}
+	}
+
+	option = {
+		name = hb_prov.13.a
+		ai_chance = {
+			base = 35
+		}
+		custom_tooltip = {
+			text = hb_prov.13.a_tt
+			hb_p_take_point = yes
+			change_variable = { name = hb_keep add = 5 }
+			clamp_variable = { name = hb_keep min = 5 max = 60 }
+			every_scope_state = {
+				limit = { is_incorporated = yes has_variable = hb_p_loy }
+				hb_p_favor = { N = 8 }
+			}
+		}
+	}
+
+	option = {
+		name = hb_prov.13.b
+		trigger = {
+			hb_ev_can_m3 = yes
+		}
+		ai_chance = {
+			base = 35
+		}
+		custom_tooltip = {
+			text = hb_prov.13.b_tt
+			add_treasury = { value = hb_ev_m3 multiply = -1 }
+			add_investment_pool = hb_ev_m3
+			every_scope_state = {
+				limit = { is_incorporated = yes has_variable = hb_p_stage var:hb_p_stage >= 3 }
+				change_variable = { name = hb_p_loy add = 15 }
+				clamp_variable = { name = hb_p_loy min = 0 max = 100 }
+				change_variable = { name = hb_p_pow add = -8 }
+				clamp_variable = { name = hb_p_pow min = 0 max = 100 }
+			}
+		}
+	}
+
+	option = {
+		name = hb_prov.13.c
+		default_option = yes
+		ai_chance = {
+			base = 20
+		}
+		custom_tooltip = {
+			text = hb_prov.13.c_tt
+			hb_p_take_point = yes
+			every_scope_state = {
+				limit = { is_incorporated = yes has_variable = hb_p_loy }
+				change_variable = { name = hb_p_pow add = -3 }
+				clamp_variable = { name = hb_p_pow min = 0 max = 100 }
+				hb_p_favor = { N = -6 }
+			}
+		}
+	}
+}
+
+# 塘报又通了
+hb_prov.14 = {
+	type = country_event
+	placement = ROOT
+
+	title = hb_prov.14.t
+	desc = hb_prov.14.d
+	flavor = hb_prov.14.f
+
+	duration = 3
+
+	event_image = {
+		video = "unspecific_ruler_speaking_to_people"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/waving_flag.dds"
+
+	immediate = {
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_prov.14"
+		}
+	}
+
+	option = {
+		name = hb_prov.14.a
+		trigger = {
+			hb_ev_can_m1p = yes
+		}
+		ai_chance = {
+			base = 60
+		}
+		custom_tooltip = {
+			text = hb_prov.14.a_tt
+			add_treasury = { value = hb_ev_m1 multiply = -1 }
+			add_investment_pool = hb_ev_m1
+			hb_p_give_point = yes
+			every_scope_state = {
+				limit = { is_incorporated = yes has_variable = hb_p_loy }
+				hb_p_favor = { N = 3 }
+			}
+		}
+	}
+
+	option = {
+		name = hb_prov.14.b
+		trigger = {
+			var:hb_keep > 10
+		}
+		ai_chance = {
+			base = 20
+		}
+		custom_tooltip = {
+			text = hb_prov.14.b_tt
+			hb_p_give_point = yes
+			hb_do_keep_down = yes
+		}
+	}
+
+	option = {
+		name = hb_prov.14.c
+		default_option = yes
+		ai_chance = {
+			base = 30
+		}
+		custom_tooltip = {
+			text = hb_prov.14.c_tt
+			hb_p_give_point = yes
+			every_scope_state = {
+				limit = { is_incorporated = yes has_variable = hb_p_loy }
+				change_variable = { name = hb_p_hide add = 4 }
+				clamp_variable = { name = hb_p_hide min = 0 max = 100 }
+			}
+		}
+	}
+}
+
+# 洋行认得藩台的印
+hb_prov.15 = {
+	type = country_event
+	placement = scope:hb_p_st
+
+	title = hb_prov.15.t
+	desc = hb_prov.15.d
+	flavor = hb_prov.15.f
+
+	duration = 3
+
+	event_image = {
+		video = "unspecific_signed_contract"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_scales.dds"
+
+	immediate = {
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_prov.15"
+		}
+	}
+
+	option = {
+		name = hb_prov.15.a
+		trigger = {
+			has_variable = hb_lender scope:hb_p_st ?= { hb_p_sv_floan >= var:hb_p_tax }
+		}
+		ai_chance = {
+			base = 30
+		}
+		custom_tooltip = {
+			text = hb_prov.15.a_tt
+			scope:hb_p_st ?= {
+				set_local_variable = { name = hb_v value = hb_p_sv_floan }
+				change_variable = { name = hb_p_purse add = { value = local_var:hb_v divide = owner.hb_sv_fxrate } }
+				hb_p_favor = { N = 12 }
+				change_variable = { name = hb_p_pow add = 4 }
+				clamp_variable = { name = hb_p_pow min = 0 max = 100 }
+			}
+			change_variable = { name = hb_fdebt add = local_var:hb_v }
+			if = {
+				limit = { NOT = { has_variable = hb_creditor } }
+				set_variable = { name = hb_creditor value = var:hb_lender }
+			}
+			var:hb_lender ?= { add_investment_pool = { value = local_var:hb_v multiply = -1 } }
+		}
+	}
+
+	option = {
+		name = hb_prov.15.b
+		ai_chance = {
+			base = 35
+		}
+		custom_tooltip = {
+			text = hb_prov.15.b_tt
+			change_variable = { name = hb_cred add = -5 }
+			clamp_variable = { name = hb_cred min = 0 max = 100 }
+			scope:hb_p_st ?= {
+				hb_p_favor = { N = -12 }
+			}
+		}
+	}
+
+	option = {
+		name = hb_prov.15.c
+		default_option = yes
+		trigger = {
+			investment_pool >= scope:hb_p_st.hb_p_sv_halfyear2
+		}
+		ai_chance = {
+			base = 25
+		}
+		custom_tooltip = {
+			text = hb_prov.15.c_tt
+			scope:hb_p_st ?= {
+				set_local_variable = { name = hb_v value = { value = var:hb_p_tax multiply = 6 } }
+				change_variable = { name = hb_p_purse add = local_var:hb_v }
+				change_variable = { name = hb_p_debt add = local_var:hb_v }
+			}
+			add_investment_pool = { value = local_var:hb_v multiply = -1 }
+			change_variable = { name = hb_shock_liq add = -3 }
+		}
+	}
+}
+
+# 换了规矩
+hb_prov.16 = {
+	type = country_event
+	placement = ROOT
+
+	title = hb_prov.16.t
+	desc = hb_prov.16.d
+	flavor = hb_prov.16.f
+
+	duration = 3
+
+	event_image = {
+		video = "ip3_official_reading_dictate"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_scales.dds"
+
+	immediate = {
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_prov.16"
+		}
+	}
+
+	option = {
+		name = hb_prov.16.a
+		ai_chance = {
+			base = 30
+		}
+		custom_tooltip = {
+			text = hb_prov.16.a_tt
+			every_scope_state = {
+				limit = { is_incorporated = yes has_variable = hb_p_term var:hb_p_term > 12 }
+				set_variable = { name = hb_p_term value = { integer_range = { min = 1 max = 12 } } }
+			}
+			every_scope_state = {
+				limit = { is_incorporated = yes has_variable = hb_p_loy }
+				hb_p_favor = { N = -3 }
+			}
+		}
+	}
+
+	option = {
+		name = hb_prov.16.b
+		trigger = {
+			hb_ev_can_m1p = yes
+		}
+		ai_chance = {
+			base = 35
+		}
+		custom_tooltip = {
+			text = hb_prov.16.b_tt
+			add_treasury = { value = hb_ev_m1 multiply = -1 }
+			add_investment_pool = hb_ev_m1
+			every_scope_state = {
+				limit = { is_incorporated = yes has_variable = hb_p_loy }
+				hb_p_favor = { N = 3 }
+			}
+		}
+	}
+
+	option = {
+		name = hb_prov.16.c
+		default_option = yes
+		ai_chance = {
+			base = 25
+		}
+		custom_tooltip = {
+			text = hb_prov.16.c_tt
+			set_variable = { name = hb_p_shift value = 1 months = 60 }
+		}
+	}
+}
+
+# 选出来的不是自己人
+hb_prov.17 = {
+	type = country_event
+	placement = scope:hb_p_st
+
+	title = hb_prov.17.t
+	desc = hb_prov.17.d
+	flavor = hb_prov.17.f
+
+	duration = 3
+
+	event_image = {
+		video = "unspecific_ruler_speaking_to_people"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_portrait.dds"
+
+	immediate = {
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_prov.17"
+		}
+	}
+
+	option = {
+		name = hb_prov.17.a
+		ai_chance = {
+			base = 40
+		}
+		custom_tooltip = {
+			text = hb_prov.17.a_tt
+			scope:hb_p_st ?= {
+				hb_p_favor = { N = 6 }
+				change_variable = { name = hb_p_pow add = 3 }
+				clamp_variable = { name = hb_p_pow min = 0 max = 100 }
+				add_radicals_in_state = { value = -0.02 }
+			}
+		}
+	}
+
+	option = {
+		name = hb_prov.17.b
+		ai_chance = {
+			base = 20
+		}
+		custom_tooltip = {
+			text = hb_prov.17.b_tt
+			scope:hb_p_st ?= {
+				set_local_variable = { name = hb_v value = { value = var:hb_p_purse multiply = 0.4 max = { value = owner.hb_sv_room min = 0 } } }
+				change_variable = { name = hb_p_purse subtract = local_var:hb_v }
+				change_variable = { name = hb_p_pow add = -3 }
+				clamp_variable = { name = hb_p_pow min = 0 max = 100 }
+				hb_p_favor = { N = -10 }
+				owner = { add_treasury = local_var:hb_v }
+			}
+		}
+	}
+
+	option = {
+		name = hb_prov.17.c
+		default_option = yes
+		trigger = {
+			scope:hb_p_st ?= { owner = { hb_sv_purse >= prev.hb_p_sv_aid } }
+		}
+		ai_chance = {
+			base = 30
+		}
+		custom_tooltip = {
+			text = hb_prov.17.c_tt
+			scope:hb_p_st ?= {
+				set_local_variable = { name = hb_v value = hb_p_sv_aid }
+				change_variable = { name = hb_p_purse add = local_var:hb_v }
+				change_variable = { name = hb_p_loy add = 8 }
+				clamp_variable = { name = hb_p_loy min = 0 max = 100 }
+			}
+			add_treasury = { value = local_var:hb_v multiply = -1 }
+			every_scope_state = {
+				limit = { is_incorporated = yes has_variable = hb_p_loy }
+				hb_p_favor = { N = -1 }
+			}
+		}
+	}
+}
+
+# 都是某公的门生
+hb_prov.18 = {
+	type = country_event
+	placement = scope:hb_p_st
+
+	title = hb_prov.18.t
+	desc = hb_prov.18.d
+	flavor = hb_prov.18.f
+
+	duration = 3
+
+	event_image = {
+		video = "votp_conspiring"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_portrait.dds"
+
+	immediate = {
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_prov.18"
+		}
+	}
+
+	option = {
+		name = hb_prov.18.a
+		ai_chance = {
+			base = 35
+		}
+		custom_tooltip = {
+			text = hb_prov.18.a_tt
+			scope:hb_p_st ?= {
+				hb_p_favor = { N = 5 }
+			}
+		}
+	}
+
+	option = {
+		name = hb_prov.18.b
+		trigger = {
+			scope:hb_p_st ?= { hb_can_p_transfer = yes }
+		}
+		ai_chance = {
+			base = 30
+		}
+		custom_tooltip = {
+			text = hb_prov.18.b_tt
+			scope:hb_p_st ?= {
+				hb_do_p_transfer = yes
+			}
+			every_scope_state = {
+				limit = { is_incorporated = yes has_variable = hb_p_loy }
+				hb_p_favor = { N = -2 }
+			}
+		}
+	}
+
+	option = {
+		name = hb_prov.18.c
+		default_option = yes
+		ai_chance = {
+			base = 25
+		}
+		custom_tooltip = {
+			text = hb_prov.18.c_tt
+			scope:hb_p_st ?= {
+				hb_p_favor = { N = -8 }
+			}
+			every_scope_state = {
+				limit = { is_incorporated = yes has_variable = hb_p_loy }
+				change_variable = { name = hb_p_hide add = -6 }
+				clamp_variable = { name = hb_p_hide min = 0 max = 100 }
+				change_variable = { name = hb_p_work add = -5 }
+				clamp_variable = { name = hb_p_work min = 0 max = 100 }
+			}
+		}
+	}
+}
+
+# 两派的折子
+hb_prov.19 = {
+	type = country_event
+	placement = scope:hb_p_st
+
+	title = hb_prov.19.t
+	desc = hb_prov.19.d
+	flavor = hb_prov.19.f
+
+	duration = 3
+
+	event_image = {
+		video = "votp_hostile_court"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_scales.dds"
+
+	immediate = {
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_prov.19"
+		}
+	}
+
+	option = {
+		name = hb_prov.19.a
+		ai_chance = {
+			base = 35
+		}
+		custom_tooltip = {
+			text = hb_prov.19.a_tt
+			every_scope_state = {
+				limit = { is_incorporated = yes has_variable = hb_p_loy }
+				change_variable = { name = hb_p_loy add = 2 }
+				clamp_variable = { name = hb_p_loy min = 0 max = 100 }
+				hb_p_favor = { N = -3 }
+			}
+		}
+	}
+
+	option = {
+		name = hb_prov.19.b
+		ai_chance = {
+			base = 25
+		}
+		custom_tooltip = {
+			text = hb_prov.19.b_tt
+			every_scope_state = {
+				limit = { is_incorporated = yes has_variable = hb_p_loy }
+				hb_p_favor = { N = -3 }
+			}
+			scope:hb_p_st ?= {
+				hb_p_favor = { N = 13 }
+				change_variable = { name = hb_p_pow add = 5 }
+				clamp_variable = { name = hb_p_pow min = 0 max = 100 }
+				change_variable = { name = hb_p_work add = 8 }
+				clamp_variable = { name = hb_p_work min = 0 max = 100 }
+			}
+		}
+	}
+
+	option = {
+		name = hb_prov.19.c
+		default_option = yes
+		ai_chance = {
+			base = 30
+		}
+		custom_tooltip = {
+			text = hb_prov.19.c_tt
+			every_scope_state = {
+				limit = { is_incorporated = yes has_variable = hb_p_loy }
+				change_variable = { name = hb_p_loy add = 1 }
+				clamp_variable = { name = hb_p_loy min = 0 max = 100 }
+			}
+			scope:hb_p_st ?= {
+				set_local_variable = { name = hb_v value = { value = var:hb_p_purse multiply = 0.3 } }
+				change_variable = { name = hb_p_purse subtract = local_var:hb_v }
+				change_variable = { name = hb_p_hide add = 5 }
+				clamp_variable = { name = hb_p_hide min = 0 max = 100 }
+				change_variable = { name = hb_p_work add = 3 }
+				clamp_variable = { name = hb_p_work min = 0 max = 100 }
+			}
+			add_investment_pool = local_var:hb_v
+		}
+	}
+}
+
+# 一斗米，缴到仓里剩六升
+hb_prov.20 = {
+	type = country_event
+	placement = scope:hb_p_st
+
+	title = hb_prov.20.t
+	desc = hb_prov.20.d
+	flavor = hb_prov.20.f
+
+	duration = 3
+
+	event_image = {
+		video = "asia_farmers_market"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_scales.dds"
+
+	immediate = {
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_prov.20"
+		}
+	}
+
+	option = {
+		name = hb_prov.20.a
+		trigger = {
+			scope:hb_p_st ?= { hb_can_p_clean = yes }
+		}
+		ai_chance = {
+			base = 35
+		}
+		custom_tooltip = {
+			text = hb_prov.20.a_tt
+			scope:hb_p_st ?= {
+				hb_do_p_clean = yes
+			}
+		}
+	}
+
+	option = {
+		name = hb_prov.20.b
+		trigger = {
+			hb_ev_can_m1p = yes
+		}
+		ai_chance = {
+			base = 30
+		}
+		custom_tooltip = {
+			text = hb_prov.20.b_tt
+			add_treasury = { value = hb_ev_m1 multiply = -1 }
+			add_investment_pool = hb_ev_m1
+			scope:hb_p_st ?= {
+				change_variable = { name = hb_p_graft subtract = 10 }
+				clamp_variable = { name = hb_p_graft min = 0 max = 60 }
+				change_variable = { name = hb_p_work add = 6 }
+				clamp_variable = { name = hb_p_work min = 0 max = 100 }
+			}
+		}
+	}
+
+	option = {
+		name = hb_prov.20.c
+		default_option = yes
+		ai_chance = {
+			base = 15
+		}
+		custom_tooltip = {
+			text = hb_prov.20.c_tt
+			scope:hb_p_st ?= {
+				change_variable = { name = hb_p_graft add = 6 }
+				clamp_variable = { name = hb_p_graft min = 0 max = 60 }
+				add_radicals_in_state = { value = 0.04 strata = lower }
+			}
+		}
+	}
+}
+
+# 测试用
+hb_prov.99 = {
+	type = country_event
+	hidden = yes
+	orphan = yes
+	trigger = { has_global_variable = hb_debug has_variable = hb_p_ready }
+	immediate = {
+		set_variable = { name = hb_p_asplayer value = 1 }	# 叫观战的朝廷也走玩家那一路（候选名单）
+		random_scope_state = {
+			limit = { is_incorporated = yes has_variable = hb_p_loy }
+			save_scope_as = hb_p_st
+			set_variable = { name = hb_p_arm value = 25 }
+			change_variable = { name = hb_p_debt add = 200000 }
+		}
+		trigger_event = { id = hb_prov.1 days = 1 }
+		trigger_event = { id = hb_prov.2 days = 2 }
+		trigger_event = { id = hb_prov.3 days = 3 }
+		trigger_event = { id = hb_prov.4 days = 4 }
+		trigger_event = { id = hb_prov.5 days = 5 }
+		trigger_event = { id = hb_prov.6 days = 6 }
+		trigger_event = { id = hb_prov.7 days = 7 }
+		trigger_event = { id = hb_prov.8 days = 8 }
+		trigger_event = { id = hb_prov.9 days = 9 }
+		trigger_event = { id = hb_prov.10 days = 10 }
+		trigger_event = { id = hb_prov.11 days = 11 }
+		trigger_event = { id = hb_prov.12 days = 12 }
+		trigger_event = { id = hb_prov.13 days = 13 }
+		trigger_event = { id = hb_prov.14 days = 14 }
+		trigger_event = { id = hb_prov.15 days = 15 }
+		trigger_event = { id = hb_prov.16 days = 16 }
+		trigger_event = { id = hb_prov.17 days = 17 }
+		trigger_event = { id = hb_prov.18 days = 18 }
+		trigger_event = { id = hb_prov.19 days = 19 }
+		trigger_event = { id = hb_prov.20 days = 20 }
+	}
+}

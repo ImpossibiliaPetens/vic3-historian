@@ -1,0 +1,449 @@
+﻿# 户部·朝廷的账：还不起钱、战争筹款、战后、奏报失真
+# 何时触发，见 common/scripted_effects/hb_events.txt
+namespace = hb_court
+
+# 还不起钱
+hb_court.1 = {
+	type = country_event
+	placement = ROOT
+
+	title = hb_court.1.t
+	desc = hb_court.1.desc
+	flavor = hb_court.1.flavor
+
+	duration = 3
+
+	event_image = {
+		trigger = { hb_ev_east_asia = yes }
+		video = "asia_union_leader"
+	}
+	event_image = {
+		trigger = { hb_ev_east_asia = no }
+		video = "votp_hostile_court"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_scales.dds"
+
+	immediate = {
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_court.1"
+		}
+	}
+
+	option = {
+		name = hb_court.1.a
+		trigger = {
+			hb_can_rollover = yes
+		}
+		ai_chance = {
+			base = 35
+		}
+		custom_tooltip = hb_court.1.a_tt
+		hb_do_rollover = yes
+		add_modifier = { name = hb_ev_shame days = short_modifier_time }
+	}
+
+	option = {
+		name = hb_court.1.b
+		trigger = {
+			hb_can_pledge = yes
+		}
+		ai_chance = {
+			base = 25
+		}
+		custom_tooltip = hb_court.1.b_tt
+		hb_do_pledge = yes
+		add_modifier = { name = hb_ev_int_down days = short_modifier_time }
+		add_modifier = { name = hb_ev_land_down days = short_modifier_time }
+	}
+
+	option = {
+		name = hb_court.1.c
+		trigger = {
+			hb_can_print = yes
+		}
+		ai_chance = {
+			base = 25
+		}
+		custom_tooltip = hb_court.1.c_tt
+		hb_do_print = yes
+		add_radicals = { value = small_radicals strata = middle }
+	}
+
+	option = {
+		name = hb_court.1.d
+		default_option = yes
+		ai_chance = {
+			base = 8
+		}
+		custom_tooltip = hb_court.1.d_tt
+		hb_do_default = yes
+		add_modifier = { name = hb_ev_ind_down days = short_modifier_time }
+		add_radicals = { value = medium_radicals strata = middle }
+		set_variable = { name = hb_ev_defaulted value = 1 months = 18 }
+		change_variable = { name = hb_ev_dec_def add = 1 }
+	}
+}
+
+# 战争筹款
+hb_court.2 = {
+	type = country_event
+	placement = ROOT
+
+	title = hb_court.2.t
+	desc = hb_court.2.desc
+	flavor = hb_court.2.flavor
+
+	duration = 3
+
+	event_image = {
+		trigger = { hb_ev_east_asia = yes }
+		video = "votp_gunboat_diplomacy"
+	}
+	event_image = {
+		trigger = { hb_ev_east_asia = no }
+		video = "ip3_officer_inspecting_peasant_conscripts"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_military.dds"
+
+	immediate = {
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_court.2"
+		}
+	}
+
+	option = {
+		name = hb_court.2.a
+		trigger = {
+			hb_can_issue_bond = yes
+		}
+		ai_chance = {
+			base = 35
+		}
+		custom_tooltip = {
+			text = hb_court.2.a_tt
+			change_variable = { name = hb_shock_liq add = -4 }
+		}
+		hb_act_issue_bond = yes
+		add_modifier = { name = hb_ev_war_bond days = short_modifier_time }
+	}
+
+	option = {
+		name = hb_court.2.b
+		trigger = {
+			hb_can_foreign_loan = yes
+		}
+		ai_chance = {
+			base = 20
+		}
+		custom_tooltip = hb_court.2.b_tt
+		hb_act_foreign_loan = yes
+		add_modifier = { name = hb_ev_int_down days = short_modifier_time }
+	}
+
+	option = {
+		name = hb_court.2.c
+		trigger = {
+			hb_can_print_money = yes
+		}
+		ai_chance = {
+			base = 15
+		}
+		custom_tooltip = hb_court.2.c_tt
+		hb_act_print_money = yes
+		add_radicals = { value = small_radicals strata = middle }
+	}
+
+	option = {
+		name = hb_court.2.d
+		default_option = yes
+		ai_chance = {
+			base = 30
+		}
+		custom_tooltip = hb_court.2.d_tt
+		set_variable = { name = hb_ev_levy value = 1 months = 12 }
+		add_modifier = { name = hb_ev_war_tax days = very_short_modifier_time }
+		add_radicals = { value = medium_radicals strata = lower }
+		add_radicals = { value = small_radicals strata = middle }
+	}
+}
+
+# 战后
+hb_court.3 = {
+	type = country_event
+	placement = ROOT
+
+	title = hb_court.3.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				desc = hb_court.3.desc_1
+				trigger = { has_variable = recent_capitulation }
+			}
+			triggered_desc = {
+				desc = hb_court.3.desc_2
+				trigger = { always = yes }
+			}
+		}
+	}
+	flavor = hb_court.3.flavor
+
+	duration = 3
+
+	event_image = {
+		trigger = { hb_ev_east_asia = yes }
+		video = "asia_farmers_market"
+	}
+	event_image = {
+		trigger = { hb_ev_east_asia = no }
+		video = "unspecific_trains"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_military.dds"
+
+	immediate = {
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_court.3"
+		}
+	}
+
+	option = {
+		name = hb_court.3.a
+		trigger = {
+			hb_ev_can_m2 = yes
+		}
+		ai_chance = {
+			base = 30
+			modifier = {
+				trigger = { scaled_debt > 0.5 }
+				add = -20
+			}
+		}
+		custom_tooltip = {
+			text = hb_court.3.a_tt
+			change_variable = { name = hb_shock_liq add = 6 }
+			change_variable = { name = hb_shock_conf add = 4 }
+		}
+		add_treasury = { value = hb_ev_m2 multiply = -1 }
+		add_investment_pool = { value = hb_ev_m2 multiply = 1 }
+		add_modifier = { name = hb_ev_army_up days = short_modifier_time }
+		add_loyalists = { value = small_radicals strata = lower }
+	}
+
+	option = {
+		name = hb_court.3.b
+		trigger = {
+			hb_ev_can_m1 = yes
+		}
+		ai_chance = {
+			base = 30
+		}
+		custom_tooltip = hb_court.3.b_tt
+		add_treasury = { value = hb_ev_m1 multiply = -0.5 }
+		add_investment_pool = { value = hb_ev_m1 multiply = 0.5 }
+		add_modifier = { name = hb_ev_settle days = normal_modifier_time }
+		add_modifier = { name = hb_ev_land_down days = short_modifier_time }
+	}
+
+	option = {
+		name = hb_court.3.c
+		trigger = {
+			hb_ev_can_m1 = yes
+		}
+		ai_chance = {
+			base = 20
+		}
+		custom_tooltip = {
+			text = hb_court.3.c_tt
+			change_variable = { name = hb_shock_conf add = 2 }
+		}
+		add_treasury = { value = hb_ev_m1 multiply = -1 }
+		add_investment_pool = { value = hb_ev_m1 multiply = 1 }
+		add_modifier = { name = hb_ev_retool days = short_modifier_time }
+	}
+
+	option = {
+		name = hb_court.3.d
+		default_option = yes
+		ai_chance = {
+			base = 15
+		}
+		custom_tooltip = {
+			text = hb_court.3.d_tt
+			change_variable = { name = hb_shock_liq add = -5 }
+			change_variable = { name = hb_shock_conf add = -4 }
+		}
+		add_radicals = { value = medium_radicals strata = lower }
+		add_modifier = { name = hb_ev_army_down days = short_modifier_time }
+	}
+}
+
+# 查出亏空
+hb_court.4 = {
+	type = country_event
+	placement = ROOT
+
+	title = hb_court.4.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				desc = hb_court.4.desc_1
+				trigger = { var:hb_bad > var:hb_r_bad }
+			}
+			triggered_desc = {
+				desc = hb_court.4.desc_2
+				trigger = { always = yes }
+			}
+		}
+	}
+	flavor = hb_court.4.flavor
+
+	duration = 3
+
+	event_image = {
+		trigger = { hb_ev_east_asia = yes }
+		video = "asia_union_leader"
+	}
+	event_image = {
+		trigger = { hb_ev_east_asia = no }
+		video = "ip3_official_reading_dictate"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_portrait.dds"
+
+	immediate = {
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_court.4"
+		}
+	}
+
+	option = {
+		name = hb_court.4.a
+		ai_chance = {
+			base = 25
+		}
+		custom_tooltip = {
+			text = hb_court.4.a_tt
+			change_variable = { name = hb_shock_conf add = -6 }
+			change_variable = { name = hb_moral add = -6 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+			change_variable = { name = hb_cred add = 4 }
+			clamp_variable = { name = hb_cred min = 0 max = 100 }
+		}
+		add_modifier = { name = hb_ev_purge days = very_short_modifier_time }
+		add_modifier = { name = hb_ev_int_up days = short_modifier_time }
+	}
+
+	option = {
+		name = hb_court.4.b
+		trigger = {
+			hb_can_stat_up = yes
+		}
+		ai_chance = {
+			base = 30
+		}
+		custom_tooltip = hb_court.4.b_tt
+		hb_act_stat_up = yes
+	}
+
+	option = {
+		name = hb_court.4.c
+		default_option = yes
+		ai_chance = {
+			base = 20
+		}
+		custom_tooltip = {
+			text = hb_court.4.c_tt
+			change_variable = { name = hb_moral add = 6 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+			change_variable = { name = hb_cred add = -3 }
+			clamp_variable = { name = hb_cred min = 0 max = 100 }
+			change_variable = { name = hb_shock_conf add = 2 }
+		}
+		add_modifier = { name = hb_ev_int_down days = short_modifier_time }
+	}
+}
+
+# 仓廪空虚
+hb_court.5 = {
+	type = country_event
+	placement = ROOT
+
+	title = hb_court.5.t
+	desc = hb_court.5.desc
+	flavor = hb_court.5.flavor
+
+	duration = 3
+
+	event_image = {
+		video = "asia_dead_cattle_poor_harvest"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_skull.dds"
+
+	immediate = {
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_court.5"
+		}
+	}
+
+	option = {
+		name = hb_court.5.a
+		ai_chance = {
+			base = 30
+		}
+		custom_tooltip = {
+			text = hb_court.5.a_tt
+			change_variable = { name = hb_gran add = 1 }
+			clamp_variable = { name = hb_gran min = 0 max = 24 }
+			change_variable = { name = hb_shock_conf add = -3 }
+		}
+		add_modifier = { name = hb_ev_purge days = very_short_modifier_time }
+		add_modifier = { name = hb_ev_int_up days = short_modifier_time }
+	}
+
+	option = {
+		name = hb_court.5.b
+		trigger = {
+			hb_ev_can_m1 = yes
+		}
+		ai_chance = {
+			base = 30
+			modifier = {
+				trigger = { scaled_debt > 0.5 }
+				add = -15
+			}
+		}
+		custom_tooltip = {
+			text = hb_court.5.b_tt
+			change_variable = { name = hb_gran add = 3 }
+			clamp_variable = { name = hb_gran min = 0 max = 24 }
+			change_variable = { name = hb_shock_infl add = 1 }
+		}
+		add_treasury = { value = hb_ev_m1 multiply = -1 }
+		add_investment_pool = { value = hb_ev_m1 multiply = 1 }
+		add_modifier = { name = hb_ev_land_up days = short_modifier_time }
+	}
+
+	option = {
+		name = hb_court.5.c
+		default_option = yes
+		ai_chance = {
+			base = 15
+		}
+		custom_tooltip = {
+			text = hb_court.5.c_tt
+			change_variable = { name = hb_moral add = 5 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+			change_variable = { name = hb_shock_conf add = 1 }
+		}
+		add_modifier = { name = hb_ev_int_down days = short_modifier_time }
+		add_radicals = { value = very_small_radicals strata = lower }
+	}
+}

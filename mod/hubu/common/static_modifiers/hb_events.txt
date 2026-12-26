@@ -1,0 +1,202 @@
+﻿# 户部·事件用的修正
+
+hb_ev_ind_up = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	interest_group_ig_industrialists_approval_add = 2
+}
+
+hb_ev_ind_down = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_negative.dds
+	interest_group_ig_industrialists_approval_add = -2
+}
+
+hb_ev_land_up = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds
+	interest_group_ig_landowners_approval_add = 2
+}
+
+hb_ev_land_down = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds
+	interest_group_ig_landowners_approval_add = -2
+}
+
+hb_ev_int_up = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_positive.dds
+	interest_group_ig_intelligentsia_approval_add = 2
+}
+
+hb_ev_int_down = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	interest_group_ig_intelligentsia_approval_add = -2
+}
+
+hb_ev_army_up = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_rifle_positive.dds
+	interest_group_ig_armed_forces_approval_add = 3
+}
+
+hb_ev_army_down = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_rifle_negative.dds
+	interest_group_ig_armed_forces_approval_add = -3
+}
+
+hb_ev_works = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_positive.dds
+	state_lower_strata_standard_of_living_add = 0.4
+	state_construction_mult = 0.05
+}
+
+hb_ev_gruel = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_statue_positive.dds
+	state_lower_strata_standard_of_living_add = 0.3
+}
+
+hb_ev_price_cap = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_negative.dds
+	state_lower_strata_standard_of_living_add = 0.3
+	building_throughput_add = -0.04
+}
+
+hb_ev_halt = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_negative.dds
+	state_trade_advantage_mult = -0.1
+	country_prestige_mult = -0.03
+}
+
+hb_ev_run = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_fire_negative.dds
+	building_throughput_add = -0.05
+	country_private_construction_allocation_mult = -0.2
+}
+
+hb_ev_scandal = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_statue_negative.dds
+	country_legitimacy_base_add = -5
+}
+
+hb_ev_shame = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_statue_negative.dds
+	country_prestige_mult = -0.05
+}
+
+hb_ev_consol = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_positive.dds
+	building_group_bg_manufacturing_throughput_add = 0.03
+	state_lower_strata_standard_of_living_add = -0.2
+}
+
+hb_ev_state_mills = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_negative.dds
+	country_bureaucracy_mult = -0.04
+	building_group_bg_manufacturing_throughput_add = 0.01
+}
+
+hb_ev_tax_cut = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_negative.dds
+	building_throughput_add = 0.02
+}
+
+hb_ev_praise = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_statue_positive.dds
+	country_private_construction_allocation_mult = 0.025
+}
+
+hb_ev_hire = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_positive.dds
+	building_training_rate_mult = 0.2
+	building_group_bg_manufacturing_throughput_add = -0.01
+}
+
+hb_ev_concede = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_statue_negative.dds
+	country_legitimacy_base_add = -4
+}
+
+hb_ev_lockout = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_negative.dds
+	building_group_bg_manufacturing_throughput_add = -0.08
+}
+
+hb_ev_rent_cut = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_fist_positive.dds
+	state_lower_strata_standard_of_living_add = 0.3
+	state_upper_strata_standard_of_living_add = -0.2
+}
+
+hb_ev_foreign_quay = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds
+	state_trade_advantage_mult = -0.08
+	country_prestige_mult = -0.02
+}
+
+hb_ev_dignity = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds
+	country_prestige_mult = 0.03
+}
+
+hb_ev_silver_ban = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_negative.dds
+	state_trade_advantage_mult = -0.12
+}
+
+hb_ev_cheap_goods = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	state_trade_advantage_mult = 0.1
+}
+
+hb_ev_scapegoat = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	country_legitimacy_base_add = -2
+	interest_group_ig_intelligentsia_approval_add = -1
+}
+
+hb_ev_gag = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	country_authority_mult = 0.05
+	country_prestige_mult = -0.03
+}
+
+hb_ev_war_bond = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	country_legitimacy_base_add = 3
+}
+
+hb_ev_war_tax = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_negative.dds
+	state_lower_strata_standard_of_living_add = -0.5
+}
+
+hb_ev_settle = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds
+	building_group_bg_agriculture_throughput_add = 0.02
+	state_migration_pull_mult = 0.05
+	country_bureaucracy_mult = -0.02
+}
+
+hb_ev_retool = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_positive.dds
+	building_group_bg_manufacturing_throughput_add = 0.02
+}
+
+hb_ev_purge = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	country_bureaucracy_mult = -0.06
+	state_tax_waste_add = -0.03
+}
+
+hb_ev_open_market = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	state_trade_advantage_mult = 0.08
+}
+
+hb_ev_grade_good = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_statue_positive.dds
+	country_legitimacy_base_add = 5
+	country_prestige_mult = 0.05
+}
+
+hb_ev_grade_merit = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_positive.dds
+	country_bureaucracy_mult = 0.05
+	country_prestige_mult = 0.05
+}

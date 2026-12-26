@@ -1,0 +1,58 @@
+﻿# 省市。state scope
+hb_pm_sv_means = {	# 家底：银根，加上比别省富几成
+	value = var:hb_pm_liq
+	add = { value = var:hb_pm_rich multiply = 20 }
+}
+hb_pm_sv_need = {	# 谁最要接济：越穷越前，求过的、遭灾的、挤兑的往前排
+	value = 100
+	subtract = hb_pm_sv_means
+	if = {
+		limit = { has_variable = hb_p_beg }
+		add = 12
+	}
+	add = { value = var:hb_pm_hurt multiply = 6 }
+	if = {
+		limit = { var:hb_pm_run > 0 }
+		add = 10
+	}
+}
+hb_pm_sv_rescue = {	# 压住一省挤兑要多少：本省年产值的千分之三
+	value = var:hb_pm_gdp
+	multiply = 0.003
+	round = yes
+}
+hb_pm_sv_flush = {	# 国库宽裕：厘金（或缺口）两年的数。country scope
+	value = var:hb_pm_ljsum
+	add = var:hb_pm_cutsum
+	multiply = 24
+	min = 1000
+}
+hb_pm_sv_thin = {	# 国库吃紧：缺口半年的数。country scope
+	value = var:hb_pm_cutsum
+	multiply = 6
+}
+hb_pm_sv_twotax = {	# 两个月钱粮：省库有这么多，才谈得上叫省里自己掏
+	value = var:hb_p_tax
+	multiply = 2
+}
+hb_pm_sv_disaster = {	# 朝廷放赈一次：本省年产值的千分之四
+	value = var:hb_pm_gdp
+	multiply = 0.004
+	round = yes
+}
+hb_pm_sv_trouble = {	# 界面排序：越大越该看
+	value = var:hb_pm_run
+	multiply = 20
+	add = { value = var:hb_pm_hurt multiply = 15 }
+	add = { value = 50 subtract = var:hb_pm_liq min = 0 }
+	add = { value = 50 subtract = var:hb_pm_mood min = 0 }
+	if = {
+		limit = { has_variable = hb_p_stage }
+		add = { value = var:hb_p_stage multiply = 30 }
+	}
+}
+hb_pm_sv_flowpct = {	# 本月银子净流入，占本省一年产值的万分之几
+	value = var:hb_pm_flow
+	multiply = 10000
+	divide = { value = var:hb_pm_gdp min = 1000 }
+}

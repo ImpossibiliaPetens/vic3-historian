@@ -1,0 +1,125 @@
+﻿# 央地。state scope，另注明者除外
+hb_p_sv_cap = {	# 本省真正收得到税的份量：税收能力与用量取小
+	value = tax_capacity
+	max = tax_capacity_usage
+	min = 0
+}
+hb_p_sv_skim = {	# 私下截留几个百分点，与 prov() 里的同数
+	value = 0
+	if = {
+		limit = { var:hb_p_stage = 2 }
+		value = 8
+	}
+	else_if = {
+		limit = { var:hb_p_stage = 3 }
+		value = 20
+	}
+	else_if = {
+		limit = { var:hb_p_stage >= 4 }
+		value = 40
+	}
+	# 所得税比地税难截
+	if = {
+		limit = { owner = { has_law_or_variant = law_type:law_graduated_taxation } }
+		multiply = 0.4
+	}
+	else_if = {
+		limit = { owner = { has_law_or_variant = law_type:law_proportional_taxation } }
+		multiply = 0.6
+	}
+}
+hb_p_sv_diet = {	# country：哄议会点头，各省一个月钱粮
+	value = 0
+	add = var:hb_p_taxsum
+	min = 1000
+	round = yes
+}
+hb_p_sv_floan = {	# 洋行肯借给一省多少：一年钱粮，不过投资池的两成
+	value = var:hb_p_tax
+	multiply = 12
+	max = { value = owner.var:hb_lender.investment_pool min = 0 multiply = 0.2 }
+	min = 0
+	round = yes
+}
+hb_p_sv_aid = {	# 协饷：半年钱粮
+	value = var:hb_p_tax
+	multiply = 6
+	round = yes
+}
+hb_p_sv_seize = {	# 查账抄出：四成省库，国库装不下的不抄
+	value = var:hb_p_purse
+	multiply = 0.4
+	max = owner.hb_sv_room
+	min = 0
+	round = yes
+}
+hb_p_sv_debtcap = {	# 钱庄肯借到多少：地价越热越敢借，朝廷兜过底也更敢借
+	value = 9
+	if = {
+		limit = { owner = { var:hb_p_goal = 1 } }
+		add = 8
+	}
+	if = {
+		limit = { var:hb_p_type = 3 }
+		add = 6
+	}
+	add = { value = owner.var:hb_moral multiply = 0.1 }
+	add = { value = owner.var:hb_lheat subtract = 1.15 min = 0 max = 1 multiply = 15 }
+	if = {	# 同派的省互相作保
+		limit = { has_variable = hb_p_fac var:hb_p_fac > 0 }
+		add = 3
+	}
+	if = {	# 朝廷定的上限：紧则减半，宽则加六成
+		limit = { owner = { var:hb_p_cap = 1 } }
+		multiply = 0.5
+	}
+	else_if = {
+		limit = { owner = { var:hb_p_cap = 3 } }
+		multiply = 1.6
+	}
+	multiply = var:hb_p_tax
+}
+hb_p_sv_danger = {	# 督抚报上来的样子：越靠前越该操心
+	value = var:hb_p_stage
+	multiply = 100
+	add = var:hb_p_pow
+	subtract = var:hb_p_loy
+	subtract = { value = var:hb_p_hide multiply = 0.2 }
+}
+hb_p_sv_listrank = {	# 只供名册排序、默认选省：左列有标的省（挤兑、遭灾、出缺）排在太平省前
+	value = hb_p_sv_danger
+	if = {
+		limit = { has_variable = hb_pm_run var:hb_pm_run > 0 }
+		add = 40
+		add = { value = var:hb_pm_run multiply = 20 }
+	}
+	if = {
+		limit = { has_variable = hb_pm_sky var:hb_pm_sky >= 1 }
+		add = 40
+	}
+	if = {
+		limit = { has_variable = hb_pm_hurt }
+		add = { value = var:hb_pm_hurt multiply = 15 }
+	}
+	if = {
+		limit = { has_variable = hb_p_vac }
+		add = 40
+	}
+}
+hb_p_sv_debtmonths = {	# 省债相当于几个月钱粮
+	value = var:hb_p_debt
+	divide = { value = var:hb_p_tax min = 100 }
+}
+hb_p_sv_seenpow = {	# country：奏报里的各省实力
+	value = var:hb_p_avgpow
+	subtract = { value = var:hb_p_avghide multiply = 0.08 }
+}
+hb_p_sv_debtpct = {	# country：省债合计占 GDP %
+	value = var:hb_p_debtsum
+	multiply = 100
+	divide = { value = gdp min = 1000 }
+}
+hb_p_sv_halfyear2 = {	# 半年钱粮的两倍
+	value = var:hb_p_tax
+	multiply = 12
+}

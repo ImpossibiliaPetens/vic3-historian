@@ -1,0 +1,256 @@
+﻿# 只供户部界面：把奏报值换算成指针位置（0 最冷，0.5 正常，1 最热），不改任何状态
+hb_ui_g_rate = {
+	value = var:hb_r_rate
+	if = {
+		limit = { var:hb_r_rate < 8 }
+		subtract = 1
+		divide = 14
+	}
+	else = {
+		subtract = 8
+		divide = 24
+		add = 0.5
+	}
+	min = 0.05	# 留半个指针宽，免得压住两端的字
+	max = 0.95
+}
+
+# 实业贷款占本国银行家底所能承受的几成：金融越深，同样的贷款越不算多
+hb_ui_ratio_credit = {
+	value = var:hb_r_credit
+	divide = {
+		value = var:hb_depth
+		multiply = 1.4
+		min = 2
+	}
+	max = 5
+}
+hb_ui_g_credit = {
+	value = hb_ui_ratio_credit
+	if = {
+		limit = { hb_ui_ratio_credit < 0.5 }
+		subtract = 0
+		divide = 1.0
+	}
+	else = {
+		subtract = 0.5
+		divide = 1.2
+		add = 0.5
+	}
+	min = 0.05	# 留半个指针宽，免得压住两端的字
+	max = 0.95
+}
+hb_ui_g_liq = {
+	value = var:hb_r_liq
+	if = {
+		limit = { var:hb_r_liq < 50 }
+		subtract = 0
+		divide = 100
+	}
+	else = {
+		subtract = 50
+		divide = 100
+		add = 0.5
+	}
+	min = 0.05	# 留半个指针宽，免得压住两端的字
+	max = 0.95
+}
+hb_ui_g_infl = {
+	value = var:hb_r_infl
+	if = {
+		limit = { var:hb_r_infl < 1 }
+		subtract = -10
+		divide = 22
+	}
+	else = {
+		subtract = 1
+		divide = 38
+		add = 0.5
+	}
+	min = 0.05	# 留半个指针宽，免得压住两端的字
+	max = 0.95
+}
+hb_ui_g_conf = {
+	value = var:hb_r_conf
+	if = {
+		limit = { var:hb_r_conf < 60 }
+		subtract = 0
+		divide = 120
+	}
+	else = {
+		subtract = 60
+		divide = 80
+		add = 0.5
+	}
+	min = 0.05	# 留半个指针宽，免得压住两端的字
+	max = 0.95
+}
+hb_ui_g_cred = {
+	value = var:hb_cred
+	if = {
+		limit = { var:hb_cred < 50 }
+		subtract = 0
+		divide = 100
+	}
+	else = {
+		subtract = 50
+		divide = 100
+		add = 0.5
+	}
+	min = 0.05	# 留半个指针宽，免得压住两端的字
+	max = 0.95
+}
+hb_ui_g_gran = {
+	value = var:hb_gran
+	if = {
+		limit = { var:hb_gran < 12 }
+		subtract = 0
+		divide = 24
+	}
+	else = {
+		subtract = 12
+		divide = 24
+		add = 0.5
+	}
+	min = 0.05	# 留半个指针宽，免得压住两端的字
+	max = 0.95
+}
+
+# 市价是合理价的几倍
+hb_ui_ratio_stock = {
+	value = var:hb_h_stock_1
+	divide = {
+		value = var:hb_h_fund_1
+		min = 1
+	}
+	max = 10
+}
+hb_ui_stockmax = {
+	value = 10
+	min = var:hb_h_stock_1
+	min = var:hb_h_fund_1
+	min = var:hb_h_stock_2
+	min = var:hb_h_fund_2
+	min = var:hb_h_stock_3
+	min = var:hb_h_fund_3
+	min = var:hb_h_stock_4
+	min = var:hb_h_fund_4
+	min = var:hb_h_stock_5
+	min = var:hb_h_fund_5
+	min = var:hb_h_stock_6
+	min = var:hb_h_fund_6
+	min = var:hb_h_stock_7
+	min = var:hb_h_fund_7
+	min = var:hb_h_stock_8
+	min = var:hb_h_fund_8
+	min = var:hb_h_stock_9
+	min = var:hb_h_fund_9
+	min = var:hb_h_stock_10
+	min = var:hb_h_fund_10
+	min = var:hb_h_stock_11
+	min = var:hb_h_fund_11
+	min = var:hb_h_stock_12
+	min = var:hb_h_fund_12
+	min = var:hb_h_stock_13
+	min = var:hb_h_fund_13
+	min = var:hb_h_stock_14
+	min = var:hb_h_fund_14
+	min = var:hb_h_stock_15
+	min = var:hb_h_fund_15
+	min = var:hb_h_stock_16
+	min = var:hb_h_fund_16
+	min = var:hb_h_stock_17
+	min = var:hb_h_fund_17
+	min = var:hb_h_stock_18
+	min = var:hb_h_fund_18
+	min = var:hb_h_stock_19
+	min = var:hb_h_fund_19
+	min = var:hb_h_stock_20
+	min = var:hb_h_fund_20
+	min = var:hb_h_stock_21
+	min = var:hb_h_fund_21
+	min = var:hb_h_stock_22
+	min = var:hb_h_fund_22
+	min = var:hb_h_stock_23
+	min = var:hb_h_fund_23
+	min = var:hb_h_stock_24
+	min = var:hb_h_fund_24
+	multiply = 1.1
+}
+
+# 市价是合理价的几倍
+hb_ui_ratio_land = {
+	value = var:hb_h_land_1
+	divide = {
+		value = var:hb_h_lfund_1
+		min = 1
+	}
+	max = 10
+}
+hb_ui_landmax = {
+	value = 10
+	min = var:hb_h_land_1
+	min = var:hb_h_lfund_1
+	min = var:hb_h_land_2
+	min = var:hb_h_lfund_2
+	min = var:hb_h_land_3
+	min = var:hb_h_lfund_3
+	min = var:hb_h_land_4
+	min = var:hb_h_lfund_4
+	min = var:hb_h_land_5
+	min = var:hb_h_lfund_5
+	min = var:hb_h_land_6
+	min = var:hb_h_lfund_6
+	min = var:hb_h_land_7
+	min = var:hb_h_lfund_7
+	min = var:hb_h_land_8
+	min = var:hb_h_lfund_8
+	min = var:hb_h_land_9
+	min = var:hb_h_lfund_9
+	min = var:hb_h_land_10
+	min = var:hb_h_lfund_10
+	min = var:hb_h_land_11
+	min = var:hb_h_lfund_11
+	min = var:hb_h_land_12
+	min = var:hb_h_lfund_12
+	min = var:hb_h_land_13
+	min = var:hb_h_lfund_13
+	min = var:hb_h_land_14
+	min = var:hb_h_lfund_14
+	min = var:hb_h_land_15
+	min = var:hb_h_lfund_15
+	min = var:hb_h_land_16
+	min = var:hb_h_lfund_16
+	min = var:hb_h_land_17
+	min = var:hb_h_lfund_17
+	min = var:hb_h_land_18
+	min = var:hb_h_lfund_18
+	min = var:hb_h_land_19
+	min = var:hb_h_lfund_19
+	min = var:hb_h_land_20
+	min = var:hb_h_lfund_20
+	min = var:hb_h_land_21
+	min = var:hb_h_lfund_21
+	min = var:hb_h_land_22
+	min = var:hb_h_lfund_22
+	min = var:hb_h_land_23
+	min = var:hb_h_lfund_23
+	min = var:hb_h_land_24
+	min = var:hb_h_lfund_24
+	multiply = 1.1
+}
+hb_ui_g_stock = {
+	value = hb_ui_ratio_stock
+	if = {
+		limit = { hb_ui_ratio_stock < 1 }
+		subtract = 0.3
+		divide = 1.4
+	}
+	else = {
+		subtract = 1
+		divide = 3.0
+		add = 0.5
+	}
+	min = 0.05	# 留半个指针宽，免得压住两端的字
+	max = 0.95
+}

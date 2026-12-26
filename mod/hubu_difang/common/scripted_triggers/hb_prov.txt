@@ -1,0 +1,493 @@
+﻿# 央地：按钮条件。灰掉的理由取自 custom_tooltip
+hb_p_warlord_live = {
+	has_journal_entry = je_warlord_china
+	has_variable = china_warlord_explosion
+	var:china_warlord_explosion > 0
+}
+
+hb_can_keep_up = {
+	has_variable = hb_p_ready
+	custom_tooltip = {
+		text = hb_tt_p_dietno
+		OR = {
+			NOT = { has_variable = hb_p_sys }
+			NOT = { var:hb_p_sys = 6 }
+			has_variable = hb_p_dietok
+		}
+	}
+	custom_tooltip = {
+		text = hb_tt_keep_max
+		var:hb_keep < 60
+	}
+	custom_tooltip = {
+		text = hb_tt_keep_cd
+		NOT = { has_variable = hb_cd_keep }
+	}
+}
+hb_can_keep_down = {
+	has_variable = hb_p_ready
+	custom_tooltip = {
+		text = hb_tt_p_dietno
+		OR = {
+			NOT = { has_variable = hb_p_sys }
+			NOT = { var:hb_p_sys = 6 }
+			has_variable = hb_p_dietok
+		}
+	}
+	custom_tooltip = {
+		text = hb_tt_keep_min
+		var:hb_keep > 5
+	}
+	custom_tooltip = {
+		text = hb_tt_keep_cd
+		NOT = { has_variable = hb_cd_keep }
+	}
+}
+hb_can_goal_out = {
+	has_variable = hb_p_ready
+	custom_tooltip = {
+		text = hb_tt_prov_same
+		NOT = { var:hb_p_goal = 1 }
+	}
+}
+hb_can_goal_calm = {
+	has_variable = hb_p_ready
+	custom_tooltip = {
+		text = hb_tt_prov_same
+		NOT = { var:hb_p_goal = 2 }
+	}
+}
+hb_can_del_prov = {
+	has_variable = hb_p_ready
+}
+hb_can_pol_prov_1 = {
+	has_variable = hb_p_ready
+	custom_tooltip = {
+		text = hb_tt_prov_same
+		NOT = { var:hb_pol_prov = 1 }
+	}
+}
+hb_can_pol_prov_2 = {
+	has_variable = hb_p_ready
+	custom_tooltip = {
+		text = hb_tt_prov_same
+		NOT = { var:hb_pol_prov = 2 }
+	}
+}
+hb_can_pol_prov_3 = {
+	has_variable = hb_p_ready
+	custom_tooltip = {
+		text = hb_tt_prov_same
+		NOT = { var:hb_pol_prov = 3 }
+	}
+}
+
+# 以下 state scope
+hb_can_p_transfer = {
+	has_variable = hb_p_loy
+	is_incorporated = yes
+	owner = { has_variable = hb_p_ready }
+	custom_tooltip = {
+		text = hb_tt_p_cd_gov
+		NOT = { has_variable = hb_p_cd_gov }
+	}
+}
+hb_can_p_audit = {
+	has_variable = hb_p_loy
+	is_incorporated = yes
+	owner = { has_variable = hb_p_ready }
+	custom_tooltip = {
+		text = hb_tt_p_cd_audit
+		NOT = { has_variable = hb_p_cd_audit }
+	}
+	custom_tooltip = {
+		text = hb_tt_p_defy
+		var:hb_p_stage < 4
+	}
+}
+hb_can_p_subsidy = {
+	has_variable = hb_p_loy
+	is_incorporated = yes
+	owner = { has_variable = hb_p_ready }
+	custom_tooltip = {
+		text = hb_tt_p_cd_aid
+		NOT = { has_variable = hb_p_cd_aid }
+	}
+	custom_tooltip = {
+		text = hb_tt_p_money
+		owner = { hb_sv_purse >= prev.hb_p_sv_aid }
+	}
+}
+hb_can_p_militia = {
+	has_variable = hb_p_loy
+	is_incorporated = yes
+	owner = { has_variable = hb_p_ready }
+	custom_tooltip = {
+		text = hb_tt_p_cd_arm
+		NOT = { has_variable = hb_p_cd_arm }
+	}
+	custom_tooltip = {
+		text = hb_tt_p_calm
+		OR = { turmoil >= 0.1 owner = { is_at_war = yes } }
+	}
+	custom_tooltip = {
+		text = hb_tt_p_arm_max
+		var:hb_p_arm < 50
+	}
+}
+hb_can_p_disband = {
+	has_variable = hb_p_loy
+	is_incorporated = yes
+	owner = { has_variable = hb_p_ready }
+	custom_tooltip = {
+		text = hb_tt_p_cd_arm
+		NOT = { has_variable = hb_p_cd_arm }
+	}
+	custom_tooltip = {
+		text = hb_tt_p_arm_none
+		var:hb_p_arm > 0
+	}
+	custom_tooltip = {
+		text = hb_tt_p_stage3
+		var:hb_p_stage < 3
+	}
+}
+hb_can_p_bailout = {
+	has_variable = hb_p_loy
+	is_incorporated = yes
+	owner = { has_variable = hb_p_ready }
+	custom_tooltip = {
+		text = hb_tt_p_debt_small
+		var:hb_p_debt >= var:hb_p_tax
+	}
+	custom_tooltip = {
+		text = hb_tt_p_cd_bail
+		NOT = { has_variable = hb_p_cd_bail }
+	}
+	custom_tooltip = {
+		text = hb_tt_p_money
+		owner = { hb_sv_purse >= prev.var:hb_p_debt }
+	}
+}
+
+# country：花得起一笔千分之三的小钱
+hb_ev_can_m1p = { hb_sv_purse >= hb_ev_m1 }
+
+# ———— 归属、官制、人情（state）————
+hb_can_p_seize = {
+	has_variable = hb_p_loy
+	is_incorporated = yes
+	owner = { has_variable = hb_p_ready }
+	custom_tooltip = {
+		text = hb_tt_p_soe_none
+		var:hb_p_soe >= 1
+	}
+	custom_tooltip = {
+		text = hb_tt_p_defy
+		var:hb_p_stage < 4
+	}
+}
+hb_can_p_clean = {
+	has_variable = hb_p_loy
+	is_incorporated = yes
+	owner = { has_variable = hb_p_ready }
+	custom_tooltip = {
+		text = hb_tt_p_cd_clean
+		NOT = { has_variable = hb_p_cd_clean }
+	}
+	custom_tooltip = {
+		text = hb_tt_p_graft_low
+		var:hb_p_graft >= 12
+	}
+	custom_tooltip = {
+		text = hb_tt_p_stage3
+		var:hb_p_stage < 3
+	}
+}
+hb_can_p_pick_1 = {
+	has_variable = hb_p_loy
+	is_incorporated = yes
+	owner = { has_variable = hb_p_ready }
+	custom_tooltip = {
+		text = hb_tt_p_vac
+		has_variable = hb_p_vac
+	}
+	has_variable = hb_p_c1_ig
+}
+hb_can_p_pick_2 = {
+	has_variable = hb_p_loy
+	is_incorporated = yes
+	owner = { has_variable = hb_p_ready }
+	custom_tooltip = {
+		text = hb_tt_p_vac
+		has_variable = hb_p_vac
+	}
+	has_variable = hb_p_c2_ig
+}
+hb_can_p_pick_3 = {
+	has_variable = hb_p_loy
+	is_incorporated = yes
+	owner = { has_variable = hb_p_ready }
+	custom_tooltip = {
+		text = hb_tt_p_vac
+		has_variable = hb_p_vac
+	}
+	has_variable = hb_p_c3_ig
+}
+hb_can_p_veto = {
+	has_variable = hb_p_loy
+	is_incorporated = yes
+	owner = { has_variable = hb_p_ready }
+	custom_tooltip = {
+		text = hb_tt_p_veto_auto
+		owner = { var:hb_p_sys = 2 OR = { has_law_or_variant = law_type:law_autocracy has_law = law_type:law_neo_absolutism has_law_or_variant = law_type:law_oligarchy } }
+	}
+	custom_tooltip = {
+		text = hb_tt_p_veto_new
+		var:hb_p_ten <= 3
+	}
+	custom_tooltip = {
+		text = hb_tt_p_cd_veto
+		owner = { NOT = { has_variable = hb_p_cd_veto } }
+	}
+}
+# country
+hb_can_p_auto = {
+	has_variable = hb_p_ready
+	custom_tooltip = {
+		text = hb_tt_p_sys1
+		var:hb_p_sys = 1
+	}
+}
+hb_can_p_avoid = {
+	has_variable = hb_p_ready
+	custom_tooltip = {
+		text = hb_tt_p_sys13
+		OR = { var:hb_p_sys = 1 var:hb_p_sys = 3 }
+	}
+	custom_tooltip = {
+		text = hb_tt_p_cd_avoid
+		NOT = { has_variable = hb_p_cd_avoid }
+	}
+}
+hb_can_p_diet = {
+	has_variable = hb_p_ready
+	custom_tooltip = {
+		text = hb_tt_p_sys6
+		var:hb_p_sys = 6
+	}
+	custom_tooltip = {
+		text = hb_tt_p_dietok
+		NOT = { has_variable = hb_p_dietok }
+	}
+	custom_tooltip = {
+		text = hb_tt_p_money
+		hb_sv_purse >= hb_p_sv_diet
+	}
+}
+hb_can_p_way_0 = {
+	has_variable = hb_p_ready
+	custom_tooltip = {
+		text = hb_tt_prov_same
+		NOT = { var:hb_p_way = 0 }
+	}
+}
+hb_can_p_way_1 = {
+	has_variable = hb_p_ready
+	custom_tooltip = {
+		text = hb_tt_prov_same
+		NOT = { var:hb_p_way = 1 }
+	}
+	custom_tooltip = {
+		text = hb_tt_p_way_law
+		NOT = { has_law_or_variant = law_type:law_laissez_faire }
+	}
+}
+hb_can_p_way_2 = {
+	has_variable = hb_p_ready
+	custom_tooltip = {
+		text = hb_tt_prov_same
+		NOT = { var:hb_p_way = 2 }
+	}
+	custom_tooltip = {
+		text = hb_tt_p_way_cmd
+		NOT = { has_law_or_variant = law_type:law_command_economy }
+	}
+}
+hb_can_p_way_3 = {
+	has_variable = hb_p_ready
+	custom_tooltip = {
+		text = hb_tt_prov_same
+		NOT = { var:hb_p_way = 3 }
+	}
+	custom_tooltip = {
+		text = hb_tt_p_way_cmd
+		NOT = { has_law_or_variant = law_type:law_command_economy }
+	}
+}
+hb_can_p_cap_1 = {
+	has_variable = hb_p_ready
+	custom_tooltip = {
+		text = hb_tt_prov_same
+		NOT = { var:hb_p_cap = 1 }
+	}
+}
+hb_can_p_cap_2 = {
+	has_variable = hb_p_ready
+	custom_tooltip = {
+		text = hb_tt_prov_same
+		NOT = { var:hb_p_cap = 2 }
+	}
+}
+hb_can_p_cap_3 = {
+	has_variable = hb_p_ready
+	custom_tooltip = {
+		text = hb_tt_prov_same
+		NOT = { var:hb_p_cap = 3 }
+	}
+}
+hb_can_f_use_1 = {
+	has_variable = hb_p_ready
+	custom_tooltip = {
+		text = hb_tt_f_none
+		has_variable = hb_f_1_head
+	}
+	custom_tooltip = {
+		text = hb_tt_f_used
+		NOT = { has_variable = hb_f_1_use }
+	}
+	custom_tooltip = {
+		text = hb_tt_p_sys13
+		OR = { var:hb_p_sys = 1 var:hb_p_sys = 3 }
+	}
+}
+hb_can_f_split_1 = {
+	has_variable = hb_p_ready
+	custom_tooltip = {
+		text = hb_tt_f_none
+		has_variable = hb_f_1_head
+	}
+	custom_tooltip = {
+		text = hb_tt_f_two
+		var:hb_f_1_n >= 2
+	}
+	custom_tooltip = {
+		text = hb_tt_f_cd
+		NOT = { has_variable = hb_f_cd_split }
+	}
+	custom_tooltip = {
+		text = hb_tt_p_money
+		hb_sv_purse >= hb_ev_m1
+	}
+}
+hb_can_f_use_2 = {
+	has_variable = hb_p_ready
+	custom_tooltip = {
+		text = hb_tt_f_none
+		has_variable = hb_f_2_head
+	}
+	custom_tooltip = {
+		text = hb_tt_f_used
+		NOT = { has_variable = hb_f_2_use }
+	}
+	custom_tooltip = {
+		text = hb_tt_p_sys13
+		OR = { var:hb_p_sys = 1 var:hb_p_sys = 3 }
+	}
+}
+hb_can_f_split_2 = {
+	has_variable = hb_p_ready
+	custom_tooltip = {
+		text = hb_tt_f_none
+		has_variable = hb_f_2_head
+	}
+	custom_tooltip = {
+		text = hb_tt_f_two
+		var:hb_f_2_n >= 2
+	}
+	custom_tooltip = {
+		text = hb_tt_f_cd
+		NOT = { has_variable = hb_f_cd_split }
+	}
+	custom_tooltip = {
+		text = hb_tt_p_money
+		hb_sv_purse >= hb_ev_m1
+	}
+}
+hb_can_f_use_3 = {
+	has_variable = hb_p_ready
+	custom_tooltip = {
+		text = hb_tt_f_none
+		has_variable = hb_f_3_head
+	}
+	custom_tooltip = {
+		text = hb_tt_f_used
+		NOT = { has_variable = hb_f_3_use }
+	}
+	custom_tooltip = {
+		text = hb_tt_p_sys13
+		OR = { var:hb_p_sys = 1 var:hb_p_sys = 3 }
+	}
+}
+hb_can_f_split_3 = {
+	has_variable = hb_p_ready
+	custom_tooltip = {
+		text = hb_tt_f_none
+		has_variable = hb_f_3_head
+	}
+	custom_tooltip = {
+		text = hb_tt_f_two
+		var:hb_f_3_n >= 2
+	}
+	custom_tooltip = {
+		text = hb_tt_f_cd
+		NOT = { has_variable = hb_f_cd_split }
+	}
+	custom_tooltip = {
+		text = hb_tt_p_money
+		hb_sv_purse >= hb_ev_m1
+	}
+}
+hb_can_f_use_4 = {
+	has_variable = hb_p_ready
+	custom_tooltip = {
+		text = hb_tt_f_none
+		has_variable = hb_f_4_head
+	}
+	custom_tooltip = {
+		text = hb_tt_f_used
+		NOT = { has_variable = hb_f_4_use }
+	}
+	custom_tooltip = {
+		text = hb_tt_p_sys13
+		OR = { var:hb_p_sys = 1 var:hb_p_sys = 3 }
+	}
+}
+hb_can_f_split_4 = {
+	has_variable = hb_p_ready
+	custom_tooltip = {
+		text = hb_tt_f_none
+		has_variable = hb_f_4_head
+	}
+	custom_tooltip = {
+		text = hb_tt_f_two
+		var:hb_f_4_n >= 2
+	}
+	custom_tooltip = {
+		text = hb_tt_f_cd
+		NOT = { has_variable = hb_f_cd_split }
+	}
+	custom_tooltip = {
+		text = hb_tt_p_money
+		hb_sv_purse >= hb_ev_m1
+	}
+}
+# state：是不是一派之首
+hb_p_ishead = {
+	OR = {
+		owner.var:hb_f_1_head ?= this
+		owner.var:hb_f_2_head ?= this
+		owner.var:hb_f_3_head ?= this
+		owner.var:hb_f_4_head ?= this
+	}
+}

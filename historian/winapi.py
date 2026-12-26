@@ -95,8 +95,59 @@ def rect_of(hwnd) -> tuple | None:
     return (r.left, r.top, r.right, r.bottom) if user32.GetWindowRect(hwnd, ctypes.byref(r)) else None
 
 
+ntdll = ctypes.WinDLL("ntdll")
+ntdll.NtQueryInformationProcess.argtypes = [w.HANDLE, ctypes.c_int, _P, w.ULONG, ctypes.POINTER(w.ULONG)]
+ntdll.NtQueryInformationProcess.restype = ctypes.c_long
+kernel32.GetProcessTimes.argtypes = [w.HANDLE] + [ctypes.POINTER(w.FILETIME)] * 4
+kernel32.K32EnumProcesses.argtypes = [_P, w.DWORD, ctypes.POINTER(w.DWORD)]
+TEST_MARK = "--userdir="  # 开发测试用独立目录开的游戏都带这个参数，玩家自己开的不带
+_whose: dict[int, tuple[int, str]] = {}
+
+
+def _command_line(h) -> str | None:
+    """向系统查进程的启动命令行；查不到返回 None。"""
+    need = w.ULONG()
+    ntdll.NtQueryInformationProcess(h, 60, None, 0, ctypes.byref(need))
+    if not need.value:
+        return None
+    buf = ctypes.create_string_buffer(need.value)
+    if ntdll.NtQueryInformationProcess(h, 60, buf, need, ctypes.byref(need)):
+        return None
+    size, _, at = struct.unpack_from("HHxxxxP", buf)
+    start = at - ctypes.addressof(buf)
+    return buf.raw[start:start + size].decode("utf-16-le", "replace")
+
+
+def whose(pid: int) -> str:
+    """这个游戏进程是谁开的：player 玩家，test 测试局，空串为查不出。每个进程只查一次命令行；进程号被别人重用时重查。"""
+    h = kernel32.OpenProcess(0x1000, False, pid)
+    if not h:
+        return ""
+    try:
+        t = [w.FILETIME() for _ in range(4)]
+        kernel32.GetProcessTimes(h, *(ctypes.byref(x) for x in t))
+        born = t[0].dwHighDateTime << 32 | t[0].dwLowDateTime
+        old = _whose.get(pid)
+        if old and old[0] == born:
+            return old[1]
+        line = _command_line(h)
+        if not line:
+            return ""
+        _whose[pid] = (born, "test" if TEST_MARK in line.lower() else "player")
+        return _whose[pid][1]
+    finally:
+        kernel32.CloseHandle(h)
+
+
+def game_running() -> bool:
+    """玩家自己的游戏是否开着，测试局不算。"""
+    ids, n = (w.DWORD * 8192)(), w.DWORD()
+    kernel32.K32EnumProcesses(ids, ctypes.sizeof(ids), ctypes.byref(n))
+    return any(exe_of(p) == GAME_EXE and whose(p) != "test" for p in ids[:n.value // 4] if p)
+
+
 def find_window(exe=GAME_EXE):
-    """返回该程序最大的可见窗口。"""
+    """返回该程序最大的可见窗口。找游戏时只认玩家自己开的，测试局不算。"""
     best, cache = [0, None], {}
 
     def cb(h, _):
@@ -104,6 +155,8 @@ def find_window(exe=GAME_EXE):
             pid = pid_of(h)
             if pid not in cache:
                 cache[pid] = exe_of(pid)
+                if exe == GAME_EXE and cache[pid] == exe and whose(pid) == "test":
+                    cache[pid] = ""
             if cache[pid] == exe:
                 r = rect_of(h)
                 area = (r[2] - r[0]) * (r[3] - r[1]) if r else 0
@@ -239,3 +292,35 @@ def grab_game(hwnd, own_hwnd) -> bytes | None:
         return grab(rect)
     finally:
         user32.SetWindowDisplayAffinity(own_hwnd, 0)
+
+
+# ---------- 递手令 ----------
+user32.PostMessageW.restype, user32.PostMessageW.argtypes = w.BOOL, [w.HWND, w.UINT, w.WPARAM, w.LPARAM]
+user32.GetAsyncKeyState.restype, user32.GetAsyncKeyState.argtypes = ctypes.c_short, [ctypes.c_int]
+SCAN = {**{0x7C + i: 0x64 + i for i in range(11)}, 0x87: 0x76}  # F13 至 F24 的扫描码：普通键盘没有这些键，原版也没有绑定
+
+
+def tap(hwnd, vk: int, gap=.04) -> bool:
+    """向一个指定窗口投一次 F13–F24。消息只进那个窗口，不经过键盘，也不改变前台。"""
+    down = 1 | SCAN[vk] << 16
+    ok = user32.PostMessageW(hwnd, 0x100, vk, down)
+    time.sleep(gap)
+    ok = user32.PostMessageW(hwnd, 0x101, vk, down | 0xC0000000) and ok
+    time.sleep(gap)
+    return bool(ok)
+
+
+def wait_front(hwnd, limit=5.0) -> bool:
+    """等这个窗口回到前台，不去抢。"""
+    end = time.time() + limit
+    while user32.GetForegroundWindow() != hwnd:
+        if time.time() > end:
+            return False
+        time.sleep(.1)
+    return True
+
+
+def wait_no_modifiers(limit=3.0):
+    end = time.time() + limit
+    while time.time() < end and any(user32.GetAsyncKeyState(k) & 0x8000 for k in (0x10, 0x11, 0x12, 0x5B, 0x5C)):
+        time.sleep(.05)

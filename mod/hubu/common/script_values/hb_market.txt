@@ -1,0 +1,21 @@
+﻿# 户部·市场：官股一笔的数目，镑
+hb_sv_gs_lot = {	# 买：约千分之三的年产值
+	value = gdp
+	multiply = 0.003
+	min = 20000
+}
+hb_sv_gs_sell = {	# 卖：同样大小的一笔，不超过手里的、市面吃得下的、国库装得下的
+	value = hb_sv_gs_lot
+	max = { value = var:hb_gs_val multiply = 0.99 }	# 让一分给经纪
+	max = {
+		value = investment_pool
+		multiply = 0.25
+		min = 0
+	}
+	max = hb_sv_room
+	min = 0
+}
+hb_sv_gs_basket = {	# 手里散厂股票的现值
+	value = var:hb_gs_u
+	multiply = var:hb_stock
+}

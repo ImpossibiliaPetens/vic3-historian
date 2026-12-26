@@ -1,0 +1,184 @@
+﻿# 由 tools/hubu_prov_sim.py --gen 从 prov() 生成，请勿手改；要调参数，改 prov() 再重新生成
+# state scope。进来前由 hb_prov 设好 local_var:hb_q_keep q_w q_buy q_rate q_goal q_stat q_n4
+
+hb_p_model = {
+	# q_kset：朝廷定的留成；q_ol q_ow q_oh q_op：官制与各项国法给向心、办事、瞒报、实力的加减；q_tk：私截好不好截（地税 1，所得税最难）
+	# 督抚性情：1 能吏 2 贪墨 3 洋务 4 守旧 5 拥兵
+	set_local_variable = { name = hb_q_tl value = 0 }
+	set_local_variable = { name = hb_q_th value = 0 }
+	set_local_variable = { name = hb_q_tp value = 0 }
+	set_local_variable = { name = hb_q_leak value = 0.015 }
+	if = {
+		limit = { var:hb_p_type = 1 }
+		set_local_variable = { name = hb_q_tl value = 5 }
+		set_local_variable = { name = hb_q_th value = -10 }
+	}
+	else_if = {
+		limit = { var:hb_p_type = 2 }
+		set_local_variable = { name = hb_q_tl value = -3 }
+		set_local_variable = { name = hb_q_th value = 25 }
+		set_local_variable = { name = hb_q_leak value = 0.04 }
+	}
+	else_if = {
+		limit = { var:hb_p_type = 3 }
+		set_local_variable = { name = hb_q_tl value = -2 }
+		set_local_variable = { name = hb_q_tp value = 4 }
+	}
+	else_if = {
+		limit = { var:hb_p_type = 4 }
+		set_local_variable = { name = hb_q_tl value = 7 }
+		set_local_variable = { name = hb_q_th value = 5 }
+	}
+	else_if = {
+		limit = { var:hb_p_type = 5 }
+		set_local_variable = { name = hb_q_tl value = -10 }
+		set_local_variable = { name = hb_q_tp value = 12 }
+	}
+
+	# 成色：听话、能办事，令才走样得少。留成的新章程照成色慢慢落地，不是一道旨意就变
+	set_local_variable = { name = hb_q_t value = { value = 0.6 multiply = var:hb_p_loy add = { value = 0.4 multiply = var:hb_p_work } subtract = { value = 0.2 multiply = var:hb_p_graft } add = 4 } }
+	set_variable = { name = hb_p_exec value = { value = local_var:hb_q_t min = 5 max = 100 } }
+	set_variable = { name = hb_p_keep value = { value = var:hb_p_keep add = { value = local_var:hb_q_kset subtract = var:hb_p_keep multiply = { value = 0.02 add = { value = 0.0016 multiply = var:hb_p_exec } } } } }
+	set_local_variable = { name = hb_q_keep value = var:hb_p_keep }
+
+	# 留在省里几成：朝廷准留的，加上私下扣的
+	set_local_variable = { name = hb_q_take value = local_var:hb_q_keep }
+	if = {
+		limit = { var:hb_p_stage = 2 }
+		set_local_variable = { name = hb_q_take value = { value = local_var:hb_q_keep add = { value = 8 multiply = local_var:hb_q_tk } } }
+	}
+	if = {
+		limit = { var:hb_p_stage = 3 }
+		set_local_variable = { name = hb_q_take value = { value = local_var:hb_q_keep add = { value = 20 multiply = local_var:hb_q_tk } } }
+	}
+	if = {
+		limit = { var:hb_p_stage = 4 }
+		set_local_variable = { name = hb_q_take value = { value = local_var:hb_q_keep add = { value = 40 multiply = local_var:hb_q_tk } } }
+	}
+	set_local_variable = { name = hb_q_take value = { value = local_var:hb_q_take max = 90 } }
+	# 地价热时卖官地，买地的是投资池里的闲钱（q_buy：每月卖出相当于几成钱粮）
+	set_local_variable = { name = hb_q_sell value = { value = var:hb_p_tax multiply = local_var:hb_q_buy } }
+	# 省办的厂分了红就进省库；亏了省库贴，贴到见底为止
+	set_variable = { name = hb_p_got value = { value = var:hb_p_tax multiply = local_var:hb_q_take divide = 100 } }
+	set_variable = { name = hb_p_sold value = local_var:hb_q_sell }
+	set_local_variable = { name = hb_q_have value = { value = var:hb_p_purse add = var:hb_p_got add = local_var:hb_q_sell add = var:hb_p_gain add = var:hb_p_ext min = 0 } }
+	set_variable = { name = hb_p_ext value = 0 }
+
+	# 花销：架子搭大了就省不下来，养勇更费
+	set_local_variable = { name = hb_q_need value = { value = var:hb_p_tax multiply = { value = 0.1 add = { value = 0.002 multiply = var:hb_p_work } add = { value = 0.004 multiply = var:hb_p_arm } } } }
+	set_local_variable = { name = hb_q_spend value = { value = local_var:hb_q_need max = { value = local_var:hb_q_have multiply = 0.4 } } }
+	set_local_variable = { name = hb_q_have value = { value = local_var:hb_q_have subtract = local_var:hb_q_spend } }
+	# 手头宽裕就多办些事；贪墨的官，手头宽裕就多装些
+	set_local_variable = { name = hb_q_more value = { value = local_var:hb_q_have multiply = 0.015 } }
+	set_variable = { name = hb_p_out value = { value = local_var:hb_q_spend add = { value = local_var:hb_q_have multiply = local_var:hb_q_leak } } }
+	set_local_variable = { name = hb_q_have value = { value = local_var:hb_q_have subtract = { value = local_var:hb_q_have multiply = local_var:hb_q_leak } } }
+	set_variable = { name = hb_p_work value = { value = var:hb_p_work add = { value = 100 multiply = { value = local_var:hb_q_spend add = local_var:hb_q_more subtract = { value = var:hb_p_tax multiply = 0.004 multiply = var:hb_p_arm } } divide = { value = var:hb_p_tax multiply = 0.4 } add = local_var:hb_q_ow subtract = var:hb_p_work multiply = 0.08 } min = 0 max = 100 } }
+
+	# 省债：付息，每月还本三厘；付不出就拖着
+	set_local_variable = { name = hb_q_due value = { value = var:hb_p_debt multiply = { value = local_var:hb_q_rate add = 3 } divide = 1200 } }
+	set_local_variable = { name = hb_q_back value = { value = var:hb_p_debt multiply = 0.003 } }
+	set_variable = { name = hb_p_boom value = 0 }
+	set_local_variable = { name = hb_q_all value = { value = local_var:hb_q_due add = local_var:hb_q_back } }
+	if = {
+		limit = { local_var:hb_q_have >= local_var:hb_q_all }
+		set_local_variable = { name = hb_q_have value = { value = local_var:hb_q_have subtract = local_var:hb_q_due subtract = local_var:hb_q_back } }
+		set_variable = { name = hb_p_debt value = { value = var:hb_p_debt subtract = local_var:hb_q_back } }
+		set_variable = { name = hb_p_miss value = { value = var:hb_p_miss subtract = 1 min = 0 } }
+		set_variable = { name = hb_p_paid value = { value = local_var:hb_q_due add = local_var:hb_q_back } }
+	}
+	else_if = {
+		limit = { local_var:hb_q_have < local_var:hb_q_all }
+		# 有多少付多少，欠的利息滚进本钱
+		set_variable = { name = hb_p_miss value = { value = var:hb_p_miss add = 1 } }
+		set_variable = { name = hb_p_debt value = { value = var:hb_p_debt add = local_var:hb_q_due subtract = local_var:hb_q_have } }
+		set_variable = { name = hb_p_paid value = local_var:hb_q_have }
+		set_local_variable = { name = hb_q_have value = 0 }
+	}
+	if = {
+		limit = { var:hb_p_miss >= 6 }
+		set_variable = { name = hb_p_boom value = 1 }
+	}
+	# 攒够五年钱粮就藏不住了，多出来的花掉
+	set_variable = { name = hb_p_pool value = { value = var:hb_p_paid subtract = var:hb_p_sold } }
+	set_variable = { name = hb_p_purse value = { value = local_var:hb_q_have max = { value = var:hb_p_tax multiply = 60 } } }
+	set_variable = { name = hb_p_out value = { value = var:hb_p_out add = local_var:hb_q_have subtract = var:hb_p_purse } }
+
+	# 实力：有钱、有兵、有人手，要好些年才养得起来，也要好些年才散得掉
+	# 官办的厂是督抚自己的本钱：利润抵得上一成钱粮，就添五分实力
+	set_local_variable = { name = hb_q_t value = { value = 6 add = { value = 0.75 multiply = local_var:hb_q_take } add = var:hb_p_arm add = local_var:hb_q_tp add = { value = 0.1 multiply = var:hb_p_work } add = { value = 40 multiply = var:hb_p_gain divide = var:hb_p_tax min = 0 max = 14 } add = { value = var:hb_p_soe min = 0 max = 6 } add = local_var:hb_q_op } }
+	set_variable = { name = hb_p_pow value = { value = var:hb_p_pow add = { value = local_var:hb_q_t subtract = var:hb_p_pow multiply = 0.012 } min = 0 max = 100 } }
+
+	# 向心：朝廷有分量、给得起钱，就听话；翅膀硬了、饿久了、地方乱了，就离心
+	set_local_variable = { name = hb_q_t value = { value = 58 add = { value = 0.4 multiply = { value = local_var:hb_q_w subtract = 50 } } add = { value = local_var:hb_q_keep subtract = 20 multiply = 0.6 min = -10 max = 8 } subtract = { value = 0.75 multiply = { value = var:hb_p_pow subtract = 35 min = 0 } } subtract = { value = 0.25 multiply = { value = 45 subtract = var:hb_p_work min = 0 } } subtract = { value = 40 multiply = var:hb_p_tur } subtract = { value = 0.1 multiply = { value = var:hb_p_graft subtract = 20 min = 0 } } add = local_var:hb_q_tl add = local_var:hb_q_ol add = var:hb_p_fav subtract = { value = local_var:hb_q_n4 multiply = 1.5 min = 0 max = 8 } } }
+	set_variable = { name = hb_p_loy value = { value = var:hb_p_loy add = { value = local_var:hb_q_t min = 0 max = 100 subtract = var:hb_p_loy multiply = 0.04 } min = 0 max = 100 } }
+	set_variable = { name = hb_p_fav value = { value = var:hb_p_fav multiply = 0.975 } }
+
+	# 胥吏中饱：官俸薄就向百姓伸手；统计硬、长官清，就伸得短些
+	set_local_variable = { name = hb_q_t value = { value = 14 add = { value = 1.2 multiply = { value = 26 subtract = local_var:hb_q_take min = 0 } } add = { value = 0.5 multiply = local_var:hb_q_th } subtract = { value = 3 multiply = local_var:hb_q_stat } add = { value = 0.1 multiply = { value = 60 subtract = var:hb_p_work min = 0 } } } }
+	set_variable = { name = hb_p_graft value = { value = var:hb_p_graft add = { value = local_var:hb_q_t min = 0 max = 60 subtract = var:hb_p_graft multiply = 0.03 } min = 0 max = 60 } }
+
+	# 瞒报：穷的瞒亏空，考成看什么就在什么上头造假；统计衙门硬，瞒得就少
+	set_local_variable = { name = hb_q_t value = { value = 18 add = local_var:hb_q_th add = { value = 1.6 multiply = { value = 24 subtract = local_var:hb_q_take min = 0 } } add = { value = 0.2 multiply = { value = 50 subtract = var:hb_p_loy min = 0 } } subtract = { value = 6 multiply = local_var:hb_q_stat } add = local_var:hb_q_oh } }
+	if = {
+		limit = { local_var:hb_q_goal = 1 }
+		set_local_variable = { name = hb_q_t value = { value = local_var:hb_q_t add = 8 } }
+	}
+	if = {
+		limit = { local_var:hb_q_goal = 2 }
+		set_local_variable = { name = hb_q_t value = { value = local_var:hb_q_t add = { value = 40 multiply = var:hb_p_tur } } }
+	}
+	set_variable = { name = hb_p_hide value = { value = var:hb_p_hide add = { value = local_var:hb_q_t min = 0 max = 95 subtract = var:hb_p_hide multiply = 0.04 } min = 0 max = 100 } }
+
+	# 抗命：又离心又有本钱，才一级级往上走；缺一头就慢慢退回来。每级至少熬半年
+	set_variable = { name = hb_p_age value = { value = var:hb_p_age add = 1 } }
+	set_local_variable = { name = hb_q_l value = 48 }
+	set_local_variable = { name = hb_q_p value = 32 }
+	if = {
+		limit = { var:hb_p_stage = 1 }
+		set_local_variable = { name = hb_q_l value = 40 }
+		set_local_variable = { name = hb_q_p value = 42 }
+	}
+	if = {
+		limit = { var:hb_p_stage = 2 }
+		set_local_variable = { name = hb_q_l value = 32 }
+		set_local_variable = { name = hb_q_p value = 52 }
+	}
+	if = {
+		limit = { var:hb_p_stage = 3 }
+		set_local_variable = { name = hb_q_l value = 22 }
+		set_local_variable = { name = hb_q_p value = 62 }
+	}
+	if = {
+		limit = { AND = { var:hb_p_stage < 4 var:hb_p_age >= 6 var:hb_p_loy < local_var:hb_q_l var:hb_p_pow > local_var:hb_q_p } }
+		set_variable = { name = hb_p_stage value = { value = var:hb_p_stage add = 1 } }
+		set_variable = { name = hb_p_age value = 0 }
+	}
+	# 退：比进来时的门槛再宽出一截
+	set_local_variable = { name = hb_q_l value = 100 }
+	set_local_variable = { name = hb_q_p value = 0 }
+	if = {
+		limit = { var:hb_p_stage = 1 }
+		set_local_variable = { name = hb_q_l value = 54 }
+		set_local_variable = { name = hb_q_p value = 26 }
+	}
+	if = {
+		limit = { var:hb_p_stage = 2 }
+		set_local_variable = { name = hb_q_l value = 46 }
+		set_local_variable = { name = hb_q_p value = 36 }
+	}
+	if = {
+		limit = { var:hb_p_stage = 3 }
+		set_local_variable = { name = hb_q_l value = 38 }
+		set_local_variable = { name = hb_q_p value = 46 }
+	}
+	if = {
+		limit = { var:hb_p_stage = 4 }
+		set_local_variable = { name = hb_q_l value = 28 }
+		set_local_variable = { name = hb_q_p value = 56 }
+	}
+	if = {
+		limit = { AND = { var:hb_p_stage > 0 var:hb_p_age >= 6 OR = { var:hb_p_loy > local_var:hb_q_l var:hb_p_pow < local_var:hb_q_p } } }
+		set_variable = { name = hb_p_stage value = { value = var:hb_p_stage subtract = 1 } }
+		set_variable = { name = hb_p_age value = 0 }
+	}
+}

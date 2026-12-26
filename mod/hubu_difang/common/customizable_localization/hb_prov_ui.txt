@@ -1,0 +1,291 @@
+﻿# “各省”窗口的断语，取第一条合用的
+hb_uv_liq = {
+	type = state
+	random_valid = no
+	text = {
+		trigger = { has_variable = hb_pm_liq var:hb_pm_liq < 20 }
+		localization_key = hb_uv_liq_0
+	}
+	text = {
+		trigger = { has_variable = hb_pm_liq var:hb_pm_liq < 40 }
+		localization_key = hb_uv_liq_1
+	}
+	text = {
+		trigger = { has_variable = hb_pm_liq var:hb_pm_liq <= 60 }
+		localization_key = hb_uv_liq_2
+	}
+	text = {
+		trigger = { has_variable = hb_pm_liq var:hb_pm_liq <= 80 }
+		localization_key = hb_uv_liq_3
+	}
+	text = {
+		localization_key = hb_uv_liq_4
+	}
+}
+hb_uv_biz = {
+	type = state
+	random_valid = no
+	text = {
+		trigger = { has_variable = hb_pm_biz var:hb_pm_biz < 20 }
+		localization_key = hb_uv_biz_0
+	}
+	text = {
+		trigger = { has_variable = hb_pm_biz var:hb_pm_biz < 40 }
+		localization_key = hb_uv_biz_1
+	}
+	text = {
+		trigger = { has_variable = hb_pm_biz var:hb_pm_biz <= 60 }
+		localization_key = hb_uv_biz_2
+	}
+	text = {
+		trigger = { has_variable = hb_pm_biz var:hb_pm_biz <= 80 }
+		localization_key = hb_uv_biz_3
+	}
+	text = {
+		localization_key = hb_uv_biz_4
+	}
+}
+hb_uv_land = {
+	type = state
+	random_valid = no
+	text = {
+		trigger = { has_variable = hb_pm_land var:hb_pm_land < 20 }
+		localization_key = hb_uv_land_0
+	}
+	text = {
+		trigger = { has_variable = hb_pm_land var:hb_pm_land < 40 }
+		localization_key = hb_uv_land_1
+	}
+	text = {
+		trigger = { has_variable = hb_pm_land var:hb_pm_land <= 60 }
+		localization_key = hb_uv_land_2
+	}
+	text = {
+		trigger = { has_variable = hb_pm_land var:hb_pm_land <= 80 }
+		localization_key = hb_uv_land_3
+	}
+	text = {
+		localization_key = hb_uv_land_4
+	}
+}
+hb_uv_mood = {
+	type = state
+	random_valid = no
+	text = {
+		trigger = { has_variable = hb_pm_mood var:hb_pm_mood < 20 }
+		localization_key = hb_uv_mood_0
+	}
+	text = {
+		trigger = { has_variable = hb_pm_mood var:hb_pm_mood < 40 }
+		localization_key = hb_uv_mood_1
+	}
+	text = {
+		trigger = { has_variable = hb_pm_mood var:hb_pm_mood <= 60 }
+		localization_key = hb_uv_mood_2
+	}
+	text = {
+		trigger = { has_variable = hb_pm_mood var:hb_pm_mood <= 80 }
+		localization_key = hb_uv_mood_3
+	}
+	text = {
+		localization_key = hb_uv_mood_4
+	}
+}
+hb_uv_tag = {
+	type = state
+	random_valid = no
+	text = {
+		trigger = { has_variable = hb_pm_run var:hb_pm_run > 0 }
+		localization_key = hb_uv_tag_0
+	}
+	text = {
+		trigger = { has_variable = hb_p_stage var:hb_p_stage >= 4 }
+		localization_key = hb_uv_tag_1
+	}
+	text = {
+		trigger = { has_variable = hb_p_stage var:hb_p_stage >= 3 }
+		localization_key = hb_uv_tag_2
+	}
+	text = {
+		trigger = { has_variable = hb_p_vac }
+		localization_key = hb_uv_tag_3
+	}
+	text = {
+		trigger = { has_variable = hb_pm_sky var:hb_pm_sky >= 1 }
+		localization_key = hb_uv_tag_4
+	}
+	text = {
+		trigger = { has_variable = hb_p_stage var:hb_p_stage >= 2 }
+		localization_key = hb_uv_tag_5
+	}
+	text = {
+		trigger = { has_variable = hb_p_stage var:hb_p_stage >= 1 }
+		localization_key = hb_uv_tag_6
+	}
+	text = {
+		localization_key = hb_uv_tag_7
+	}
+}
+hb_uv_creed = {
+	type = state
+	random_valid = no
+	text = {
+		trigger = { has_variable = hb_p_ig var:hb_p_ig ?= { has_variable = hb_x_land var:hb_x_land > 0 var:hb_x_land >= var:hb_x_arm var:hb_x_land >= var:hb_x_edu var:hb_x_land >= var:hb_x_rel var:hb_x_land >= var:hb_x_eq var:hb_x_land >= var:hb_x_mkt var:hb_x_land >= var:hb_x_state } }
+		localization_key = hb_uv_creed_0
+	}
+	text = {
+		trigger = { has_variable = hb_p_ig var:hb_p_ig ?= { has_variable = hb_x_land var:hb_x_arm > 0 var:hb_x_arm >= var:hb_x_land var:hb_x_arm >= var:hb_x_edu var:hb_x_arm >= var:hb_x_rel var:hb_x_arm >= var:hb_x_eq var:hb_x_arm >= var:hb_x_mkt var:hb_x_arm >= var:hb_x_state } }
+		localization_key = hb_uv_creed_1
+	}
+	text = {
+		trigger = { has_variable = hb_p_ig var:hb_p_ig ?= { has_variable = hb_x_land var:hb_x_edu > 0 var:hb_x_edu >= var:hb_x_land var:hb_x_edu >= var:hb_x_arm var:hb_x_edu >= var:hb_x_rel var:hb_x_edu >= var:hb_x_eq var:hb_x_edu >= var:hb_x_mkt var:hb_x_edu >= var:hb_x_state } }
+		localization_key = hb_uv_creed_2
+	}
+	text = {
+		trigger = { has_variable = hb_p_ig var:hb_p_ig ?= { has_variable = hb_x_land var:hb_x_rel > 0 var:hb_x_rel >= var:hb_x_land var:hb_x_rel >= var:hb_x_arm var:hb_x_rel >= var:hb_x_edu var:hb_x_rel >= var:hb_x_eq var:hb_x_rel >= var:hb_x_mkt var:hb_x_rel >= var:hb_x_state } }
+		localization_key = hb_uv_creed_3
+	}
+	text = {
+		trigger = { has_variable = hb_p_ig var:hb_p_ig ?= { has_variable = hb_x_land var:hb_x_eq > 0 var:hb_x_eq >= var:hb_x_land var:hb_x_eq >= var:hb_x_arm var:hb_x_eq >= var:hb_x_edu var:hb_x_eq >= var:hb_x_rel var:hb_x_eq >= var:hb_x_mkt var:hb_x_eq >= var:hb_x_state } }
+		localization_key = hb_uv_creed_4
+	}
+	text = {
+		trigger = { has_variable = hb_p_ig var:hb_p_ig ?= { has_variable = hb_x_land var:hb_x_mkt > 0 var:hb_x_mkt >= var:hb_x_land var:hb_x_mkt >= var:hb_x_arm var:hb_x_mkt >= var:hb_x_edu var:hb_x_mkt >= var:hb_x_rel var:hb_x_mkt >= var:hb_x_eq var:hb_x_mkt >= var:hb_x_state } }
+		localization_key = hb_uv_creed_5
+	}
+	text = {
+		trigger = { has_variable = hb_p_ig var:hb_p_ig ?= { has_variable = hb_x_land var:hb_x_state > 0 var:hb_x_state >= var:hb_x_land var:hb_x_state >= var:hb_x_arm var:hb_x_state >= var:hb_x_edu var:hb_x_state >= var:hb_x_rel var:hb_x_state >= var:hb_x_eq var:hb_x_state >= var:hb_x_mkt } }
+		localization_key = hb_uv_creed_6
+	}
+	text = {
+		localization_key = hb_uv_creed_7
+	}
+}
+hb_uv_creed_c1 = {
+	type = state
+	random_valid = no
+	text = {
+		trigger = { has_variable = hb_p_c1_ig var:hb_p_c1_ig ?= { has_variable = hb_x_land var:hb_x_land > 0 var:hb_x_land >= var:hb_x_arm var:hb_x_land >= var:hb_x_edu var:hb_x_land >= var:hb_x_rel var:hb_x_land >= var:hb_x_eq var:hb_x_land >= var:hb_x_mkt var:hb_x_land >= var:hb_x_state } }
+		localization_key = hb_uv_creed_c1_0
+	}
+	text = {
+		trigger = { has_variable = hb_p_c1_ig var:hb_p_c1_ig ?= { has_variable = hb_x_land var:hb_x_arm > 0 var:hb_x_arm >= var:hb_x_land var:hb_x_arm >= var:hb_x_edu var:hb_x_arm >= var:hb_x_rel var:hb_x_arm >= var:hb_x_eq var:hb_x_arm >= var:hb_x_mkt var:hb_x_arm >= var:hb_x_state } }
+		localization_key = hb_uv_creed_c1_1
+	}
+	text = {
+		trigger = { has_variable = hb_p_c1_ig var:hb_p_c1_ig ?= { has_variable = hb_x_land var:hb_x_edu > 0 var:hb_x_edu >= var:hb_x_land var:hb_x_edu >= var:hb_x_arm var:hb_x_edu >= var:hb_x_rel var:hb_x_edu >= var:hb_x_eq var:hb_x_edu >= var:hb_x_mkt var:hb_x_edu >= var:hb_x_state } }
+		localization_key = hb_uv_creed_c1_2
+	}
+	text = {
+		trigger = { has_variable = hb_p_c1_ig var:hb_p_c1_ig ?= { has_variable = hb_x_land var:hb_x_rel > 0 var:hb_x_rel >= var:hb_x_land var:hb_x_rel >= var:hb_x_arm var:hb_x_rel >= var:hb_x_edu var:hb_x_rel >= var:hb_x_eq var:hb_x_rel >= var:hb_x_mkt var:hb_x_rel >= var:hb_x_state } }
+		localization_key = hb_uv_creed_c1_3
+	}
+	text = {
+		trigger = { has_variable = hb_p_c1_ig var:hb_p_c1_ig ?= { has_variable = hb_x_land var:hb_x_eq > 0 var:hb_x_eq >= var:hb_x_land var:hb_x_eq >= var:hb_x_arm var:hb_x_eq >= var:hb_x_edu var:hb_x_eq >= var:hb_x_rel var:hb_x_eq >= var:hb_x_mkt var:hb_x_eq >= var:hb_x_state } }
+		localization_key = hb_uv_creed_c1_4
+	}
+	text = {
+		trigger = { has_variable = hb_p_c1_ig var:hb_p_c1_ig ?= { has_variable = hb_x_land var:hb_x_mkt > 0 var:hb_x_mkt >= var:hb_x_land var:hb_x_mkt >= var:hb_x_arm var:hb_x_mkt >= var:hb_x_edu var:hb_x_mkt >= var:hb_x_rel var:hb_x_mkt >= var:hb_x_eq var:hb_x_mkt >= var:hb_x_state } }
+		localization_key = hb_uv_creed_c1_5
+	}
+	text = {
+		trigger = { has_variable = hb_p_c1_ig var:hb_p_c1_ig ?= { has_variable = hb_x_land var:hb_x_state > 0 var:hb_x_state >= var:hb_x_land var:hb_x_state >= var:hb_x_arm var:hb_x_state >= var:hb_x_edu var:hb_x_state >= var:hb_x_rel var:hb_x_state >= var:hb_x_eq var:hb_x_state >= var:hb_x_mkt } }
+		localization_key = hb_uv_creed_c1_6
+	}
+	text = {
+		localization_key = hb_uv_creed_c1_7
+	}
+}
+hb_uv_creed_c2 = {
+	type = state
+	random_valid = no
+	text = {
+		trigger = { has_variable = hb_p_c2_ig var:hb_p_c2_ig ?= { has_variable = hb_x_land var:hb_x_land > 0 var:hb_x_land >= var:hb_x_arm var:hb_x_land >= var:hb_x_edu var:hb_x_land >= var:hb_x_rel var:hb_x_land >= var:hb_x_eq var:hb_x_land >= var:hb_x_mkt var:hb_x_land >= var:hb_x_state } }
+		localization_key = hb_uv_creed_c2_0
+	}
+	text = {
+		trigger = { has_variable = hb_p_c2_ig var:hb_p_c2_ig ?= { has_variable = hb_x_land var:hb_x_arm > 0 var:hb_x_arm >= var:hb_x_land var:hb_x_arm >= var:hb_x_edu var:hb_x_arm >= var:hb_x_rel var:hb_x_arm >= var:hb_x_eq var:hb_x_arm >= var:hb_x_mkt var:hb_x_arm >= var:hb_x_state } }
+		localization_key = hb_uv_creed_c2_1
+	}
+	text = {
+		trigger = { has_variable = hb_p_c2_ig var:hb_p_c2_ig ?= { has_variable = hb_x_land var:hb_x_edu > 0 var:hb_x_edu >= var:hb_x_land var:hb_x_edu >= var:hb_x_arm var:hb_x_edu >= var:hb_x_rel var:hb_x_edu >= var:hb_x_eq var:hb_x_edu >= var:hb_x_mkt var:hb_x_edu >= var:hb_x_state } }
+		localization_key = hb_uv_creed_c2_2
+	}
+	text = {
+		trigger = { has_variable = hb_p_c2_ig var:hb_p_c2_ig ?= { has_variable = hb_x_land var:hb_x_rel > 0 var:hb_x_rel >= var:hb_x_land var:hb_x_rel >= var:hb_x_arm var:hb_x_rel >= var:hb_x_edu var:hb_x_rel >= var:hb_x_eq var:hb_x_rel >= var:hb_x_mkt var:hb_x_rel >= var:hb_x_state } }
+		localization_key = hb_uv_creed_c2_3
+	}
+	text = {
+		trigger = { has_variable = hb_p_c2_ig var:hb_p_c2_ig ?= { has_variable = hb_x_land var:hb_x_eq > 0 var:hb_x_eq >= var:hb_x_land var:hb_x_eq >= var:hb_x_arm var:hb_x_eq >= var:hb_x_edu var:hb_x_eq >= var:hb_x_rel var:hb_x_eq >= var:hb_x_mkt var:hb_x_eq >= var:hb_x_state } }
+		localization_key = hb_uv_creed_c2_4
+	}
+	text = {
+		trigger = { has_variable = hb_p_c2_ig var:hb_p_c2_ig ?= { has_variable = hb_x_land var:hb_x_mkt > 0 var:hb_x_mkt >= var:hb_x_land var:hb_x_mkt >= var:hb_x_arm var:hb_x_mkt >= var:hb_x_edu var:hb_x_mkt >= var:hb_x_rel var:hb_x_mkt >= var:hb_x_eq var:hb_x_mkt >= var:hb_x_state } }
+		localization_key = hb_uv_creed_c2_5
+	}
+	text = {
+		trigger = { has_variable = hb_p_c2_ig var:hb_p_c2_ig ?= { has_variable = hb_x_land var:hb_x_state > 0 var:hb_x_state >= var:hb_x_land var:hb_x_state >= var:hb_x_arm var:hb_x_state >= var:hb_x_edu var:hb_x_state >= var:hb_x_rel var:hb_x_state >= var:hb_x_eq var:hb_x_state >= var:hb_x_mkt } }
+		localization_key = hb_uv_creed_c2_6
+	}
+	text = {
+		localization_key = hb_uv_creed_c2_7
+	}
+}
+hb_uv_creed_c3 = {
+	type = state
+	random_valid = no
+	text = {
+		trigger = { has_variable = hb_p_c3_ig var:hb_p_c3_ig ?= { has_variable = hb_x_land var:hb_x_land > 0 var:hb_x_land >= var:hb_x_arm var:hb_x_land >= var:hb_x_edu var:hb_x_land >= var:hb_x_rel var:hb_x_land >= var:hb_x_eq var:hb_x_land >= var:hb_x_mkt var:hb_x_land >= var:hb_x_state } }
+		localization_key = hb_uv_creed_c3_0
+	}
+	text = {
+		trigger = { has_variable = hb_p_c3_ig var:hb_p_c3_ig ?= { has_variable = hb_x_land var:hb_x_arm > 0 var:hb_x_arm >= var:hb_x_land var:hb_x_arm >= var:hb_x_edu var:hb_x_arm >= var:hb_x_rel var:hb_x_arm >= var:hb_x_eq var:hb_x_arm >= var:hb_x_mkt var:hb_x_arm >= var:hb_x_state } }
+		localization_key = hb_uv_creed_c3_1
+	}
+	text = {
+		trigger = { has_variable = hb_p_c3_ig var:hb_p_c3_ig ?= { has_variable = hb_x_land var:hb_x_edu > 0 var:hb_x_edu >= var:hb_x_land var:hb_x_edu >= var:hb_x_arm var:hb_x_edu >= var:hb_x_rel var:hb_x_edu >= var:hb_x_eq var:hb_x_edu >= var:hb_x_mkt var:hb_x_edu >= var:hb_x_state } }
+		localization_key = hb_uv_creed_c3_2
+	}
+	text = {
+		trigger = { has_variable = hb_p_c3_ig var:hb_p_c3_ig ?= { has_variable = hb_x_land var:hb_x_rel > 0 var:hb_x_rel >= var:hb_x_land var:hb_x_rel >= var:hb_x_arm var:hb_x_rel >= var:hb_x_edu var:hb_x_rel >= var:hb_x_eq var:hb_x_rel >= var:hb_x_mkt var:hb_x_rel >= var:hb_x_state } }
+		localization_key = hb_uv_creed_c3_3
+	}
+	text = {
+		trigger = { has_variable = hb_p_c3_ig var:hb_p_c3_ig ?= { has_variable = hb_x_land var:hb_x_eq > 0 var:hb_x_eq >= var:hb_x_land var:hb_x_eq >= var:hb_x_arm var:hb_x_eq >= var:hb_x_edu var:hb_x_eq >= var:hb_x_rel var:hb_x_eq >= var:hb_x_mkt var:hb_x_eq >= var:hb_x_state } }
+		localization_key = hb_uv_creed_c3_4
+	}
+	text = {
+		trigger = { has_variable = hb_p_c3_ig var:hb_p_c3_ig ?= { has_variable = hb_x_land var:hb_x_mkt > 0 var:hb_x_mkt >= var:hb_x_land var:hb_x_mkt >= var:hb_x_arm var:hb_x_mkt >= var:hb_x_edu var:hb_x_mkt >= var:hb_x_rel var:hb_x_mkt >= var:hb_x_eq var:hb_x_mkt >= var:hb_x_state } }
+		localization_key = hb_uv_creed_c3_5
+	}
+	text = {
+		trigger = { has_variable = hb_p_c3_ig var:hb_p_c3_ig ?= { has_variable = hb_x_land var:hb_x_state > 0 var:hb_x_state >= var:hb_x_land var:hb_x_state >= var:hb_x_arm var:hb_x_state >= var:hb_x_edu var:hb_x_state >= var:hb_x_rel var:hb_x_state >= var:hb_x_eq var:hb_x_state >= var:hb_x_mkt } }
+		localization_key = hb_uv_creed_c3_6
+	}
+	text = {
+		localization_key = hb_uv_creed_c3_7
+	}
+}
+hb_uv_fac = {
+	type = state
+	random_valid = no
+	text = {
+		trigger = { has_variable = hb_p_fac var:hb_p_fac = 1 }
+		localization_key = hb_uv_fac_0
+	}
+	text = {
+		trigger = { has_variable = hb_p_fac var:hb_p_fac = 2 }
+		localization_key = hb_uv_fac_1
+	}
+	text = {
+		trigger = { has_variable = hb_p_fac var:hb_p_fac = 3 }
+		localization_key = hb_uv_fac_2
+	}
+	text = {
+		trigger = { has_variable = hb_p_fac var:hb_p_fac = 4 }
+		localization_key = hb_uv_fac_3
+	}
+	text = {
+		localization_key = hb_uv_fac_4
+	}
+}

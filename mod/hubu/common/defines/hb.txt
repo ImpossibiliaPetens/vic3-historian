@@ -1,0 +1,31 @@
+﻿# 户部·市场：滞销与蒙眼。改的是引擎常数，全世界一起变，所以只取温和值。
+
+NEconomy = {
+	# 滞销：供给达到需求的多少倍时价格触底（原版 2）。
+	# 原版多产四成以内总收入几乎不减，等于没卖掉的货也照样收钱。
+	# 1.75 让多产的厂真的少挣，又不至于一过剩就满盘亏本；1.5 太狠。
+	BUY_SELL_DIFF_AT_MAX_FACTOR = 1.75
+	# 与上一条配套：原版注明应为其倒数，缺货罚产的门槛随之上移
+	GOODS_SHORTAGE_PENALTY_THRESHOLD = 0.5714
+
+	# 国库不设上限：原版存银过了 GDP 两成，再进来的只剩 exp(−系数×超出倍数)，大半蒸发。
+	# 引擎不认 0（会退回原版的 1），取极小的正数：实测超线两三倍时万中只少一二。
+	# 不去动“两成”那条线本身：开局存银、AI 花钱的胆量、打仗的底气都拿它作尺子
+	GOLD_RESERVE_RETURNS_FACTOR = 0.0001		# 原版 1
+}
+
+NAI = {
+	# 蒙眼：民间出钱盖厂，只该看价格和利润，不该替全国算缺口。
+	# 只动民间（AUTONOMOUS_INVESTMENT）的权重；利润、高低价补偿都不动。
+	# 官办盖厂除“补短缺”一项外照旧，免得小国 AI 不会过日子。
+
+	# 按产值：产值大不等于赚钱，减半
+	PRODUCTION_BUILDING_AUTONOMOUS_INVESTMENT_PRODUCED_VALUE_FACTOR_MULT = 0.6		# 原版 1.25
+	# 按全国工业品缺口：原版 4 倍，是“全知”最重的一处
+	PRODUCTION_BUILDING_AUTONOMOUS_INVESTMENT_INDUSTRIAL_GOODS_FACTOR_MULT = 1.5	# 原版 4.0
+	PRODUCTION_BUILDING_AUTONOMOUS_INVESTMENT_MILITARY_GOODS_FACTOR_MULT = 0.75		# 原版 1.5
+	# 补短缺：官民共用，不能调得太低，否则真缺货时没人救
+	PRODUCTION_BUILDING_REDUCE_SHORTAGE_MULT = 3									# 原版 5
+	# 各人看法不同：随机加大，大家才会一起看走眼
+	PRODUCTION_BUILDING_AUTONOMOUS_INVESTMENT_RANDOM_FACTOR_MULT = 3				# 原版 2
+}

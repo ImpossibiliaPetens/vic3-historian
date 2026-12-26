@@ -1,0 +1,327 @@
+﻿# 国债：数额与价钱。都在 country scope 上算，金额单位为镑，比率单位为 %
+# 国库不设上限（common/defines/hb.txt）；gold_reserves_limit 只当尺子用，表示“存银算不算厚”。引擎事实（已实测）：
+# 欠着原版国债时 add_treasury 先冲 principal；付钱付过信用额度，超出部分凭空抹掉。所以出钱先看 purse。
+hb_sv_gdp = {
+	value = gdp
+	min = 1000
+}
+hb_sv_room = {	# 国库还装得下多少：不设上限，留这个数只为各处照旧引用
+	value = 1000000000000
+}
+hb_sv_purse = {	# 还拿得出多少：现银，加上原版信用额度的九成
+	value = credit
+	multiply = 0.9
+	subtract = principal
+	add = gold_reserves
+	min = 0
+}
+hb_sv_cover = {	# 现银占 GDP %
+	value = gold_reserves
+	multiply = 100
+	divide = hb_sv_gdp
+}
+
+# 内债
+hb_sv_bond_pct = {
+	value = var:hb_bond
+	multiply = 100
+	divide = hb_sv_gdp
+}
+hb_sv_bond_cap = {	# 市面最多肯吃下多少内债
+	value = var:hb_cred
+	multiply = 0.4
+	add = 10
+	divide = 100
+	if = {
+		limit = { hb_has_bank = no }
+		multiply = 0.5
+	}
+	multiply = hb_sv_gdp
+}
+hb_sv_bond_newrate = {	# 官定利率＋信用加点＋存量加点＋战时加点＋通胀补偿
+	value = 100
+	subtract = var:hb_cred
+	multiply = 0.08
+	add = var:hb_rate
+	add = {
+		value = var:hb_bond
+		multiply = 3
+		divide = {
+			value = hb_sv_bond_cap
+			min = 1000
+		}
+		max = 4
+	}
+	if = {
+		limit = { is_at_war = yes }
+		add = 1.5
+	}
+	if = {
+		limit = { var:hb_infl > 3 }
+		add = {
+			value = var:hb_infl
+			subtract = 3
+			multiply = 0.3
+		}
+	}
+	min = 2
+	max = 30
+}
+hb_sv_bond_lot = {	# 发一期：GDP 的 1%，战时 2%；不超过闲钱的一半、剩余额度、国库空位
+	value = hb_sv_gdp
+	multiply = 0.01
+	if = {
+		limit = { is_at_war = yes }
+		multiply = 2
+	}
+	max = {
+		value = investment_pool
+		multiply = 0.5
+	}
+	max = {
+		value = hb_sv_bond_cap
+		subtract = var:hb_bond
+	}
+	max = hb_sv_room
+	min = 0
+}
+hb_sv_repay_lot = {
+	value = hb_sv_gdp
+	multiply = 0.01
+	max = var:hb_bond
+	min = 0
+}
+hb_sv_lot_floor = {	# 低于这个数不值得办
+	value = hb_sv_gdp
+	multiply = 0.0005
+}
+
+# 外债（按金计；fx 跌一半，折成本币就重一倍）
+hb_sv_fxrate = {
+	value = var:hb_fx
+	divide = 100
+	min = 0.05
+}
+hb_sv_fdebt_local = {
+	value = var:hb_fdebt
+	divide = hb_sv_fxrate
+}
+hb_sv_fcap = {
+	value = var:hb_cred
+	multiply = 0.3
+	add = 5
+	divide = 100
+	multiply = hb_sv_gdp
+}
+hb_sv_frate = {
+	value = 100
+	subtract = var:hb_cred
+	multiply = 0.05
+	add = 4.5
+}
+hb_sv_lender_pool = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = hb_lender
+			exists = var:hb_lender
+		}
+		add = var:hb_lender.investment_pool
+	}
+	min = 0
+}
+hb_sv_floan_lot = {	# 面额：GDP 的 2.5%，不超过债主闲钱的一半
+	value = hb_sv_gdp
+	multiply = 0.025
+	max = {
+		value = hb_sv_fcap
+		subtract = hb_sv_fdebt_local
+	}
+	max = hb_sv_room
+	multiply = hb_sv_fxrate
+	max = {
+		value = hb_sv_lender_pool
+		multiply = 0.5
+	}
+	min = 0
+}
+hb_sv_floan_cash = {	# 实到九成，折成本币
+	value = hb_sv_floan_lot
+	multiply = 0.9
+	divide = hb_sv_fxrate
+}
+hb_sv_frepay_lot = {	# 还外债一次，本币
+	value = hb_sv_gdp
+	multiply = 0.025
+	max = hb_sv_fdebt_local
+	min = 0
+}
+
+# 债务总负担
+hb_sv_load = {
+	value = hb_sv_fdebt_local
+	add = var:hb_bond
+	add = var:hb_arrears
+	add = principal
+	multiply = 100
+	divide = hb_sv_gdp
+	max = 500
+}
+hb_sv_bond_interest = {	# 每月
+	value = var:hb_bond
+	multiply = var:hb_bondrate
+	divide = 1200
+}
+hb_sv_f_interest = {	# 每月，按金计
+	value = var:hb_fdebt
+	multiply = hb_sv_frate
+	divide = 1200
+}
+hb_sv_service = {	# 每月应付利息，本币
+	value = hb_sv_f_interest
+	divide = hb_sv_fxrate
+	add = hb_sv_bond_interest
+}
+hb_sv_service_pct = {	# 占岁入 %
+	value = hb_sv_service
+	multiply = 1200
+	divide = {
+		value = income
+		multiply = 52
+		min = 1000
+	}
+	max = 300
+}
+hb_sv_cred_target = {
+	value = 72
+	subtract = {
+		value = hb_sv_load
+		multiply = 0.35
+		max = 45
+	}
+	subtract = {
+		value = hb_sv_service_pct
+		multiply = 0.5
+		max = 20
+	}
+	subtract = var:hb_scar
+	add = {
+		value = gold_reserves
+		multiply = 10
+		divide = {
+			value = gold_reserves_limit
+			min = 1000
+		}
+		max = 10
+	}
+	if = {
+		limit = { is_at_war = yes }
+		subtract = 8
+	}
+	if = {
+		limit = { var:hb_miss > 0 }
+		subtract = 25
+	}
+	if = {
+		limit = { var:hb_infl > 4 }
+		subtract = {
+			value = var:hb_infl
+			subtract = 4
+			max = 20
+		}
+	}
+	if = {
+		limit = { var:hb_std = 2 }
+		add = 8
+	}
+	else_if = {
+		limit = { var:hb_std = 3 }
+		subtract = 8
+	}
+	min = 0
+	max = 100
+}
+
+# 铸币与印钞
+hb_sv_print_pct = {	# 一次印 GDP 的百分之几：纸币 1.5，银本位只能铸大钱 0.4；通胀越高，印出来的越不值钱
+	value = 0.4
+	if = {
+		limit = { var:hb_std = 3 }
+		value = 1.5
+	}
+	divide = {
+		value = var:hb_infl
+		min = 0
+		divide = 25
+		add = 1
+	}
+}
+hb_sv_print_lot = {
+	value = hb_sv_print_pct
+	multiply = hb_sv_gdp
+	divide = 100
+	max = hb_sv_room
+}
+hb_sv_emprint_pct = {	# 危急时印的：GDP 的 3%，同样被通胀打折
+	value = 3
+	divide = {
+		value = var:hb_infl
+		min = 0
+		divide = 25
+		add = 1
+	}
+}
+
+# 常平仓：一批粮（一个月存量）的市价。粮的基价 20 镑，一个月 4.333 周
+hb_sv_gran_unit = {
+	value = 0
+	if = {
+		limit = { has_variable = hb_gran_px }
+		value = var:hb_gran_q
+		multiply = var:hb_gran_px
+		multiply = 86.67
+	}
+}
+hb_sv_gran_buycost = {
+	value = hb_sv_gran_unit
+	multiply = 1.1
+}
+hb_sv_gran_sellgain = {
+	value = hb_sv_gran_unit
+	multiply = 0.9
+	max = hb_sv_room
+	max = {	# 买粮的人掏多少，国库才收多少
+		value = investment_pool
+		multiply = 0.5
+		min = 0
+	}
+}
+
+# 属官
+hb_sv_fullness = {	# 国库几成满
+	value = gold_reserves
+	divide = {
+		value = gold_reserves_limit
+		min = 1000
+	}
+	max = 2
+}
+hb_sv_repay_line = {	# 国库几成满才还内债（外债打六七折）
+	value = 0.6
+	if = {
+		limit = { var:hb_pol_debt = 1 }
+		value = 0.35
+	}
+	else_if = {
+		limit = { var:hb_pol_debt = 3 }
+		value = 0.95
+	}
+}
+hb_sv_graft_pct = {	# 属官每笔刮几 %：没有统计衙门 3，往上依次 1.5、1、0.75
+	value = 3
+	divide = {
+		value = var:hb_stat
+		add = 1
+		min = 1
+	}
+}

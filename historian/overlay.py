@@ -10,9 +10,10 @@ import tkinter as tk
 from tkinter import font as tkfont
 
 from . import brain as brain_mod
-from . import aftermath, autostart, digest, economy, melt, paths, report, setup_game, store, strife, winapi
+from . import aftermath, autostart, digest, economy, melt, paths, report, setup_game, store, strife, wealth, winapi
 from . import nation as nation_mod
 from . import oath as oath_mod
+from . import orders as orders_mod
 from .gamedata import GameData
 from .ideology import AXES, AXIS_NAME, describe
 from .snapshot import date_key
@@ -37,8 +38,27 @@ class C:
 
 DEFAULT_OFFSET = (312, 120)  # 右侧大纲栏的左边、日期栏的下边，不挡游戏常用区
 DEFAULT_SIZE = [372, 600]
-TABS = ["起居", "国势", "纪事", "主义", "利维坦", "誓言"]
+TABS = ["起居", "国势", "财富", "纪事", "主义", "利维坦", "誓言"]
 REF = re.compile(r"\[#(\d+)\]")
+YES = re.compile(r"(?:准|准奏|照准|依议|可|可以|办|照办|就这么办|同意|是|行|好)[了吧的]?[。！!]*")
+NO = re.compile(r"(?:不准|不可|不行|驳回|留中|算了|作罢|罢了|不办|不|否|别)[了吧]?[。！!]*")
+PIECE = re.compile(r"(\d[\d.,]*%?)( ?(?:亿镑|万镑|镑|人|级|倍))?([，。；：、）]*)|(.)([，。；：、）]*)")  # 不可拆开的最小一截
+
+
+def wrap(text: str, width: float, measure) -> list[list[tuple[str, bool]]]:
+    """自行折行：日期、数目连同单位和其后的标点不拆开。measure(文字, 是否数目) 给出宽度；每行为 [(文字, 是否数目)]。"""
+    lines, room = [[]], width
+    for num, unit, tail, ch, stop in PIECE.findall(text):
+        bits = [(num, True), (unit + tail, False)] if num else [(ch + stop, False)]
+        need = sum(measure(t, n) for t, n in bits if t)
+        if need > room and lines[-1]:
+            lines.append([])
+            room = width
+            if ch == " ":
+                continue
+        lines[-1] += [b for b in bits if b[0]]
+        room -= need
+    return lines
 
 
 class Overlay:
@@ -65,6 +85,7 @@ class Overlay:
         self.f_body = tkfont.Font(r, family=kai, size=-px(16))
         self.f_pen = tkfont.Font(r, family=kai, size=-px(19))
         self.f_small = tkfont.Font(r, family=serif, size=-px(12))
+        self.f_num = tkfont.Font(r, family=serif, size=-px(15))  # 楷体的数字像等宽字，正文里的数目改用宋体
         self.f_bold = tkfont.Font(r, family=serif, size=-px(13), weight="bold")
         self.f_title = tkfont.Font(r, family=serif, size=-px(17), weight="bold")
         self.f_big = tkfont.Font(r, family=serif, size=-px(23), weight="bold")
@@ -85,7 +106,13 @@ class Overlay:
         self.confirm: str | None = None
         self.show_all = False
         self.item, self.half = None, False  # 国势页：展开的条目、增长率按年或半年
+        self.purse = "top1"  # 财富页：走势看哪一项
         self.opts: list[str] = []
+        self.opts_head, self.opts_cmds = "", None
+        self.awaiting: list[dict] = []  # 秘书拟好、等君上点“准”的大事
+        self.slips: list[dict] = []  # 已指给玩家、等他在游戏里点的手令（台账里的行）
+        self.hb: dict = {}  # 最近一份存档里户部的数目
+        self.ledger: orders_mod.Ledger | None = None
         self.game_hwnd, self.game_seen = None, 0.0
         self.with_game, self.gone_at = with_game, None  # 随游戏打开的，也随游戏关闭
         self.parse_note = ""
@@ -97,6 +124,7 @@ class Overlay:
         self.hotkey = winapi.Hotkey(self.cfg["hotkey"], lambda: self.post(self.on_hotkey))
         self.hotkey.start()
         threading.Thread(target=self._worker, daemon=True).start()
+        self._take_game((self.game.snapshot() if self.game else None) or {})
         self.watcher = Watcher(lambda k, p: self.post(lambda: self.on_watch(k, p)), watcher_folder)
         self._load_history()
         self.refresh()
@@ -205,6 +233,7 @@ class Overlay:
                 "jade": dict(foreground=C.green), "bold": dict(font=self.f_bold), "big": dict(font=self.f_big, spacing3=px(4)),
                 "title": dict(font=self.f_title, spacing1=px(12)), "me": dict(foreground=C.red, font=self.f_pen, lmargin1=px(20), lmargin2=px(20)),
                 "who": dict(foreground=C.dim, font=self.f_small, spacing1=px(9)),
+                "num": dict(font=self.f_num),
                 "ref": dict(foreground=C.gold, font=self.f_small),
             }.items():
                 x.tag_configure(tag, **kw)
@@ -289,7 +318,7 @@ class Overlay:
         name = "night" if self.cfg.get("theme", "day") == "day" else "day"
         self.set_cfg(theme=name)
         C.use(name)
-        text, keep, opts = self.entry.get(), self.chat.get("stream", "end-1c") if self.stream_open else None, self.opts
+        text, keep, opts = self.entry.get(), self.chat.get("stream", "end-1c") if self.stream_open else None, (self.opts, self.opts_head, self.opts_cmds)
         self.stream_open = False
         self.root.configure(bg=C.edge)
         self.box.destroy()
@@ -300,7 +329,7 @@ class Overlay:
         if text:
             self.hint.place_forget()
         self._set_shot(self.shot)
-        self.set_options(opts)
+        self.set_options(*opts)
         if keep:
             self._stream(keep.split("\n", 1)[-1].rstrip("\n"))
         self.refresh()
@@ -350,7 +379,7 @@ class Overlay:
 
     def _resize_end(self, e):
         paths.save_config({"size": self.size})
-        self.set_options(self.opts)
+        self.set_options(self.opts, self.opts_head, self.opts_cmds)
         self.refresh()
 
     # ---------- 与游戏的关系 ----------
@@ -451,6 +480,7 @@ class Overlay:
         m.add_cascade(label="不透明度", menu=om)
         auto = autostart.enabled()
         m.add_command(label=f"随游戏启动：{'开' if auto else '关'}", command=lambda: self.set_autostart(not auto))
+        m.add_command(label="直接传令：开（改回自己点）" if self.cfg.get("direct_orders") else "试一试直接传令", command=self.try_direct)
         m.add_command(label="位置复位", command=self.reset_place)
         m.add_separator()
         m.add_command(label="修史（写一章编年史）", command=lambda: self.write("chapter"))
@@ -546,9 +576,15 @@ class Overlay:
         self.game = g
         res = g.ingest(s, self.gd)
         if changed:
-            self.pending = []
+            self.pending, self.awaiting, self.slips = [], [], []
             self._load_history()
         st = res["status"]
+        self._take_game(s, changed)
+        if st == "rewind":
+            self.awaiting, self.slips = [], []
+            self.ledger.void()
+        else:
+            self._reports()
         if st == "same":
             if res["events"]:
                 self.record("史馆", f"补录内战 {len(res['events'])} 事，见“纪事”。")
@@ -557,6 +593,7 @@ class Overlay:
             self.refresh()
             return
         self.set_options([])
+        self._show_awaiting()
         sc = g.timeline[-1]["score"]
         if st == "first":
             self.record("史馆", f"开卷：{s['player']['name']}，{s['date']}。据旧档追记往事 {len(res['events'])} 桩。时下判为“{sc['label']}”。" + self._nation_line())
@@ -614,7 +651,8 @@ class Overlay:
             text = r["remark"] + (("\n" + r["question"]) if r["question"] else "")
             self.question = r["question"]
             self.record("史官", text, g=g)
-            self.set_options(r["options"])
+            if not (self.awaiting or self.slips):  # 大事候批时，票拟不去挤它
+                self.set_options(r["options"])
             self.ping()
         self.job(lambda: self.brain.remark(g, evs), done)
 
@@ -632,6 +670,142 @@ class Overlay:
         g, shot = self.game, self.shot
         self.record("君上", text + ("（附截图）" if shot else ""), g=g)
         asked, self.question = self.question, ""
+        if self.awaiting and (YES.fullmatch(text) or NO.fullmatch(text)):
+            self.give_back()
+            return self.rule(bool(YES.fullmatch(text)))
+        called = bool(brain_mod.CALLED.match(text))
+        if not shot and (called or self.hb and brain_mod.looks_like_order(text)):
+            self.give_back()
+            if not self.hb:
+                return self.record("秘书", "此局不见户部。或是“户部”模组未装、未启用，或是开局未满一月。臣无处传令，请君上在启动器里查一查。", g=g)
+            return self.instruct(g, text, asked)
+        self._ask(g, text, asked, shot)
+
+    # ---------- 秘书 ----------
+    def _take_game(self, s, fresh=True):
+        self.hb = (s.get("wealth") or {}).get("hb") or {}
+        if self.game and (fresh or not self.ledger):
+            self.ledger = orders_mod.Ledger(self.game.dir)
+
+    def instruct(self, g, text, asked=""):
+        """把一句吩咐交秘书译成手令；若其实是在问话，转给史官。"""
+        hb, wait = dict(self.hb), list(self.awaiting)
+
+        def done(p, err):
+            if self.game is not g:  # 其间换了局，旧令不可下到新局
+                return
+            if err:
+                self.say("史馆", str(err))
+                return self._show_awaiting()
+            if p["kind"] == "question":
+                self._ask(g, text, asked, None)
+                return self._show_awaiting()
+            if p["kind"] != "order":
+                ask = "臣未解圣意，请说得再明白些。" if p["kind"] == "unclear" else "此事户部没有办法可用，须君上亲自去办。"
+                self.record("秘书", p["reply"] or p["why"] or ask, g=g)
+                self.ping()
+                return self._show_awaiting()
+            self.propose(p, g)
+        self.job(lambda: self.brain.plan(g, text, hb, wait), done)
+
+    def propose(self, p, g):
+        ds = p["orders"]
+        big = [d for d in ds if orders_mod.ORDERS[d["cmd"]].big]
+        small = [d for d in ds if d not in big]
+        text = "臣拟：" + ("" if len(ds) == 1 else "\n") + "\n".join(("" if len(ds) == 1 else orders_mod.cn(i) + "、") + orders_mod.say(d, self.hb) + "。" for i, d in enumerate(ds, 1))
+        text += "".join("\n" + p[k] for k in ("why", "reply") if p[k])
+        if p["bad"]:
+            text += "\n另有不合规矩的，臣已弃去。"
+        if big:
+            text += "\n" + "、".join(f"“{orders_mod.say(d)}”" for d in big) + "事关重大，候君上亲批。"
+        self.record("秘书", text, g=g)
+        self.awaiting = big
+        self._show_awaiting()
+        if small:
+            self.dispatch(small, g)
+        self.ping()
+
+    def _show_awaiting(self):
+        """底部常备的几句：大事候批在先，其次是还没抄的手令。"""
+        if self.awaiting:
+            self.set_options(["准", "不准"], "大事，圈选即批")
+        elif self.slips:
+            self.set_options(["点好了", "不办了"], f"尚有{orders_mod.cn(len(self.slips))}道，待君上在游戏里点", [self.clicked, self.drop_slips])
+
+
+    def rule(self, yes: bool):
+        ds, self.awaiting = self.awaiting, []
+        if yes:
+            self.dispatch(ds, self.game)
+        else:
+            self.record("秘书", "遵旨，此事作罢。")
+
+    def dispatch(self, ds, g):
+        if not self.game_hwnd:
+            return self.record("秘书", "游戏未在运行，手令无处可递。待开了局，请再吩咐一次。", g=g)
+        led = self.ledger
+        if not self.cfg.get("direct_orders"):
+            self.slips += led.issue(ds, g.date, self.hb, by_hand=True)
+            self.say("史馆", "请到游戏里打开户部，点窗口右侧的“手令”：" + "；".join(orders_mod.where(d) for d in ds) + "。下次存档后回奏。")
+            return self._show_awaiting()
+        rows = led.issue(ds, g.date, self.hb)
+
+        def done(r, err):
+            if isinstance(err, orders_mod.Undelivered):
+                self.record("秘书", str(err), g=g)
+            elif err:
+                self.record("秘书", "传令出了岔子，未必都递到了，候下次存档查明。", g=g)
+            else:
+                self.say("史馆", "手令已递户部，下次存档后回奏。")
+        self.job(lambda: led.send(rows), done)
+
+    def clicked(self):
+        self.slips = []
+        self.set_options([])
+        self.give_back()
+
+    def drop_slips(self):
+        for x in self.slips:
+            x["state"] = "void"
+        self.ledger.save()
+        self.slips = []
+        self.set_options([])
+        self.say("史馆", "这几道手令作罢。")
+
+    def try_direct(self):
+        """发一道什么也不改的空令，看游戏收不收得到直接投来的按键。"""
+        if self.cfg.get("direct_orders"):
+            self.set_cfg(direct_orders=False)
+            return self.say("史馆", "已改回自己点手令。")
+        if not self.game_hwnd or not self.hb or not self.game:
+            return self.say("史馆", "须先开着装了“户部”的一局，并已存过一次档，才好试。")
+        led = self.ledger
+        rows = led.issue([{"cmd": "ping", "n": 0}], self.game.date, self.hb)
+
+        def done(r, err):
+            self.say("史馆", f"没有试成：{err}" if err else "试令已投。若收到，游戏上方会亮出“试令：已办”；下次存档核实后自动改用直接传令，收不到则照旧由君上自己点。")
+        self.job(lambda: (time.sleep(.6), led.send(rows)), done)
+
+    def _reports(self):
+        """新存档到了：查前令办得如何。"""
+        led = self.ledger
+        told, again = led.settle(self.hb)
+        pings = [x for x, _ in told if x["cmd"] == "ping"]
+        if pings:
+            ok = any(x["state"] == "done" for x in pings)
+            told = [x for x in told if x[0]["cmd"] != "ping"]
+            self.set_cfg(direct_orders=ok)
+            self.say("史馆", "直接传令走得通，今后手令不必自己点。" if ok else "游戏没有收到试令，手令仍由君上自己点。")
+        if self.cfg.get("direct_orders") and any(x["state"] == "lost" and "seq" in x for x, _ in told):
+            self.set_cfg(direct_orders=False)
+            self.say("史馆", "直接传令有一道没有回音，暂改回自己点。")
+        if told:
+            self.record("秘书", "回奏：" + ("" if len(told) == 1 else "\n") + "\n".join(f"{orders_mod.say(r)}——{t}。" for r, t in told))
+            self.ping()
+        if again and self.game_hwnd:
+            self.job(lambda: led.send(again), lambda r, err: None)
+
+    def _ask(self, g, text, asked, shot):
         q = f"（答你方才所问“{asked}”）{text}" if asked else text
         self._set_shot(None)
         self.give_back()
@@ -645,6 +819,7 @@ class Overlay:
                 self.ping()
             else:
                 g.note("史官", r)
+            self._show_awaiting()
         self.job(lambda: self.brain.ask(g, q, self._on_text, shot), done)
 
     def write(self, kind):
@@ -749,14 +924,15 @@ class Overlay:
         for r in self.game.chronicle(40):
             self._append(r)
 
-    def set_options(self, opts):
-        self.opts = list(opts)
+    def set_options(self, opts, head="票拟，圈选即批", cmds=None):
+        """cmds 不给，则点哪条就当玩家说了哪句。"""
+        self.opts, self.opts_head, self.opts_cmds = list(opts), head, cmds
         for c in self.options.winfo_children():
             c.destroy()
         if opts:
-            self._label(self.options, "票拟，圈选即批", self.f_small, C.dim, anchor="w").pack(fill="x", pady=(self.px(5), 0))
-        for o in opts:
-            b = self._button(self.options, "○ " + o, lambda o=o: self.send(o), C.ink, C.paper, self.f_body, 4, 2)
+            self._label(self.options, head, self.f_small, C.red if self.awaiting else C.dim, anchor="w").pack(fill="x", pady=(self.px(5), 0))
+        for i, o in enumerate(opts):
+            b = self._button(self.options, "○ " + o, cmds[i] if cmds else lambda o=o: self.send(o), C.ink, C.paper, self.f_body, 4, 2)
             b.configure(anchor="w", justify="left", wraplength=self.px(self.size[0] - 80))
             b.pack(fill="x")
         if not opts:  # 空框架不会自动收缩
@@ -839,9 +1015,9 @@ class Overlay:
         if not g or not g.timeline:
             x.insert("end", "尚未开卷。", "dim")
         else:
-            {"国势": self._r_nation, "纪事": self._r_events, "主义": self._r_ideology, "利维坦": self._r_leviathan, "誓言": self._r_oath}[name](x, g)
+            {"国势": self._r_nation, "财富": self._r_wealth, "纪事": self._r_events, "主义": self._r_ideology, "利维坦": self._r_leviathan, "誓言": self._r_oath}[name](x, g)
         x.configure(state="disabled")
-        if name in ("纪事", "国势"):
+        if name in ("纪事", "国势", "财富"):
             x.yview_moveto(top)
 
     def _link(self, x, text, cmd, tag="brass"):
@@ -1141,20 +1317,26 @@ class Overlay:
 
     def _total_curve(self, x, g):
         """国势总分的历年曲线，朱点为同期大事。"""
-        from .ideology import years_between
-        pts = [(t["date"], t["nation"]["total"], t["nation"]["grade"]) for t in g.timeline if t.get("nation")]
+        pts = [(t["date"], t["nation"]["total"], f"国势 {t['nation']['total']:.0f} 分，{t['nation']['grade']}") for t in g.timeline if t.get("nation")]
         x.insert("end", "历年总分\n", "title")
         if len(pts) < 2:
             return x.insert("end", "自本次开卷起记，存档渐多便成曲线。\n", "dim")
+        vals = [v for _, v, _ in pts]
+        mid, half = (min(vals) + max(vals)) / 2, max(6, (max(vals) - min(vals)) / 2 + 1)
+        evs = [e for e in g.search(limit=10**6, min_level=2) if e["level"] == 3 or "国势" == e["kind"]]
+        self._curve(x, pts, evs, mid - half, mid + half, nation_mod.config()["grades"])
+        x.insert("end", "朱点为大事，移上去看\n", "dim")
+
+    def _curve(self, x, pts, evs, lo, hi, levels=()):
+        """一条墨线。pts：(日期, 数值, 提示)；evs：标成朱点的大事；levels：(数值, 名称) 横虚线。"""
+        from .ideology import years_between
         px, w, h = self.px, self.cw, 104
         c = self._canvas(x, h)
         d0, span = pts[0][0], years_between(pts[0][0], pts[-1][0]) or 1
-        vals = [v for _, v, _ in pts]
-        mid, half = (min(vals) + max(vals)) / 2, max(6, (max(vals) - min(vals)) / 2 + 1)
         X = lambda d: px(6 + years_between(d0, d) / span * (w - 14))  # noqa: E731
-        Y = lambda v: px(14 + (mid + half - v) / (2 * half) * (h - 44))  # noqa: E731
-        for v, name in nation_mod.config()["grades"]:  # 等第界线
-            if mid - half < v < mid + half:
+        Y = lambda v: px(14 + (hi - v) / ((hi - lo) or 1) * (h - 44))  # noqa: E731
+        for v, name in levels:
+            if lo < v < hi:
                 c.create_line(0, Y(v), px(w), Y(v), fill=C.line, dash=(3, 3))
                 c.create_text(px(w), Y(v) - px(7), text=name, font=self.f_small, fill=C.dim, anchor="e")
         c.create_line([z for d, v, _ in pts for z in (X(d), Y(v))], fill=C.ink, width=px(2), joinstyle="round")
@@ -1162,8 +1344,8 @@ class Overlay:
         c.create_text(0, px(h - 9), text=pts[0][0], font=self.f_small, fill=C.dim, anchor="w")
         c.create_text(px(w), px(h - 9), text=pts[-1][0], font=self.f_small, fill=C.dim, anchor="e")
         marks = []  # [横坐标, [大事]]，挤在一处的并为一点
-        for e in g.search(limit=10**6, min_level=2):
-            if (e["level"] == 3 or "国势" == e["kind"]) and years_between(d0, e["date"]) > 0:
+        for e in evs:
+            if years_between(d0, e["date"]) > 0:
                 at = X(e["date"])
                 if marks and at - marks[-1][0] < px(9):
                     marks[-1][1].append(e)
@@ -1184,11 +1366,131 @@ class Overlay:
                 evs = sorted(hit[1], key=lambda v: -v["level"])
                 text = "；".join(f"{v['date']} {v['text'].split('（')[0].rstrip('。')}" for v in evs[:2])
                 return self._foot(text[:90] + (f"　等 {len(evs)} 事" if len(evs) > 2 else ""), C.ink)
-            d, v, name = min(pts, key=lambda p: abs(X(p[0]) - e.x))
-            self._foot(f"{d}　国势 {v:.0f} 分，{name}", C.ink)
+            d, _, name = min(pts, key=lambda p: abs(X(p[0]) - e.x))
+            self._foot(f"{d}　{name}", C.ink)
         c.bind("<Motion>", tip)
         c.bind("<Leave>", lambda e: self._foot())
-        x.insert("end", "朱点为大事，移上去看\n", "dim")
+
+    # ---------- 财富 ----------
+    def _r_wealth(self, x, g):
+        w, px, width = g.snapshot().get("wealth"), self.px, self.px(self.cw)
+        if not w:
+            return x.insert("end", "此局旧档未录财富，下次存档后便有。\n", "dim")
+        past = g.rich_past()
+        old = past["wealth"] if past else None
+        if w["top1"] is not None:
+            x.insert("end", "最富的百分之一，得全国所入\n", "title")
+            x.insert("end", f"{w['top1']:.0%}", "big")
+            if old and old["top1"] is not None:
+                x.insert("end", f"　较 {past['date']} {(w['top1'] - old['top1']) * 100:+.1f} 个百分点", "dim")
+            x.insert("end", "\n")
+        if wealth.phase(w):
+            self._season(x, w)
+        x.insert("end", "三阶层：人与钱\n", "title")
+        sh, most = wealth.shares(w), px(self.cw - 128)
+        c = self._canvas(x, 45 * 3)
+        for i, (k, name) in enumerate(wealth.STRATA.items()):
+            y, (p, m, each) = 45 * i, sh[k]
+            c.create_text(0, px(y + 18), text=name, font=self.f_body, fill=C.ink, anchor="w")
+            for dy, v, col, lab in ((10, p, C.edge, f"人 {p:.1%}" if p < .1 else f"人 {p:.0%}"), (26, m, C.red if k == "upper" else C.ink, f"钱 {m:.0%}")):
+                x0 = px(46)
+                c.create_rectangle(x0, px(y + dy - 4), x0 + max(2, most * v), px(y + dy + 4), fill=col, outline="")
+                c.create_text(x0 + max(2, most * v) + px(6), px(y + dy), text=lab, font=self.f_small, fill=C.dim if dy == 10 else C.ink, anchor="w")
+            c.create_line(0, px(y + 43), width, px(y + 43), fill=C.line)
+        times = wealth.gap(w)
+        x.insert("end", "上层即贵族与资本家" + (f"，一人所入抵下层 {times:,.0f} 人\n" if times else "\n"), "dim")
+
+        x.insert("end", "历年走势\n", "title")
+        kinds = {"top1": "集中", "pool": "投资池", "cash": "国库", "debt": "国债"}
+        for k, name in kinds.items():
+            self._link(x, ("● " if self.purse == k else "○ ") + name + "　", lambda k=k: self._pick_purse(k), "bold")
+        x.insert("end", "\n")
+        key = self.purse
+        say = (lambda v: f"最富 1% 得 {v:.1%}") if key == "top1" else (lambda v: f"{kinds[key]} {wealth.money(v)}")
+        pts = [(t["date"], t["wealth"][key], say(t["wealth"][key])) for t in g.timeline if t.get("wealth") and t["wealth"][key] is not None]
+        if len(pts) < 2:
+            x.insert("end", "自此次起记，存档渐多便成曲线。\n", "dim")
+        else:
+            lo, hi = min(p[1] for p in pts), max(p[1] for p in pts)
+            pad = max((hi - lo) * .12, .02 if key == "top1" else hi * .02, 1e-6)
+            fmt = "{:.0%}".format if key == "top1" else wealth.money
+            evs = [e for e in g.search(limit=10**6, min_level=2) if wealth.is_mark(e)]
+            self._curve(x, pts, evs, max(0, lo - pad), hi + pad)
+            x.insert("end", f"最低 {fmt(lo)}，最高 {fmt(hi)}。朱点为大事\n", "dim")
+
+        x.insert("end", "钱堆在哪\n", "title")
+        rows = [("投资池", "民间闲银", w["pool"], (old or {}).get("pool"), C.ink), ("国库现银", "朝廷", w["cash"], (old or {}).get("cash"), C.ink),
+                ("国债", f"限 {wealth.money(w['limit'])}" if w.get("limit") else "朝廷所欠", w["debt"], (old or {}).get("debt"), C.red if w["debt"] else C.ink)]
+        c = self._canvas(x, 40 * len(rows))
+        for i, (name, note, v, was, col) in enumerate(rows):
+            y = 40 * i
+            c.create_text(0, px(y + 12), text=name, font=self.f_body, fill=C.ink, anchor="w")
+            c.create_text(width, px(y + 12), text=wealth.money(v), font=self.f_num, fill=col, anchor="e")
+            c.create_text(0, px(y + 29), text=note, font=self.f_small, fill=C.dim, anchor="w")
+            if was is not None:
+                c.create_text(width, px(y + 29), text=wealth.change(was, v), font=self.f_small, fill=C.dim, anchor="e")
+            c.create_line(0, px(y + 38), width, px(y + 38), fill=C.line)
+        if past:
+            x.insert("end", f"增减均较 {past['date']}\n", "dim")
+        self._houses(x, g, w, past)
+        x.insert("end", "按语\n", "title")
+        for line in wrap(wealth.remark(w, old, past["date"] if past else ""), width, lambda t, n: (self.f_num if n else self.f_body).measure(t)):
+            for t, n in line:
+                x.insert("end", t, "num" if n else ())
+            x.insert("end", "\n")
+        x.insert("end", "按人口组推算，细情可到起居页问史官\n", "dim")
+
+    def _houses(self, x, g, w, past):
+        """发家榜：公司、各地庄园与金融区名下产业的增减。"""
+        x.insert("end", "发家榜\n", "title")
+        up, down = wealth.ranking((g.snapshot(past["date"]) or {}).get("wealth"), w) if past else ([], [])
+        rows = [(k, a, b) for k, a, b in up + down] or [(k, None, n) for k, n in list(w["holdings"].items())[:6]]
+        if not rows:
+            return x.insert("end", "公司、庄园、金融区名下尚无产业。\n", "dim")
+        px, width = self.px, self.px(self.cw)
+        c = self._canvas(x, 24 * len(rows) + 2)
+        for i, (k, a, b) in enumerate(rows):
+            y, d = px(24 * i + 12), b - (a if a is not None else b)
+            text = f"{b:,} 级" + (f"　{'▲' if d > 0 else '▼'} {abs(d):,}" if d else "")
+            name = wealth.house(k, self.gd)
+            room = width - self.f_small.measure(text) - px(10)
+            while len(name) > 4 and self.f_body.measure(name) > room:
+                name = name.rstrip("…")[:-1] + "…"
+            c.create_text(0, y, text=name, font=self.f_body, fill=C.ink, anchor="w")
+            c.create_text(width, y, text=text, font=self.f_small, fill=C.red if d < 0 else C.ink if d else C.dim, anchor="e")
+            c.create_line(0, y + px(11), width, y + px(11), fill=C.line)
+        x.insert("end", (f"名下产业级数，自 {past['date']} 至今\n" if up or down else f"名下产业级数，自 {past['date']} 至今无增减\n" if past else "名下产业最多者，下次存档后可比增减\n"), "dim")
+
+    def _season(self, x, w):
+        """装了“户部”时：盛衰六步与六刻度。"""
+        now, px, width = wealth.phase(w), self.px, self.px(self.cw)
+        x.insert("end", f"市面：{wealth.PHASE[now]}\n", "title")
+        c = self._canvas(x, 34)
+        step = width / len(wealth.PHASE)
+        c.create_line(step / 2, px(27), width - step / 2, px(27), fill=C.edge)
+        for i, name in wealth.PHASE.items():
+            at, on = step * (i - .5), i == now
+            c.create_text(at, px(10), text=name, font=self.f_bold if on else self.f_small, fill=C.red if on else C.dim)
+            r = px(5 if on else 2.5)
+            c.create_oval(at - r, px(27) - r, at + r, px(27) + r, fill=C.red if on else C.edge, outline=C.paper)
+        rows = wealth.gauges(w)
+        c = self._canvas(x, 25 * len(rows) + 2)
+        a, b = px(58), width - px(122)
+        for i, q in enumerate(rows):
+            y = px(25 * i + 13)
+            c.create_text(0, y, text=q["name"], font=self.f_body, fill=C.ink, anchor="w")
+            c.create_line(a, y, b, y, fill=C.ink)
+            for t in range(5):
+                c.create_line(a + (b - a) * t / 4, y - px(5 if t == 2 else 3), a + (b - a) * t / 4, y, fill=C.dim)
+            at, hot = (a + b) / 2 + q["at"] * (b - a) / 2, abs(q["at"]) > .6
+            c.create_polygon(at, y - px(1), at - px(5), y + px(8), at + px(5), y + px(8), fill=C.red if hot else C.ink)
+            c.create_text(width - px(62), y, text=q["text"], font=self.f_small, fill=C.ink, anchor="e")
+            c.create_text(width, y, text=q["mood"], font=self.f_small, fill=C.red if hot else C.dim, anchor="e")
+        x.insert("end", "依户部奏报，或迟或失真\n", "dim")
+
+    def _pick_purse(self, k):
+        self.purse = k
+        self._render("财富")
 
     def _nation_set(self, **kw):
         for k, v in kw.items():

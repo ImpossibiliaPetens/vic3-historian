@@ -1,0 +1,2 @@
+﻿gui/hubu.gui = hb_window
+gui/hubu.gui = hb_entry

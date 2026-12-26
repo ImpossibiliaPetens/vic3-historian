@@ -1,0 +1,10 @@
+{
+  "name": "户部",
+  "id": "vic3-hubu",
+  "version": "0.1",
+  "supported_game_version": "1.15.*",
+  "short_description": "“丝绸和白银的花语是剥削和垄断。”——黑手文和\n\n给大清补上货币与金融：利率、信用、股市、国债、汇率，以及它们一起崩掉的样子。",
+  "tags": ["Economy", "Gameplay"],
+  "relationships": [],
+  "game_custom_data": { "multiplayer_synchronized": true }
+}

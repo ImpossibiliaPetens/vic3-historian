@@ -1,0 +1,1630 @@
+﻿# 户部：界面。窗口与原版侧栏面板同框同位，彼此互斥：开了别的面板，户部便收起。
+types hubu_types
+{
+	### 普通一行：左名右值
+	type hb_row = widget {
+		size = { 530 40 }
+		parentanchor = hcenter
+		using = tooltip_ne
+		textbox = {
+			size = { 200 30 }
+			parentanchor = left|vcenter
+			align = left|nobaseline
+			elide = right
+			block "name" {}
+		}
+		flowcontainer = {
+			parentanchor = right|vcenter
+			spacing = 6
+			block "right" {}
+		}
+		divider_clean = { parentanchor = bottom }
+	}
+
+	### 刻度：名、冷端、指针条、热端、数、断语
+	type hb_gauge_row = widget {
+		size = { 530 40 }
+		parentanchor = hcenter
+		using = tooltip_ne
+		textbox = {
+			size = { 84 30 }
+			parentanchor = left|vcenter
+			align = left|nobaseline
+			block "name" {}
+		}
+		textbox = {
+			position = { 84 0 }
+			size = { 24 24 }
+			parentanchor = left|vcenter
+			align = center|nobaseline
+			using = fontsize_medium
+			alpha = 0.9
+			block "cold" {}
+		}
+		widget = {
+			position = { 114 0 }
+			size = { 214 12 }
+			parentanchor = left|vcenter
+			background = {
+				texture = "gfx/interface/progressbar/progressbar_empty.dds"
+				spriteType = Corneredtiled
+				spriteborder = { 4 4 }
+				texture_density = 2
+				using = progressbar_texture_properties
+			}
+			block "tint" {}
+			# 正中的刻痕
+			icon = {
+				size = { 2 100% }
+				parentanchor = center
+				texture = "gfx/interface/progressbar/progressbar_center_divider.dds"
+			}
+			widget = {
+				size = { 100% 100% }
+				background = {
+					texture = "gfx/interface/progressbar/progressbar_frame.dds"
+					spriteType = Corneredstretched
+					spriteborder = { 6 6 }
+					texture_density = 2
+					margin = { 3 3 }
+				}
+			}
+			progressbar = {
+				size = { 100% 100% }
+				noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+				progresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+				direction = horizontal
+				skip_initial_animation = yes
+				min = 0
+				max = 1
+				block "value" {}
+				marker = {
+					icon = {
+						size = { 40 20 }
+						parentanchor = vcenter
+						widgetanchor = center
+						texture = "gfx/interface/progressbar/progressbar_marker.dds"
+					}
+				}
+			}
+		}
+		textbox = {
+			position = { 334 0 }
+			size = { 24 24 }
+			parentanchor = left|vcenter
+			align = center|nobaseline
+			using = fontsize_medium
+			alpha = 0.9
+			block "hot" {}
+		}
+		textbox = {
+			position = { -84 0 }
+			size = { 78 30 }
+			parentanchor = right|vcenter
+			align = right|nobaseline
+			default_format = "#variable"
+			block "number" {}
+		}
+		textbox = {
+			size = { 76 30 }
+			parentanchor = right|vcenter
+			align = right|nobaseline
+			fontsize_min = 13
+			block "verdict" {}
+		}
+		divider_clean = { parentanchor = bottom }
+	}
+	type hb_gauge_tint = widget {
+		size = { 100% 100% }
+		icon = {
+			size = { 45% 100% }
+			texture = "gfx/interface/progressbar/progressbar_default.dds"
+			spriteType = Corneredtiled
+			spriteborder = { 4 4 }
+			texture_density = 2
+			alpha = 0.6
+			modify_texture = {
+				texture = "gfx/interface/masks/fade_horizontal_right.dds"
+				spriteType = Corneredstretched
+				spriteborder = { 0 0 }
+				blend_mode = alphamultiply
+			}
+		}
+		icon = {
+			size = { 45% 100% }
+			parentanchor = right
+			texture = "gfx/interface/progressbar/progressbar_bad.dds"
+			spriteType = Corneredtiled
+			spriteborder = { 4 4 }
+			texture_density = 2
+			alpha = 0.6
+			modify_texture = {
+				texture = "gfx/interface/masks/fade_horizontal_left.dds"
+				spriteType = Corneredstretched
+				spriteborder = { 0 0 }
+				blend_mode = alphamultiply
+			}
+		}
+	}
+
+	### 图：青灰为市价中有利润撑着的部分，赭色为高出合理价的部分，短线为合理价
+	type hb_chart = flowcontainer {
+		direction = vertical
+		margin_left = 12
+		margin_right = 12
+		margin_bottom = 8
+		using = tooltip_ne
+		background = { using = paper_bg }
+		textbox = {
+			size = { 240 36 }
+			align = center|nobaseline
+			default_format = "#title"
+			block "title" {}
+		}
+		widget = {
+			size = { 240 110 }
+			background = {
+				texture = "gfx/interface/graph/graph_frame.dds"
+				spriteType = Corneredtiled
+				spriteborder = { 2 2 }
+				texture_density = 2
+				margin = { 4 4 }
+				alpha = 0.85
+			}
+			flowcontainer = {
+				block "open" {}
+				block "cols" {}
+			}
+			textbox = {
+				block "shut" {}
+				size = { 220 90 }
+				parentanchor = center
+				align = center|nobaseline
+				multiline = yes
+				alpha = 0.7
+				block "shut_text" {}
+			}
+		}
+		widget = {
+			size = { 240 58 }
+			textbox = {
+				block "open" {}
+				position = { 0 8 }
+				size = { 240 24 }
+				align = center|nobaseline
+				block "line1" {}
+			}
+			textbox = {
+				block "open" {}
+				position = { 0 32 }
+				size = { 240 24 }
+				align = center|nobaseline
+				block "line2" {}
+			}
+		}
+	}
+	type hb_chart_col = widget {
+		size = { 10 110 }
+		hb_bar = {
+			color = { 0.64 0.34 0.22 1 }
+			block "market" {}
+		}
+		hb_bar = {
+			color = { 0.36 0.45 0.42 1 }
+			block "solid" {}
+		}
+		progressbar = {
+			size = { 10 110 }
+			direction = vertical
+			min = 0
+			skip_initial_animation = yes
+			noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+			progresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+			block "fair" {}
+			marker = {
+				icon = {
+					size = { 10 2 }
+					texture = "gfx/interface/graph/white.dds"
+					color = { 0.9 0.85 0.7 0.9 }
+				}
+			}
+		}
+	}
+	type hb_bar = progressbar {
+		position = { 1 0 }
+		size = { 8 110 }
+		direction = vertical
+		min = 0
+		skip_initial_animation = yes
+		noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+		progresstexture = "gfx/interface/graph/white.dds"
+	}
+
+	### 公司股
+	type hb_company_head = widget {
+		size = { 530 32 }
+		parentanchor = hcenter
+		textbox = { using = hb_cell position = { 48 0 } size = { 200 24 } align = left|nobaseline text = "HB_CO_NAME" alpha = 0.6 }
+		textbox = { using = hb_cell position = { 250 0 } size = { 80 24 } align = right|nobaseline text = "HB_CO_PX" alpha = 0.6 tooltip = "HB_CO_PX_TT" }
+		textbox = { using = hb_cell position = { 332 0 } size = { 80 24 } align = right|nobaseline text = "HB_CO_CHG" alpha = 0.6 tooltip = "HB_CO_CHG_TT" }
+		textbox = { using = hb_cell position = { 414 0 } size = { 106 24 } align = right|nobaseline text = "HB_CO_PPL" alpha = 0.6 tooltip = "HB_CO_PPL_TT" }
+	}
+	type hb_company_row = button {
+		size = { 530 44 }
+		using = clean_button
+		using = tooltip_ne
+		onclick = "[InformationPanelBar.OpenCompanyPanel(Company.Self)]"
+		tooltip = "HB_CO_TT"
+		icon = {
+			size = { 34 34 }
+			position = { 4 0 }
+			parentanchor = left|vcenter
+			texture = "[Company.GetCompanyType.GetIcon]"
+		}
+		textbox = { using = hb_cell position = { 48 0 } size = { 200 26 } align = left|nobaseline text = "[Company.GetNameNoIcon]" }
+		widget = {
+			visible = "[Company.MakeScope.Var('hb_cpx').IsSet]"
+			size = { 100% 100% }
+			alwaystransparent = yes
+			textbox = { using = hb_cell position = { 250 0 } size = { 80 26 } align = right|nobaseline default_format = "#variable" raw_text = "[Company.MakeScope.Var('hb_cpx').GetValue|0]" }
+			textbox = { using = hb_cell position = { 332 0 } size = { 80 26 } align = right|nobaseline raw_text = "[Company.MakeScope.Var('hb_cchg').GetValue|+=1]%" }
+			textbox = { using = hb_cell position = { 414 0 } size = { 106 26 } align = right|nobaseline raw_text = "@money![Company.MakeScope.Var('hb_cppl').GetValue|0]" }
+		}
+		textbox = {
+			visible = "[Not(Company.MakeScope.Var('hb_cpx').IsSet)]"
+			size = { 200 26 }
+			position = { -2 0 }
+			parentanchor = right|vcenter
+			align = right|nobaseline
+			alpha = 0.6
+			text = "HB_CO_UNLISTED"
+		}
+		divider_clean = { parentanchor = bottom }
+	}
+
+	### 列强
+	type hb_power_head = widget {
+		size = { 530 32 }
+		parentanchor = hcenter
+		textbox = { using = hb_cell position = { 62 0 } size = { 112 24 } align = left|nobaseline text = "HB_PW_NAME" alpha = 0.6 }
+		textbox = { using = hb_cell position = { 176 0 } size = { 66 24 } align = center|nobaseline text = "HB_PW_PHASE" alpha = 0.6 tooltip = "HB_PW_PHASE_TT" }
+		textbox = { using = hb_cell position = { 244 0 } size = { 60 24 } align = center|nobaseline text = "HB_PW_STD" alpha = 0.6 }
+		textbox = { using = hb_cell position = { 306 0 } size = { 62 24 } align = right|nobaseline text = "HB_PW_RATE" alpha = 0.6 }
+		textbox = { using = hb_cell position = { 370 0 } size = { 72 24 } align = right|nobaseline text = "HB_PW_XQ" alpha = 0.6 tooltip = "HB_PW_XQ_TT" }
+		textbox = { using = hb_cell position = { 444 0 } size = { 84 24 } align = right|nobaseline text = "HB_PW_XD" alpha = 0.6 tooltip = "HB_PW_XD_TT" }
+	}
+	type hb_power_row = widget {
+		size = { 530 54 }
+		parentanchor = hcenter
+		small_flag = {
+			position = { 2 0 }
+			parentanchor = left|vcenter
+		}
+		textbox = { using = hb_cell position = { 62 0 } size = { 112 26 } align = left|nobaseline text = "[Country.GetNameNoFlag]" }
+		textbox = { using = hb_cell position = { 176 0 } size = { 66 26 } align = center|nobaseline text = "[Country.GetCustom('hb_v_phase')]" }
+		textbox = { using = hb_cell position = { 244 0 } size = { 60 26 } align = center|nobaseline text = "[Country.GetCustom('hb_v_std')]" }
+		textbox = { using = hb_cell position = { 306 0 } size = { 62 26 } align = right|nobaseline raw_text = "[Country.MakeScope.Var('hb_rate').GetValue|1]%" }
+		textbox = { using = hb_cell position = { 370 0 } size = { 72 26 } align = right|nobaseline default_format = "#variable" block "xq" {} }
+		textbox = { using = hb_cell position = { 444 0 } size = { 84 26 } align = right|nobaseline block "xd" {} }
+		divider_clean = { parentanchor = bottom }
+	}
+
+	### 按钮
+	type hb_act_button = button {
+		using = default_button_action
+		using = tooltip_ne
+		size = { 260 36 }
+	}
+	type hb_act_button_third = hb_act_button {
+		size = { 171 36 }
+	}
+	type hb_pol_button = button {
+		using = default_button_action
+		using = tooltip_ne
+		size = { 88 32 }
+	}
+	type hb_chosen = button {
+		using = default_button_map_interaction
+		using = tooltip_ne
+		icon = {
+			size = { 100% 100% }
+			alwaystransparent = yes
+			texture = "gfx/interface/progressbar/progressbar_active_level.dds"
+			spriteType = Corneredstretched
+			spriteborder = { 6 6 }
+			texture_density = 2
+		}
+	}
+}
+
+template hb_cell {
+	parentanchor = left|vcenter
+	elide = right
+	fontsize_min = 13
+}
+template hb_cell_right {
+	size = { 100% 30 }
+	parentanchor = right|vcenter
+	align = right|nobaseline
+	margin_right = 6
+	default_format = "#variable"
+}
+template hb_row_value {
+	autoresize = yes
+	parentanchor = vcenter
+	align = right|nobaseline
+	default_format = "#variable"
+}
+
+### 入口：平时是旗下一枚小钱，财政面板开着时在它的标题栏里；恐慌时钱上有红叹号
+widget = {
+	name = "hb_entry"
+	size = { 610 200 }
+	parentanchor = left|top
+	layer = windows_layer
+	alwaystransparent = yes
+	visible = "[And(And(IsInGame, And(Not(IsPauseMenuShown), Not(IsGameOverScreenShown))), And(GetMetaPlayer.GetPlayedOrObservedCountry.IsValid, Not(GetMetaPlayer.IsObserver)))]"
+
+	# 开了别的面板，户部便收起
+	widget = {
+		size = { 1 1 }
+		alwaystransparent = yes
+		state = {
+			name = hb_yield
+			trigger_when = "[InformationPanelBar.IsAnyPanelOpen]"
+			on_start = "[GetVariableSystem.Clear('hb_open')]"
+		}
+	}
+
+	widget = {
+		position = { 58 88 }
+		size = { 38 38 }
+		visible = "[Not(Or(InformationPanelBar.IsAnyPanelOpen, GetVariableSystem.Exists('hb_open')))]"
+		button_icon_round = {
+			size = { 100% 100% }
+			onclick = "[InformationPanelBar.ClosePanel]"
+			onclick = "[GetVariableSystem.Set('hb_open', 'yes')]"
+			tooltip = "HB_ENTRY_TT"
+			using = tooltip_se
+			blockoverride "icon" { texture = "gfx/interface/icons/generic_icons/coin_icon_13.dds" }
+			blockoverride "icon_size" { size = { 70% 70% } }
+		}
+		icon = {
+			visible = "[And(GetPlayer.MakeScope.Var('hb_phase').IsSet, And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_phase').GetValue, '(CFixedPoint)4'), LessThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_phase').GetValue, '(CFixedPoint)5')))]"
+			size = { 22 22 }
+			position = { 8 -6 }
+			parentanchor = right|top
+			alwaystransparent = yes
+			texture = "gfx/interface/icons/generic_icons/warning.dds"
+			using = look_at_me_animation_weak
+		}
+	}
+
+	button = {
+		visible = "[InformationPanelBar.IsPanelOpen('budget')]"
+		using = default_button
+		size = { 80 34 }
+		position = { 425 120 }
+		onclick = "[InformationPanelBar.ClosePanel]"
+		onclick = "[GetVariableSystem.Set('hb_open', 'yes')]"
+		text = "HB_NAME"
+		tooltip = "HB_ENTRY_TT"
+		using = tooltip_se
+	}
+}
+
+### 窗口
+widget = {
+	name = "hb_window"
+	size = { 613 100% }
+	parentanchor = left|top
+	layer = layer_ingame_menu
+	alwaystransparent = yes
+	visible = "[And(GetVariableSystem.Exists('hb_open'), And(And(IsInGame, And(Not(IsPauseMenuShown), Not(IsGameOverScreenShown))), And(GetMetaPlayer.GetPlayedOrObservedCountry.IsValid, Not(GetMetaPlayer.IsObserver))))]"
+
+	vbox = {
+		margin_top = 85
+		layoutpolicy_horizontal = expanding
+		layoutpolicy_vertical = expanding
+
+		default_block_window = {
+			name = "hb_panel"
+			blockoverride "window_header_name" { text = "HB_TITLE" }
+			blockoverride "header_back_button" {
+				onclick = "[InformationPanelBar.OpenPanel('budget')]"
+				tooltip = "HB_BACK_TT"
+			}
+			blockoverride "header_close_button" { onclick = "[GetVariableSystem.Clear('hb_open')]" }
+
+			blockoverride "fixed_top" {
+				top_illu = {
+					size = { 560 84 }
+					# 底图减淡，免得压字
+					blockoverride "image" {
+						background = {
+							texture = "gfx/interface/illustrations/top_illus/top_illu_budget.dds"
+							using = top_illu_properties
+							alpha = 0.3
+						}
+					}
+					flowcontainer = {
+						visible = "[GetPlayer.MakeScope.Var('hb_phase').IsSet]"
+						direction = vertical
+						parentanchor = center
+						tooltip = "HB_PHASE_TT"
+						textbox = {
+							parentanchor = hcenter
+							autoresize = yes
+							align = hcenter|nobaseline
+							using = fontsize_xxl
+							default_format = "#header"
+							text = "[GetPlayer.GetCustom('hb_v_phase_long')]"
+						}
+						textbox = {
+							parentanchor = hcenter
+							autoresize = yes
+							align = hcenter|nobaseline
+							max_width = 520
+							text = "[GetPlayer.GetCustom('hb_v_phase_line')]"
+						}
+					}
+				}
+				tab_buttons = {
+					blockoverride "first_button" { text = "HB_TAB_GEN" }
+					blockoverride "first_button_selected" { text = "HB_TAB_GEN" }
+					blockoverride "first_button_tooltip" { tooltip = "HB_TAB_GEN_TT" }
+					blockoverride "first_button_click" { onclick = "[GetVariableSystem.Set('hb_tab', 'gen')]" }
+					blockoverride "first_button_visibility" { visible = "[Not(Or(Or(GetVariableSystem.HasValue('hb_tab', 'mkt'), GetVariableSystem.HasValue('hb_tab', 'trs')), GetVariableSystem.HasValue('hb_tab', 'wld')))]" }
+					blockoverride "first_button_visibility_checked" { visible = "[Not(Not(Or(Or(GetVariableSystem.HasValue('hb_tab', 'mkt'), GetVariableSystem.HasValue('hb_tab', 'trs')), GetVariableSystem.HasValue('hb_tab', 'wld'))))]" }
+					blockoverride "second_button" { text = "HB_TAB_MKT" }
+					blockoverride "second_button_selected" { text = "HB_TAB_MKT" }
+					blockoverride "second_button_tooltip" { tooltip = "HB_TAB_MKT_TT" }
+					blockoverride "second_button_click" { onclick = "[GetVariableSystem.Set('hb_tab', 'mkt')]" }
+					blockoverride "second_button_visibility" { visible = "[GetVariableSystem.HasValue('hb_tab', 'mkt')]" }
+					blockoverride "second_button_visibility_checked" { visible = "[Not(GetVariableSystem.HasValue('hb_tab', 'mkt'))]" }
+					blockoverride "third_button" { text = "HB_TAB_TRS" }
+					blockoverride "third_button_selected" { text = "HB_TAB_TRS" }
+					blockoverride "third_button_tooltip" { tooltip = "HB_TAB_TRS_TT" }
+					blockoverride "third_button_click" { onclick = "[GetVariableSystem.Set('hb_tab', 'trs')]" }
+					blockoverride "third_button_visibility" { visible = "[GetVariableSystem.HasValue('hb_tab', 'trs')]" }
+					blockoverride "third_button_visibility_checked" { visible = "[Not(GetVariableSystem.HasValue('hb_tab', 'trs'))]" }
+					blockoverride "fourth_button" { text = "HB_TAB_WLD" }
+					blockoverride "fourth_button_selected" { text = "HB_TAB_WLD" }
+					blockoverride "fourth_button_tooltip" { tooltip = "HB_TAB_WLD_TT" }
+					blockoverride "fourth_button_click" { onclick = "[GetVariableSystem.Set('hb_tab', 'wld')]" }
+					blockoverride "fourth_button_visibility" { visible = "[GetVariableSystem.HasValue('hb_tab', 'wld')]" }
+					blockoverride "fourth_button_visibility_checked" { visible = "[Not(GetVariableSystem.HasValue('hb_tab', 'wld'))]" }
+				}
+				widget = { size = { 1 10 } }
+			}
+
+			blockoverride "scrollarea_content" {
+				flowcontainer = {
+					direction = vertical
+					using = default_list_position
+					empty_state = {
+						blockoverride "visible" { visible = "[Not(GetPlayer.MakeScope.Var('hb_phase').IsSet)]" }
+						blockoverride "text" { text = "HB_NOT_YET" }
+						blockoverride "hint_visibility" {}
+						blockoverride "hint" { text = "HB_NOT_YET_HINT" }
+					}
+					### 总览
+					flowcontainer = {
+						visible = "[And(GetPlayer.MakeScope.Var('hb_phase').IsSet, Not(Or(Or(GetVariableSystem.HasValue('hb_tab', 'mkt'), GetVariableSystem.HasValue('hb_tab', 'trs')), GetVariableSystem.HasValue('hb_tab', 'wld'))))]"
+						using = default_list_position
+						direction = vertical
+						margin_bottom = 15
+						default_header_2texts = {
+							blockoverride "text1" { text = "HB_H_GAUGES" }
+							blockoverride "text2" {
+								text = "[GetPlayer.GetCustom('hb_v_lag')]"
+								tooltip = "HB_LAG_TT"
+							}
+							blockoverride "text2_text_size" { alpha = 0.8 }
+						}
+						hb_gauge_row = {
+							tooltip = "HB_G_RATE_TT"
+							blockoverride "name" { text = "HB_G_RATE" }
+							blockoverride "cold" { text = "HB_G_RATE_LO" }
+							blockoverride "hot" { text = "HB_G_RATE_HI" }
+							blockoverride "value" { value = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_g_rate'))]" }
+							blockoverride "number" { raw_text = "[GetPlayer.MakeScope.Var('hb_r_rate').GetValue|1]%" }
+							blockoverride "verdict" { text = "[GetPlayer.GetCustom('hb_v_rate')]" }
+						}
+						hb_gauge_row = {
+							tooltip = "HB_G_CREDIT_TT"
+							blockoverride "name" { text = "HB_G_CREDIT" }
+							blockoverride "cold" { text = "HB_G_CREDIT_LO" }
+							blockoverride "hot" { text = "HB_G_CREDIT_HI" }
+							blockoverride "value" { value = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_g_credit'))]" }
+							blockoverride "number" { raw_text = "[GetPlayer.MakeScope.Var('hb_r_credit').GetValue|0]%" }
+							blockoverride "verdict" { text = "[GetPlayer.GetCustom('hb_v_credit')]" }
+							blockoverride "tint" { hb_gauge_tint = {} }
+						}
+						hb_gauge_row = {
+							tooltip = "HB_G_LIQ_TT"
+							blockoverride "name" { text = "HB_G_LIQ" }
+							blockoverride "cold" { text = "HB_G_LIQ_LO" }
+							blockoverride "hot" { text = "HB_G_LIQ_HI" }
+							blockoverride "value" { value = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_g_liq'))]" }
+							blockoverride "number" { raw_text = "[GetPlayer.MakeScope.Var('hb_r_liq').GetValue|0]" }
+							blockoverride "verdict" { text = "[GetPlayer.GetCustom('hb_v_liq')]" }
+							blockoverride "tint" { hb_gauge_tint = {} }
+						}
+						hb_gauge_row = {
+							tooltip = "HB_G_STOCK_TT"
+							blockoverride "name" { text = "HB_G_STOCK" }
+							blockoverride "cold" { text = "HB_G_STOCK_LO" }
+							blockoverride "hot" { text = "HB_G_STOCK_HI" }
+							blockoverride "value" { value = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_g_stock'))]" }
+							blockoverride "number" { raw_text = "[GetPlayer.MakeScope.Var('hb_r_stock').GetValue|0]" }
+							blockoverride "verdict" { text = "[GetPlayer.GetCustom('hb_v_stock')]" }
+							blockoverride "tint" { hb_gauge_tint = {} }
+						}
+						hb_gauge_row = {
+							tooltip = "HB_G_INFL_TT"
+							blockoverride "name" { text = "HB_G_INFL" }
+							blockoverride "cold" { text = "HB_G_INFL_LO" }
+							blockoverride "hot" { text = "HB_G_INFL_HI" }
+							blockoverride "value" { value = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_g_infl'))]" }
+							blockoverride "number" { raw_text = "[GetPlayer.MakeScope.Var('hb_r_infl').GetValue|1]%" }
+							blockoverride "verdict" { text = "[GetPlayer.GetCustom('hb_v_infl')]" }
+							blockoverride "tint" { hb_gauge_tint = {} }
+						}
+						hb_gauge_row = {
+							tooltip = "HB_G_CONF_TT"
+							blockoverride "name" { text = "HB_G_CONF" }
+							blockoverride "cold" { text = "HB_G_CONF_LO" }
+							blockoverride "hot" { text = "HB_G_CONF_HI" }
+							blockoverride "value" { value = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_g_conf'))]" }
+							blockoverride "number" { raw_text = "[GetPlayer.MakeScope.Var('hb_r_conf').GetValue|0]" }
+							blockoverride "verdict" { text = "[GetPlayer.GetCustom('hb_v_conf')]" }
+							blockoverride "tint" { hb_gauge_tint = {} }
+						}
+						widget = { size = { 10 8 } }
+						default_header = {
+							blockoverride "text" { text = "HB_H_MEMO" }
+						}
+						flowcontainer = {
+							direction = vertical
+							parentanchor = hcenter
+							margin = { 12 14 }
+							textbox = {
+								autoresize = yes
+								multiline = yes
+								minimumsize = { 506 -1 }
+								max_width = 506
+								align = left|nobaseline
+								text = "[GetPlayer.GetCustom('hb_memo')]"
+							}
+							textbox = {
+								visible = "[GetPlayer.MakeScope.Var('hb_did_money').IsSet]"
+								autoresize = yes
+								margin_top = 4
+								alpha = 0.8
+								align = left|nobaseline
+								text = "[GetPlayer.GetCustom('hb_v_did_money')]"
+							}
+							textbox = {
+								visible = "[GetPlayer.MakeScope.Var('hb_did_debt').IsSet]"
+								autoresize = yes
+								margin_top = 4
+								alpha = 0.8
+								align = left|nobaseline
+								text = "[GetPlayer.GetCustom('hb_v_did_debt')]"
+							}
+							textbox = {
+								visible = "[GetPlayer.MakeScope.Var('hb_did_gran').IsSet]"
+								autoresize = yes
+								margin_top = 4
+								alpha = 0.8
+								align = left|nobaseline
+								text = "[GetPlayer.GetCustom('hb_v_did_gran')]"
+							}
+						}
+						default_header = {
+							blockoverride "text" { text = "HB_H_LEVERS" }
+						}
+						hb_row = {
+							button_checkbox_label = {
+								parentanchor = left|vcenter
+								onclick = "[GetScriptedGui('hb_ui_del_money').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+								enabled = "[GetScriptedGui('hb_ui_del_money').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+								tooltip = "hb_del_money_d"
+								blockoverride "checkbox" { checked = "[And(GetPlayer.MakeScope.Var('hb_del_money').IsSet, GreaterThanZero_CFixedPoint(GetPlayer.MakeScope.Var('hb_del_money').GetValue))]" }
+								blockoverride "text" { text = "hb_del_money_n" }
+							}
+							blockoverride "right" {
+								flowcontainer = {
+									visible = "[And(GetPlayer.MakeScope.Var('hb_del_money').IsSet, GreaterThanZero_CFixedPoint(GetPlayer.MakeScope.Var('hb_del_money').GetValue))]"
+									parentanchor = vcenter
+									spacing = 4
+									hb_pol_button = {
+										visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_pol_money').GetValue, '(CFixedPoint)1'))]"
+										text = "hb_pol_money_1_n"
+										onclick = "[GetScriptedGui('hb_ui_pol_money_1').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+										enabled = "[GetScriptedGui('hb_ui_pol_money_1').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+										tooltip = "hb_pol_money_1_d"
+									}
+									hb_chosen = {
+										visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_pol_money').GetValue, '(CFixedPoint)1')]"
+										size = { 88 32 }
+										text = "hb_pol_money_1_n_ON"
+										tooltip = "hb_pol_money_1_d"
+									}
+									hb_pol_button = {
+										visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_pol_money').GetValue, '(CFixedPoint)2'))]"
+										text = "hb_pol_money_2_n"
+										onclick = "[GetScriptedGui('hb_ui_pol_money_2').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+										enabled = "[GetScriptedGui('hb_ui_pol_money_2').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+										tooltip = "hb_pol_money_2_d"
+									}
+									hb_chosen = {
+										visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_pol_money').GetValue, '(CFixedPoint)2')]"
+										size = { 88 32 }
+										text = "hb_pol_money_2_n_ON"
+										tooltip = "hb_pol_money_2_d"
+									}
+									hb_pol_button = {
+										visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_pol_money').GetValue, '(CFixedPoint)3'))]"
+										text = "hb_pol_money_3_n"
+										onclick = "[GetScriptedGui('hb_ui_pol_money_3').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+										enabled = "[GetScriptedGui('hb_ui_pol_money_3').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+										tooltip = "hb_pol_money_3_d"
+									}
+									hb_chosen = {
+										visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_pol_money').GetValue, '(CFixedPoint)3')]"
+										size = { 88 32 }
+										text = "hb_pol_money_3_n_ON"
+										tooltip = "hb_pol_money_3_d"
+									}
+								}
+								textbox = {
+									using = hb_row_value
+									visible = "[Not(And(GetPlayer.MakeScope.Var('hb_del_money').IsSet, GreaterThanZero_CFixedPoint(GetPlayer.MakeScope.Var('hb_del_money').GetValue)))]"
+									default_format = ""
+									alpha = 0.7
+									text = "HB_SELF"
+								}
+							}
+						}
+						hb_row = {
+							tooltip = "HB_L_RATE_TT"
+							blockoverride "name" { text = "HB_L_RATE" }
+							blockoverride "right" {
+								widget = {
+									size = { 200 32 }
+									parentanchor = vcenter
+									textbox = {
+										visible = "[GetPlayer.MakeScope.Var('hb_own_rate').IsSet]"
+										position = { -80 0 }
+										size = { 60 30 }
+										parentanchor = right|vcenter
+										align = right|nobaseline
+										alpha = 0.7
+										text = "HB_OWN"
+									}
+									textbox = {
+										using = hb_cell_right
+										raw_text = "[GetPlayer.MakeScope.Var('hb_rate').GetValue|1]%"
+									}
+								}
+								widget = {
+									size = { 32 32 }
+									parentanchor = vcenter
+									button_icon_minus_action = {
+										size = { 32 32 }
+										onclick = "[GetScriptedGui('hb_ui_rate_down').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+										enabled = "[GetScriptedGui('hb_ui_rate_down').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+										tooltip = "HB_RATE_DOWN_TT"
+									}
+								}
+								widget = {
+									size = { 32 32 }
+									parentanchor = vcenter
+									button_icon_plus_action = {
+										size = { 32 32 }
+										onclick = "[GetScriptedGui('hb_ui_rate_up').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+										enabled = "[GetScriptedGui('hb_ui_rate_up').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+										tooltip = "HB_RATE_UP_TT"
+									}
+								}
+							}
+						}
+						hb_row = {
+							tooltip = "HB_L_RESERVE_TT"
+							blockoverride "name" { text = "HB_L_RESERVE" }
+							blockoverride "right" {
+								widget = {
+									size = { 200 32 }
+									parentanchor = vcenter
+									textbox = {
+										visible = "[GetPlayer.MakeScope.Var('hb_own_reserve').IsSet]"
+										position = { -80 0 }
+										size = { 60 30 }
+										parentanchor = right|vcenter
+										align = right|nobaseline
+										alpha = 0.7
+										text = "HB_OWN"
+									}
+									textbox = {
+										using = hb_cell_right
+										visible = "[GetScriptedGui('hb_ui_has_bank').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+										raw_text = "[GetPlayer.MakeScope.Var('hb_reserve').GetValue|0]%"
+									}
+									textbox = {
+										using = hb_cell_right
+										visible = "[Not(GetScriptedGui('hb_ui_has_bank').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
+										text = "HB_NOT_OPEN"
+										alpha = 0.6
+									}
+								}
+								widget = {
+									size = { 32 32 }
+									parentanchor = vcenter
+									button_icon_minus_action = {
+										size = { 32 32 }
+										onclick = "[GetScriptedGui('hb_ui_reserve_down').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+										enabled = "[GetScriptedGui('hb_ui_reserve_down').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+										tooltip = "HB_RESERVE_DOWN_TT"
+									}
+								}
+								widget = {
+									size = { 32 32 }
+									parentanchor = vcenter
+									button_icon_plus_action = {
+										size = { 32 32 }
+										onclick = "[GetScriptedGui('hb_ui_reserve_up').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+										enabled = "[GetScriptedGui('hb_ui_reserve_up').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+										tooltip = "HB_RESERVE_UP_TT"
+									}
+								}
+							}
+						}
+						hb_row = {
+							tooltip = "HB_L_MARGIN_TT"
+							blockoverride "name" { text = "HB_L_MARGIN" }
+							blockoverride "right" {
+								widget = {
+									size = { 200 32 }
+									parentanchor = vcenter
+									textbox = {
+										visible = "[GetPlayer.MakeScope.Var('hb_own_margin').IsSet]"
+										position = { -80 0 }
+										size = { 60 30 }
+										parentanchor = right|vcenter
+										align = right|nobaseline
+										alpha = 0.7
+										text = "HB_OWN"
+									}
+									textbox = {
+										using = hb_cell_right
+										visible = "[GetScriptedGui('hb_ui_has_exchange').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+										raw_text = "[GetPlayer.MakeScope.Var('hb_margin').GetValue|0]%"
+									}
+									textbox = {
+										using = hb_cell_right
+										visible = "[Not(GetScriptedGui('hb_ui_has_exchange').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
+										text = "HB_NOT_OPEN"
+										alpha = 0.6
+									}
+								}
+								widget = {
+									size = { 32 32 }
+									parentanchor = vcenter
+									button_icon_minus_action = {
+										size = { 32 32 }
+										onclick = "[GetScriptedGui('hb_ui_margin_down').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+										enabled = "[GetScriptedGui('hb_ui_margin_down').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+										tooltip = "HB_MARGIN_DOWN_TT"
+									}
+								}
+								widget = {
+									size = { 32 32 }
+									parentanchor = vcenter
+									button_icon_plus_action = {
+										size = { 32 32 }
+										onclick = "[GetScriptedGui('hb_ui_margin_up').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+										enabled = "[GetScriptedGui('hb_ui_margin_up').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+										tooltip = "HB_MARGIN_UP_TT"
+									}
+								}
+							}
+						}
+						hb_row = {
+							tooltip = "HB_L_STAT_TT"
+							blockoverride "name" { text = "HB_L_STAT" }
+							blockoverride "right" {
+								textbox = {
+									using = hb_row_value
+									text = "[GetPlayer.GetCustom('hb_v_stat')]"
+									margin_right = 6
+								}
+								widget = {
+									size = { 32 32 }
+									parentanchor = vcenter
+									button_icon_plus_action = {
+										size = { 32 32 }
+										onclick = "[GetScriptedGui('hb_ui_stat_up').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+										enabled = "[GetScriptedGui('hb_ui_stat_up').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+										tooltip = "HB_STAT_UP_TT"
+									}
+								}
+							}
+						}
+					}
+					### 市面
+					flowcontainer = {
+						visible = "[And(GetPlayer.MakeScope.Var('hb_phase').IsSet, GetVariableSystem.HasValue('hb_tab', 'mkt'))]"
+						using = default_list_position
+						direction = vertical
+						margin_bottom = 15
+						default_header_2texts = {
+							blockoverride "text1" { text = "HB_H_CHARTS" }
+							blockoverride "text2" {
+								text = "HB_CHART_KEY"
+								tooltip = "HB_CHART_KEY_TT"
+							}
+							blockoverride "text2_text_size" { alpha = 0.8 }
+						}
+						widget = { size = { 10 8 } }
+						flowcontainer = {
+							parentanchor = hcenter
+							spacing = 10
+							hb_chart = {
+								tooltip = "HB_CH_STOCK_TT"
+								blockoverride "title" { text = "HB_CH_STOCK" }
+								blockoverride "open" { visible = "[GetScriptedGui('hb_ui_has_stock').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+								blockoverride "shut" { visible = "[Not(GetScriptedGui('hb_ui_has_stock').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
+								blockoverride "shut_text" { text = "HB_SHUT_STOCK" }
+								blockoverride "line1" { text = "HB_CH_STOCK_1" }
+								blockoverride "line2" { text = "[GetPlayer.GetCustom('hb_v_gap_stock')]" }
+								blockoverride "cols" {
+									hb_chart_col = {
+										blockoverride "market" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_stock_24').GetValue)]" }
+										blockoverride "solid" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(Min_CFixedPoint(GetPlayer.MakeScope.Var('hb_h_stock_24').GetValue, GetPlayer.MakeScope.Var('hb_h_fund_24').GetValue))]" }
+										blockoverride "fair" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_fund_24').GetValue)]" }
+									}
+									hb_chart_col = {
+										blockoverride "market" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_stock_23').GetValue)]" }
+										blockoverride "solid" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(Min_CFixedPoint(GetPlayer.MakeScope.Var('hb_h_stock_23').GetValue, GetPlayer.MakeScope.Var('hb_h_fund_23').GetValue))]" }
+										blockoverride "fair" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_fund_23').GetValue)]" }
+									}
+									hb_chart_col = {
+										blockoverride "market" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_stock_22').GetValue)]" }
+										blockoverride "solid" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(Min_CFixedPoint(GetPlayer.MakeScope.Var('hb_h_stock_22').GetValue, GetPlayer.MakeScope.Var('hb_h_fund_22').GetValue))]" }
+										blockoverride "fair" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_fund_22').GetValue)]" }
+									}
+									hb_chart_col = {
+										blockoverride "market" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_stock_21').GetValue)]" }
+										blockoverride "solid" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(Min_CFixedPoint(GetPlayer.MakeScope.Var('hb_h_stock_21').GetValue, GetPlayer.MakeScope.Var('hb_h_fund_21').GetValue))]" }
+										blockoverride "fair" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_fund_21').GetValue)]" }
+									}
+									hb_chart_col = {
+										blockoverride "market" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_stock_20').GetValue)]" }
+										blockoverride "solid" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(Min_CFixedPoint(GetPlayer.MakeScope.Var('hb_h_stock_20').GetValue, GetPlayer.MakeScope.Var('hb_h_fund_20').GetValue))]" }
+										blockoverride "fair" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_fund_20').GetValue)]" }
+									}
+									hb_chart_col = {
+										blockoverride "market" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_stock_19').GetValue)]" }
+										blockoverride "solid" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(Min_CFixedPoint(GetPlayer.MakeScope.Var('hb_h_stock_19').GetValue, GetPlayer.MakeScope.Var('hb_h_fund_19').GetValue))]" }
+										blockoverride "fair" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_fund_19').GetValue)]" }
+									}
+									hb_chart_col = {
+										blockoverride "market" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_stock_18').GetValue)]" }
+										blockoverride "solid" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(Min_CFixedPoint(GetPlayer.MakeScope.Var('hb_h_stock_18').GetValue, GetPlayer.MakeScope.Var('hb_h_fund_18').GetValue))]" }
+										blockoverride "fair" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_fund_18').GetValue)]" }
+									}
+									hb_chart_col = {
+										blockoverride "market" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_stock_17').GetValue)]" }
+										blockoverride "solid" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(Min_CFixedPoint(GetPlayer.MakeScope.Var('hb_h_stock_17').GetValue, GetPlayer.MakeScope.Var('hb_h_fund_17').GetValue))]" }
+										blockoverride "fair" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_fund_17').GetValue)]" }
+									}
+									hb_chart_col = {
+										blockoverride "market" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_stock_16').GetValue)]" }
+										blockoverride "solid" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(Min_CFixedPoint(GetPlayer.MakeScope.Var('hb_h_stock_16').GetValue, GetPlayer.MakeScope.Var('hb_h_fund_16').GetValue))]" }
+										blockoverride "fair" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_fund_16').GetValue)]" }
+									}
+									hb_chart_col = {
+										blockoverride "market" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_stock_15').GetValue)]" }
+										blockoverride "solid" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(Min_CFixedPoint(GetPlayer.MakeScope.Var('hb_h_stock_15').GetValue, GetPlayer.MakeScope.Var('hb_h_fund_15').GetValue))]" }
+										blockoverride "fair" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_fund_15').GetValue)]" }
+									}
+									hb_chart_col = {
+										blockoverride "market" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_stock_14').GetValue)]" }
+										blockoverride "solid" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(Min_CFixedPoint(GetPlayer.MakeScope.Var('hb_h_stock_14').GetValue, GetPlayer.MakeScope.Var('hb_h_fund_14').GetValue))]" }
+										blockoverride "fair" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_fund_14').GetValue)]" }
+									}
+									hb_chart_col = {
+										blockoverride "market" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_stock_13').GetValue)]" }
+										blockoverride "solid" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(Min_CFixedPoint(GetPlayer.MakeScope.Var('hb_h_stock_13').GetValue, GetPlayer.MakeScope.Var('hb_h_fund_13').GetValue))]" }
+										blockoverride "fair" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_fund_13').GetValue)]" }
+									}
+									hb_chart_col = {
+										blockoverride "market" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_stock_12').GetValue)]" }
+										blockoverride "solid" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(Min_CFixedPoint(GetPlayer.MakeScope.Var('hb_h_stock_12').GetValue, GetPlayer.MakeScope.Var('hb_h_fund_12').GetValue))]" }
+										blockoverride "fair" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_fund_12').GetValue)]" }
+									}
+									hb_chart_col = {
+										blockoverride "market" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_stock_11').GetValue)]" }
+										blockoverride "solid" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(Min_CFixedPoint(GetPlayer.MakeScope.Var('hb_h_stock_11').GetValue, GetPlayer.MakeScope.Var('hb_h_fund_11').GetValue))]" }
+										blockoverride "fair" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_fund_11').GetValue)]" }
+									}
+									hb_chart_col = {
+										blockoverride "market" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_stock_10').GetValue)]" }
+										blockoverride "solid" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(Min_CFixedPoint(GetPlayer.MakeScope.Var('hb_h_stock_10').GetValue, GetPlayer.MakeScope.Var('hb_h_fund_10').GetValue))]" }
+										blockoverride "fair" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_fund_10').GetValue)]" }
+									}
+									hb_chart_col = {
+										blockoverride "market" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_stock_9').GetValue)]" }
+										blockoverride "solid" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(Min_CFixedPoint(GetPlayer.MakeScope.Var('hb_h_stock_9').GetValue, GetPlayer.MakeScope.Var('hb_h_fund_9').GetValue))]" }
+										blockoverride "fair" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_fund_9').GetValue)]" }
+									}
+									hb_chart_col = {
+										blockoverride "market" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_stock_8').GetValue)]" }
+										blockoverride "solid" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(Min_CFixedPoint(GetPlayer.MakeScope.Var('hb_h_stock_8').GetValue, GetPlayer.MakeScope.Var('hb_h_fund_8').GetValue))]" }
+										blockoverride "fair" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_fund_8').GetValue)]" }
+									}
+									hb_chart_col = {
+										blockoverride "market" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_stock_7').GetValue)]" }
+										blockoverride "solid" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(Min_CFixedPoint(GetPlayer.MakeScope.Var('hb_h_stock_7').GetValue, GetPlayer.MakeScope.Var('hb_h_fund_7').GetValue))]" }
+										blockoverride "fair" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_fund_7').GetValue)]" }
+									}
+									hb_chart_col = {
+										blockoverride "market" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_stock_6').GetValue)]" }
+										blockoverride "solid" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(Min_CFixedPoint(GetPlayer.MakeScope.Var('hb_h_stock_6').GetValue, GetPlayer.MakeScope.Var('hb_h_fund_6').GetValue))]" }
+										blockoverride "fair" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_fund_6').GetValue)]" }
+									}
+									hb_chart_col = {
+										blockoverride "market" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_stock_5').GetValue)]" }
+										blockoverride "solid" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(Min_CFixedPoint(GetPlayer.MakeScope.Var('hb_h_stock_5').GetValue, GetPlayer.MakeScope.Var('hb_h_fund_5').GetValue))]" }
+										blockoverride "fair" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_fund_5').GetValue)]" }
+									}
+									hb_chart_col = {
+										blockoverride "market" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_stock_4').GetValue)]" }
+										blockoverride "solid" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(Min_CFixedPoint(GetPlayer.MakeScope.Var('hb_h_stock_4').GetValue, GetPlayer.MakeScope.Var('hb_h_fund_4').GetValue))]" }
+										blockoverride "fair" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_fund_4').GetValue)]" }
+									}
+									hb_chart_col = {
+										blockoverride "market" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_stock_3').GetValue)]" }
+										blockoverride "solid" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(Min_CFixedPoint(GetPlayer.MakeScope.Var('hb_h_stock_3').GetValue, GetPlayer.MakeScope.Var('hb_h_fund_3').GetValue))]" }
+										blockoverride "fair" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_fund_3').GetValue)]" }
+									}
+									hb_chart_col = {
+										blockoverride "market" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_stock_2').GetValue)]" }
+										blockoverride "solid" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(Min_CFixedPoint(GetPlayer.MakeScope.Var('hb_h_stock_2').GetValue, GetPlayer.MakeScope.Var('hb_h_fund_2').GetValue))]" }
+										blockoverride "fair" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_fund_2').GetValue)]" }
+									}
+									hb_chart_col = {
+										blockoverride "market" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_stock_1').GetValue)]" }
+										blockoverride "solid" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(Min_CFixedPoint(GetPlayer.MakeScope.Var('hb_h_stock_1').GetValue, GetPlayer.MakeScope.Var('hb_h_fund_1').GetValue))]" }
+										blockoverride "fair" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_stockmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_fund_1').GetValue)]" }
+									}
+								}
+							}
+							hb_chart = {
+								tooltip = "HB_CH_LAND_TT"
+								blockoverride "title" { text = "HB_CH_LAND" }
+								blockoverride "open" { visible = "[GetScriptedGui('hb_ui_has_land').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+								blockoverride "shut" { visible = "[Not(GetScriptedGui('hb_ui_has_land').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
+								blockoverride "shut_text" { text = "HB_SHUT_LAND" }
+								blockoverride "line1" { text = "HB_CH_LAND_1" }
+								blockoverride "line2" { text = "[GetPlayer.GetCustom('hb_v_gap_land')]" }
+								blockoverride "cols" {
+									hb_chart_col = {
+										blockoverride "market" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_land_24').GetValue)]" }
+										blockoverride "solid" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(Min_CFixedPoint(GetPlayer.MakeScope.Var('hb_h_land_24').GetValue, GetPlayer.MakeScope.Var('hb_h_lfund_24').GetValue))]" }
+										blockoverride "fair" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_lfund_24').GetValue)]" }
+									}
+									hb_chart_col = {
+										blockoverride "market" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_land_23').GetValue)]" }
+										blockoverride "solid" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(Min_CFixedPoint(GetPlayer.MakeScope.Var('hb_h_land_23').GetValue, GetPlayer.MakeScope.Var('hb_h_lfund_23').GetValue))]" }
+										blockoverride "fair" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_lfund_23').GetValue)]" }
+									}
+									hb_chart_col = {
+										blockoverride "market" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_land_22').GetValue)]" }
+										blockoverride "solid" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(Min_CFixedPoint(GetPlayer.MakeScope.Var('hb_h_land_22').GetValue, GetPlayer.MakeScope.Var('hb_h_lfund_22').GetValue))]" }
+										blockoverride "fair" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_lfund_22').GetValue)]" }
+									}
+									hb_chart_col = {
+										blockoverride "market" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_land_21').GetValue)]" }
+										blockoverride "solid" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(Min_CFixedPoint(GetPlayer.MakeScope.Var('hb_h_land_21').GetValue, GetPlayer.MakeScope.Var('hb_h_lfund_21').GetValue))]" }
+										blockoverride "fair" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_lfund_21').GetValue)]" }
+									}
+									hb_chart_col = {
+										blockoverride "market" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_land_20').GetValue)]" }
+										blockoverride "solid" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(Min_CFixedPoint(GetPlayer.MakeScope.Var('hb_h_land_20').GetValue, GetPlayer.MakeScope.Var('hb_h_lfund_20').GetValue))]" }
+										blockoverride "fair" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_lfund_20').GetValue)]" }
+									}
+									hb_chart_col = {
+										blockoverride "market" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_land_19').GetValue)]" }
+										blockoverride "solid" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(Min_CFixedPoint(GetPlayer.MakeScope.Var('hb_h_land_19').GetValue, GetPlayer.MakeScope.Var('hb_h_lfund_19').GetValue))]" }
+										blockoverride "fair" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_lfund_19').GetValue)]" }
+									}
+									hb_chart_col = {
+										blockoverride "market" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_land_18').GetValue)]" }
+										blockoverride "solid" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(Min_CFixedPoint(GetPlayer.MakeScope.Var('hb_h_land_18').GetValue, GetPlayer.MakeScope.Var('hb_h_lfund_18').GetValue))]" }
+										blockoverride "fair" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_lfund_18').GetValue)]" }
+									}
+									hb_chart_col = {
+										blockoverride "market" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_land_17').GetValue)]" }
+										blockoverride "solid" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(Min_CFixedPoint(GetPlayer.MakeScope.Var('hb_h_land_17').GetValue, GetPlayer.MakeScope.Var('hb_h_lfund_17').GetValue))]" }
+										blockoverride "fair" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_lfund_17').GetValue)]" }
+									}
+									hb_chart_col = {
+										blockoverride "market" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_land_16').GetValue)]" }
+										blockoverride "solid" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(Min_CFixedPoint(GetPlayer.MakeScope.Var('hb_h_land_16').GetValue, GetPlayer.MakeScope.Var('hb_h_lfund_16').GetValue))]" }
+										blockoverride "fair" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_lfund_16').GetValue)]" }
+									}
+									hb_chart_col = {
+										blockoverride "market" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_land_15').GetValue)]" }
+										blockoverride "solid" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(Min_CFixedPoint(GetPlayer.MakeScope.Var('hb_h_land_15').GetValue, GetPlayer.MakeScope.Var('hb_h_lfund_15').GetValue))]" }
+										blockoverride "fair" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_lfund_15').GetValue)]" }
+									}
+									hb_chart_col = {
+										blockoverride "market" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_land_14').GetValue)]" }
+										blockoverride "solid" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(Min_CFixedPoint(GetPlayer.MakeScope.Var('hb_h_land_14').GetValue, GetPlayer.MakeScope.Var('hb_h_lfund_14').GetValue))]" }
+										blockoverride "fair" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_lfund_14').GetValue)]" }
+									}
+									hb_chart_col = {
+										blockoverride "market" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_land_13').GetValue)]" }
+										blockoverride "solid" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(Min_CFixedPoint(GetPlayer.MakeScope.Var('hb_h_land_13').GetValue, GetPlayer.MakeScope.Var('hb_h_lfund_13').GetValue))]" }
+										blockoverride "fair" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_lfund_13').GetValue)]" }
+									}
+									hb_chart_col = {
+										blockoverride "market" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_land_12').GetValue)]" }
+										blockoverride "solid" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(Min_CFixedPoint(GetPlayer.MakeScope.Var('hb_h_land_12').GetValue, GetPlayer.MakeScope.Var('hb_h_lfund_12').GetValue))]" }
+										blockoverride "fair" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_lfund_12').GetValue)]" }
+									}
+									hb_chart_col = {
+										blockoverride "market" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_land_11').GetValue)]" }
+										blockoverride "solid" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(Min_CFixedPoint(GetPlayer.MakeScope.Var('hb_h_land_11').GetValue, GetPlayer.MakeScope.Var('hb_h_lfund_11').GetValue))]" }
+										blockoverride "fair" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_lfund_11').GetValue)]" }
+									}
+									hb_chart_col = {
+										blockoverride "market" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_land_10').GetValue)]" }
+										blockoverride "solid" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(Min_CFixedPoint(GetPlayer.MakeScope.Var('hb_h_land_10').GetValue, GetPlayer.MakeScope.Var('hb_h_lfund_10').GetValue))]" }
+										blockoverride "fair" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_lfund_10').GetValue)]" }
+									}
+									hb_chart_col = {
+										blockoverride "market" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_land_9').GetValue)]" }
+										blockoverride "solid" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(Min_CFixedPoint(GetPlayer.MakeScope.Var('hb_h_land_9').GetValue, GetPlayer.MakeScope.Var('hb_h_lfund_9').GetValue))]" }
+										blockoverride "fair" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_lfund_9').GetValue)]" }
+									}
+									hb_chart_col = {
+										blockoverride "market" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_land_8').GetValue)]" }
+										blockoverride "solid" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(Min_CFixedPoint(GetPlayer.MakeScope.Var('hb_h_land_8').GetValue, GetPlayer.MakeScope.Var('hb_h_lfund_8').GetValue))]" }
+										blockoverride "fair" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_lfund_8').GetValue)]" }
+									}
+									hb_chart_col = {
+										blockoverride "market" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_land_7').GetValue)]" }
+										blockoverride "solid" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(Min_CFixedPoint(GetPlayer.MakeScope.Var('hb_h_land_7').GetValue, GetPlayer.MakeScope.Var('hb_h_lfund_7').GetValue))]" }
+										blockoverride "fair" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_lfund_7').GetValue)]" }
+									}
+									hb_chart_col = {
+										blockoverride "market" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_land_6').GetValue)]" }
+										blockoverride "solid" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(Min_CFixedPoint(GetPlayer.MakeScope.Var('hb_h_land_6').GetValue, GetPlayer.MakeScope.Var('hb_h_lfund_6').GetValue))]" }
+										blockoverride "fair" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_lfund_6').GetValue)]" }
+									}
+									hb_chart_col = {
+										blockoverride "market" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_land_5').GetValue)]" }
+										blockoverride "solid" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(Min_CFixedPoint(GetPlayer.MakeScope.Var('hb_h_land_5').GetValue, GetPlayer.MakeScope.Var('hb_h_lfund_5').GetValue))]" }
+										blockoverride "fair" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_lfund_5').GetValue)]" }
+									}
+									hb_chart_col = {
+										blockoverride "market" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_land_4').GetValue)]" }
+										blockoverride "solid" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(Min_CFixedPoint(GetPlayer.MakeScope.Var('hb_h_land_4').GetValue, GetPlayer.MakeScope.Var('hb_h_lfund_4').GetValue))]" }
+										blockoverride "fair" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_lfund_4').GetValue)]" }
+									}
+									hb_chart_col = {
+										blockoverride "market" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_land_3').GetValue)]" }
+										blockoverride "solid" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(Min_CFixedPoint(GetPlayer.MakeScope.Var('hb_h_land_3').GetValue, GetPlayer.MakeScope.Var('hb_h_lfund_3').GetValue))]" }
+										blockoverride "fair" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_lfund_3').GetValue)]" }
+									}
+									hb_chart_col = {
+										blockoverride "market" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_land_2').GetValue)]" }
+										blockoverride "solid" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(Min_CFixedPoint(GetPlayer.MakeScope.Var('hb_h_land_2').GetValue, GetPlayer.MakeScope.Var('hb_h_lfund_2').GetValue))]" }
+										blockoverride "fair" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_lfund_2').GetValue)]" }
+									}
+									hb_chart_col = {
+										blockoverride "market" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_land_1').GetValue)]" }
+										blockoverride "solid" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(Min_CFixedPoint(GetPlayer.MakeScope.Var('hb_h_land_1').GetValue, GetPlayer.MakeScope.Var('hb_h_lfund_1').GetValue))]" }
+										blockoverride "fair" { max = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_landmax'))]" value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_h_lfund_1').GetValue)]" }
+									}
+								}
+							}
+						}
+						widget = { size = { 10 8 } }
+						default_header = {
+							blockoverride "text" { text = "HB_GS" }
+						}
+						hb_row = {
+							tooltip = "HB_GS_TT"
+							blockoverride "name" { text = "HB_GS_VAL" }
+							blockoverride "right" {
+								textbox = {
+									using = hb_row_value
+									raw_text = "@money![GetPlayer.MakeScope.Var('hb_gs_val').GetValue|D]"
+								}
+							}
+						}
+						hb_row = {
+							tooltip = "HB_GS_DIV_TT"
+							blockoverride "name" { text = "HB_GS_DIV" }
+							blockoverride "right" {
+								textbox = {
+									using = hb_row_value
+									raw_text = "@money![GetPlayer.MakeScope.Var('hb_gs_div').GetValue|D]"
+								}
+							}
+						}
+						flowcontainer = {
+							parentanchor = hcenter
+							spacing = 8
+							margin_top = 10
+							margin_bottom = 12
+							hb_act_button_third = {
+								text = "HB_GS_NEW"
+								onclick = "[GetScriptedGui('hb_ui_gs_new').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+								enabled = "[GetScriptedGui('hb_ui_gs_new').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+								tooltip = "HB_UI_GS_NEW_TT"
+							}
+							hb_act_button_third = {
+								text = "HB_GS_BUY"
+								onclick = "[GetScriptedGui('hb_ui_gs_buy').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+								enabled = "[GetScriptedGui('hb_ui_gs_buy').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+								tooltip = "HB_UI_GS_BUY_TT"
+							}
+							hb_act_button_third = {
+								text = "HB_GS_SELL"
+								onclick = "[GetScriptedGui('hb_ui_gs_sell').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+								enabled = "[GetScriptedGui('hb_ui_gs_sell').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+								tooltip = "HB_UI_GS_SELL_TT"
+							}
+						}
+						default_header = {
+							blockoverride "text" { text = "HB_H_COMPANIES" }
+						}
+						hb_company_head = {
+							visible = "[Not(IsDataModelEmpty(AccessPlayer.GetCompanies))]"
+						}
+						flowcontainer = {
+							parentanchor = hcenter
+							direction = vertical
+							visible = "[Not(IsDataModelEmpty(AccessPlayer.GetCompanies))]"
+							datamodel = "[AccessPlayer.GetCompanies]"
+							item = { hb_company_row = {} }
+						}
+						hb_row = {
+							visible = "[And(Not(IsDataModelEmpty(AccessPlayer.GetCompanies)), GetPlayer.MakeScope.Var('hb_mk_div').IsSet)]"
+							tooltip = "HB_MK_DIV_TT"
+							blockoverride "name" { text = "HB_MK_DIV" }
+							blockoverride "right" {
+								textbox = {
+									using = hb_row_value
+									raw_text = "@money![GetPlayer.MakeScope.Var('hb_mk_div').GetValue|D]"
+								}
+							}
+						}
+						empty_state = {
+							blockoverride "visible" { visible = "[IsDataModelEmpty(AccessPlayer.GetCompanies)]" }
+							blockoverride "fontsize" { using = fontsize_xl }
+							blockoverride "text" { text = "HB_NO_COMPANY" }
+							blockoverride "hint_visibility" {}
+							blockoverride "hint" { text = "HB_MK_NO_COMPANY" }
+						}
+					}
+					### 国库
+					flowcontainer = {
+						visible = "[And(GetPlayer.MakeScope.Var('hb_phase').IsSet, GetVariableSystem.HasValue('hb_tab', 'trs'))]"
+						using = default_list_position
+						direction = vertical
+						margin_bottom = 15
+						default_header = {
+							blockoverride "text" { text = "HB_H_DEBT" }
+						}
+						hb_row = {
+							button_checkbox_label = {
+								parentanchor = left|vcenter
+								onclick = "[GetScriptedGui('hb_ui_del_debt').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+								enabled = "[GetScriptedGui('hb_ui_del_debt').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+								tooltip = "HB_DEL_DEBT_TT"
+								blockoverride "checkbox" { checked = "[And(GetPlayer.MakeScope.Var('hb_del_debt').IsSet, GreaterThanZero_CFixedPoint(GetPlayer.MakeScope.Var('hb_del_debt').GetValue))]" }
+								blockoverride "text" { text = "HB_DEL_DEBT" }
+							}
+							blockoverride "right" {
+								flowcontainer = {
+									visible = "[And(GetPlayer.MakeScope.Var('hb_del_debt').IsSet, GreaterThanZero_CFixedPoint(GetPlayer.MakeScope.Var('hb_del_debt').GetValue))]"
+									parentanchor = vcenter
+									spacing = 4
+									hb_pol_button = {
+										visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_pol_debt').GetValue, '(CFixedPoint)1'))]"
+										text = "HB_POL_DEBT_1"
+										onclick = "[GetScriptedGui('hb_ui_pol_debt_1').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+										enabled = "[GetScriptedGui('hb_ui_pol_debt_1').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+										tooltip = "HB_POL_DEBT_1_TT"
+									}
+									hb_chosen = {
+										visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_pol_debt').GetValue, '(CFixedPoint)1')]"
+										size = { 88 32 }
+										text = "HB_POL_DEBT_1_ON"
+										tooltip = "HB_POL_DEBT_1_TT"
+									}
+									hb_pol_button = {
+										visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_pol_debt').GetValue, '(CFixedPoint)2'))]"
+										text = "HB_POL_DEBT_2"
+										onclick = "[GetScriptedGui('hb_ui_pol_debt_2').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+										enabled = "[GetScriptedGui('hb_ui_pol_debt_2').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+										tooltip = "HB_POL_DEBT_2_TT"
+									}
+									hb_chosen = {
+										visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_pol_debt').GetValue, '(CFixedPoint)2')]"
+										size = { 88 32 }
+										text = "HB_POL_DEBT_2_ON"
+										tooltip = "HB_POL_DEBT_2_TT"
+									}
+									hb_pol_button = {
+										visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_pol_debt').GetValue, '(CFixedPoint)3'))]"
+										text = "HB_POL_DEBT_3"
+										onclick = "[GetScriptedGui('hb_ui_pol_debt_3').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+										enabled = "[GetScriptedGui('hb_ui_pol_debt_3').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+										tooltip = "HB_POL_DEBT_3_TT"
+									}
+									hb_chosen = {
+										visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_pol_debt').GetValue, '(CFixedPoint)3')]"
+										size = { 88 32 }
+										text = "HB_POL_DEBT_3_ON"
+										tooltip = "HB_POL_DEBT_3_TT"
+									}
+								}
+								textbox = {
+									using = hb_row_value
+									visible = "[Not(And(GetPlayer.MakeScope.Var('hb_del_debt').IsSet, GreaterThanZero_CFixedPoint(GetPlayer.MakeScope.Var('hb_del_debt').GetValue)))]"
+									default_format = ""
+									alpha = 0.7
+									text = "HB_SELF"
+								}
+							}
+						}
+						hb_gauge_row = {
+							tooltip = "HB_G_CRED_TT"
+							blockoverride "name" { text = "HB_G_CRED" }
+							blockoverride "cold" { text = "HB_G_CRED_LO" }
+							blockoverride "hot" { text = "HB_G_CRED_HI" }
+							blockoverride "value" { value = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_g_cred'))]" }
+							blockoverride "number" { raw_text = "[GetPlayer.MakeScope.Var('hb_cred').GetValue|0]" }
+							blockoverride "verdict" { text = "[GetPlayer.GetCustom('hb_v_cred')]" }
+						}
+						hb_row = {
+							tooltip = "HB_BOND_TT"
+							blockoverride "name" { text = "HB_BOND" }
+							blockoverride "right" {
+								textbox = {
+									using = hb_row_value
+									raw_text = "@money![GetPlayer.MakeScope.Var('hb_bond').GetValue|D]"
+								}
+							}
+						}
+						hb_row = {
+							visible = "[And(GetPlayer.MakeScope.Var('hb_warbond').IsSet, GreaterThanZero_CFixedPoint(GetPlayer.MakeScope.Var('hb_warbond').GetValue))]"
+							tooltip = "HB_WARBOND_TT"
+							blockoverride "name" { text = "HB_WARBOND" }
+							blockoverride "right" {
+								textbox = {
+									using = hb_row_value
+									raw_text = "@money![GetPlayer.MakeScope.Var('hb_warbond').GetValue|D]"
+								}
+							}
+						}
+						hb_row = {
+							tooltip = "HB_BONDRATE_TT"
+							blockoverride "name" { text = "HB_BONDRATE" }
+							blockoverride "right" {
+								textbox = {
+									using = hb_row_value
+									raw_text = "[GetPlayer.MakeScope.Var('hb_bondrate').GetValue|1]%"
+								}
+							}
+						}
+						hb_row = {
+							tooltip = "HB_FDEBT_TT"
+							blockoverride "name" { text = "HB_FDEBT" }
+							blockoverride "right" {
+								textbox = {
+									using = hb_row_value
+									raw_text = "@money![GetPlayer.MakeScope.Var('hb_fdebt').GetValue|D]"
+								}
+							}
+						}
+						hb_row = {
+							visible = "[And(GetPlayer.MakeScope.Var('hb_arrears').IsSet, GreaterThanZero_CFixedPoint(GetPlayer.MakeScope.Var('hb_arrears').GetValue))]"
+							tooltip = "HB_ARREARS_TT"
+							blockoverride "name" { text = "HB_ARREARS" }
+							blockoverride "right" {
+								textbox = {
+									using = hb_row_value
+									raw_text = "#N @money![GetPlayer.MakeScope.Var('hb_arrears').GetValue|D]#!"
+								}
+							}
+						}
+						flowcontainer = {
+							parentanchor = hcenter
+							spacing = 10
+							margin_top = 8
+							margin_bottom = 0
+							hb_act_button = {
+								text = "HB_ISSUE_BOND"
+								onclick = "[GetScriptedGui('hb_ui_issue_bond').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+								enabled = "[GetScriptedGui('hb_ui_issue_bond').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+								tooltip = "HB_ISSUE_BOND_TT"
+							}
+							hb_act_button = {
+								text = "HB_REPAY_BOND"
+								onclick = "[GetScriptedGui('hb_ui_repay_bond').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+								enabled = "[GetScriptedGui('hb_ui_repay_bond').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+								tooltip = "HB_REPAY_BOND_TT"
+							}
+						}
+						flowcontainer = {
+							parentanchor = hcenter
+							spacing = 10
+							margin_top = 8
+							margin_bottom = 12
+							hb_act_button = {
+								text = "HB_FOREIGN_LOAN"
+								onclick = "[GetScriptedGui('hb_ui_foreign_loan').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+								enabled = "[GetScriptedGui('hb_ui_foreign_loan').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+								tooltip = "HB_FOREIGN_LOAN_TT"
+							}
+							hb_act_button = {
+								text = "HB_REPAY_FOREIGN"
+								onclick = "[GetScriptedGui('hb_ui_repay_foreign').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+								enabled = "[GetScriptedGui('hb_ui_repay_foreign').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+								tooltip = "HB_REPAY_FOREIGN_TT"
+							}
+						}
+						default_header = {
+							blockoverride "text" { text = "HB_H_STD" }
+						}
+						flowcontainer = {
+							parentanchor = hcenter
+							spacing = 8
+							margin_top = 10
+							hb_act_button_third = {
+								visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_std').GetValue, '(CFixedPoint)1'))]"
+								text = "HB_STD_SILVER"
+								onclick = "[GetScriptedGui('hb_ui_std_silver').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+								enabled = "[GetScriptedGui('hb_ui_std_silver').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+								tooltip = "HB_STD_SILVER_TT"
+							}
+							hb_chosen = {
+								visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_std').GetValue, '(CFixedPoint)1')]"
+								size = { 171 36 }
+								text = "HB_STD_SILVER_ON"
+								tooltip = "HB_STD_SILVER_TT"
+							}
+							hb_act_button_third = {
+								visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_std').GetValue, '(CFixedPoint)2'))]"
+								text = "HB_STD_GOLD"
+								onclick = "[GetScriptedGui('hb_ui_std_gold').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+								enabled = "[GetScriptedGui('hb_ui_std_gold').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+								tooltip = "HB_STD_GOLD_TT"
+							}
+							hb_chosen = {
+								visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_std').GetValue, '(CFixedPoint)2')]"
+								size = { 171 36 }
+								text = "HB_STD_GOLD_ON"
+								tooltip = "HB_STD_GOLD_TT"
+							}
+							hb_act_button_third = {
+								visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_std').GetValue, '(CFixedPoint)3'))]"
+								text = "HB_STD_PAPER"
+								onclick = "[GetScriptedGui('hb_ui_std_paper').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+								enabled = "[GetScriptedGui('hb_ui_std_paper').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+								tooltip = "HB_STD_PAPER_TT"
+							}
+							hb_chosen = {
+								visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_std').GetValue, '(CFixedPoint)3')]"
+								size = { 171 36 }
+								text = "HB_STD_PAPER_ON"
+								tooltip = "HB_STD_PAPER_TT"
+							}
+						}
+						textbox = {
+							visible = "[Or(GetPlayer.MakeScope.Var('hb_goldstrain').IsSet, GetPlayer.MakeScope.Var('hb_goldfall').IsSet)]"
+							parentanchor = hcenter
+							size = { 530 30 }
+							margin_top = 6
+							align = center|nobaseline
+							text = "[GetPlayer.GetCustom('hb_v_gold')]"
+						}
+						flowcontainer = {
+							parentanchor = hcenter
+							spacing = 10
+							margin_top = 8
+							margin_bottom = 12
+							hb_act_button = {
+								text = "HB_PRINT_MONEY"
+								onclick = "[GetScriptedGui('hb_ui_print_money').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+								enabled = "[GetScriptedGui('hb_ui_print_money').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+								tooltip = "HB_PRINT_MONEY_TT"
+							}
+						}
+						default_header = {
+							blockoverride "text" { text = "HB_H_GRAN" }
+						}
+						hb_row = {
+							button_checkbox_label = {
+								parentanchor = left|vcenter
+								onclick = "[GetScriptedGui('hb_ui_del_gran').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+								enabled = "[GetScriptedGui('hb_ui_del_gran').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+								tooltip = "HB_DEL_GRAN_TT"
+								blockoverride "checkbox" { checked = "[And(GetPlayer.MakeScope.Var('hb_del_gran').IsSet, GreaterThanZero_CFixedPoint(GetPlayer.MakeScope.Var('hb_del_gran').GetValue))]" }
+								blockoverride "text" { text = "HB_DEL_GRAN" }
+							}
+							blockoverride "right" {
+								flowcontainer = {
+									visible = "[And(GetPlayer.MakeScope.Var('hb_del_gran').IsSet, GreaterThanZero_CFixedPoint(GetPlayer.MakeScope.Var('hb_del_gran').GetValue))]"
+									parentanchor = vcenter
+									spacing = 4
+									hb_pol_button = {
+										visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_pol_gran').GetValue, '(CFixedPoint)1'))]"
+										text = "HB_POL_GRAN_1"
+										onclick = "[GetScriptedGui('hb_ui_pol_gran_1').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+										enabled = "[GetScriptedGui('hb_ui_pol_gran_1').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+										tooltip = "HB_POL_GRAN_1_TT"
+									}
+									hb_chosen = {
+										visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_pol_gran').GetValue, '(CFixedPoint)1')]"
+										size = { 88 32 }
+										text = "HB_POL_GRAN_1_ON"
+										tooltip = "HB_POL_GRAN_1_TT"
+									}
+									hb_pol_button = {
+										visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_pol_gran').GetValue, '(CFixedPoint)2'))]"
+										text = "HB_POL_GRAN_2"
+										onclick = "[GetScriptedGui('hb_ui_pol_gran_2').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+										enabled = "[GetScriptedGui('hb_ui_pol_gran_2').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+										tooltip = "HB_POL_GRAN_2_TT"
+									}
+									hb_chosen = {
+										visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_pol_gran').GetValue, '(CFixedPoint)2')]"
+										size = { 88 32 }
+										text = "HB_POL_GRAN_2_ON"
+										tooltip = "HB_POL_GRAN_2_TT"
+									}
+								}
+								textbox = {
+									using = hb_row_value
+									visible = "[Not(And(GetPlayer.MakeScope.Var('hb_del_gran').IsSet, GreaterThanZero_CFixedPoint(GetPlayer.MakeScope.Var('hb_del_gran').GetValue)))]"
+									default_format = ""
+									alpha = 0.7
+									text = "HB_SELF"
+								}
+							}
+						}
+						hb_gauge_row = {
+							tooltip = "HB_G_GRAN_TT"
+							blockoverride "name" { text = "HB_G_GRAN" }
+							blockoverride "cold" { text = "HB_G_GRAN_LO" }
+							blockoverride "hot" { text = "HB_G_GRAN_HI" }
+							blockoverride "value" { value = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('hb_ui_g_gran'))]" }
+							blockoverride "number" { raw_text = "[GetPlayer.MakeScope.Var('hb_gran').GetValue|0]" }
+							blockoverride "verdict" { text = "HB_GRAN_UNIT" }
+						}
+						flowcontainer = {
+							parentanchor = hcenter
+							spacing = 10
+							margin_top = 8
+							margin_bottom = 0
+							hb_act_button = {
+								text = "HB_GRANARY_BUY"
+								onclick = "[GetScriptedGui('hb_ui_granary_buy').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+								enabled = "[GetScriptedGui('hb_ui_granary_buy').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+								tooltip = "HB_GRANARY_BUY_TT"
+							}
+							hb_act_button = {
+								text = "HB_GRANARY_SELL"
+								onclick = "[GetScriptedGui('hb_ui_granary_sell').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+								enabled = "[GetScriptedGui('hb_ui_granary_sell').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+								tooltip = "HB_GRANARY_SELL_TT"
+							}
+						}
+					}
+					### 天下
+					flowcontainer = {
+						visible = "[And(GetPlayer.MakeScope.Var('hb_phase').IsSet, GetVariableSystem.HasValue('hb_tab', 'wld'))]"
+						using = default_list_position
+						direction = vertical
+						margin_bottom = 15
+						default_header = {
+							blockoverride "text" { text = "HB_H_WORLD" }
+						}
+						hb_row = {
+							tooltip = "HB_FX_TT"
+							blockoverride "name" { text = "HB_FX" }
+							blockoverride "right" {
+								textbox = {
+									using = hb_row_value
+									raw_text = "[GetPlayer.MakeScope.Var('hb_fx').GetValue|0]"
+								}
+							}
+						}
+						hb_row = {
+							tooltip = "HB_SILVER_TT"
+							blockoverride "name" { text = "HB_SILVER" }
+							blockoverride "right" {
+								textbox = {
+									using = hb_row_value
+									text = "HB_SILVER_V"
+								}
+							}
+						}
+						hb_row = {
+							tooltip = "HB_HOT_TT"
+							blockoverride "name" { text = "HB_HOT" }
+							blockoverride "right" {
+								textbox = {
+									using = hb_row_value
+									raw_text = "[GetPlayer.MakeScope.Var('hb_hot').GetValue|1]%"
+								}
+							}
+						}
+						hb_row = {
+							tooltip = "HB_WCONF_TT"
+							blockoverride "name" { text = "HB_WCONF" }
+							blockoverride "right" {
+								textbox = {
+									using = hb_row_value
+									text = "HB_WCONF_V"
+								}
+							}
+						}
+						widget = { size = { 10 8 } }
+						default_header = {
+							blockoverride "text" { text = "HB_H_POWERS" }
+						}
+						hb_power_head = {
+							visible = "[GetPlayer.MakeScope.Var('hb_xc_1').IsSet]"
+						}
+						hb_power_row = {
+							visible = "[GetPlayer.MakeScope.Var('hb_xc_1').IsSet]"
+							datacontext = "[GetPlayer.MakeScope.Var('hb_xc_1').GetCountry]"
+							blockoverride "xq" { raw_text = "[GetPlayer.MakeScope.Var('hb_xq_1').GetValue|2]" }
+							blockoverride "xd" { raw_text = "[GetPlayer.MakeScope.Var('hb_xd_1').GetValue|+=1]%" }
+						}
+						hb_power_row = {
+							visible = "[GetPlayer.MakeScope.Var('hb_xc_2').IsSet]"
+							datacontext = "[GetPlayer.MakeScope.Var('hb_xc_2').GetCountry]"
+							blockoverride "xq" { raw_text = "[GetPlayer.MakeScope.Var('hb_xq_2').GetValue|2]" }
+							blockoverride "xd" { raw_text = "[GetPlayer.MakeScope.Var('hb_xd_2').GetValue|+=1]%" }
+						}
+						hb_power_row = {
+							visible = "[GetPlayer.MakeScope.Var('hb_xc_3').IsSet]"
+							datacontext = "[GetPlayer.MakeScope.Var('hb_xc_3').GetCountry]"
+							blockoverride "xq" { raw_text = "[GetPlayer.MakeScope.Var('hb_xq_3').GetValue|2]" }
+							blockoverride "xd" { raw_text = "[GetPlayer.MakeScope.Var('hb_xd_3').GetValue|+=1]%" }
+						}
+						hb_power_row = {
+							visible = "[GetPlayer.MakeScope.Var('hb_xc_4').IsSet]"
+							datacontext = "[GetPlayer.MakeScope.Var('hb_xc_4').GetCountry]"
+							blockoverride "xq" { raw_text = "[GetPlayer.MakeScope.Var('hb_xq_4').GetValue|2]" }
+							blockoverride "xd" { raw_text = "[GetPlayer.MakeScope.Var('hb_xd_4').GetValue|+=1]%" }
+						}
+						hb_power_row = {
+							visible = "[GetPlayer.MakeScope.Var('hb_xc_5').IsSet]"
+							datacontext = "[GetPlayer.MakeScope.Var('hb_xc_5').GetCountry]"
+							blockoverride "xq" { raw_text = "[GetPlayer.MakeScope.Var('hb_xq_5').GetValue|2]" }
+							blockoverride "xd" { raw_text = "[GetPlayer.MakeScope.Var('hb_xd_5').GetValue|+=1]%" }
+						}
+						empty_state = {
+							blockoverride "visible" { visible = "[Not(GetPlayer.MakeScope.Var('hb_xc_1').IsSet)]" }
+							blockoverride "fontsize" { using = fontsize_xl }
+							blockoverride "text" { text = "HB_NO_POWERS" }
+						}
+					}
+				}
+			}
+		}
+	}
+}

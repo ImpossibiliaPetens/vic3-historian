@@ -1,0 +1,756 @@
+﻿# 户部 · 天下：列强轻量版、银价、汇率、热钱、传染。方程的双胞胎在 tools/hubu_world_sim.py，调参先改那边。
+# 次序：全局月脉冲 hb_world_month；各列强自己的月脉冲 hb_gp_month；hb_full 国月初 hb_world_in、月末 hb_fx_update。
+
+### 一、全球，每月一次 ###
+hb_world_month = {
+	if = {
+		limit = { NOT = { has_global_variable = hb_silver } }
+		set_global_variable = { name = hb_silver value = 100 }
+		set_global_variable = { name = hb_w_mine value = 0 }
+		set_global_variable = { name = hb_w_conf value = 60 }
+		set_global_variable = { name = hb_w_rate value = 6 }
+		set_global_variable = { name = hb_w_infl value = 1 }
+		set_global_variable = { name = hb_w_heat value = 1 }
+		set_global_variable = { name = hb_w_gold value = 20 }
+		set_global_variable = { name = hb_w_gdp value = 1 }
+		set_global_variable = { name = hb_w_month value = 0 }
+		hb_world_roll = yes
+	}
+	change_global_variable = { name = hb_w_month add = 1 }
+	if = {
+		limit = { global_var:hb_w_month >= 12 }
+		set_global_variable = { name = hb_w_month value = 0 }
+		hb_world_roll = yes
+	}
+	# 按 GDP 加权的世界均值
+	set_local_variable = { name = hb_s_gdp value = 0 }
+	set_local_variable = { name = hb_s_conf value = 0 }
+	set_local_variable = { name = hb_s_rate value = 0 }
+	set_local_variable = { name = hb_s_infl value = 0 }
+	set_local_variable = { name = hb_s_heat value = 0 }
+	set_local_variable = { name = hb_s_gold value = 0 }
+	set_local_variable = { name = hb_s_silv value = 0 }
+	set_local_variable = { name = hb_s_mine value = 0 }
+	set_local_variable = { name = hb_full value = 0 }	# 跑全套的国家不计入均值（“世界”是它的外面），只算用银的一份
+	every_in_global_list = {
+		variable = hb_gp_list
+		limit = { hb_w_alive = yes }
+		hb_world_add = yes
+	}
+	every_in_global_list = {
+		variable = hb_w_full
+		limit = { hb_w_alive = yes var:hb_std = 1 }
+		set_local_variable = { name = hb_full value = { value = local_var:hb_full add = { value = 0.5 multiply = gdp divide = 1000 } } }
+	}
+	if = {
+		limit = { local_var:hb_s_gdp > 0 }
+		set_global_variable = { name = hb_w_gdp value = { value = local_var:hb_s_gdp multiply = 1000 } }
+		set_global_variable = { name = hb_w_conf value = { value = local_var:hb_s_conf divide = local_var:hb_s_gdp min = 0 max = 100 } }
+		set_global_variable = { name = hb_w_rate value = { value = local_var:hb_s_rate divide = local_var:hb_s_gdp min = 1 max = 20 } }
+		set_global_variable = { name = hb_w_infl value = { value = local_var:hb_s_infl divide = local_var:hb_s_gdp min = -20 max = 60 } }
+		set_global_variable = { name = hb_w_heat value = { value = local_var:hb_s_heat divide = local_var:hb_s_gdp min = 0.3 max = 4 } }
+		set_global_variable = { name = hb_w_gold value = { value = local_var:hb_s_gold divide = local_var:hb_s_gdp multiply = 100 } }
+		set_local_variable = { name = hb_silv value = { value = local_var:hb_s_silv add = local_var:hb_full divide = { value = local_var:hb_s_gdp add = local_var:hb_full } multiply = 100 } }
+		if = {
+			limit = { NOT = { has_global_variable = hb_w_silv0 } }
+			set_global_variable = { name = hb_w_silv0 value = local_var:hb_silv }
+		}
+		# 银价：用银的国家少了便跌，矿山技术普及、产银多了也跌；每月只走差额的五十分之一
+		set_global_variable = { name = hb_w_mine value = { value = global_var:hb_w_mine add = 0.002 add = { value = local_var:hb_s_mine divide = local_var:hb_s_gdp multiply = 0.008 } min = 0 max = 25 } }
+		set_global_variable = { name = hb_silver value = { value = global_var:hb_silver add = { value = 0.02 multiply = { value = { value = 100 add = { value = 0.75 multiply = { value = local_var:hb_silv subtract = global_var:hb_w_silv0 } } subtract = global_var:hb_w_mine min = 20 max = 150 } subtract = global_var:hb_silver } } min = 20 max = 150 } }
+	}
+	if = {
+		limit = { has_global_variable = hb_debug }
+		debug_log = "HBW|[GetGlobalVariable('hb_silver').GetValue|2]|conf=[GetGlobalVariable('hb_w_conf').GetValue|1]|rate=[GetGlobalVariable('hb_w_rate').GetValue|2]|infl=[GetGlobalVariable('hb_w_infl').GetValue|2]|heat=[GetGlobalVariable('hb_w_heat').GetValue|2]|gold=[GetGlobalVariable('hb_w_gold').GetValue|1]|mine=[GetGlobalVariable('hb_w_mine').GetValue|2]"
+	}
+}
+
+# 一国计入世界均值。scope：国家
+hb_world_add = {
+	set_local_variable = { name = hb_w value = { value = gdp divide = 1000 } }	# 以千镑计，免得乘积溢出
+	change_local_variable = { name = hb_s_gdp add = local_var:hb_w }
+	change_local_variable = { name = hb_s_conf add = { value = var:hb_conf multiply = local_var:hb_w } }
+	change_local_variable = { name = hb_s_rate add = { value = var:hb_rate multiply = local_var:hb_w } }
+	change_local_variable = { name = hb_s_infl add = { value = var:hb_infl multiply = local_var:hb_w } }
+	change_local_variable = { name = hb_s_heat add = { value = var:hb_heat multiply = local_var:hb_w } }
+	if = {
+		limit = { var:hb_std = 2 }
+		change_local_variable = { name = hb_s_gold add = local_var:hb_w }
+	}
+	else_if = {
+		limit = { var:hb_std = 1 }
+		change_local_variable = { name = hb_s_silv add = local_var:hb_w }
+	}
+	if = {
+		limit = { has_technology_researched = nitroglycerin }
+		change_local_variable = { name = hb_s_mine add = local_var:hb_w }
+	}
+	if = {
+		limit = { has_technology_researched = dynamite }
+		change_local_variable = { name = hb_s_mine add = local_var:hb_w }
+	}
+}
+
+# 每年重排名单：列强取 GDP 前十四，另记跑全套的国家
+hb_world_roll = {
+	clear_global_variable_list = hb_gp_list
+	clear_global_variable_list = hb_w_full
+	every_country = {
+		limit = { has_variable = hb_gp }
+		remove_variable = hb_gp
+	}
+	ordered_country = {
+		limit = {
+			country_rank >= rank_value:major_power
+			is_country_alive = yes
+			gdp > 0
+			hb_full = no
+		}
+		order_by = gdp
+		max = 14
+		check_range_bounds = no
+		if = {
+			limit = { NOT = { has_variable = hb_w_ready } }
+			hb_gp_init = yes
+		}
+		hb_w_depth = yes
+		set_variable = hb_gp
+		add_to_global_variable_list = { name = hb_gp_list target = this }
+	}
+	every_country = {
+		limit = { hb_full = yes is_country_alive = yes }
+		if = {
+			limit = { has_variable = hb_ready }
+			add_to_global_variable_list = { name = hb_w_full target = this }
+			hb_w_depth = yes
+			hb_w_powers = yes
+		}
+	}
+}
+
+### 二、列强，轻量版 ###
+hb_gp_init = {
+	hb_w_depth = yes
+	set_variable = { name = hb_rate value = { value = 5 add = { value = 3 multiply = { value = 1.3 subtract = var:hb_w_depth } } } }
+	set_variable = { name = hb_heat value = 1 }
+	set_variable = { name = hb_fund value = 100 }
+	set_variable = { name = hb_stock value = 100 }
+	set_variable = { name = hb_conf value = 60 }
+	set_variable = { name = hb_phase value = 1 }
+	set_variable = { name = hb_infl value = 1 }
+	set_variable = { name = hb_w_lev value = { value = 8 add = { value = 22 multiply = literacy_rate } } }
+	set_variable = { name = hb_w_g value = 3 }
+	set_variable = { name = hb_w_tr value = 3 }
+	set_variable = { name = hb_w_gl value = gdp }
+	set_variable = { name = hb_w_t value = 0 }
+	set_variable = { name = hb_w_sev value = 0 }
+	set_variable = { name = hb_w_haz value = 0 }
+	set_variable = { name = hb_w_will value = 0 }
+	set_variable = { name = hb_shock_conf value = 0 }
+	set_variable = { name = hb_shock_heat value = 0 }
+	set_variable = { name = hb_std value = 1 }
+	if = {
+		limit = { exists = c:GBR this = c:GBR }
+		set_variable = { name = hb_std value = 2 }
+	}
+	hb_w_fuse = yes
+	hb_fx_init = yes
+	set_variable = hb_w_ready
+}
+
+# 金融深度：识字与银行、交易所一类制度。深则涨得快、跌得也深
+hb_w_depth = {
+	set_local_variable = { name = hb_d value = { value = 0.55 add = { value = 0.5 multiply = literacy_rate } } }
+	if = { limit = { has_technology_researched = banking } change_local_variable = { name = hb_d add = 0.12 } }
+	if = { limit = { has_technology_researched = stock_exchange } change_local_variable = { name = hb_d add = 0.12 } }
+	if = { limit = { has_technology_researched = central_banking } change_local_variable = { name = hb_d add = 0.12 } }
+	if = { limit = { has_technology_researched = mutual_funds } change_local_variable = { name = hb_d add = 0.12 } }
+	if = { limit = { has_technology_researched = investment_banks } change_local_variable = { name = hb_d add = 0.12 } }
+	set_variable = { name = hb_w_depth value = { value = local_var:hb_d min = 0.5 max = 1.6 } }
+}
+
+# 导火索：恐慌由积累的险情触发，随机只定它烧多长
+hb_w_fuse = {
+	set_variable = { name = hb_w_haz value = 0 }
+	random_list = {
+		15 = { set_variable = { name = hb_w_fuse value = 0.25 } }
+		20 = { set_variable = { name = hb_w_fuse value = 0.5 } }
+		20 = { set_variable = { name = hb_w_fuse value = 0.8 } }
+		20 = { set_variable = { name = hb_w_fuse value = 1.1 } }
+		15 = { set_variable = { name = hb_w_fuse value = 1.5 } }
+		10 = { set_variable = { name = hb_w_fuse value = 2 } }
+	}
+}
+
+hb_gp_month = {
+	if = {
+		limit = { NOT = { has_variable = hb_w_ready } }
+		hb_gp_init = yes
+	}
+	change_variable = { name = hb_w_t add = 1 }
+	# 真实经济：增长快慢与自己的常态比
+	set_local_variable = { name = hb_gm value = { value = gdp divide = { value = var:hb_w_gl min = 1000 max = 100000000000 } subtract = 1 multiply = 1200 min = -30 max = 30 } }
+	set_variable = { name = hb_w_gl value = gdp }
+	set_variable = { name = hb_w_g value = { value = var:hb_w_g add = { value = 0.05 multiply = { value = local_var:hb_gm subtract = var:hb_w_g } } } }
+	set_variable = { name = hb_w_tr value = { value = var:hb_w_tr add = { value = 0.02 multiply = { value = var:hb_w_g subtract = var:hb_w_tr } } } }
+	set_local_variable = { name = hb_war value = 0 }
+	if = {
+		limit = { is_at_war = yes }
+		set_local_variable = { name = hb_war value = 1 }
+	}
+	set_local_variable = { name = hb_debt value = { value = scaled_debt multiply = 100 min = 0 max = 100 } }
+	# 汇率先走，外流的黄金进 hb_stress
+	hb_fx_step = yes
+	# 冲击（传染、事件）
+	set_variable = { name = hb_conf value = { value = var:hb_conf add = { value = var:hb_shock_conf min = -30 max = 30 } } }
+	set_variable = { name = hb_heat value = { value = var:hb_heat add = { value = var:hb_shock_heat min = -0.6 max = 0.6 } } }
+	set_variable = { name = hb_shock_conf value = 0 }
+	set_variable = { name = hb_shock_heat value = 0 }
+	set_local_variable = { name = hb_rn value = { value = 5 add = { value = 0.5 multiply = var:hb_infl } } }
+	set_local_variable = { name = hb_easy value = { value = local_var:hb_rn subtract = var:hb_rate min = -8 max = 6 } }
+	set_local_variable = { name = hb_hot value = { value = var:hb_heat subtract = 1 min = 0 max = 3 } }
+	# 杠杆与热度：便宜的钱、好的心情、闲着的投资池一起推；涨会引来追涨，太高则后继乏人
+	if = {
+		limit = { var:hb_phase <= 3 }
+		set_local_variable = { name = hb_pool value = { value = investment_pool divide = { value = gdp min = 1000 max = 100000000000 } multiply = 100 min = 0 max = 8 } }
+		set_variable = { name = hb_w_lev value = { value = var:hb_w_lev multiply = 0.994 add = { value = var:hb_w_depth multiply = { value = 0.3 multiply = { value = var:hb_heat subtract = 0.85 } add = { value = 0.045 multiply = local_var:hb_easy } add = { value = 0.01 multiply = { value = var:hb_conf subtract = 52 } } } } } }
+		set_variable = { name = hb_heat value = { value = var:hb_heat add = { value = var:hb_w_depth multiply = { value = 0.005 multiply = local_var:hb_easy add = { value = 0.0007 multiply = { value = var:hb_conf subtract = 52 } } add = { value = 0.001 multiply = local_var:hb_pool } } } add = { value = 0.03 multiply = local_var:hb_hot } subtract = { value = 0.045 multiply = local_var:hb_hot multiply = local_var:hb_hot } add = { value = 0.05 multiply = { value = 1 subtract = var:hb_heat min = 0 max = 1 } } subtract = { value = 0.0006 multiply = { value = var:hb_w_lev subtract = 35 min = 0 max = 100 } } } }
+	}
+	else_if = {
+		limit = { var:hb_phase = 4 }
+		set_variable = { name = hb_heat value = { value = var:hb_heat subtract = 0.02 subtract = { value = 0.1 multiply = var:hb_w_sev } } }
+		set_variable = { name = hb_w_lev value = { value = var:hb_w_lev multiply = 0.97 } }
+	}
+	else_if = {
+		limit = { var:hb_phase = 5 }
+		set_variable = { name = hb_heat value = { value = var:hb_heat add = { value = 0.06 multiply = { value = 0.75 subtract = var:hb_heat } } } }
+		set_variable = { name = hb_w_lev value = { value = var:hb_w_lev multiply = 0.965 } }
+	}
+	else = {
+		set_variable = { name = hb_heat value = { value = var:hb_heat add = { value = 0.05 multiply = { value = 0.95 subtract = var:hb_heat } } } }
+		set_variable = { name = hb_w_lev value = { value = var:hb_w_lev multiply = 0.985 } }
+	}
+	set_variable = { name = hb_heat value = { value = var:hb_heat min = 0.3 max = 4 } }
+	set_variable = { name = hb_w_lev value = { value = var:hb_w_lev min = 0 max = 100 } }
+	# 信心
+	set_local_variable = { name = hb_down value = 0 }
+	if = { limit = { var:hb_phase = 4 } set_local_variable = { name = hb_down value = 30 } }
+	else_if = { limit = { var:hb_phase = 5 } set_local_variable = { name = hb_down value = 14 } }
+	# 萧条满一年，坏账清了、价钱便宜了，总有人进场：每月抬 0.3，最多 12
+	else_if = { limit = { var:hb_phase = 6 } set_local_variable = { name = hb_down value = { value = 0 subtract = { value = 0.3 multiply = { value = var:hb_w_t subtract = 12 } min = 0 max = 12 } } } }
+	set_local_variable = { name = hb_ct value = { value = 56 add = { value = 1.3 multiply = { value = var:hb_w_g subtract = var:hb_w_tr min = -8 max = 8 } } add = { value = 12 multiply = { value = var:hb_heat subtract = 1 } } subtract = { value = 6 multiply = local_var:hb_war } subtract = { value = 0.25 multiply = { value = local_var:hb_debt subtract = 40 min = 0 max = 60 } } subtract = { value = 0.4 multiply = { value = var:hb_w_lev subtract = 35 min = 0 max = 65 } } subtract = { value = 0.1 multiply = var:hb_stress } subtract = local_var:hb_down } }
+	set_variable = { name = hb_conf value = { value = var:hb_conf add = { value = 0.09 multiply = { value = local_var:hb_ct subtract = var:hb_conf } } min = 0 max = 100 } }
+	# 物价：战时纸币最伤；贬值带来进口涨价
+	set_local_variable = { name = hb_it value = { value = 0.8 add = { value = 0.06 multiply = { value = var:hb_conf subtract = 55 } } add = { value = 2.5 multiply = { value = var:hb_heat subtract = 1 } } subtract = { value = 1.2 multiply = { value = var:hb_w_dfx min = -4 max = 4 } } } }
+	if = {
+		limit = { is_at_war = yes var:hb_std = 3 }
+		change_local_variable = { name = hb_it add = 7 }
+	}
+	else_if = {
+		limit = { is_at_war = yes }
+		change_local_variable = { name = hb_it add = 2 }
+	}
+	if = { limit = { var:hb_phase = 6 } change_local_variable = { name = hb_it add = -1.5 } }
+	else_if = { limit = { var:hb_phase >= 4 } change_local_variable = { name = hb_it add = -4 } }
+	set_variable = { name = hb_infl value = { value = var:hb_infl add = { value = 0.07 multiply = { value = local_var:hb_it subtract = var:hb_infl } } min = -15 max = 40 } }
+	# 大盘
+	set_local_variable = { name = hb_bust value = 0 }
+	if = { limit = { OR = { var:hb_phase = 4 var:hb_phase = 5 } } set_local_variable = { name = hb_bust value = 6 } }
+	set_variable = { name = hb_fund value = { value = var:hb_fund multiply = { value = 1 add = { value = { value = 0.5 add = { value = 0.5 multiply = var:hb_w_g } add = { value = 0.3 multiply = var:hb_infl } subtract = local_var:hb_bust min = -20 max = 15 } divide = 1200 } } min = 5 max = 2000 } }
+	set_variable = { name = hb_stock value = { value = var:hb_fund multiply = var:hb_heat } }
+	# 本国央行：看物价、看热度、看黄金；慢半拍。恐慌时想降，黄金外流时降不下去
+	set_local_variable = { name = hb_rt value = { value = 4.2 add = { value = 0.5 multiply = var:hb_infl } add = { value = 3.5 multiply = { value = var:hb_heat subtract = 1 } } add = { value = 0.05 multiply = { value = var:hb_w_lev subtract = 20 min = 0 max = 80 } } add = { value = 3 multiply = { value = 1.2 subtract = var:hb_w_depth min = 0 max = 1 } } add = { value = 0.05 multiply = var:hb_stress } } }
+	if = { limit = { var:hb_phase >= 4 } change_local_variable = { name = hb_rt add = -3 } }
+	if = {
+		limit = { local_var:hb_rt > { value = var:hb_rate add = 0.5 } }
+		set_variable = { name = hb_rate value = { value = var:hb_rate add = 0.25 min = 1 max = 20 } }
+	}
+	else_if = {
+		limit = { local_var:hb_rt < { value = var:hb_rate subtract = 0.5 } }
+		set_variable = { name = hb_rate value = { value = var:hb_rate subtract = 0.25 min = 1 max = 20 } }
+	}
+	# 阶段
+	if = {
+		limit = { var:hb_phase <= 3 }
+		set_variable = { name = hb_w_haz value = { value = var:hb_w_haz add = { value = 0.0011 multiply = { value = var:hb_w_lev subtract = 18 min = 0 max = 82 } multiply = { value = 0.4 add = { value = 2 multiply = { value = var:hb_heat subtract = 1 min = 0 max = 3 } } } multiply = { value = 1 add = { value = 0.25 multiply = { value = var:hb_rate subtract = local_var:hb_rn min = 0 max = 15 } } } } } }
+		if = {
+			limit = { var:hb_conf < 36 }
+			set_variable = { name = hb_w_haz value = { value = var:hb_w_haz add = { value = 0.001 multiply = var:hb_w_lev } } }
+		}
+		if = {
+			limit = { var:hb_w_haz >= var:hb_w_fuse var:hb_w_lev > 15 }
+			hb_gp_panic = yes
+		}
+		else_if = {
+			limit = { OR = { var:hb_heat > 1.45 var:hb_w_lev > 36 } }
+			set_variable = { name = hb_phase value = 3 }
+		}
+		else_if = {
+			limit = { var:hb_heat > 1.05 var:hb_conf > 54 }
+			set_variable = { name = hb_phase value = 2 }
+		}
+		else = { set_variable = { name = hb_phase value = 1 } }
+	}
+	else_if = {
+		limit = { var:hb_phase = 4 var:hb_w_t >= 4 }
+		set_variable = { name = hb_phase value = 5 }
+		set_variable = { name = hb_w_t value = 0 }
+	}
+	else_if = {
+		limit = { var:hb_phase = 5 var:hb_w_t >= { value = 6 add = { value = 14 multiply = var:hb_w_sev } } }
+		set_variable = { name = hb_phase value = 6 }
+		set_variable = { name = hb_w_t value = 0 }
+	}
+	else_if = {
+		limit = { var:hb_phase = 6 var:hb_w_t >= 8 var:hb_conf > 47 }
+		set_variable = { name = hb_phase value = 1 }
+		set_variable = { name = hb_w_t value = 0 }
+		hb_w_fuse = yes
+	}
+	hb_gp_standard = yes
+	hb_gp_apply = yes
+	if = {
+		limit = { has_global_variable = hb_debug }
+		debug_log = "HBG|[TimeKeeper.GetCurrentDate.GetString]|[THIS.GetCountry.GetNameNoFormatting]|phase=[THIS.GetCountry.MakeScope.Var('hb_phase').GetValue|0]|rate=[THIS.GetCountry.MakeScope.Var('hb_rate').GetValue|2]|heat=[THIS.GetCountry.MakeScope.Var('hb_heat').GetValue|2]|stock=[THIS.GetCountry.MakeScope.Var('hb_stock').GetValue|1]|conf=[THIS.GetCountry.MakeScope.Var('hb_conf').GetValue|1]|infl=[THIS.GetCountry.MakeScope.Var('hb_infl').GetValue|2]|fx=[THIS.GetCountry.MakeScope.Var('hb_fx').GetValue|2]|std=[THIS.GetCountry.MakeScope.Var('hb_std').GetValue|0]|lev=[THIS.GetCountry.MakeScope.Var('hb_w_lev').GetValue|1]|g=[THIS.GetCountry.MakeScope.Var('hb_w_g').GetValue|2]|stress=[THIS.GetCountry.MakeScope.Var('hb_stress').GetValue|1]|pr=[THIS.GetCountry.MakeScope.Var('hb_w_pr').GetValue|2]|depth=[THIS.GetCountry.MakeScope.Var('hb_w_depth').GetValue|2]|will=[THIS.GetCountry.MakeScope.Var('hb_w_will').GetValue|1]|sev=[THIS.GetCountry.MakeScope.Var('hb_w_sev').GetValue|2]|fund=[THIS.GetCountry.MakeScope.Var('hb_fund').GetValue|1]|gdp=[THIS.GetCountry.MakeScope.Var('hb_w_gl').GetValue|0]|tr=[THIS.GetCountry.MakeScope.Var('hb_w_tr').GetValue|2]|tbn=[THIS.GetCountry.MakeScope.Var('hb_w_tbn').GetValue|2]|ppp=[THIS.GetCountry.MakeScope.Var('hb_w_ppp').GetValue|2]|haz=[THIS.GetCountry.MakeScope.Var('hb_w_haz').GetValue|3]|fuse=[THIS.GetCountry.MakeScope.Var('hb_w_fuse').GetValue|2]|t=[THIS.GetCountry.MakeScope.Var('hb_w_t').GetValue|0]"
+	}
+}
+
+# 恐慌：烈度取决于先前借了多少、炒得多高
+hb_gp_panic = {
+	set_variable = { name = hb_w_sev value = { value = var:hb_w_lev subtract = 14 divide = 40 add = { value = 0.25 multiply = { value = var:hb_heat subtract = 1 } } min = 0.15 max = 1 } }
+	set_variable = { name = hb_phase value = 4 }
+	set_variable = { name = hb_w_t value = 0 }
+	set_variable = { name = hb_conf value = { value = var:hb_conf subtract = 8 subtract = { value = 22 multiply = var:hb_w_sev } min = 0 max = 100 } }
+	set_variable = { name = hb_heat value = { value = var:hb_heat multiply = { value = 1 subtract = { value = 0.3 multiply = var:hb_w_sev } } min = 0.3 max = 4 } }
+	set_variable = { name = hb_stock value = { value = var:hb_fund multiply = var:hb_heat } }	# 当天就跌，趁机收购的买价才对
+	hb_w_spread = yes
+	# 央行有余力便相救：跌得浅，旧债却留着，下一轮更早；黄金外流或没有像样的银行，只能硬挺
+	if = {
+		limit = { var:hb_w_depth > 1 var:hb_stress < 30 }
+		set_variable = { name = hb_w_sev value = { value = var:hb_w_sev multiply = 0.7 } }
+	}
+	else = { set_variable = { name = hb_w_lev value = { value = var:hb_w_lev multiply = 0.9 } } }
+	set_global_variable = { name = hb_w_panic_c value = this }
+	if = {
+		limit = {
+			NOT = { has_global_variable = hb_w_crisis_now }
+			gdp > { value = global_var:hb_w_gdp multiply = 0.03 }
+		}
+		set_global_variable = { name = hb_w_crisis_now value = this months = 4 }
+	}
+}
+
+# 传染：按体量与彼此贸易。scope：出事的国家，读 hb_w_sev
+hb_w_spread = {
+	save_scope_as = hb_w_src
+	every_in_global_list = {
+		variable = hb_gp_list
+		limit = { hb_w_alive = yes NOT = { this = scope:hb_w_src } }
+		set_local_variable = { name = hb_link value = { value = 0.1 add = { value = 1.6 multiply = scope:hb_w_src.gdp divide = { value = global_var:hb_w_gdp min = 1000 max = 10000000000000 } } add = { value = "mutual_trade_value_with_country(scope:hb_w_src)" multiply = 208 divide = { value = gdp min = 1000 max = 100000000000 } min = 0 max = 0.5 } min = 0 max = 1 } }
+		change_variable = { name = hb_shock_conf add = { value = -18 multiply = scope:hb_w_src.var:hb_w_sev multiply = local_var:hb_link } }
+		change_variable = { name = hb_shock_heat add = { value = -0.2 multiply = scope:hb_w_src.var:hb_w_sev multiply = local_var:hb_link } }
+		change_variable = { name = hb_w_haz add = { value = 0.5 multiply = scope:hb_w_src.var:hb_w_sev multiply = local_var:hb_link } }	# 风声一紧，各家的老底都被翻出来
+	}
+	# 跑全套的国家：外国恐慌化成一阵潮水，几个月里慢慢到岸
+	every_in_global_list = {
+		variable = hb_w_full
+		limit = { hb_w_alive = yes has_variable = hb_wave NOT = { this = scope:hb_w_src } }
+		set_local_variable = { name = hb_link value = { value = var:hb_w_open multiply = scope:hb_w_src.gdp divide = { value = global_var:hb_w_gdp min = 1000 max = 10000000000000 } add = { value = "mutual_trade_value_with_country(scope:hb_w_src)" multiply = 208 divide = { value = gdp min = 1000 max = 100000000000 } min = 0 max = 0.5 } add = { value = { value = var:hb_hot min = 0 max = 60 } divide = 60 } min = 0 max = 1 } }
+		set_variable = { name = hb_wave value = { value = var:hb_wave add = { value = scope:hb_w_src.var:hb_w_sev multiply = local_var:hb_link } min = 0 max = 2 } }
+	}
+}
+
+# 本位：金本位的国家越多、银越跌，越想跟着改；战争与债台能逼出纸币
+hb_gp_standard = {
+	if = {
+		limit = { var:hb_std = 1 }
+		set_variable = { name = hb_w_will value = { value = var:hb_w_will add = { value = 0.03 multiply = { value = global_var:hb_w_gold subtract = 28 } } add = { value = 0.06 multiply = { value = 92 subtract = global_var:hb_silver } } add = { value = 2 multiply = { value = var:hb_w_depth subtract = 0.92 } } min = 0 max = 100 } }
+		if = {
+			limit = { var:hb_w_will >= 100 var:hb_stress < 20 var:hb_phase <= 3 is_at_war = no }
+			set_variable = { name = hb_std value = 2 }
+			set_variable = { name = hb_w_will value = 0 }
+		}
+	}
+	if = {
+		limit = {
+			var:hb_std < 3
+			OR = {
+				AND = { is_at_war = yes local_var:hb_debt > 65 var:hb_stress > 25 }
+				AND = { var:hb_std = 2 var:hb_stress > 80 var:hb_phase > 3 }
+			}
+		}
+		set_variable = { name = hb_std value = 3 }
+		set_variable = { name = hb_w_back value = 0 }
+	}
+	else_if = {
+		limit = { var:hb_std = 3 }
+		# 太平、债轻、物价稳，满两年才敢复兑
+		if = {
+			limit = { is_at_war = no local_var:hb_debt < 60 var:hb_conf > 52 var:hb_infl < 5 }
+			change_variable = { name = hb_w_back add = 1 }
+		}
+		if = {
+			limit = { var:hb_w_back >= 24 }
+			set_variable = { name = hb_std value = 1 }
+			if = {
+				limit = { global_var:hb_w_gold > 45 }
+				set_variable = { name = hb_std value = 2 }
+			}
+		}
+	}
+}
+
+# 盛衰还给真实经济
+hb_gp_apply = {
+	set_local_variable = { name = hb_eff value = { value = 3 multiply = { value = var:hb_heat subtract = 1 } add = { value = 0.05 multiply = { value = var:hb_conf subtract = 55 } } min = -2 max = 3 } }
+	if = { limit = { var:hb_phase = 6 } set_local_variable = { name = hb_eff value = -1.5 } }
+	else_if = { limit = { var:hb_phase >= 4 } set_local_variable = { name = hb_eff value = { value = -2.5 subtract = { value = 4.5 multiply = var:hb_w_sev } } } }
+	if = { limit = { has_modifier = hb_w_cycle } remove_modifier = hb_w_cycle }
+	add_modifier = { name = hb_w_cycle multiplier = local_var:hb_eff days = 45 }
+	if = { limit = { has_modifier = hb_w_interest } remove_modifier = hb_w_interest }
+	add_modifier = { name = hb_w_interest multiplier = { value = 0.3 multiply = { value = var:hb_rate subtract = 6 } min = -1 max = 2 } days = 45 }
+	hb_fx_apply = yes
+}
+
+### 三、汇率（列强与本国共用） ###
+hb_fx_init = {
+	if = { limit = { NOT = { has_variable = hb_fx } } set_variable = { name = hb_fx value = 100 } }
+	set_variable = { name = hb_w_par value = 100 }
+	set_variable = { name = hb_w_ppp value = var:hb_fx }
+	set_variable = { name = hb_w_fxl value = var:hb_fx }
+	set_variable = { name = hb_w_last value = var:hb_std }
+	set_variable = { name = hb_stress value = 0 }
+	set_variable = { name = hb_w_dfx value = 0 }
+	set_variable = { name = hb_w_pr value = 0 }
+	set_variable = { name = hb_w_tbn value = { value = total_export_value subtract = total_import_value multiply = 5200 divide = { value = gdp min = 1000 max = 100000000000 } min = -10 max = 10 } }
+	# 每单位本币含金（克），银币按开局金银比十五倍半折算；只供牌价
+	set_variable = { name = hb_w_cur value = 1 }
+	if = { limit = { exists = c:CHI this = c:CHI } set_variable = { name = hb_w_cur value = 2.41 } }
+	else_if = { limit = { exists = c:GBR this = c:GBR } set_variable = { name = hb_w_cur value = 7.32 } }
+	else_if = { limit = { exists = c:USA this = c:USA } set_variable = { name = hb_w_cur value = 1.5 } }
+	else_if = { limit = { exists = c:FRA this = c:FRA } set_variable = { name = hb_w_cur value = 0.29 } }
+	else_if = { limit = { exists = c:PRU this = c:PRU } set_variable = { name = hb_w_cur value = 1.08 } }
+	else_if = { limit = { exists = c:AUS this = c:AUS } set_variable = { name = hb_w_cur value = 0.75 } }
+	else_if = { limit = { exists = c:RUS this = c:RUS } set_variable = { name = hb_w_cur value = 1.16 } }
+	else_if = { limit = { exists = c:TUR this = c:TUR } set_variable = { name = hb_w_cur value = 6.6 } }
+	else_if = { limit = { exists = c:JAP this = c:JAP } set_variable = { name = hb_w_cur value = 1.5 } }
+	else_if = { limit = { exists = c:NET this = c:NET } set_variable = { name = hb_w_cur value = 0.61 } }
+	else_if = { limit = { exists = c:SWE this = c:SWE } set_variable = { name = hb_w_cur value = 1.65 } }
+	else_if = { limit = { exists = c:SPA this = c:SPA } set_variable = { name = hb_w_cur value = 1.5 } }
+}
+
+# 需要 local hb_war、hb_debt
+hb_fx_step = {
+	# 换了本位：以换时的汇率为平价
+	if = {
+		limit = { NOT = { var:hb_w_last = var:hb_std } }
+		set_variable = { name = hb_w_par value = var:hb_fx }
+		if = { limit = { var:hb_std = 1 } set_variable = { name = hb_w_par value = { value = var:hb_fx multiply = 100 divide = global_var:hb_silver min = 5 max = 500 } } }
+		set_variable = { name = hb_w_last value = var:hb_std }
+		set_variable = { name = hb_stress value = 0 }
+	}
+	# 压力，月 %：贸易差、实际利差、信心、战时债台
+	set_local_variable = { name = hb_tb value = { value = total_export_value subtract = total_import_value multiply = 5200 divide = { value = gdp min = 1000 max = 100000000000 } min = -10 max = 10 } }
+	set_variable = { name = hb_w_pr value = { value = 0.15 multiply = { value = local_var:hb_tb subtract = var:hb_w_tbn min = -6 max = 6 } add = { value = 0.02 multiply = local_var:hb_tb } add = { value = 0.1 multiply = { value = var:hb_rate subtract = var:hb_infl subtract = global_var:hb_w_rate add = global_var:hb_w_infl } } add = { value = 0.03 multiply = { value = var:hb_conf subtract = global_var:hb_w_conf } } subtract = { value = 0.04 multiply = local_var:hb_war multiply = { value = local_var:hb_debt subtract = 50 min = 0 max = 50 } } min = -4 max = 3 } }
+	set_variable = { name = hb_w_tbn value = { value = var:hb_w_tbn add = { value = 0.03 multiply = { value = local_var:hb_tb subtract = var:hb_w_tbn } } } }	# 常年的顺差逆差早已算在汇率里，只有变化才动它
+	set_local_variable = { name = hb_old value = var:hb_fx }
+	if = {	# 金：汇率钉住，黄金替它受过
+		limit = { var:hb_std = 2 }
+		set_variable = { name = hb_fx value = { value = var:hb_fx add = { value = 0.25 multiply = { value = var:hb_w_par subtract = var:hb_fx } } } }
+		set_variable = { name = hb_stress value = { value = var:hb_stress multiply = 0.94 subtract = { value = 6 multiply = var:hb_w_pr } min = 0 max = 100 } }
+	}
+	else_if = {	# 银：跟着银价走
+		limit = { var:hb_std = 1 }
+		set_variable = { name = hb_fx value = { value = var:hb_fx add = { value = 0.35 multiply = { value = var:hb_w_par multiply = global_var:hb_silver divide = 100 multiply = { value = 1 add = { value = var:hb_w_pr divide = 100 } } subtract = var:hb_fx } } } }
+		set_variable = { name = hb_stress value = { value = var:hb_stress multiply = 0.94 subtract = { value = 4 multiply = var:hb_w_pr } min = 0 max = 100 } }
+	}
+	else = {	# 纸：自由浮动，只被购买力慢慢拉住
+		set_variable = { name = hb_fx value = { value = var:hb_fx multiply = { value = 1 add = { value = var:hb_w_pr add = { value = 3.2 multiply = { value = var:hb_w_ppp divide = { value = var:hb_fx min = 5 max = 300 } subtract = 1 } } divide = 100 } } } }
+		set_variable = { name = hb_stress value = 0 }
+	}
+	set_variable = { name = hb_fx value = { value = var:hb_fx min = 5 max = 300 } }
+	set_variable = { name = hb_w_dfx value = { value = var:hb_fx divide = { value = local_var:hb_old min = 5 max = 300 } subtract = 1 multiply = 100 } }
+	set_variable = { name = hb_w_fxl value = { value = var:hb_w_fxl add = { value = 0.0833 multiply = { value = var:hb_fx subtract = var:hb_w_fxl } } } }	# 近一年的均值，算涨跌用
+	# 购买力平价：物价涨得比外国快便下移；物价也慢慢迁就汇率
+	set_variable = { name = hb_w_ppp value = { value = var:hb_w_ppp multiply = { value = 1 subtract = { value = var:hb_infl subtract = global_var:hb_w_infl divide = 1200 } } add = { value = 0.01 multiply = { value = var:hb_fx subtract = var:hb_w_ppp } } min = 5 max = 300 } }
+}
+
+# 币值低于购买力：好出口，难进口。每一单位即一成的一成
+hb_fx_apply = {
+	if = { limit = { has_modifier = hb_w_trade } remove_modifier = hb_w_trade }
+	add_modifier = { name = hb_w_trade multiplier = { value = var:hb_w_ppp divide = { value = var:hb_fx min = 5 max = 300 } subtract = 1 multiply = 60 min = -15 max = 25 } days = 45 }
+}
+
+### 四、本国 ###
+hb_w_home_init = {
+	hb_fx_init = yes
+	hb_w_depth = yes
+	set_variable = { name = hb_w_open value = 0.05 }
+	set_variable = { name = hb_wave value = 0 }
+	set_variable = { name = hb_w_hotip value = 0 }
+	hb_w_powers = yes
+	set_variable = hb_w_home
+	if = {
+		limit = { NOT = { is_target_in_global_variable_list = { name = hb_w_full target = this } } }
+		add_to_global_variable_list = { name = hb_w_full target = this }
+	}
+}
+
+# 月初：把海外的事写成冲击
+hb_world_in = {
+	if = {
+		limit = { has_global_variable = hb_silver }
+		if = {
+			limit = { NOT = { has_variable = hb_w_home } }
+			hb_w_home_init = yes
+		}
+		# 对外联系：贸易占比，加上银行、交易所
+		set_variable = { name = hb_w_open value = { value = 0.9 multiply = var:hb_w_open add = { value = 0.1 multiply = { value = 0.03 add = { value = 1.5 multiply = total_trade_value multiply = 52 divide = { value = gdp min = 1000 max = 100000000000 } } add = { value = 0.25 multiply = { value = var:hb_w_depth subtract = 0.55 } } } } min = 0.02 max = 1 } }
+		# 外国恐慌的余波：热钱先抽走，信心、行情、银根跟着紧
+		if = {
+			limit = { var:hb_wave > 0.01 }
+			set_local_variable = { name = hb_hit value = { value = var:hb_wave multiply = 0.4 } }
+			set_local_variable = { name = hb_flee value = { value = { value = var:hb_hot min = 0 max = 60 } multiply = local_var:hb_hit multiply = 0.5 } }
+			set_variable = { name = hb_hot value = { value = var:hb_hot subtract = local_var:hb_flee } }
+			change_variable = { name = hb_shock_conf add = { value = -14 multiply = local_var:hb_hit } }
+			change_variable = { name = hb_shock_heat add = { value = -0.35 multiply = local_var:hb_hit subtract = { value = 0.02 multiply = local_var:hb_flee } } }
+			change_variable = { name = hb_shock_liq add = { value = -10 multiply = local_var:hb_hit subtract = { value = 0.8 multiply = local_var:hb_flee } } }
+			set_variable = { name = hb_wave value = { value = var:hb_wave multiply = 0.6 } }
+			hb_hot_cash = yes
+		}
+		# 海外平日的冷暖，只轻轻地传
+		change_variable = { name = hb_shock_conf add = { value = 0.04 multiply = var:hb_w_open multiply = { value = global_var:hb_w_conf subtract = 57 } min = -1 max = 1 } }
+	}
+}
+
+# 月末：汇率、热钱、牌价
+hb_fx_update = {
+	if = {
+		limit = { has_variable = hb_w_home }
+		set_local_variable = { name = hb_war value = 0 }
+		if = { limit = { is_at_war = yes } set_local_variable = { name = hb_war value = 1 } }
+		set_local_variable = { name = hb_debt value = { value = scaled_debt multiply = 100 min = 0 max = 100 } }
+		hb_fx_step = yes
+		# 贬值，进口货贵；金银本位把压力转成银根松紧
+		change_variable = { name = hb_shock_infl add = { value = -0.25 multiply = var:hb_w_open multiply = var:hb_w_dfx min = -0.5 max = 1 } }
+		if = {
+			limit = { var:hb_std < 3 }
+			change_variable = { name = hb_shock_liq add = { value = 1.2 multiply = var:hb_w_open multiply = var:hb_w_pr min = -2 max = 1.5 } }
+		}
+		# 热钱：利差（扣去预期贬值）、信心、热度
+		set_local_variable = { name = hb_want value = { value = var:hb_w_open multiply = { value = 2.5 multiply = { value = var:hb_rate subtract = global_var:hb_w_rate } add = { value = 4 multiply = { value = var:hb_w_dfx min = -2 max = 1 } } add = { value = 0.3 multiply = { value = var:hb_conf subtract = global_var:hb_w_conf } } add = { value = 10 multiply = { value = var:hb_heat subtract = global_var:hb_w_heat } } subtract = { value = 5 multiply = local_var:hb_war } } } }
+		set_local_variable = { name = hb_dhot value = { value = 0.06 multiply = { value = { value = local_var:hb_want min = -20 max = 60 } subtract = var:hb_hot } min = -1.5 max = 0.8 } }
+		if = {
+			limit = { OR = { var:hb_phase = 4 local_var:hb_debt > 85 } }
+			set_local_variable = { name = hb_dhot value = { value = local_var:hb_dhot subtract = { value = 0.1 multiply = { value = var:hb_hot min = 0 max = 60 } } } }
+		}
+		set_variable = { name = hb_hot value = { value = var:hb_hot add = local_var:hb_dhot min = -20 max = 60 } }
+		change_variable = { name = hb_shock_heat add = { value = 0.03 multiply = local_var:hb_dhot min = -0.1 max = 0.03 } }
+		change_variable = { name = hb_shock_liq add = { value = 0.8 multiply = local_var:hb_dhot min = -3 max = 1 } }
+		hb_hot_cash = yes
+		hb_fx_apply = yes
+		hb_w_quote = yes
+		hb_w_settle = yes
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBX|[TimeKeeper.GetCurrentDate.GetString]|[THIS.GetCountry.GetNameNoFormatting]|fx=[THIS.GetCountry.MakeScope.Var('hb_fx').GetValue|2]|ppp=[THIS.GetCountry.MakeScope.Var('hb_w_ppp').GetValue|2]|pr=[THIS.GetCountry.MakeScope.Var('hb_w_pr').GetValue|2]|stress=[THIS.GetCountry.MakeScope.Var('hb_stress').GetValue|1]|open=[THIS.GetCountry.MakeScope.Var('hb_w_open').GetValue|3]|hot=[THIS.GetCountry.MakeScope.Var('hb_hot').GetValue|3]|hotip=[THIS.GetCountry.MakeScope.Var('hb_w_hotip').GetValue|0]|wave=[THIS.GetCountry.MakeScope.Var('hb_wave').GetValue|3]|c1=[THIS.GetCountry.MakeScope.Var('hb_xc_1').GetCountry.GetNameNoFormatting]|x1=[THIS.GetCountry.MakeScope.Var('hb_x_1').GetValue|2]|xd1=[THIS.GetCountry.MakeScope.Var('hb_xd_1').GetValue|2]|xq1=[THIS.GetCountry.MakeScope.Var('hb_xq_1').GetValue|3]|xq5=[THIS.GetCountry.MakeScope.Var('hb_xq_5').GetValue|3]"
+		}
+	}
+}
+
+# 热钱的四分之一落进投资池，走时原路带走（钱从海外来，回海外去；其余在股市地市里，只进热度与银根）
+hb_hot_cash = {
+	set_local_variable = { name = hb_move value = { value = { value = var:hb_hot min = 0 max = 60 } divide = 100 multiply = gdp multiply = 0.25 subtract = var:hb_w_hotip } }
+	if = {	# 流出最多抽走池中三成
+		limit = { local_var:hb_move < 0 }
+		set_local_variable = { name = hb_move value = { value = local_var:hb_move min = { value = 0 subtract = { value = 0.3 multiply = { value = investment_pool min = 0 max = 100000000000 } } } } }
+	}
+	add_investment_pool = local_var:hb_move
+	set_variable = { name = hb_w_hotip value = { value = var:hb_w_hotip add = local_var:hb_move } }
+}
+
+### 五、牌价与五大列强 ###
+hb_w_powers = {
+	clear_variable_list = hb_powers
+	save_scope_as = hb_w_me
+	set_variable = { name = hb_w_i value = 0 }
+	hb_w_noquote = yes
+	ordered_in_global_list = {
+		variable = hb_gp_list
+		limit = { hb_w_alive = yes NOT = { this = scope:hb_w_me } }
+		order_by = gdp
+		max = 5
+		check_range_bounds = no
+		save_scope_as = hb_w_p
+		scope:hb_w_me = {
+			add_to_variable_list = { name = hb_powers target = scope:hb_w_p }
+			change_variable = { name = hb_w_i add = 1 }
+			if = { limit = { var:hb_w_i = 1 } set_variable = { name = hb_xc_1 value = scope:hb_w_p } }
+			else_if = { limit = { var:hb_w_i = 2 } set_variable = { name = hb_xc_2 value = scope:hb_w_p } }
+			else_if = { limit = { var:hb_w_i = 3 } set_variable = { name = hb_xc_3 value = scope:hb_w_p } }
+			else_if = { limit = { var:hb_w_i = 4 } set_variable = { name = hb_xc_4 value = scope:hb_w_p } }
+			else_if = { limit = { var:hb_w_i = 5 } set_variable = { name = hb_xc_5 value = scope:hb_w_p } }
+		}
+	}
+}
+hb_w_noquote = {
+	if = { limit = { has_variable = hb_xc_1 } remove_variable = hb_xc_1 }
+	if = { limit = { has_variable = hb_xc_2 } remove_variable = hb_xc_2 }
+	if = { limit = { has_variable = hb_xc_3 } remove_variable = hb_xc_3 }
+	if = { limit = { has_variable = hb_xc_4 } remove_variable = hb_xc_4 }
+	if = { limit = { has_variable = hb_xc_5 } remove_variable = hb_xc_5 }
+}
+# 牌价：hb_x_i 本币对该国货币指数；hb_xq_i 一单位该国货币合本币几何；hb_xd_i 近一年本币对它涨跌 %
+hb_w_quote = {
+	save_scope_as = hb_w_me
+	if = {
+		limit = { has_variable = hb_xc_1 }
+		if = {
+			limit = { var:hb_xc_1 = { hb_w_alive = yes } }
+			set_variable = { name = hb_x_1 value = { value = var:hb_fx divide = { value = var:hb_xc_1.var:hb_fx min = 5 max = 300 } multiply = 100 } }
+			set_variable = { name = hb_xq_1 value = { value = var:hb_xc_1.var:hb_w_cur multiply = var:hb_xc_1.var:hb_fx divide = { value = var:hb_w_cur multiply = var:hb_fx min = 0.1 max = 100000 } } }
+			set_variable = { name = hb_xd_1 value = { value = var:hb_fx multiply = var:hb_xc_1.var:hb_w_fxl divide = { value = var:hb_xc_1.var:hb_fx multiply = var:hb_w_fxl min = 1 max = 100000 } subtract = 1 multiply = 100 min = -99 max = 999 } }
+			if = {	# 界面的列强名单从外国身上读牌价，只认玩家（自动测试时无玩家）
+				limit = { OR = { is_player = yes has_global_variable = hb_debug } }
+				var:hb_xc_1 = {
+					set_variable = { name = hb_xq value = scope:hb_w_me.var:hb_xq_1 }
+					set_variable = { name = hb_xd value = { value = 0 subtract = scope:hb_w_me.var:hb_xd_1 } }
+				}
+			}
+		}
+		else = { remove_variable = hb_xc_1 }
+	}
+	if = {
+		limit = { has_variable = hb_xc_2 }
+		if = {
+			limit = { var:hb_xc_2 = { hb_w_alive = yes } }
+			set_variable = { name = hb_x_2 value = { value = var:hb_fx divide = { value = var:hb_xc_2.var:hb_fx min = 5 max = 300 } multiply = 100 } }
+			set_variable = { name = hb_xq_2 value = { value = var:hb_xc_2.var:hb_w_cur multiply = var:hb_xc_2.var:hb_fx divide = { value = var:hb_w_cur multiply = var:hb_fx min = 0.1 max = 100000 } } }
+			set_variable = { name = hb_xd_2 value = { value = var:hb_fx multiply = var:hb_xc_2.var:hb_w_fxl divide = { value = var:hb_xc_2.var:hb_fx multiply = var:hb_w_fxl min = 1 max = 100000 } subtract = 1 multiply = 100 min = -99 max = 999 } }
+			if = {	# 界面的列强名单从外国身上读牌价，只认玩家（自动测试时无玩家）
+				limit = { OR = { is_player = yes has_global_variable = hb_debug } }
+				var:hb_xc_2 = {
+					set_variable = { name = hb_xq value = scope:hb_w_me.var:hb_xq_2 }
+					set_variable = { name = hb_xd value = { value = 0 subtract = scope:hb_w_me.var:hb_xd_2 } }
+				}
+			}
+		}
+		else = { remove_variable = hb_xc_2 }
+	}
+	if = {
+		limit = { has_variable = hb_xc_3 }
+		if = {
+			limit = { var:hb_xc_3 = { hb_w_alive = yes } }
+			set_variable = { name = hb_x_3 value = { value = var:hb_fx divide = { value = var:hb_xc_3.var:hb_fx min = 5 max = 300 } multiply = 100 } }
+			set_variable = { name = hb_xq_3 value = { value = var:hb_xc_3.var:hb_w_cur multiply = var:hb_xc_3.var:hb_fx divide = { value = var:hb_w_cur multiply = var:hb_fx min = 0.1 max = 100000 } } }
+			set_variable = { name = hb_xd_3 value = { value = var:hb_fx multiply = var:hb_xc_3.var:hb_w_fxl divide = { value = var:hb_xc_3.var:hb_fx multiply = var:hb_w_fxl min = 1 max = 100000 } subtract = 1 multiply = 100 min = -99 max = 999 } }
+			if = {	# 界面的列强名单从外国身上读牌价，只认玩家（自动测试时无玩家）
+				limit = { OR = { is_player = yes has_global_variable = hb_debug } }
+				var:hb_xc_3 = {
+					set_variable = { name = hb_xq value = scope:hb_w_me.var:hb_xq_3 }
+					set_variable = { name = hb_xd value = { value = 0 subtract = scope:hb_w_me.var:hb_xd_3 } }
+				}
+			}
+		}
+		else = { remove_variable = hb_xc_3 }
+	}
+	if = {
+		limit = { has_variable = hb_xc_4 }
+		if = {
+			limit = { var:hb_xc_4 = { hb_w_alive = yes } }
+			set_variable = { name = hb_x_4 value = { value = var:hb_fx divide = { value = var:hb_xc_4.var:hb_fx min = 5 max = 300 } multiply = 100 } }
+			set_variable = { name = hb_xq_4 value = { value = var:hb_xc_4.var:hb_w_cur multiply = var:hb_xc_4.var:hb_fx divide = { value = var:hb_w_cur multiply = var:hb_fx min = 0.1 max = 100000 } } }
+			set_variable = { name = hb_xd_4 value = { value = var:hb_fx multiply = var:hb_xc_4.var:hb_w_fxl divide = { value = var:hb_xc_4.var:hb_fx multiply = var:hb_w_fxl min = 1 max = 100000 } subtract = 1 multiply = 100 min = -99 max = 999 } }
+			if = {	# 界面的列强名单从外国身上读牌价，只认玩家（自动测试时无玩家）
+				limit = { OR = { is_player = yes has_global_variable = hb_debug } }
+				var:hb_xc_4 = {
+					set_variable = { name = hb_xq value = scope:hb_w_me.var:hb_xq_4 }
+					set_variable = { name = hb_xd value = { value = 0 subtract = scope:hb_w_me.var:hb_xd_4 } }
+				}
+			}
+		}
+		else = { remove_variable = hb_xc_4 }
+	}
+	if = {
+		limit = { has_variable = hb_xc_5 }
+		if = {
+			limit = { var:hb_xc_5 = { hb_w_alive = yes } }
+			set_variable = { name = hb_x_5 value = { value = var:hb_fx divide = { value = var:hb_xc_5.var:hb_fx min = 5 max = 300 } multiply = 100 } }
+			set_variable = { name = hb_xq_5 value = { value = var:hb_xc_5.var:hb_w_cur multiply = var:hb_xc_5.var:hb_fx divide = { value = var:hb_w_cur multiply = var:hb_fx min = 0.1 max = 100000 } } }
+			set_variable = { name = hb_xd_5 value = { value = var:hb_fx multiply = var:hb_xc_5.var:hb_w_fxl divide = { value = var:hb_xc_5.var:hb_fx multiply = var:hb_w_fxl min = 1 max = 100000 } subtract = 1 multiply = 100 min = -99 max = 999 } }
+			if = {	# 界面的列强名单从外国身上读牌价，只认玩家（自动测试时无玩家）
+				limit = { OR = { is_player = yes has_global_variable = hb_debug } }
+				var:hb_xc_5 = {
+					set_variable = { name = hb_xq value = scope:hb_w_me.var:hb_xq_5 }
+					set_variable = { name = hb_xd value = { value = 0 subtract = scope:hb_w_me.var:hb_xd_5 } }
+				}
+			}
+		}
+		else = { remove_variable = hb_xc_5 }
+	}
+}
+
+### 六、趁火打劫，或拉一把（供事件调用；对象是全局 hb_w_crisis_now） ###
+# 相救：国库出 GDP 的千分之五，进对方国库
+hb_w_do_rescue = {
+	if = {
+		limit = { has_global_variable = hb_w_crisis_now hb_w_can_afford = yes }
+		global_var:hb_w_crisis_now = { save_scope_as = hb_w_t }
+		set_local_variable = { name = hb_pay value = { value = { value = 0.005 multiply = gdp } min = 0 max = 100000000000 } }
+		add_treasury = { value = 0 subtract = local_var:hb_pay }
+		global_var:hb_w_crisis_now = {
+			add_treasury = local_var:hb_pay
+			change_variable = { name = hb_shock_conf add = 12 }
+			set_variable = { name = hb_w_sev value = { value = var:hb_w_sev multiply = 0.75 } }
+		}
+	}
+}
+# 收购：同额买对方跌价的股份，款进对方投资池
+hb_w_do_buy = {
+	if = {
+		limit = { has_global_variable = hb_w_crisis_now hb_w_can_afford = yes NOT = { has_variable = hb_w_hold } }
+		set_local_variable = { name = hb_pay value = { value = 0.005 multiply = gdp } }
+		add_treasury = { value = 0 subtract = local_var:hb_pay }
+		set_variable = { name = hb_w_hold value = local_var:hb_pay }
+		set_variable = { name = hb_w_hold_c value = global_var:hb_w_crisis_now }
+		set_variable = { name = hb_w_hold_t value = 0 }
+		global_var:hb_w_crisis_now = {
+			add_investment_pool = local_var:hb_pay
+			change_variable = { name = hb_shock_conf add = -3 }
+			save_scope_as = hb_w_t
+		}
+		set_variable = { name = hb_w_hold_p value = scope:hb_w_t.var:hb_stock }
+	}
+}
+# 满两年且涨回买价以上便卖；五年还没涨回也认赔。款从对方投资池出，至多取其四成
+hb_w_settle = {
+	if = {
+		limit = { has_variable = hb_w_hold }
+		change_variable = { name = hb_w_hold_t add = 1 }
+		if = {
+			limit = { NOT = { var:hb_w_hold_c ?= { hb_w_alive = yes } } }
+			hb_w_hold_end = yes
+		}
+		else = {
+			var:hb_w_hold_c = { save_scope_as = hb_w_t }
+			if = {
+				limit = {
+					OR = {
+						var:hb_w_hold_t >= 60
+						AND = { var:hb_w_hold_t >= 24 scope:hb_w_t.var:hb_stock > { value = var:hb_w_hold_p multiply = 1.15 } }
+					}
+				}
+				set_local_variable = { name = hb_pay value = { value = { value = var:hb_w_hold multiply = { value = scope:hb_w_t.var:hb_stock divide = { value = var:hb_w_hold_p min = 1 max = 10000 } min = 0.2 max = 4 } max = { value = 0.4 multiply = scope:hb_w_t.investment_pool } } min = 0 max = 100000000000 } }
+				scope:hb_w_t = { add_investment_pool = { value = 0 subtract = local_var:hb_pay } }
+				add_treasury = local_var:hb_pay
+				hb_w_hold_end = yes
+			}
+		}
+	}
+}
+hb_w_hold_end = {
+	remove_variable = hb_w_hold
+	remove_variable = hb_w_hold_c
+	remove_variable = hb_w_hold_t
+	remove_variable = hb_w_hold_p
+}

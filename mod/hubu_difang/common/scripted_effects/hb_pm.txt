@@ -1,0 +1,1000 @@
+﻿# 省市：省的四刻度、省际银子流动、厘金、协饷、钱庄挤兑与天时。每月入口 hb_pm_month（country scope），由 hb_prov 在 hb_p_input 之后调用
+# 省的方程在 hb_pm_model.txt（由 tools/hubu_pm_sim.py --gen 生成）。局部变量一律 hb_pmq_（输入）、hb_pma_（累加），不碰央地的 hb_q_、hb_a_
+#
+# 与全国对账：全国银根、地价由内核定。每省先按上月的账流进流出（合计为零），再分摊“全国新数 − 各省上月平均”，故各省加权平均恒等于全国；
+#             剩下的零头（各省产值本月变了、个别省见底）记作 hb_pm_gap，下月自动补上
+# 钱的来处去处：
+#   省际流动  只在各省之间换地方，不动国库、投资池、省库
+#   裁厘缺口  朝廷补：国库 → 省库，两边同数；不补：省里欠饷（hb_pm_short），慢慢裁人省钱
+#   协饷      甲省省库 → 乙省省库，现银跟着走；轻派一成、重派近三成折在路上 → 投资池
+#   厘金      投资池（货主）→ 省库，以池中现有为限
+#   官赈      省库 → 投资池（卖粮的、熬粥的）；缓征：百姓少交，省库少收，国库也少收（hb_pm_mod_sky）
+#   省库救市  省库 → 投资池（存户）；朝廷救市 国库 → 投资池
+#   仓粮      hb_gran → 灾省市面（hb_pm_mod_grain），不收钱
+#
+# 省（state）：hb_pm_liq 银根 hb_pm_biz 市面 hb_pm_land 地价 hb_pm_mood 民情（0–100，50 为中）；hb_pm_lheat 地价热度，与 hb_lheat 同尺度
+#   hb_pm_lijin 厘金 0–3 级 hb_pm_run 挤兑还剩几月 hb_pm_flow 银子净流入（镑） hb_pm_vul 底子多虚 hb_pm_sky 天时（−1 丰 0 平 1–3 灾）
+#   本月进出省库：hb_pm_lijin_rev hb_pm_aid_in hb_pm_aid_out hb_pm_save hb_pm_relief hb_pm_remit，都已记进 hb_p_ext
+#   hb_pm_to 协饷拨给谁 hb_pm_from 谁拨来 hb_pm_lv 几分力（1 轻 2 重）
+# 国：hb_pm_aid_pol 协饷 0 不派 1 量力 2 多派；hb_pm_lijin_pol 厘金 0 禁 1 听便；hb_pm_skew 偏聚；hb_pm_hub 银子最多的省；hb_pm_sellk 卖地钱归省库几成
+
+hb_pm_month = {
+	if = {
+		limit = { NOT = { has_variable = hb_pm_ready } }
+		hb_pm_init = yes
+	}
+	change_variable = { name = hb_pm_tick add = 1 }
+	hb_pm_input = yes
+	if = {	# 一年一派协饷
+		limit = { var:hb_pm_yr = 3 }
+		hb_pm_assign = yes
+	}
+	every_scope_state = {
+		limit = { is_incorporated = yes has_variable = hb_p_tax }
+		hb_pm_one = yes
+	}
+	hb_pm_sum = yes
+	hb_pm_events = yes
+	if = {
+		limit = { var:hb_pm_yr = 9 OR = { is_ai = yes var:hb_del_prov = 1 } }
+		hb_pm_ai = yes
+	}
+	if = {
+		limit = { has_global_variable = hb_debug }
+		debug_log = "HBM|[TimeKeeper.GetCurrentDate.GetString]|[THIS.GetCountry.GetNameNoFormatting]|liq=[THIS.GetCountry.MakeScope.Var('hb_liq').GetValue|3]|lheat=[THIS.GetCountry.MakeScope.Var('hb_lheat').GetValue|3]|phase=[THIS.GetCountry.MakeScope.Var('hb_phase').GetValue|0]|skew=[THIS.GetCountry.MakeScope.Var('hb_pm_skew').GetValue|3]|avgliq=[THIS.GetCountry.MakeScope.Var('hb_pm_avgliq').GetValue|3]|avgmood=[THIS.GetCountry.MakeScope.Var('hb_pm_avgmood').GetValue|3]|avglj=[THIS.GetCountry.MakeScope.Var('hb_pm_avglj').GetValue|3]|nrun=[THIS.GetCountry.MakeScope.Var('hb_pm_nrun').GetValue|3]|runshare=[THIS.GetCountry.MakeScope.Var('hb_pm_runshare').GetValue|3]|gap=[THIS.GetCountry.MakeScope.Var('hb_pm_gap').GetValue|3]|ljsum=[THIS.GetCountry.MakeScope.Var('hb_pm_ljsum').GetValue|3]|relsum=[THIS.GetCountry.MakeScope.Var('hb_pm_relsum').GetValue|3]|savesum=[THIS.GetCountry.MakeScope.Var('hb_pm_savesum').GetValue|3]|aidsum=[THIS.GetCountry.MakeScope.Var('hb_pm_aidsum').GetValue|3]|fedsum=[THIS.GetCountry.MakeScope.Var('hb_pm_fedsum').GetValue|3]|lgap=[THIS.GetCountry.MakeScope.Var('hb_pm_lgap').GetValue|3]|lost=[THIS.GetCountry.MakeScope.Var('hb_pm_lost').GetValue|3]|compsum=[THIS.GetCountry.MakeScope.Var('hb_pm_compsum').GetValue|3]|cutsum=[THIS.GetCountry.MakeScope.Var('hb_pm_cutsum').GetValue|3]|lj_comp=[THIS.GetCountry.MakeScope.Var('hb_pm_lj_comp').GetValue|3]|aid_pol=[THIS.GetCountry.MakeScope.Var('hb_pm_aid_pol').GetValue|0]|lijin_pol=[THIS.GetCountry.MakeScope.Var('hb_pm_lijin_pol').GetValue|0]|gran=[THIS.GetCountry.MakeScope.Var('hb_gran').GetValue|2]"
+	}
+}
+
+hb_pm_init = {
+	set_variable = { name = hb_pm_tick value = 0 }
+	set_variable = { name = hb_pm_aid_pol value = 0 }
+	set_variable = { name = hb_pm_lijin_pol value = 1 }
+	set_variable = { name = hb_pm_avgliq value = var:hb_liq }
+	set_variable = { name = hb_pm_avgatt value = 0 }
+	set_variable = { name = hb_pm_avgload value = 25 }
+	set_variable = { name = hb_pm_avgvul value = 0.5 }
+	set_variable = { name = hb_pm_avgrel value = 1 }
+	set_variable = { name = hb_pm_avgmood value = 50 }
+	set_variable = { name = hb_pm_avglj value = 0 }
+	set_variable = { name = hb_pm_avgmg value = 0 }
+	set_variable = { name = hb_pm_pc value = 0 }
+	set_variable = { name = hb_pm_skew value = 0 }
+	set_variable = { name = hb_pm_gdpsum value = 0 }
+	set_variable = { name = hb_pm_ljsum value = 0 }
+	set_variable = { name = hb_pm_nrun value = 0 }
+	set_variable = { name = hb_pm_runshare value = 0 }
+	set_variable = { name = hb_pm_spread value = 0 }
+	set_variable = { name = hb_pm_sellk value = 1 }
+	set_variable = { name = hb_pm_lj_comp value = 0 }
+	set_variable = { name = hb_pm_cutsum value = 0 }
+	set_variable = { name = hb_pm_compsum value = 0 }
+	# 头一个月没有“上月的平均”，先扫一遍人口产值
+	set_local_variable = { name = hb_pma_gdp value = 0 }
+	set_local_variable = { name = hb_pma_pop value = 0 }
+	every_scope_state = {
+		limit = { is_incorporated = yes }
+		change_local_variable = { name = hb_pma_gdp add = gdp }
+		change_local_variable = { name = hb_pma_pop add = state_population }
+	}
+	set_variable = { name = hb_pm_pc value = { value = local_var:hb_pma_gdp multiply = 1000 divide = { value = local_var:hb_pma_pop min = 1000 } } }
+	set_variable = { name = hb_pm_gdpsum value = local_var:hb_pma_gdp }
+	set_variable = hb_pm_ready
+}
+
+hb_pm_new_state = {	# 头一回登记，或刚归本国
+	set_variable = { name = hb_pm_own value = scope:hb_pc }
+	set_variable = { name = hb_pm_liq value = var:hb_pm_liq0 }
+	remove_variable = hb_pm_liq0
+	set_variable = { name = hb_pm_biz value = 50 }
+	set_variable = { name = hb_pm_mood value = 50 }
+	set_variable = { name = hb_pm_lheat value = scope:hb_pc.var:hb_lheat }
+	set_variable = { name = hb_pm_land value = 50 }
+	set_variable = { name = hb_pm_rel value = scope:hb_pc.var:hb_pm_avgrel }
+	set_variable = { name = hb_pm_vul value = scope:hb_pc.var:hb_pm_avgvul }
+	set_variable = { name = hb_pm_load value = scope:hb_pc.var:hb_pm_avgload }
+	set_variable = { name = hb_pm_att value = 0 }
+	set_variable = { name = hb_pm_w value = 0 }
+	set_variable = { name = hb_pm_in value = 0 }
+	set_variable = { name = hb_pm_flow value = 0 }
+	set_variable = { name = hb_pm_z value = 0 }
+	set_variable = { name = hb_pm_run value = 0 }
+	set_variable = { name = hb_pm_new value = 0 }
+	set_variable = { name = hb_pm_cool value = 0 }
+	set_variable = { name = hb_pm_lijin value = 0 }
+	set_variable = { name = hb_pm_nlj value = 0 }
+	set_variable = { name = hb_pm_cut value = 0 }
+	set_variable = { name = hb_pm_comp value = 0 }
+	set_variable = { name = hb_pm_short value = 0 }
+	set_variable = { name = hb_pm_lack value = 0 }
+	set_variable = { name = hb_pm_give value = 0 }
+	set_variable = { name = hb_pm_worn value = 0 }
+	set_variable = { name = hb_pm_mg value = scope:hb_pc.var:hb_pm_avgmg }
+	set_variable = { name = hb_pm_fed value = 0 }
+	set_variable = { name = hb_pm_out value = 0 }
+	set_variable = { name = hb_pm_aid_in value = 0 }
+	set_variable = { name = hb_pm_aid_out value = 0 }
+	set_variable = { name = hb_pm_lv value = 0 }
+	set_variable = hb_pm_raw
+	set_variable = { name = hb_pm_slot value = { integer_range = { min = 0 max = 5 } } }
+	hb_pm_drop_to = yes
+	hb_pm_drop_from = yes
+}
+
+# ———— 当月给各省的输入：全国的数、上月各省平均、国法 ————
+hb_pm_input = {
+	set_local_variable = { name = hb_pmq_liq value = var:hb_liq }
+	set_local_variable = { name = hb_pmq_aliq value = var:hb_pm_avgliq }
+	set_local_variable = { name = hb_pmq_aatt value = var:hb_pm_avgatt }
+	set_local_variable = { name = hb_pmq_aload value = var:hb_pm_avgload }
+	set_local_variable = { name = hb_pmq_avul value = var:hb_pm_avgvul }
+	set_local_variable = { name = hb_pmq_arel value = var:hb_pm_avgrel }
+	set_local_variable = { name = hb_pmq_lheat value = var:hb_lheat }
+	set_local_variable = { name = hb_pmq_out value = var:hb_out }
+	set_local_variable = { name = hb_pmq_phase value = var:hb_phase }
+	set_local_variable = { name = hb_pmq_sev value = var:hb_sev }
+	set_local_variable = { name = hb_pmq_bad value = var:hb_bad }
+	set_local_variable = { name = hb_pmq_frag value = var:hb_frag }
+	set_local_variable = { name = hb_pmq_mod value = { value = var:hb_pm_tick modulo = 6 } }
+	set_variable = { name = hb_pm_yr value = { value = var:hb_pm_tick modulo = 12 } }
+	# 厘金轻重看经济制度：重农、旧式的商路全靠关卡；放任的商人告得倒官；指令经济没有私商可抽。消费税本就抽了一道，剩下的不多
+	set_local_variable = {
+		name = hb_pmq_pay
+		value = {
+			value = 1
+			if = { limit = { OR = { has_law_or_variant = law_type:law_traditionalism has_law_or_variant = law_type:law_agrarianism } } multiply = 1.25 }
+			else_if = { limit = { has_law_or_variant = law_type:law_laissez_faire } multiply = 0.7 }
+			else_if = { limit = { has_law_or_variant = law_type:law_command_economy } multiply = 0.3 }
+			if = { limit = { has_law_or_variant = law_type:law_consumption_based_taxation } multiply = 0.7 }
+			# 货主至多拿得出投资池的一成
+			multiply = { value = investment_pool min = 0 multiply = 0.1 divide = { value = var:hb_pm_ljsum multiply = 1.5 min = 1000 } max = 1 }
+		}
+	}
+	# 人头税不分贫富，穷人最恨
+	set_local_variable = { name = hb_pmq_head value = 0 }
+	if = {
+		limit = { has_law_or_variant = law_type:law_per_capita_based_taxation }
+		set_local_variable = { name = hb_pmq_head value = 5 }
+	}
+	# 地在大户手里，卖地的银子多半归他们
+	set_variable = { name = hb_pm_sellk value = 1 }
+	if = {
+		limit = { OR = { has_law = law_type:law_manorialism has_law = law_type:law_latifundias has_law = law_type:law_expanded_latifundias } }
+		set_variable = { name = hb_pm_sellk value = 0.4 }
+	}
+	else_if = {
+		limit = { has_law_or_variant = law_type:law_tenant_farmers }
+		set_variable = { name = hb_pm_sellk value = 0.7 }
+	}
+	else_if = {
+		limit = { has_law_or_variant = law_type:law_collectivized_agriculture }
+		set_variable = { name = hb_pm_sellk value = 0 }
+	}
+	# 厘金禁没禁；裁厘的缺口朝廷补不补得起（国库见底的那个月就停）
+	set_local_variable = { name = hb_pmq_ban value = { value = 1 subtract = var:hb_pm_lijin_pol } }
+	set_local_variable = { name = hb_pmq_paid value = 0 }
+	set_local_variable = { name = hb_pmq_g value = { value = var:hb_pm_cutsum multiply = 1.5 } }
+	if = {
+		limit = { var:hb_pm_lj_comp = 1 hb_sv_purse > local_var:hb_pmq_g }
+		set_local_variable = { name = hb_pmq_paid value = 1 }
+	}
+	# 常平仓可拨的粮：扣去账上亏空，再留两个月给京师
+	set_local_variable = { name = hb_pmq_gran value = 0 }
+	set_local_variable = { name = hb_pmq_granq value = 0 }
+	if = {
+		limit = { has_variable = hb_st_ready has_variable = hb_gran_q }
+		set_local_variable = { name = hb_pmq_gran value = { value = var:hb_gran subtract = var:hb_gran_gap subtract = 2 min = 0 } }
+		set_local_variable = { name = hb_pmq_granq value = var:hb_gran_q }
+	}
+	# 仓储交了属官，灾年自动拨；皇上亲理，先请旨（hb_pm.8），准了管八个月（hb_pm_feed_ok），驳了八个月不再问（hb_pm_feed_no）
+	set_local_variable = { name = hb_pmq_ask value = 0 }
+	set_local_variable = { name = hb_pma_ask value = 0 }
+	if = {
+		limit = { var:hb_del_gran ?= 0 NOT = { has_variable = hb_pm_feed_ok } }
+		set_local_variable = { name = hb_pmq_ask value = 1 }
+	}
+	if = {
+		limit = { has_global_variable = hb_debug }
+		set_variable = { name = hb_pm_dq_liq value = local_var:hb_pmq_liq }
+		set_variable = { name = hb_pm_dq_aliq value = local_var:hb_pmq_aliq }
+		set_variable = { name = hb_pm_dq_aatt value = local_var:hb_pmq_aatt }
+		set_variable = { name = hb_pm_dq_aload value = local_var:hb_pmq_aload }
+		set_variable = { name = hb_pm_dq_avul value = local_var:hb_pmq_avul }
+		set_variable = { name = hb_pm_dq_arel value = local_var:hb_pmq_arel }
+		set_variable = { name = hb_pm_dq_lheat value = local_var:hb_pmq_lheat }
+		set_variable = { name = hb_pm_dq_out value = local_var:hb_pmq_out }
+		set_variable = { name = hb_pm_dq_phase value = local_var:hb_pmq_phase }
+		set_variable = { name = hb_pm_dq_sev value = local_var:hb_pmq_sev }
+		set_variable = { name = hb_pm_dq_bad value = local_var:hb_pmq_bad }
+		set_variable = { name = hb_pm_dq_pay value = local_var:hb_pmq_pay }
+		set_variable = { name = hb_pm_dq_head value = local_var:hb_pmq_head }
+		set_variable = { name = hb_pm_dq_frag value = local_var:hb_pmq_frag }
+		set_variable = { name = hb_pm_dq_ban value = local_var:hb_pmq_ban }
+		set_variable = { name = hb_pm_dq_paid value = local_var:hb_pmq_paid }
+	}
+	set_local_variable = { name = hb_pma_w value = 0 }
+	set_local_variable = { name = hb_pma_liq value = 0 }
+	set_local_variable = { name = hb_pma_att value = 0 }
+	set_local_variable = { name = hb_pma_load value = 0 }
+	set_local_variable = { name = hb_pma_vul value = 0 }
+	set_local_variable = { name = hb_pma_rel value = 0 }
+	set_local_variable = { name = hb_pma_lj value = 0 }
+	set_local_variable = { name = hb_pma_mood value = 0 }
+	set_local_variable = { name = hb_pma_sk value = 0 }
+	set_local_variable = { name = hb_pma_lh value = 0 }
+	set_local_variable = { name = hb_pma_gdp value = 0 }
+	set_local_variable = { name = hb_pma_pop value = 0 }
+	set_local_variable = { name = hb_pma_mg value = 0 }
+	set_local_variable = { name = hb_pma_n value = 0 }
+	set_local_variable = { name = hb_pma_run value = 0 }
+	set_local_variable = { name = hb_pma_lost value = 0 }
+	set_local_variable = { name = hb_pma_lijin value = 0 }
+	set_local_variable = { name = hb_pma_relief value = 0 }
+	set_local_variable = { name = hb_pma_save value = 0 }
+	set_local_variable = { name = hb_pma_aid value = 0 }
+	set_local_variable = { name = hb_pma_fed value = 0 }
+	set_local_variable = { name = hb_pma_nrun value = 0 }
+	set_local_variable = { name = hb_pma_comp value = 0 }
+	set_local_variable = { name = hb_pma_cut value = 0 }
+	set_local_variable = { name = hb_pma_max value = 0 }
+}
+
+# ———— 一省一月 ————
+hb_pm_one = {
+	if = {
+		limit = {
+			OR = {
+				NOT = { has_variable = hb_pm_own }
+				NOT = { var:hb_pm_own ?= scope:hb_pc }
+			}
+		}
+		set_variable = { name = hb_pm_liq0 value = local_var:hb_pmq_liq }
+		hb_pm_new_state = yes
+	}
+	hb_pm_read = yes
+	hb_pm_aid = yes
+	if = {	# 禁厘的国里，还听话的省不许有卡：抗命时留下的，归顺当月就撤
+		limit = { scope:hb_pc.var:hb_pm_lijin_pol = 0 var:hb_p_stage < 2 var:hb_pm_lijin > 0 }
+		hb_pm_strip = yes
+	}
+	set_variable = { name = hb_pm_dice value = { fixed_range = { min = 0 max = 1 } } }
+	if = {	# 指令经济：钱庄归了公，没有挤兑可言，毛病在别处
+		limit = { scope:hb_pc = { has_law_or_variant = law_type:law_command_economy } }
+		set_variable = { name = hb_pm_dice value = 1 }
+	}
+	if = {
+		limit = { has_global_variable = hb_debug scope:hb_pc = { var:hb_pm_tick <= 14 } }
+		debug_log = "HBQ|[TimeKeeper.GetCurrentDate.GetString]|[THIS.GetState.GetNameNoFormatting]|liq=[THIS.GetState.MakeScope.Var('hb_pm_liq').GetValue|5]|biz=[THIS.GetState.MakeScope.Var('hb_pm_biz').GetValue|5]|mood=[THIS.GetState.MakeScope.Var('hb_pm_mood').GetValue|5]|rel=[THIS.GetState.MakeScope.Var('hb_pm_rel').GetValue|5]|vul=[THIS.GetState.MakeScope.Var('hb_pm_vul').GetValue|5]|load=[THIS.GetState.MakeScope.Var('hb_pm_load').GetValue|5]|att=[THIS.GetState.MakeScope.Var('hb_pm_att').GetValue|5]|w=[THIS.GetState.MakeScope.Var('hb_pm_w').GetValue|5]|in=[THIS.GetState.MakeScope.Var('hb_pm_in').GetValue|5]|z=[THIS.GetState.MakeScope.Var('hb_pm_z').GetValue|5]|run=[THIS.GetState.MakeScope.Var('hb_pm_run').GetValue|5]|cool=[THIS.GetState.MakeScope.Var('hb_pm_cool').GetValue|5]|lijin=[THIS.GetState.MakeScope.Var('hb_pm_lijin').GetValue|5]|nlj=[THIS.GetState.MakeScope.Var('hb_pm_nlj').GetValue|5]|cut=[THIS.GetState.MakeScope.Var('hb_pm_cut').GetValue|5]|give=[THIS.GetState.MakeScope.Var('hb_pm_give').GetValue|5]|worn=[THIS.GetState.MakeScope.Var('hb_pm_worn').GetValue|5]|dice=[THIS.GetState.MakeScope.Var('hb_pm_dice').GetValue|5]|gdp=[THIS.GetState.MakeScope.Var('hb_pm_gdp').GetValue|5]|rich=[THIS.GetState.MakeScope.Var('hb_pm_rich').GetValue|5]|prof=[THIS.GetState.MakeScope.Var('hb_pm_prof').GetValue|5]|port=[THIS.GetState.MakeScope.Var('hb_pm_port').GetValue|5]|ease=[THIS.GetState.MakeScope.Var('hb_pm_ease').GetValue|5]|fit=[THIS.GetState.MakeScope.Var('hb_pm_fit').GetValue|5]|sky=[THIS.GetState.MakeScope.Var('hb_pm_sky').GetValue|5]|fed=[THIS.GetState.MakeScope.Var('hb_pm_fed').GetValue|5]|p_tax=[THIS.GetState.MakeScope.Var('hb_p_tax').GetValue|5]|p_purse=[THIS.GetState.MakeScope.Var('hb_p_purse').GetValue|5]|p_debt=[THIS.GetState.MakeScope.Var('hb_p_debt').GetValue|5]|p_tur=[THIS.GetState.MakeScope.Var('hb_p_tur').GetValue|5]|p_work=[THIS.GetState.MakeScope.Var('hb_p_work').GetValue|5]|p_stage=[THIS.GetState.MakeScope.Var('hb_p_stage').GetValue|5]|q_liq=[THIS.GetState.GetOwner.MakeScope.Var('hb_pm_dq_liq').GetValue|5]|q_aliq=[THIS.GetState.GetOwner.MakeScope.Var('hb_pm_dq_aliq').GetValue|5]|q_aatt=[THIS.GetState.GetOwner.MakeScope.Var('hb_pm_dq_aatt').GetValue|5]|q_aload=[THIS.GetState.GetOwner.MakeScope.Var('hb_pm_dq_aload').GetValue|5]|q_avul=[THIS.GetState.GetOwner.MakeScope.Var('hb_pm_dq_avul').GetValue|5]|q_arel=[THIS.GetState.GetOwner.MakeScope.Var('hb_pm_dq_arel').GetValue|5]|q_lheat=[THIS.GetState.GetOwner.MakeScope.Var('hb_pm_dq_lheat').GetValue|5]|q_out=[THIS.GetState.GetOwner.MakeScope.Var('hb_pm_dq_out').GetValue|5]|q_phase=[THIS.GetState.GetOwner.MakeScope.Var('hb_pm_dq_phase').GetValue|5]|q_sev=[THIS.GetState.GetOwner.MakeScope.Var('hb_pm_dq_sev').GetValue|5]|q_bad=[THIS.GetState.GetOwner.MakeScope.Var('hb_pm_dq_bad').GetValue|5]|q_pay=[THIS.GetState.GetOwner.MakeScope.Var('hb_pm_dq_pay').GetValue|5]|q_head=[THIS.GetState.GetOwner.MakeScope.Var('hb_pm_dq_head').GetValue|5]|q_frag=[THIS.GetState.GetOwner.MakeScope.Var('hb_pm_dq_frag').GetValue|5]|q_ban=[THIS.GetState.GetOwner.MakeScope.Var('hb_pm_dq_ban').GetValue|5]|q_paid=[THIS.GetState.GetOwner.MakeScope.Var('hb_pm_dq_paid').GetValue|5]"
+	}
+	hb_pm_model = yes
+	if = {
+		limit = { has_global_variable = hb_debug scope:hb_pc = { var:hb_pm_tick <= 14 } }
+		debug_log = "HBR|[TimeKeeper.GetCurrentDate.GetString]|[THIS.GetState.GetNameNoFormatting]|liq=[THIS.GetState.MakeScope.Var('hb_pm_liq').GetValue|5]|biz=[THIS.GetState.MakeScope.Var('hb_pm_biz').GetValue|5]|mood=[THIS.GetState.MakeScope.Var('hb_pm_mood').GetValue|5]|lheat=[THIS.GetState.MakeScope.Var('hb_pm_lheat').GetValue|5]|land=[THIS.GetState.MakeScope.Var('hb_pm_land').GetValue|5]|rel=[THIS.GetState.MakeScope.Var('hb_pm_rel').GetValue|5]|vul=[THIS.GetState.MakeScope.Var('hb_pm_vul').GetValue|5]|load=[THIS.GetState.MakeScope.Var('hb_pm_load').GetValue|5]|att=[THIS.GetState.MakeScope.Var('hb_pm_att').GetValue|5]|unit=[THIS.GetState.MakeScope.Var('hb_pm_unit').GetValue|5]|w=[THIS.GetState.MakeScope.Var('hb_pm_w').GetValue|5]|flow=[THIS.GetState.MakeScope.Var('hb_pm_flow').GetValue|5]|run=[THIS.GetState.MakeScope.Var('hb_pm_run').GetValue|5]|new=[THIS.GetState.MakeScope.Var('hb_pm_new').GetValue|5]|cool=[THIS.GetState.MakeScope.Var('hb_pm_cool').GetValue|5]|lijin_rev=[THIS.GetState.MakeScope.Var('hb_pm_lijin_rev').GetValue|5]|save=[THIS.GetState.MakeScope.Var('hb_pm_save').GetValue|5]|out=[THIS.GetState.MakeScope.Var('hb_pm_out').GetValue|5]|relief=[THIS.GetState.MakeScope.Var('hb_pm_relief').GetValue|5]|remit=[THIS.GetState.MakeScope.Var('hb_pm_remit').GetValue|5]|hurt=[THIS.GetState.MakeScope.Var('hb_pm_hurt').GetValue|5]|z=[THIS.GetState.MakeScope.Var('hb_pm_z').GetValue|5]|cut=[THIS.GetState.MakeScope.Var('hb_pm_cut').GetValue|5]|comp=[THIS.GetState.MakeScope.Var('hb_pm_comp').GetValue|5]|short=[THIS.GetState.MakeScope.Var('hb_pm_short').GetValue|5]|lack=[THIS.GetState.MakeScope.Var('hb_pm_lack').GetValue|5]|worn=[THIS.GetState.MakeScope.Var('hb_pm_worn').GetValue|5]"
+	}
+	# 过省库。赈济与缓征只能用协饷、救市剩下的
+	set_local_variable = { name = hb_pmq_t value = { value = var:hb_pm_relief add = var:hb_pm_remit max = { value = var:hb_p_purse subtract = var:hb_pm_aid_out subtract = var:hb_pm_save multiply = 0.8 min = 0 } } }
+	if = {	# 缺的饷：散勇与卡丁先闹起来，督抚也记着
+		limit = { var:hb_pm_short > 0 }
+		change_variable = { name = hb_p_fav subtract = { value = var:hb_pm_short multiply = 0.3 } }
+		clamp_variable = { name = hb_p_fav min = -40 max = 40 }
+		if = {
+			limit = { var:hb_pm_short >= 0.5 }
+			add_radicals_in_state = { value = 0.0015 strata = lower }
+		}
+	}
+	if = {	# 禁厘断了省里一条财路，年年记着；已截留的照收不误，无从记起
+		limit = { scope:hb_pc.var:hb_pm_lijin_pol = 0 var:hb_p_stage < 2 }
+		change_variable = { name = hb_p_fav subtract = 0.12 }
+		clamp_variable = { name = hb_p_fav min = -40 max = 40 }
+	}
+	set_local_variable = { name = hb_pmq_g value = { value = var:hb_pm_lijin_rev add = var:hb_pm_comp subtract = var:hb_pm_save subtract = local_var:hb_pmq_t } }
+	hb_pm_purse = { V = local_var:hb_pmq_g }
+	# 省里钱庄替省债背了坏账，风声就起来了
+	if = {
+		limit = { has_variable = hb_p_boomed NOT = { has_variable = hb_pm_heard } }
+		change_variable = { name = hb_pm_z add = 0.3 }
+		set_variable = { name = hb_pm_heard value = 1 days = 60 }
+	}
+	if = {
+		limit = { var:hb_pm_new >= 1 }
+		hb_pm_panic = yes
+	}
+	set_local_variable = { name = hb_pmq_g value = { value = var:hb_pm_slot add = 3 modulo = 6 } }
+	# 修正三个月刷一次，各省错开；挤兑起落、改了厘金、天时变了，当月就刷
+	if = {
+		limit = {
+			OR = {
+				has_variable = hb_pm_dirty
+				local_var:hb_pmq_mod = var:hb_pm_slot
+				local_var:hb_pmq_mod = local_var:hb_pmq_g
+			}
+		}
+		hb_pm_apply = yes
+	}
+	# 累加
+	change_local_variable = { name = hb_pma_w add = var:hb_pm_w }
+	change_local_variable = { name = hb_pma_liq add = { value = var:hb_pm_liq multiply = var:hb_pm_w } }
+	change_local_variable = { name = hb_pma_att add = { value = var:hb_pm_att multiply = var:hb_pm_w } }
+	change_local_variable = { name = hb_pma_load add = { value = var:hb_pm_load multiply = var:hb_pm_w } }
+	change_local_variable = { name = hb_pma_vul add = { value = var:hb_pm_vul multiply = var:hb_pm_w } }
+	change_local_variable = { name = hb_pma_rel add = { value = var:hb_pm_rel multiply = var:hb_pm_w } }
+	change_local_variable = { name = hb_pma_lj add = { value = var:hb_pm_lijin multiply = var:hb_pm_w } }
+	change_local_variable = { name = hb_pma_mood add = { value = var:hb_pm_mood multiply = var:hb_pm_w } }
+	change_local_variable = { name = hb_pma_lh add = { value = var:hb_pm_lheat multiply = var:hb_pm_w } }
+	change_local_variable = { name = hb_pma_sk add = { value = var:hb_pm_liq subtract = local_var:hb_pmq_liq abs = yes multiply = var:hb_pm_w } }
+	change_local_variable = { name = hb_pma_gdp add = var:hb_pm_gdp }
+	change_local_variable = { name = hb_pma_pop add = state_population }
+	change_local_variable = { name = hb_pma_mg add = { value = var:hb_pm_mg multiply = var:hb_pm_w } }
+	change_local_variable = { name = hb_pma_n add = 1 }
+	change_local_variable = { name = hb_pma_lost add = var:hb_pm_flow }
+	change_local_variable = { name = hb_pma_lijin add = var:hb_pm_lijin_rev }
+	change_local_variable = { name = hb_pma_relief add = { value = var:hb_pm_relief max = local_var:hb_pmq_t } }
+	change_local_variable = { name = hb_pma_save add = var:hb_pm_save }
+	change_local_variable = { name = hb_pma_comp add = var:hb_pm_comp }
+	change_local_variable = { name = hb_pma_cut add = var:hb_pm_lack }
+	if = {
+		limit = { var:hb_pm_run > 0 }
+		change_local_variable = { name = hb_pma_run add = var:hb_pm_gdp }
+		change_local_variable = { name = hb_pma_nrun add = 1 }
+	}
+	set_local_variable = { name = hb_pmq_t value = { value = var:hb_pm_liq multiply = var:hb_pm_w } }
+	if = {
+		limit = { local_var:hb_pmq_t > local_var:hb_pma_max }
+		set_local_variable = { name = hb_pma_max value = local_var:hb_pmq_t }
+		save_temporary_scope_as = hb_pm_it
+		scope:hb_pc = { set_variable = { name = hb_pm_hub value = scope:hb_pm_it } }
+	}
+}
+
+# 引擎的坑：$V$ 里不能放花括号的算式，先算进局部变量再传；一处写错，后面整段都不跑
+# 省库进出，等央地的方程当月吃掉
+hb_pm_purse = {
+	if = {
+		limit = { NOT = { has_variable = hb_p_ext } }
+		set_variable = { name = hb_p_ext value = 0 }
+	}
+	change_variable = { name = hb_p_ext add = $V$ }
+}
+
+# 读真数
+hb_pm_read = {
+	set_variable = { name = hb_pm_gdp value = { value = gdp min = 1000 } }
+	# 人均比全国富几成
+	set_variable = { name = hb_pm_rich value = { value = var:hb_pm_gdp multiply = 1000 divide = { value = state_population min = 1000 } divide = { value = scope:hb_pc.var:hb_pm_pc min = 1 } subtract = 1 min = -1 max = 1.5 } }
+	# 日子比盼头好几分。大清 1836 年各省高出三四分，年底落到两三分，从二分八算起
+	set_variable = { name = hb_pm_ease value = { value = average_sol subtract = average_expected_sol subtract = 2.8 min = -3 max = 3 } }
+	set_variable = { name = hb_pm_fit value = 0 }
+	if = {
+		limit = { has_variable = hb_p_fit }
+		set_variable = { name = hb_pm_fit value = { value = var:hb_p_fit min = -1 max = 1 } }
+	}
+	set_variable = { name = hb_pm_port value = 0 }
+	if = {
+		limit = { has_port_state = yes }
+		set_variable = { name = hb_pm_port value = 0.5 }
+		if = {
+			limit = { OR = { is_world_market_hub = yes is_treaty_port = yes } }
+			set_variable = { name = hb_pm_port value = 1 }
+		}
+	}
+	# 厂利与邻省关卡半年查一回，各省错开
+	if = {
+		limit = { OR = { local_var:hb_pmq_mod = var:hb_pm_slot has_variable = hb_pm_raw } }
+		hb_pm_scan = yes
+	}
+	set_variable = { name = hb_pm_prof value = { value = var:hb_pm_mg subtract = scope:hb_pc.var:hb_pm_avgmg multiply = 0.6 min = -15 max = 15 } }
+	if = {	# 头一个月还没有全国的平均可比
+		limit = { scope:hb_pc = { var:hb_pm_tick <= 2 var:hb_pm_avgmg = 0 } }
+		set_variable = { name = hb_pm_prof value = 0 }
+	}
+	hb_pm_weather = yes
+}
+hb_pm_scan = {
+	# 民间厂田一年的利润，占本省产值几成（%）
+	set_variable = {
+		name = hb_pm_mg
+		value = {
+			value = 0
+			every_scope_building = {
+				limit = { is_buildable = yes is_government_funded = no is_subsistence_building = no }
+				add = weekly_profit
+			}
+			multiply = 5200
+			divide = var:hb_pm_gdp
+			min = -30
+			max = 60
+		}
+	}
+	set_local_variable = { name = hb_pmq_t value = 0 }
+	set_local_variable = { name = hb_pmq_g value = 0 }
+	every_neighbouring_state = {
+		limit = { owner = scope:hb_pc has_variable = hb_pm_lijin }
+		change_local_variable = { name = hb_pmq_t add = var:hb_pm_lijin }
+		change_local_variable = { name = hb_pmq_g add = 1 }
+	}
+	set_variable = { name = hb_pm_nlj value = { value = local_var:hb_pmq_t divide = { value = local_var:hb_pmq_g min = 1 } } }
+	if = {
+		limit = { has_variable = hb_pm_raw }
+		remove_variable = hb_pm_raw
+	}
+}
+
+# 天时：只认原版已经发生的灾与丰年。轻重看烈度：三以下一分，五以下两分，再上三分
+hb_pm_weather = {
+	set_local_variable = { name = hb_pmq_g value = 0 }
+	if = {
+		limit = { state_region = { OR = { has_harvest_condition = drought has_harvest_condition = flood has_harvest_condition = frost has_harvest_condition = wildfire has_harvest_condition = hailstorm has_harvest_condition = locust_swarm has_harvest_condition = heatwave has_harvest_condition = disease_outbreak has_harvest_condition = extreme_winds has_harvest_condition = torrential_rains has_harvest_condition = tsunami has_harvest_condition = earthquake } } }
+		set_local_variable = { name = hb_pmq_g value = 1 }
+		if = {
+			limit = { state_region = { any_harvest_condition = { harvest_condition_intensity = { target = scope:hb_pc value > 3 } } } }
+			set_local_variable = { name = hb_pmq_g value = 2 }
+		}
+		if = {
+			limit = { state_region = { any_harvest_condition = { harvest_condition_intensity = { target = scope:hb_pc value > 5 } } } }
+			set_local_variable = { name = hb_pmq_g value = 3 }
+		}
+	}
+	if = {	# 好年成抵得过一分灾
+		limit = { state_region = { OR = { has_harvest_condition = optimal_sunlight has_harvest_condition = moderate_rainfall has_harvest_condition = pollinator_surge } } }
+		change_local_variable = { name = hb_pmq_g subtract = 1 }
+	}
+	if = {
+		limit = { OR = { NOT = { has_variable = hb_pm_sky } NOT = { var:hb_pm_sky = local_var:hb_pmq_g } } }
+		set_variable = { name = hb_pm_sky value = local_var:hb_pmq_g }
+		set_variable = hb_pm_dirty
+	}
+	# 朝廷开仓：两分以上的灾才拨。一个月存粮是全国吃一个月的一成，按本省产值占几成、灾有几分折算
+	set_variable = { name = hb_pm_fed value = 0 }
+	if = {
+		limit = { var:hb_pm_sky >= 2 }
+		set_local_variable = { name = hb_pmq_g value = { value = var:hb_pm_gdp divide = { value = scope:hb_pc.var:hb_pm_gdpsum min = 1000 } multiply = var:hb_pm_sky } }
+		if = {	# 有粮，没得旨意：记下来，月末一并请旨
+			limit = { local_var:hb_pmq_gran >= local_var:hb_pmq_g local_var:hb_pmq_ask = 1 }
+			set_local_variable = { name = hb_pma_ask value = 1 }
+			save_scope_as = hb_pm_gst
+		}
+		else_if = {
+			limit = { local_var:hb_pmq_gran >= local_var:hb_pmq_g }
+			set_variable = { name = hb_pm_fed value = 1 }
+			change_local_variable = { name = hb_pmq_gran subtract = local_var:hb_pmq_g }
+			change_local_variable = { name = hb_pma_fed add = local_var:hb_pmq_g }
+			set_local_variable = { name = hb_v value = { value = local_var:hb_pmq_g multiply = local_var:hb_pmq_granq } }
+			hb_pm_put = { M = hb_pm_mod_grain T = 31 }
+		}
+	}
+}
+
+# ———— 协饷 ————
+# 甲省每月拿出一成（重派两成）钱粮，连现银一起送到乙省；甲省一月比一月不痛快，重派的恨四倍
+hb_pm_aid = {
+	set_variable = { name = hb_pm_give value = 0 }
+	set_variable = { name = hb_pm_aid_out value = 0 }
+	if = {
+		limit = { NOT = { has_variable = hb_pm_from } }
+		set_variable = { name = hb_pm_aid_in value = 0 }
+	}
+	if = {
+		limit = { has_variable = hb_pm_to }
+		if = {	# 那一省丢了，或本省已不听调，就断了
+			limit = { OR = { NOT = { exists = var:hb_pm_to } NOT = { var:hb_pm_to ?= { owner = scope:hb_pc has_variable = hb_pm_liq } } var:hb_p_stage >= 3 } }
+			hb_pm_end_aid = yes
+		}
+		else = {
+			set_variable = { name = hb_pm_aid_out value = { value = var:hb_p_tax multiply = 0.1 multiply = var:hb_pm_lv max = { value = var:hb_p_purse multiply = 0.4 min = 0 } } }
+			set_local_variable = { name = hb_pmq_g value = var:hb_pm_aid_out }
+			change_local_variable = { name = hb_pma_aid add = local_var:hb_pmq_g }
+			if = {
+				limit = { local_var:hb_pmq_g > 0 }
+				set_variable = { name = hb_pm_give value = var:hb_pm_lv }
+			}
+			set_local_variable = { name = hb_pmq_t value = { value = local_var:hb_pmq_g multiply = -1 } }
+			hb_pm_purse = { V = local_var:hb_pmq_t }
+			change_variable = { name = hb_pm_in subtract = local_var:hb_pmq_g }
+			change_variable = { name = hb_p_fav subtract = { value = 0.5 if = { limit = { var:hb_pm_lv >= 2 } value = 1.6 } } }
+			clamp_variable = { name = hb_p_fav min = -40 max = 40 }
+			# 沿途汇费、胥吏经手：轻派少一成，重派少近三成，落进民间腰包
+			set_local_variable = { name = hb_pmq_t value = { value = local_var:hb_pmq_g multiply = 0.1 if = { limit = { var:hb_pm_lv >= 2 } multiply = 2.8 } } }
+			change_local_variable = { name = hb_pmq_g subtract = local_var:hb_pmq_t }
+			change_local_variable = { name = hb_pma_relief add = local_var:hb_pmq_t }
+			var:hb_pm_to = {
+				set_variable = { name = hb_pm_aid_in value = local_var:hb_pmq_g }
+				hb_pm_purse = { V = local_var:hb_pmq_g }
+				change_variable = { name = hb_pm_in add = local_var:hb_pmq_g }
+				change_variable = { name = hb_p_fav add = 0.2 }
+				clamp_variable = { name = hb_p_fav min = -40 max = 40 }
+			}
+		}
+	}
+}
+hb_pm_drop_to = {
+	if = {
+		limit = { has_variable = hb_pm_to }
+		remove_variable = hb_pm_to
+	}
+}
+hb_pm_drop_from = {
+	if = {
+		limit = { has_variable = hb_pm_from }
+		remove_variable = hb_pm_from
+	}
+}
+hb_pm_end_aid = {	# 出钱的省一侧收摊
+	if = {
+		limit = { has_variable = hb_pm_to exists = var:hb_pm_to }
+		var:hb_pm_to = { hb_pm_drop_from = yes }
+	}
+	hb_pm_drop_to = yes
+	set_variable = { name = hb_pm_lv value = 0 }
+}
+# 结成一对：scope = 出钱的省，scope:hb_pm_poor = 受接济的省
+hb_pm_pair = {
+	hb_pm_end_aid = yes
+	save_temporary_scope_as = hb_pm_rich_st
+	scope:hb_pm_poor = {
+		if = {	# 原先拨给它的那一省先收手
+			limit = { has_variable = hb_pm_from exists = var:hb_pm_from }
+			var:hb_pm_from = { hb_pm_end_aid = yes }
+		}
+		set_variable = { name = hb_pm_from value = scope:hb_pm_rich_st }
+	}
+	set_variable = { name = hb_pm_to value = scope:hb_pm_poor }
+	set_variable = { name = hb_pm_lv value = $LV$ }
+}
+# 一年一派：银根最宽的省，挨个配最紧的省。皇上亲手定的、已截留的，都不动；求过协饷的排在前头
+hb_pm_assign = {
+	every_scope_state = {
+		limit = { has_variable = hb_pm_to NOT = { has_variable = hb_pm_hand } }
+		hb_pm_end_aid = yes
+	}
+	if = {
+		limit = { var:hb_pm_aid_pol = 1 }
+		hb_pm_assign_n = { LV = 1 }
+		hb_pm_assign_n = { LV = 1 }
+		hb_pm_assign_n = { LV = 1 }
+	}
+	else_if = {
+		limit = { var:hb_pm_aid_pol = 2 }
+		hb_pm_assign_n = { LV = 2 }
+		hb_pm_assign_n = { LV = 2 }
+		hb_pm_assign_n = { LV = 2 }
+		hb_pm_assign_n = { LV = 2 }
+		hb_pm_assign_n = { LV = 2 }
+		hb_pm_assign_n = { LV = 2 }
+	}
+}
+hb_pm_assign_n = {
+	ordered_scope_state = {
+		limit = { hb_pm_can_get = yes }
+		order_by = hb_pm_sv_need
+		max = 1
+		check_range_bounds = no
+		save_temporary_scope_as = hb_pm_poor
+		owner = {
+			ordered_scope_state = {
+				limit = { hb_pm_can_give = yes hb_pm_sv_means > scope:hb_pm_poor.hb_pm_sv_means NOT = { this = scope:hb_pm_poor } }
+				order_by = hb_pm_sv_means
+				max = 1
+				check_range_bounds = no
+				hb_pm_pair = { LV = $LV$ }
+			}
+		}
+	}
+}
+
+# 外来的现银运进本省（协饷、赈济、军饷）：先设 local_var:hb_v（镑）
+hb_pm_silver_in = {
+	if = {
+		limit = { has_variable = hb_pm_in }
+		change_variable = { name = hb_pm_in add = local_var:hb_v }
+	}
+}
+
+# ———— 厘金 ————
+hb_pm_do_lijin = {	# 督抚加一档
+	change_variable = { name = hb_pm_lijin add = 1 }
+	clamp_variable = { name = hb_pm_lijin min = 0 max = 3 }
+	change_variable = { name = hb_pm_cut subtract = 1 }	# 有了卡，缺口就填上一块
+	clamp_variable = { name = hb_pm_cut min = 0 max = 3 }
+	set_variable = hb_pm_dirty
+	set_variable = { name = hb_pm_cd_lijin value = 1 months = 12 }
+	hb_pm_tell = yes
+}
+hb_pm_undo_lijin = {	# 减一档
+	change_variable = { name = hb_pm_lijin subtract = 1 }
+	clamp_variable = { name = hb_pm_lijin min = 0 max = 3 }
+	set_variable = hb_pm_dirty
+	hb_pm_tell = yes
+}
+hb_pm_tell = {	# 邻省的货路变了，叫他们下月重算
+	every_neighbouring_state = {
+		limit = { has_variable = hb_pm_liq }
+		set_variable = hb_pm_raw
+	}
+}
+
+# ———— 挤兑 ————
+# 先惊动邻省，再惊动银子最多的那一省：各省票子多半在那里兑
+hb_pm_panic = {
+	set_variable = hb_pm_dirty
+	set_local_variable = { name = hb_pmq_g value = 0.08 }
+	if = {
+		limit = { var:hb_pm_new = 1 }
+		set_local_variable = { name = hb_pmq_g value = 0.45 }
+		set_local_variable = { name = hb_pmq_t value = { value = var:hb_pm_gdp divide = { value = scope:hb_pc.var:hb_pm_gdpsum min = 1000 } max = 0.5 } }
+		scope:hb_pc = {
+			change_variable = { name = hb_shock_conf subtract = { value = local_var:hb_pmq_t multiply = 25 } }
+			change_variable = { name = hb_shock_liq subtract = { value = local_var:hb_pmq_t multiply = 10 } }
+		}
+	}
+	every_neighbouring_state = {
+		limit = { owner = scope:hb_pc has_variable = hb_pm_z }
+		change_variable = { name = hb_pm_z add = local_var:hb_pmq_g }
+	}
+	if = {
+		limit = { scope:hb_pc = { has_variable = hb_pm_hub exists = var:hb_pm_hub } }
+		scope:hb_pc.var:hb_pm_hub = {
+			if = {
+				limit = { has_variable = hb_pm_z }
+				change_variable = { name = hb_pm_z add = local_var:hb_pmq_g }
+			}
+		}
+	}
+	if = {
+		limit = { has_global_variable = hb_debug }
+		debug_log = "HBN|[TimeKeeper.GetCurrentDate.GetString]|[THIS.GetState.GetNameNoFormatting]|run=[THIS.GetState.MakeScope.Var('hb_pm_new').GetValue|0]|liq=[THIS.GetState.MakeScope.Var('hb_pm_liq').GetValue|1]|vul=[THIS.GetState.MakeScope.Var('hb_pm_vul').GetValue|2]|z=[THIS.GetState.MakeScope.Var('hb_pm_z').GetValue|2]"
+	}
+	if = {	# 省库压不住的，才惊动朝廷；全国已在恐慌时，恐慌自有恐慌的折子
+		limit = {
+			var:hb_pm_new = 1
+			local_var:hb_pmq_phase < 4
+			local_var:hb_a_ev = 0
+			scope:hb_pc = { NOT = { has_variable = hb_pm_c_1 } }
+		}
+		hb_pm_fire = { N = 1 CD = 18 }
+	}
+}
+
+# ———— 刷修正 ————
+hb_pm_mood_add = {
+	change_variable = { name = hb_pm_mood add = $N$ }
+	clamp_variable = { name = hb_pm_mood min = 0 max = 100 }
+}
+hb_pm_put = {
+	if = {
+		limit = { has_modifier = $M$ }
+		remove_modifier = $M$
+	}
+	if = {
+		limit = { local_var:hb_v != 0 }
+		add_modifier = { name = $M$ multiplier = local_var:hb_v days = $T$ }
+	}
+}
+hb_pm_apply = {
+	if = {
+		limit = { has_variable = hb_pm_dirty }
+		remove_variable = hb_pm_dirty
+	}
+	set_local_variable = { name = hb_v value = var:hb_pm_out }
+	hb_pm_put = { M = hb_pm_mod_out T = 125 }
+	# 银根比全国紧：粮贱银贵，下层先吃亏；比全国松，工钱好讨些
+	set_local_variable = { name = hb_v value = { value = var:hb_pm_liq subtract = local_var:hb_pmq_liq multiply = 0.015 min = -0.6 max = 0.3 } }
+	hb_pm_put = { M = hb_pm_mod_low T = 125 }
+	# 银子聚到哪里，哪里的大户就更阔；地价比全国涨得多，也是他们的
+	set_local_variable = { name = hb_v value = { value = var:hb_pm_liq subtract = local_var:hb_pmq_liq multiply = 0.015 add = { value = var:hb_pm_lheat subtract = local_var:hb_pmq_lheat multiply = 0.5 } min = -0.6 max = 0.8 } }
+	hb_pm_put = { M = hb_pm_mod_up T = 125 }
+	set_local_variable = { name = hb_v value = var:hb_pm_lijin }
+	hb_pm_put = { M = hb_pm_mod_lijin T = 125 }
+	set_local_variable = { name = hb_v value = var:hb_pm_nlj }
+	hb_pm_put = { M = hb_pm_mod_nlj T = 125 }
+	set_local_variable = { name = hb_v value = var:hb_pm_short }
+	hb_pm_put = { M = hb_pm_mod_short T = 125 }
+	set_local_variable = { name = hb_v value = var:hb_pm_worn }
+	hb_pm_put = { M = hb_pm_mod_worn T = 125 }
+	set_local_variable = { name = hb_v value = { value = var:hb_pm_run max = 1 } }
+	hb_pm_put = { M = hb_pm_mod_run T = 95 }
+	set_local_variable = { name = hb_v value = { value = var:hb_pm_sky min = 0 } }
+	hb_pm_put = { M = hb_pm_mod_sky T = 125 }
+}
+
+# ———— 汇总、对账、过真钱 ————
+hb_pm_sum = {
+	if = {
+		limit = { local_var:hb_pma_w > 0 }
+		set_variable = { name = hb_pm_avgliq value = { value = local_var:hb_pma_liq divide = { value = local_var:hb_pma_w min = 1 } } }
+		set_variable = { name = hb_pm_avgatt value = { value = local_var:hb_pma_att divide = { value = local_var:hb_pma_w min = 1 } } }
+		set_variable = { name = hb_pm_avgload value = { value = local_var:hb_pma_load divide = { value = local_var:hb_pma_w min = 1 } } }
+		set_variable = { name = hb_pm_avgvul value = { value = local_var:hb_pma_vul divide = { value = local_var:hb_pma_w min = 1 } } }
+		set_variable = { name = hb_pm_avgrel value = { value = local_var:hb_pma_rel divide = { value = local_var:hb_pma_w min = 1 } } }
+		set_variable = { name = hb_pm_avglj value = { value = local_var:hb_pma_lj divide = { value = local_var:hb_pma_w min = 1 } } }
+		set_variable = { name = hb_pm_avgmood value = { value = local_var:hb_pma_mood divide = { value = local_var:hb_pma_w min = 1 } } }
+		set_variable = { name = hb_pm_avgmg value = { value = local_var:hb_pma_mg divide = { value = local_var:hb_pma_w min = 1 } } }
+		set_variable = { name = hb_pm_skew value = { value = local_var:hb_pma_sk divide = { value = local_var:hb_pma_w min = 1 } } }
+		set_variable = { name = hb_pm_pc value = { value = local_var:hb_pma_gdp multiply = 1000 divide = { value = local_var:hb_pma_pop min = 1000 } } }
+		set_variable = { name = hb_pm_gdpsum value = local_var:hb_pma_gdp }
+		set_variable = { name = hb_pm_runshare value = { value = local_var:hb_pma_run divide = { value = local_var:hb_pma_gdp min = 1 } } }
+	}
+	set_variable = { name = hb_pm_nrun value = local_var:hb_pma_nrun }
+	set_variable = { name = hb_pm_gap value = { value = var:hb_pm_avgliq subtract = local_var:hb_pmq_liq } }
+	set_variable = { name = hb_pm_lgap value = { value = local_var:hb_pma_lh divide = { value = local_var:hb_pma_w min = 1 } subtract = local_var:hb_pmq_lheat } }
+	# 省际流动合计，应当近于零：剩下的是协饷先出后到、差一个月的那几笔
+	set_variable = { name = hb_pm_lost value = local_var:hb_pma_lost }
+	set_variable = { name = hb_pm_ljsum value = local_var:hb_pma_lijin }
+	set_variable = { name = hb_pm_relsum value = local_var:hb_pma_relief }
+	set_variable = { name = hb_pm_savesum value = local_var:hb_pma_save }
+	set_variable = { name = hb_pm_compsum value = local_var:hb_pma_comp }
+	set_variable = { name = hb_pm_cutsum value = local_var:hb_pma_cut }
+	if = {	# 国库补厘：各省省库当月已收进这个数，国库照数付
+		limit = { local_var:hb_pma_comp > 0 }
+		add_treasury = { value = local_var:hb_pma_comp multiply = -1 }
+	}
+	set_variable = { name = hb_pm_aidsum value = local_var:hb_pma_aid }
+	set_variable = { name = hb_pm_fedsum value = local_var:hb_pma_fed }
+	# 厘金出自货主，赈济与救市的银子回到民间，一次过账
+	set_local_variable = { name = hb_v value = { value = var:hb_pm_relsum add = var:hb_pm_savesum subtract = var:hb_pm_ljsum min = { value = investment_pool min = 0 multiply = -0.25 } } }
+	if = {
+		limit = { local_var:hb_v != 0 }
+		add_investment_pool = local_var:hb_v
+	}
+	if = {
+		limit = { local_var:hb_pma_fed > 0 }
+		change_variable = { name = hb_gran subtract = local_var:hb_pma_fed }
+		clamp_variable = { name = hb_gran min = 0 max = 24 }
+	}
+	if = {	# 请旨拨粮。人命的事，不等别的事件的冷却
+		limit = {
+			local_var:hb_pma_ask = 1
+			local_var:hb_a_ev = 0
+			NOT = { has_variable = hb_pm_feed_no }
+		}
+		scope:hb_pm_gst = { save_scope_as = hb_pm_st }
+		set_local_variable = { name = hb_a_ev value = 1 }
+		trigger_event = { id = hb_pm.8 }
+	}
+	# 挤兑的省占到产值一成半，就不再是一省的事。信心一落千丈，内核自会转入恐慌
+	if = {
+		limit = {
+			var:hb_pm_runshare >= 0.15
+			var:hb_phase <= 3
+			OR = {
+				var:hb_pm_spread = 1
+				NOT = { has_variable = hb_pm_spcd }
+			}
+		}
+		change_variable = { name = hb_shock_conf subtract = 28 }
+		if = {
+			limit = { var:hb_pm_spread = 0 }
+			set_variable = { name = hb_pm_spread value = 1 }
+			set_variable = { name = hb_pm_spcd value = 1 months = 60 }
+			set_variable = { name = hb_p_ev_cd value = 1 months = 5 }
+			trigger_event = { id = hb_pm.2 }
+		}
+	}
+	else = { set_variable = { name = hb_pm_spread value = 0 } }
+}
+
+# ———— 事件派发 ————
+# 与央地共用“一月至多一件”（hb_a_ev）和 hb_p_ev_cd；那一省存作 scope:hb_pm_st
+hb_pm_fire = {
+	save_scope_as = hb_pm_st
+	set_local_variable = { name = hb_a_ev value = 1 }
+	scope:hb_pc = {
+		set_variable = { name = hb_pm_c_$N$ value = 1 months = $CD$ }
+		set_variable = { name = hb_p_ev_cd value = 1 months = 5 }
+		trigger_event = { id = hb_pm.$N$ }
+	}
+}
+hb_pm_events = {
+	if = {
+		limit = { local_var:hb_a_ev = 0 NOT = { has_variable = hb_p_ev_cd } }
+		random = {
+			chance = 25
+			random_scope_state = {
+				limit = { has_variable = hb_pm_liq var:hb_pm_own ?= scope:hb_pc hb_pm_has_news = yes }
+				if = {	# 灾
+					limit = { var:hb_pm_sky >= 2 scope:hb_pc = { NOT = { has_variable = hb_pm_c_5 } } }
+					hb_pm_fire = { N = 5 CD = 36 }
+				}
+				else_if = {	# 出协饷的省诉苦
+					limit = { has_variable = hb_pm_to var:hb_p_fav < -8 scope:hb_pc = { NOT = { has_variable = hb_pm_c_3 } } }
+					hb_pm_fire = { N = 3 CD = 60 }
+				}
+				else_if = {	# 十里一卡
+					limit = { var:hb_pm_lijin >= 2 var:hb_pm_nlj >= 1 scope:hb_pc = { NOT = { has_variable = hb_pm_c_4 } } }
+					hb_pm_fire = { N = 4 CD = 84 }
+				}
+				else_if = {	# 城里没有现银
+					limit = { var:hb_pm_liq < { value = scope:hb_pc.var:hb_liq subtract = 15 } scope:hb_pc = { NOT = { has_variable = hb_pm_c_6 } } }
+					hb_pm_fire = { N = 6 CD = 84 }
+				}
+				else_if = {	# 谷贱伤农
+					limit = { var:hb_pm_sky < 0 scope:hb_pc = { NOT = { has_variable = hb_pm_c_7 } } }
+					hb_pm_fire = { N = 7 CD = 120 }
+				}
+			}
+		}
+	}
+}
+
+# ———— 属官与 AI 朝廷，一年一议 ————
+# 1 收权：多派协饷，禁厘；2 放权：不派，听便；3 看省下菜：银子太偏、各省还听话就量力派，关卡太密就裁，裁净五年再放
+hb_pm_ai = {
+	if = {
+		limit = { NOT = { has_variable = hb_own_aid } }
+		set_variable = { name = hb_pm_aid_pol value = 0 }
+		if = {
+			limit = { var:hb_pol_prov = 1 var:hb_pm_skew > 6 }
+			set_variable = { name = hb_pm_aid_pol value = 2 }
+		}
+		else_if = {
+			limit = { var:hb_pol_prov = 3 var:hb_pm_skew > 9 var:hb_center > 50 }
+			set_variable = { name = hb_pm_aid_pol value = 1 }
+		}
+	}
+	if = {
+		limit = { NOT = { has_variable = hb_own_lijin } }
+		if = {
+			limit = {
+				var:hb_pm_lijin_pol = 1
+				NOT = { var:hb_pol_prov = 2 }
+				NOT = { has_variable = hb_cd_lijin }
+				OR = { var:hb_pol_prov = 1 var:hb_pm_avglj > 1.2 }
+				is_at_war = no
+				OR = { var:hb_pol_prov = 1 hb_sv_purse >= hb_pm_sv_flush }	# 补得起两年才裁，收权的不管这些
+			}
+			hb_do_pm_lijin_ban = yes
+		}
+		else_if = {
+			limit = {
+				var:hb_pm_lijin_pol = 0
+				NOT = { var:hb_pol_prov = 1 }
+				NOT = { has_variable = hb_cd_lijin }
+			}
+			set_variable = { name = hb_pm_lijin_pol value = 1 }
+		}
+		# 缺口补不补，看国库撑不撑得住
+		if = {
+			limit = { hb_sv_purse >= hb_pm_sv_flush }
+			set_variable = { name = hb_pm_lj_comp value = 1 }
+		}
+		else_if = {
+			limit = { hb_sv_purse < hb_pm_sv_thin }
+			set_variable = { name = hb_pm_lj_comp value = 0 }
+		}
+	}
+}
+
+# ———— 朝廷的手段 ————
+# 裁天下厘：听话的省一律撤卡，断了财路，各省记恨；已截留的省照抽不误
+hb_do_pm_lijin_ban = {
+	set_variable = { name = hb_pm_lijin_pol value = 0 }
+	set_variable = { name = hb_cd_lijin value = 1 months = 60 }
+	every_scope_state = {
+		limit = { has_variable = hb_pm_lijin var:hb_pm_lijin > 0 var:hb_p_stage < 2 }
+		hb_pm_strip = yes
+	}
+}
+hb_pm_strip = {	# 撤光本省的卡：收得越多的恨得越深
+	change_variable = { name = hb_p_fav add = { value = var:hb_pm_lijin multiply = -4 } }
+	clamp_variable = { name = hb_p_fav min = -40 max = 40 }
+	change_variable = { name = hb_pm_cut add = var:hb_pm_lijin }	# 省里从此缺这一块
+	clamp_variable = { name = hb_pm_cut min = 0 max = 3 }
+	set_variable = { name = hb_pm_lijin value = 0 }
+	set_variable = { name = hb_pm_cd_lijin value = 1 months = 24 }
+	set_variable = hb_pm_dirty
+	hb_pm_tell = yes
+}
+hb_do_pm_rescue = {	# 国库搬银子上柜台：国库 → 投资池。各地钱庄都看在眼里
+	set_local_variable = { name = hb_v value = hb_pm_sv_rescue }
+	owner = {
+		add_investment_pool = local_var:hb_v
+		change_variable = { name = hb_moral add = 3 }
+		clamp_variable = { name = hb_moral min = 0 max = 100 }
+		set_local_variable = { name = hb_v value = { value = local_var:hb_v multiply = -1 } }
+		add_treasury = local_var:hb_v
+	}
+	set_variable = { name = hb_pm_run value = 1 }
+	set_variable = { name = hb_pm_new value = 3 }
+	set_variable = hb_pm_dirty
+	every_neighbouring_state = {
+		limit = { owner = prev.owner has_variable = hb_pm_z }
+		change_variable = { name = hb_pm_z multiply = 0.3 }
+	}
+}
+
+hb_act_pm_aid_pol_0 = {
+	if = {
+		limit = { hb_can_pm_aid_pol_0 = yes }
+		set_variable = { name = hb_pm_aid_pol value = 0 }
+		set_variable = { name = hb_own_aid value = 1 months = 24 }
+	}
+}
+hb_act_pm_aid_pol_1 = {
+	if = {
+		limit = { hb_can_pm_aid_pol_1 = yes }
+		set_variable = { name = hb_pm_aid_pol value = 1 }
+		set_variable = { name = hb_own_aid value = 1 months = 24 }
+	}
+}
+hb_act_pm_aid_pol_2 = {
+	if = {
+		limit = { hb_can_pm_aid_pol_2 = yes }
+		set_variable = { name = hb_pm_aid_pol value = 2 }
+		set_variable = { name = hb_own_aid value = 1 months = 24 }
+	}
+}
+hb_act_pm_lijin_ban = {
+	if = {
+		limit = { hb_can_pm_lijin_ban = yes }
+		hb_do_pm_lijin_ban = yes
+		set_variable = { name = hb_own_lijin value = 1 months = 24 }
+	}
+}
+hb_act_pm_lijin_allow = {
+	if = {
+		limit = { hb_can_pm_lijin_allow = yes }
+		set_variable = { name = hb_pm_lijin_pol value = 1 }
+		set_variable = { name = hb_cd_lijin value = 1 months = 60 }
+		set_variable = { name = hb_own_lijin value = 1 months = 24 }
+	}
+}
+
+# 以下 state scope
+hb_act_pm_lijin_comp = {	# 拨动：国库补各省裁厘的缺口，或不补
+	if = {
+		limit = { hb_can_pm_lijin_comp = yes }
+		set_variable = { name = hb_pm_lj_comp value = { value = 1 subtract = var:hb_pm_lj_comp } }
+		set_variable = { name = hb_cd_ljcomp value = 1 months = 12 }
+		set_variable = { name = hb_own_lijin value = 1 months = 24 }
+	}
+}
+hb_act_pm_lijin_cut = {
+	if = {
+		limit = { hb_can_pm_lijin_cut = yes }
+		hb_pm_strip = yes
+	}
+}
+hb_act_pm_aid_from = {	# 先点出钱的省
+	if = {
+		limit = { hb_can_pm_aid_from = yes }
+		save_temporary_scope_as = hb_pm_it
+		owner = { set_variable = { name = hb_pm_pick value = scope:hb_pm_it months = 6 } }
+	}
+}
+hb_act_pm_aid_to = {	# 再点受接济的省；同一对再点一次，加到重派
+	if = {
+		limit = { hb_can_pm_aid_to = yes }
+		save_temporary_scope_as = hb_pm_poor
+		owner.var:hb_pm_pick = {
+			if = {
+				limit = { has_variable = hb_pm_to var:hb_pm_to ?= scope:hb_pm_poor }
+				set_variable = { name = hb_pm_lv value = 2 }
+			}
+			else = { hb_pm_pair = { LV = 1 } }
+			set_variable = { name = hb_pm_hand value = 1 months = 60 }
+		}
+		owner = { remove_variable = hb_pm_pick }
+	}
+}
+hb_act_pm_aid_stop = {	# 在出钱的省或受接济的省点都行
+	if = {
+		limit = { hb_can_pm_aid_stop = yes }
+		if = {
+			limit = { has_variable = hb_pm_to }
+			if = {	# 先记恨，再收摊
+				limit = { exists = var:hb_pm_to }
+				var:hb_pm_to = { hb_p_favor = { N = -6 } }
+			}
+			hb_pm_end_aid = yes
+		}
+		if = {
+			limit = { has_variable = hb_pm_from exists = var:hb_pm_from }
+			var:hb_pm_from = { hb_pm_end_aid = yes }
+			hb_p_favor = { N = -6 }
+		}
+	}
+}
+hb_act_pm_rescue = {
+	if = {
+		limit = { hb_can_pm_rescue = yes }
+		hb_do_pm_rescue = yes
+	}
+}

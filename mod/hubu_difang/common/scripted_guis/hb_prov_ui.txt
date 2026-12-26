@@ -1,0 +1,322 @@
+﻿# “各省”窗口的按钮：条件与效果都由 hb_can_* 与 hb_act_* 定，此处只转接。hb_ui_prov 只记窗口里正看着哪一省
+hb_ui_prov_open = {
+	scope = country
+	is_shown = { is_player = yes }
+	effect = {
+		if = {
+			limit = {
+				OR = {
+					NOT = { has_variable = hb_ui_prov }
+					NOT = { var:hb_ui_prov ?= { owner = root has_variable = hb_p_loy } }
+				}
+			}
+			ordered_scope_state = {
+				limit = { is_incorporated = yes has_variable = hb_p_loy }
+				order_by = hb_p_sv_listrank
+				position = 0
+				save_temporary_scope_as = hb_ui_it
+				root = { set_variable = { name = hb_ui_prov value = scope:hb_ui_it } }
+			}
+		}
+	}
+}
+hb_ui_prov_pick = {
+	scope = state
+	effect = {
+		owner = { set_variable = { name = hb_ui_prov value = root } }
+	}
+}
+hb_ui_p_transfer = {
+	scope = state
+	is_shown = { owner = { is_player = yes } }
+	is_valid = { hb_can_p_transfer = yes }
+	effect = { hb_act_p_transfer = yes }
+}
+hb_ui_p_audit = {
+	scope = state
+	is_shown = { owner = { is_player = yes } }
+	is_valid = { hb_can_p_audit = yes }
+	effect = { hb_act_p_audit = yes }
+}
+hb_ui_p_clean = {
+	scope = state
+	is_shown = { owner = { is_player = yes } }
+	is_valid = { hb_can_p_clean = yes }
+	effect = { hb_act_p_clean = yes }
+}
+hb_ui_p_subsidy = {
+	scope = state
+	is_shown = { owner = { is_player = yes } }
+	is_valid = { hb_can_p_subsidy = yes }
+	effect = { hb_act_p_subsidy = yes }
+}
+hb_ui_p_bailout = {
+	scope = state
+	is_shown = { owner = { is_player = yes } }
+	is_valid = { hb_can_p_bailout = yes }
+	effect = { hb_act_p_bailout = yes }
+}
+hb_ui_p_seize = {
+	scope = state
+	is_shown = { owner = { is_player = yes } }
+	is_valid = { hb_can_p_seize = yes }
+	effect = { hb_act_p_seize = yes }
+}
+hb_ui_p_militia = {
+	scope = state
+	is_shown = { owner = { is_player = yes } }
+	is_valid = { hb_can_p_militia = yes }
+	effect = { hb_act_p_militia = yes }
+}
+hb_ui_p_disband = {
+	scope = state
+	is_shown = { owner = { is_player = yes } }
+	is_valid = { hb_can_p_disband = yes }
+	effect = { hb_act_p_disband = yes }
+}
+hb_ui_pm_aid_from = {
+	scope = state
+	is_shown = { owner = { is_player = yes } }
+	is_valid = { hb_can_pm_aid_from = yes }
+	effect = { hb_act_pm_aid_from = yes }
+}
+hb_ui_pm_aid_to = {
+	scope = state
+	is_shown = { owner = { is_player = yes } }
+	is_valid = { hb_can_pm_aid_to = yes }
+	effect = { hb_act_pm_aid_to = yes }
+}
+hb_ui_pm_aid_stop = {
+	scope = state
+	is_shown = { owner = { is_player = yes } }
+	is_valid = { hb_can_pm_aid_stop = yes }
+	effect = { hb_act_pm_aid_stop = yes }
+}
+hb_ui_pm_lijin_cut = {
+	scope = state
+	is_shown = { owner = { is_player = yes } }
+	is_valid = { hb_can_pm_lijin_cut = yes }
+	effect = { hb_act_pm_lijin_cut = yes }
+}
+hb_ui_pm_rescue = {
+	scope = state
+	is_shown = { owner = { is_player = yes } }
+	is_valid = { hb_can_pm_rescue = yes }
+	effect = { hb_act_pm_rescue = yes }
+}
+hb_ui_p_veto = {
+	scope = state
+	is_shown = { owner = { is_player = yes } }
+	is_valid = { hb_can_p_veto = yes }
+	effect = { hb_act_p_veto = yes }
+}
+hb_ui_p_pick_1 = {
+	scope = state
+	is_shown = { owner = { is_player = yes } }
+	is_valid = { hb_can_p_pick_1 = yes }
+	effect = { hb_act_p_pick_1 = yes }
+}
+hb_ui_p_pick_2 = {
+	scope = state
+	is_shown = { owner = { is_player = yes } }
+	is_valid = { hb_can_p_pick_2 = yes }
+	effect = { hb_act_p_pick_2 = yes }
+}
+hb_ui_p_pick_3 = {
+	scope = state
+	is_shown = { owner = { is_player = yes } }
+	is_valid = { hb_can_p_pick_3 = yes }
+	effect = { hb_act_p_pick_3 = yes }
+}
+hb_ui_keep_up = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_keep_up = yes }
+	effect = { hb_act_keep_up = yes }
+}
+hb_ui_keep_down = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_keep_down = yes }
+	effect = { hb_act_keep_down = yes }
+}
+hb_ui_goal_out = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_goal_out = yes }
+	effect = { hb_act_goal_out = yes }
+}
+hb_ui_goal_calm = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_goal_calm = yes }
+	effect = { hb_act_goal_calm = yes }
+}
+hb_ui_del_prov = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_del_prov = yes }
+	effect = { hb_act_del_prov = yes }
+}
+hb_ui_pol_prov_1 = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_pol_prov_1 = yes }
+	effect = { hb_act_pol_prov_1 = yes }
+}
+hb_ui_pol_prov_2 = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_pol_prov_2 = yes }
+	effect = { hb_act_pol_prov_2 = yes }
+}
+hb_ui_pol_prov_3 = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_pol_prov_3 = yes }
+	effect = { hb_act_pol_prov_3 = yes }
+}
+hb_ui_p_way_0 = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_p_way_0 = yes }
+	effect = { hb_act_p_way_0 = yes }
+}
+hb_ui_p_way_1 = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_p_way_1 = yes }
+	effect = { hb_act_p_way_1 = yes }
+}
+hb_ui_p_way_2 = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_p_way_2 = yes }
+	effect = { hb_act_p_way_2 = yes }
+}
+hb_ui_p_way_3 = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_p_way_3 = yes }
+	effect = { hb_act_p_way_3 = yes }
+}
+hb_ui_p_cap_1 = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_p_cap_1 = yes }
+	effect = { hb_act_p_cap_1 = yes }
+}
+hb_ui_p_cap_2 = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_p_cap_2 = yes }
+	effect = { hb_act_p_cap_2 = yes }
+}
+hb_ui_p_cap_3 = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_p_cap_3 = yes }
+	effect = { hb_act_p_cap_3 = yes }
+}
+hb_ui_p_avoid = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_p_avoid = yes }
+	effect = { hb_act_p_avoid = yes }
+}
+hb_ui_p_auto = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_p_auto = yes }
+	effect = { hb_act_p_auto = yes }
+}
+hb_ui_p_diet = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_p_diet = yes }
+	effect = { hb_act_p_diet = yes }
+}
+hb_ui_pm_aid_pol_0 = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_pm_aid_pol_0 = yes }
+	effect = { hb_act_pm_aid_pol_0 = yes }
+}
+hb_ui_pm_aid_pol_1 = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_pm_aid_pol_1 = yes }
+	effect = { hb_act_pm_aid_pol_1 = yes }
+}
+hb_ui_pm_aid_pol_2 = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_pm_aid_pol_2 = yes }
+	effect = { hb_act_pm_aid_pol_2 = yes }
+}
+hb_ui_pm_lijin_ban = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_pm_lijin_ban = yes }
+	effect = { hb_act_pm_lijin_ban = yes }
+}
+hb_ui_pm_lijin_comp = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_pm_lijin_comp = yes }
+	effect = { hb_act_pm_lijin_comp = yes }
+}
+hb_ui_pm_lijin_allow = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_pm_lijin_allow = yes }
+	effect = { hb_act_pm_lijin_allow = yes }
+}
+hb_ui_f_use_1 = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_f_use_1 = yes }
+	effect = { hb_act_f_use_1 = yes }
+}
+hb_ui_f_split_1 = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_f_split_1 = yes }
+	effect = { hb_act_f_split_1 = yes }
+}
+hb_ui_f_use_2 = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_f_use_2 = yes }
+	effect = { hb_act_f_use_2 = yes }
+}
+hb_ui_f_split_2 = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_f_split_2 = yes }
+	effect = { hb_act_f_split_2 = yes }
+}
+hb_ui_f_use_3 = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_f_use_3 = yes }
+	effect = { hb_act_f_use_3 = yes }
+}
+hb_ui_f_split_3 = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_f_split_3 = yes }
+	effect = { hb_act_f_split_3 = yes }
+}
+hb_ui_f_use_4 = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_f_use_4 = yes }
+	effect = { hb_act_f_use_4 = yes }
+}
+hb_ui_f_split_4 = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_f_split_4 = yes }
+	effect = { hb_act_f_split_4 = yes }
+}

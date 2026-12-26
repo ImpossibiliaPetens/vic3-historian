@@ -1,0 +1,142 @@
+﻿# 跑全套的国家：玩家国，或 AI 的大清
+hb_full = {
+	OR = {
+		is_player = yes
+		AND = { exists = c:CHI this = c:CHI }
+	}
+}
+
+# 金融机构是否存在
+hb_has_bank = { has_technology_researched = banking }
+hb_has_exchange = { has_technology_researched = stock_exchange }
+hb_has_central = { has_technology_researched = central_banking }
+
+# 按钮条件；灰掉时的理由取自 custom_tooltip
+hb_can_rate_up = {
+	has_variable = hb_ready
+	custom_tooltip = {
+		text = hb_can_tt_rate_max
+		var:hb_rate < 20
+	}
+	custom_tooltip = {
+		text = hb_can_tt_rate_cd
+		NOT = { has_variable = hb_cd_rate }
+	}
+}
+hb_can_rate_down = {
+	has_variable = hb_ready
+	custom_tooltip = {
+		text = hb_can_tt_rate_min
+		var:hb_rate > 1
+	}
+	custom_tooltip = {
+		text = hb_can_tt_rate_cd
+		NOT = { has_variable = hb_cd_rate }
+	}
+}
+hb_can_reserve_up = {
+	has_variable = hb_ready
+	custom_tooltip = {
+		text = hb_can_tt_reserve_cd
+		NOT = { has_variable = hb_cd_reserve }
+	}
+	custom_tooltip = {
+		text = hb_can_tt_bank
+		hb_has_bank = yes
+	}
+	custom_tooltip = {
+		text = hb_can_tt_reserve_max
+		var:hb_reserve < 50
+	}
+}
+hb_can_reserve_down = {
+	has_variable = hb_ready
+	custom_tooltip = {
+		text = hb_can_tt_reserve_cd
+		NOT = { has_variable = hb_cd_reserve }
+	}
+	custom_tooltip = {
+		text = hb_can_tt_bank
+		hb_has_bank = yes
+	}
+	custom_tooltip = {
+		text = hb_can_tt_reserve_min
+		var:hb_reserve > 5
+	}
+}
+hb_can_margin_up = {
+	has_variable = hb_ready
+	custom_tooltip = {
+		text = hb_can_tt_margin_cd
+		NOT = { has_variable = hb_cd_margin }
+	}
+	custom_tooltip = {
+		text = hb_can_tt_exchange
+		hb_has_exchange = yes
+	}
+	custom_tooltip = {
+		text = hb_can_tt_margin_max
+		var:hb_margin < 100
+	}
+}
+hb_can_margin_down = {
+	has_variable = hb_ready
+	custom_tooltip = {
+		text = hb_can_tt_margin_cd
+		NOT = { has_variable = hb_cd_margin }
+	}
+	custom_tooltip = {
+		text = hb_can_tt_exchange
+		hb_has_exchange = yes
+	}
+	custom_tooltip = {
+		text = hb_can_tt_margin_min
+		var:hb_margin > 10
+	}
+}
+hb_can_stat_up = {
+	has_variable = hb_ready
+	custom_tooltip = {
+		text = hb_can_tt_stat_max
+		var:hb_stat < 3
+	}
+	custom_tooltip = {
+		text = hb_can_tt_stat_tech
+		OR = { var:hb_stat < 1 AND = { var:hb_stat < 2 has_technology_researched = banking } has_technology_researched = central_archives }
+	}
+	custom_tooltip = {
+		text = hb_can_tt_stat_debt
+		scaled_debt < 0.5
+	}
+}
+
+# 钱法归谁办：AI 一向归属官，玩家委派了才归
+hb_core_runs_money = {
+	has_variable = hb_del_money
+	OR = {
+		is_ai = yes
+		var:hb_del_money = 1
+	}
+}
+hb_can_del_money = { has_variable = hb_del_money }
+hb_can_pol_money_1 = {
+	has_variable = hb_pol_money
+	custom_tooltip = {
+		text = hb_can_tt_pol_now
+		NOT = { var:hb_pol_money = 1 }
+	}
+}
+hb_can_pol_money_2 = {
+	has_variable = hb_pol_money
+	custom_tooltip = {
+		text = hb_can_tt_pol_now
+		NOT = { var:hb_pol_money = 2 }
+	}
+}
+hb_can_pol_money_3 = {
+	has_variable = hb_pol_money
+	custom_tooltip = {
+		text = hb_can_tt_pol_now
+		NOT = { var:hb_pol_money = 3 }
+	}
+}

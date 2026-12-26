@@ -1,0 +1,1088 @@
+﻿# 秘书的手令。由 tools/hubu_sec_gen.py 据 historian/orders.py 译出，勿手改
+widget = {
+	name = "hb_sec_window"
+	visible = "[And(GetMetaPlayer.GetPlayedOrObservedCountry.IsValid, Not(GetMetaPlayer.IsObserver))]"
+	parentanchor = top|hcenter
+	position = { 0 118 }
+	size = { 460 44 }
+	layer = windows_layer
+	alwaystransparent = yes
+	widget = {
+		visible = "[And(GetPlayer.MakeScope.Var('hb_sec_show').IsSet, Not(And(And(GetVariableSystem.Exists('hb_open'), Not(GetVariableSystem.Exists('hb_prov_open'))), GetVariableSystem.Exists('hb_sec_open'))))]"
+		size = { 100% 100% }
+		alwaystransparent = yes
+		background = { using = default_background }
+		state = {
+			name = _show
+			duration = 6
+			on_finish = "[GetScriptedGui('hb_sec_seen').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+		}
+		textbox = {
+			size = { 440 30 }
+			parentanchor = center
+			align = center|nobaseline
+			elide = right
+			text = "hb_sec_line"
+		}
+	}
+}
+# 手令小窗：开着户部时，窗口右侧有个小按钮；展开后分页列着各道手令，照秘书所说的点
+widget = {
+	name = "hb_sec_box"
+	visible = "[And(And(GetVariableSystem.Exists('hb_open'), Not(GetVariableSystem.Exists('hb_prov_open'))), And(GetMetaPlayer.GetPlayedOrObservedCountry.IsValid, Not(GetMetaPlayer.IsObserver)))]"
+	parentanchor = left|top
+	position = { 625 96 }
+	size = { 452 544 }
+	layer = windows_layer
+	alwaystransparent = yes
+	button = {
+		visible = "[Not(GetVariableSystem.Exists('hb_sec_open'))]"
+		using = default_button
+		size = { 80 34 }
+		text = "hb_sec_title"
+		tooltip = "hb_sec_tt"
+		onclick = "[GetVariableSystem.Set('hb_sec_open', 'yes')]"
+	}
+	widget = {
+		visible = "[GetVariableSystem.Exists('hb_sec_open')]"
+		size = { 100% 100% }
+		background = { using = default_background }
+		textbox = {
+			position = { 16 10 }
+			size = { 380 28 }
+			align = left|nobaseline
+			elide = right
+			text = "hb_sec_hint"
+		}
+		button_icon_round = {
+			position = { -10 8 }
+			size = { 28 28 }
+			parentanchor = right|top
+			onclick = "[GetVariableSystem.Clear('hb_sec_open')]"
+			blockoverride "icon" { texture = "gfx/interface/buttons/button_icons/close.dds" }
+		}
+		button = {
+			position = { 16 44 }
+			size = { 104 32 }
+			using = default_button
+			text = "hb_sec_tab_money"
+			enabled = "[Not(Not(Or(GetVariableSystem.HasValue('hb_sec_tab', 'purse'), Or(GetVariableSystem.HasValue('hb_sec_tab', 'grain'), GetVariableSystem.HasValue('hb_sec_tab', 'prov')))))]"
+			onclick = "[GetVariableSystem.Set('hb_sec_tab', 'money')]"
+		}
+		button = {
+			position = { 124 44 }
+			size = { 104 32 }
+			using = default_button
+			text = "hb_sec_tab_purse"
+			enabled = "[Not(GetVariableSystem.HasValue('hb_sec_tab', 'purse'))]"
+			onclick = "[GetVariableSystem.Set('hb_sec_tab', 'purse')]"
+		}
+		button = {
+			position = { 232 44 }
+			size = { 104 32 }
+			using = default_button
+			text = "hb_sec_tab_grain"
+			enabled = "[Not(GetVariableSystem.HasValue('hb_sec_tab', 'grain'))]"
+			onclick = "[GetVariableSystem.Set('hb_sec_tab', 'grain')]"
+		}
+		widget = {
+			visible = "[Not(Or(GetVariableSystem.HasValue('hb_sec_tab', 'purse'), Or(GetVariableSystem.HasValue('hb_sec_tab', 'grain'), GetVariableSystem.HasValue('hb_sec_tab', 'prov'))))]"
+			size = { 100% 100% }
+			alwaystransparent = yes
+			textbox = {
+				position = { 16 84 }
+				size = { 196 30 }
+				align = left|nobaseline
+				elide = right
+				text = "hb_sec_row_1"
+			}
+			button = {
+				position = { 216 84 }
+				size = { 38 28 }
+				using = default_button
+				using = fontsize_small
+				raw_text = "1"
+				tooltip = "hb_sec_tt_1"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('rate_up_1')).End)]"
+			}
+			button = {
+				position = { 258 84 }
+				size = { 38 28 }
+				using = default_button
+				using = fontsize_small
+				raw_text = "2"
+				tooltip = "hb_sec_tt_1"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('rate_up_2')).End)]"
+			}
+			button = {
+				position = { 300 84 }
+				size = { 38 28 }
+				using = default_button
+				using = fontsize_small
+				raw_text = "3"
+				tooltip = "hb_sec_tt_1"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('rate_up_3')).End)]"
+			}
+			button = {
+				position = { 342 84 }
+				size = { 38 28 }
+				using = default_button
+				using = fontsize_small
+				raw_text = "4"
+				tooltip = "hb_sec_tt_1"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('rate_up_4')).End)]"
+			}
+			button = {
+				position = { 384 84 }
+				size = { 38 28 }
+				using = default_button
+				using = fontsize_small
+				raw_text = "5"
+				tooltip = "hb_sec_tt_1"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('rate_up_5')).End)]"
+			}
+			textbox = {
+				position = { 16 116 }
+				size = { 196 30 }
+				align = left|nobaseline
+				elide = right
+				text = "hb_sec_row_2"
+			}
+			button = {
+				position = { 216 116 }
+				size = { 38 28 }
+				using = default_button
+				using = fontsize_small
+				raw_text = "1"
+				tooltip = "hb_sec_tt_2"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('rate_down_1')).End)]"
+			}
+			button = {
+				position = { 258 116 }
+				size = { 38 28 }
+				using = default_button
+				using = fontsize_small
+				raw_text = "2"
+				tooltip = "hb_sec_tt_2"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('rate_down_2')).End)]"
+			}
+			button = {
+				position = { 300 116 }
+				size = { 38 28 }
+				using = default_button
+				using = fontsize_small
+				raw_text = "3"
+				tooltip = "hb_sec_tt_2"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('rate_down_3')).End)]"
+			}
+			button = {
+				position = { 342 116 }
+				size = { 38 28 }
+				using = default_button
+				using = fontsize_small
+				raw_text = "4"
+				tooltip = "hb_sec_tt_2"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('rate_down_4')).End)]"
+			}
+			button = {
+				position = { 384 116 }
+				size = { 38 28 }
+				using = default_button
+				using = fontsize_small
+				raw_text = "5"
+				tooltip = "hb_sec_tt_2"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('rate_down_5')).End)]"
+			}
+			textbox = {
+				position = { 16 148 }
+				size = { 196 30 }
+				align = left|nobaseline
+				elide = right
+				text = "hb_sec_row_3"
+			}
+			button = {
+				position = { 16 180 }
+				size = { 38 28 }
+				using = default_button
+				using = fontsize_small
+				raw_text = "1"
+				tooltip = "hb_sec_tt_3"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('rate_to_1')).End)]"
+			}
+			button = {
+				position = { 58 180 }
+				size = { 38 28 }
+				using = default_button
+				using = fontsize_small
+				raw_text = "2"
+				tooltip = "hb_sec_tt_3"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('rate_to_2')).End)]"
+			}
+			button = {
+				position = { 100 180 }
+				size = { 38 28 }
+				using = default_button
+				using = fontsize_small
+				raw_text = "3"
+				tooltip = "hb_sec_tt_3"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('rate_to_3')).End)]"
+			}
+			button = {
+				position = { 142 180 }
+				size = { 38 28 }
+				using = default_button
+				using = fontsize_small
+				raw_text = "4"
+				tooltip = "hb_sec_tt_3"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('rate_to_4')).End)]"
+			}
+			button = {
+				position = { 184 180 }
+				size = { 38 28 }
+				using = default_button
+				using = fontsize_small
+				raw_text = "5"
+				tooltip = "hb_sec_tt_3"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('rate_to_5')).End)]"
+			}
+			button = {
+				position = { 226 180 }
+				size = { 38 28 }
+				using = default_button
+				using = fontsize_small
+				raw_text = "6"
+				tooltip = "hb_sec_tt_3"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('rate_to_6')).End)]"
+			}
+			button = {
+				position = { 268 180 }
+				size = { 38 28 }
+				using = default_button
+				using = fontsize_small
+				raw_text = "7"
+				tooltip = "hb_sec_tt_3"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('rate_to_7')).End)]"
+			}
+			button = {
+				position = { 310 180 }
+				size = { 38 28 }
+				using = default_button
+				using = fontsize_small
+				raw_text = "8"
+				tooltip = "hb_sec_tt_3"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('rate_to_8')).End)]"
+			}
+			button = {
+				position = { 352 180 }
+				size = { 38 28 }
+				using = default_button
+				using = fontsize_small
+				raw_text = "9"
+				tooltip = "hb_sec_tt_3"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('rate_to_9')).End)]"
+			}
+			button = {
+				position = { 394 180 }
+				size = { 38 28 }
+				using = default_button
+				using = fontsize_small
+				raw_text = "10"
+				tooltip = "hb_sec_tt_3"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('rate_to_10')).End)]"
+			}
+			button = {
+				position = { 16 212 }
+				size = { 38 28 }
+				using = default_button
+				using = fontsize_small
+				raw_text = "11"
+				tooltip = "hb_sec_tt_3"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('rate_to_11')).End)]"
+			}
+			button = {
+				position = { 58 212 }
+				size = { 38 28 }
+				using = default_button
+				using = fontsize_small
+				raw_text = "12"
+				tooltip = "hb_sec_tt_3"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('rate_to_12')).End)]"
+			}
+			button = {
+				position = { 100 212 }
+				size = { 38 28 }
+				using = default_button
+				using = fontsize_small
+				raw_text = "13"
+				tooltip = "hb_sec_tt_3"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('rate_to_13')).End)]"
+			}
+			button = {
+				position = { 142 212 }
+				size = { 38 28 }
+				using = default_button
+				using = fontsize_small
+				raw_text = "14"
+				tooltip = "hb_sec_tt_3"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('rate_to_14')).End)]"
+			}
+			button = {
+				position = { 184 212 }
+				size = { 38 28 }
+				using = default_button
+				using = fontsize_small
+				raw_text = "15"
+				tooltip = "hb_sec_tt_3"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('rate_to_15')).End)]"
+			}
+			button = {
+				position = { 226 212 }
+				size = { 38 28 }
+				using = default_button
+				using = fontsize_small
+				raw_text = "16"
+				tooltip = "hb_sec_tt_3"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('rate_to_16')).End)]"
+			}
+			button = {
+				position = { 268 212 }
+				size = { 38 28 }
+				using = default_button
+				using = fontsize_small
+				raw_text = "17"
+				tooltip = "hb_sec_tt_3"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('rate_to_17')).End)]"
+			}
+			button = {
+				position = { 310 212 }
+				size = { 38 28 }
+				using = default_button
+				using = fontsize_small
+				raw_text = "18"
+				tooltip = "hb_sec_tt_3"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('rate_to_18')).End)]"
+			}
+			button = {
+				position = { 352 212 }
+				size = { 38 28 }
+				using = default_button
+				using = fontsize_small
+				raw_text = "19"
+				tooltip = "hb_sec_tt_3"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('rate_to_19')).End)]"
+			}
+			button = {
+				position = { 394 212 }
+				size = { 38 28 }
+				using = default_button
+				using = fontsize_small
+				raw_text = "20"
+				tooltip = "hb_sec_tt_3"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('rate_to_20')).End)]"
+			}
+			textbox = {
+				position = { 16 244 }
+				size = { 196 30 }
+				align = left|nobaseline
+				elide = right
+				text = "hb_sec_row_4"
+			}
+			button = {
+				position = { 216 244 }
+				size = { 38 28 }
+				using = default_button
+				using = fontsize_small
+				raw_text = "1"
+				tooltip = "hb_sec_tt_4"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('reserve_up_1')).End)]"
+			}
+			button = {
+				position = { 258 244 }
+				size = { 38 28 }
+				using = default_button
+				using = fontsize_small
+				raw_text = "2"
+				tooltip = "hb_sec_tt_4"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('reserve_up_2')).End)]"
+			}
+			button = {
+				position = { 300 244 }
+				size = { 38 28 }
+				using = default_button
+				using = fontsize_small
+				raw_text = "3"
+				tooltip = "hb_sec_tt_4"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('reserve_up_3')).End)]"
+			}
+			button = {
+				position = { 342 244 }
+				size = { 38 28 }
+				using = default_button
+				using = fontsize_small
+				raw_text = "4"
+				tooltip = "hb_sec_tt_4"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('reserve_up_4')).End)]"
+			}
+			button = {
+				position = { 384 244 }
+				size = { 38 28 }
+				using = default_button
+				using = fontsize_small
+				raw_text = "5"
+				tooltip = "hb_sec_tt_4"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('reserve_up_5')).End)]"
+			}
+			textbox = {
+				position = { 16 276 }
+				size = { 196 30 }
+				align = left|nobaseline
+				elide = right
+				text = "hb_sec_row_5"
+			}
+			button = {
+				position = { 216 276 }
+				size = { 38 28 }
+				using = default_button
+				using = fontsize_small
+				raw_text = "1"
+				tooltip = "hb_sec_tt_5"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('reserve_down_1')).End)]"
+			}
+			button = {
+				position = { 258 276 }
+				size = { 38 28 }
+				using = default_button
+				using = fontsize_small
+				raw_text = "2"
+				tooltip = "hb_sec_tt_5"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('reserve_down_2')).End)]"
+			}
+			button = {
+				position = { 300 276 }
+				size = { 38 28 }
+				using = default_button
+				using = fontsize_small
+				raw_text = "3"
+				tooltip = "hb_sec_tt_5"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('reserve_down_3')).End)]"
+			}
+			button = {
+				position = { 342 276 }
+				size = { 38 28 }
+				using = default_button
+				using = fontsize_small
+				raw_text = "4"
+				tooltip = "hb_sec_tt_5"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('reserve_down_4')).End)]"
+			}
+			button = {
+				position = { 384 276 }
+				size = { 38 28 }
+				using = default_button
+				using = fontsize_small
+				raw_text = "5"
+				tooltip = "hb_sec_tt_5"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('reserve_down_5')).End)]"
+			}
+			textbox = {
+				position = { 16 308 }
+				size = { 196 30 }
+				align = left|nobaseline
+				elide = right
+				text = "hb_sec_row_6"
+			}
+			button = {
+				position = { 216 308 }
+				size = { 38 28 }
+				using = default_button
+				using = fontsize_small
+				raw_text = "1"
+				tooltip = "hb_sec_tt_6"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('margin_up_1')).End)]"
+			}
+			button = {
+				position = { 258 308 }
+				size = { 38 28 }
+				using = default_button
+				using = fontsize_small
+				raw_text = "2"
+				tooltip = "hb_sec_tt_6"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('margin_up_2')).End)]"
+			}
+			button = {
+				position = { 300 308 }
+				size = { 38 28 }
+				using = default_button
+				using = fontsize_small
+				raw_text = "3"
+				tooltip = "hb_sec_tt_6"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('margin_up_3')).End)]"
+			}
+			button = {
+				position = { 342 308 }
+				size = { 38 28 }
+				using = default_button
+				using = fontsize_small
+				raw_text = "4"
+				tooltip = "hb_sec_tt_6"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('margin_up_4')).End)]"
+			}
+			button = {
+				position = { 384 308 }
+				size = { 38 28 }
+				using = default_button
+				using = fontsize_small
+				raw_text = "5"
+				tooltip = "hb_sec_tt_6"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('margin_up_5')).End)]"
+			}
+			textbox = {
+				position = { 16 340 }
+				size = { 196 30 }
+				align = left|nobaseline
+				elide = right
+				text = "hb_sec_row_7"
+			}
+			button = {
+				position = { 216 340 }
+				size = { 38 28 }
+				using = default_button
+				using = fontsize_small
+				raw_text = "1"
+				tooltip = "hb_sec_tt_7"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('margin_down_1')).End)]"
+			}
+			button = {
+				position = { 258 340 }
+				size = { 38 28 }
+				using = default_button
+				using = fontsize_small
+				raw_text = "2"
+				tooltip = "hb_sec_tt_7"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('margin_down_2')).End)]"
+			}
+			button = {
+				position = { 300 340 }
+				size = { 38 28 }
+				using = default_button
+				using = fontsize_small
+				raw_text = "3"
+				tooltip = "hb_sec_tt_7"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('margin_down_3')).End)]"
+			}
+			button = {
+				position = { 342 340 }
+				size = { 38 28 }
+				using = default_button
+				using = fontsize_small
+				raw_text = "4"
+				tooltip = "hb_sec_tt_7"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('margin_down_4')).End)]"
+			}
+			button = {
+				position = { 384 340 }
+				size = { 38 28 }
+				using = default_button
+				using = fontsize_small
+				raw_text = "5"
+				tooltip = "hb_sec_tt_7"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('margin_down_5')).End)]"
+			}
+			textbox = {
+				position = { 16 372 }
+				size = { 196 30 }
+				align = left|nobaseline
+				elide = right
+				text = "hb_sec_row_8"
+			}
+			button = {
+				position = { 216 372 }
+				size = { 72 28 }
+				using = default_button
+				using = fontsize_small
+				text = "hb_sec_ok"
+				tooltip = "hb_sec_tt_8"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('stat_up')).End)]"
+			}
+			textbox = {
+				position = { 16 404 }
+				size = { 196 30 }
+				align = left|nobaseline
+				elide = right
+				text = "hb_sec_row_9"
+			}
+			button = {
+				position = { 216 404 }
+				size = { 72 28 }
+				using = default_button
+				using = fontsize_small
+				text = "hb_sec_ok"
+				tooltip = "hb_sec_tt_9"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('halt')).End)]"
+			}
+			textbox = {
+				position = { 16 436 }
+				size = { 196 30 }
+				align = left|nobaseline
+				elide = right
+				text = "hb_sec_row_30"
+			}
+			button = {
+				position = { 216 436 }
+				size = { 100 28 }
+				using = default_button
+				using = fontsize_small
+				text = "hb_sec_c_30_0"
+				tooltip = "hb_sec_tt_30_0"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('del_money_0')).End)]"
+			}
+			button = {
+				position = { 320 436 }
+				size = { 100 28 }
+				using = default_button
+				using = fontsize_small
+				text = "hb_sec_c_30_1"
+				tooltip = "hb_sec_tt_30_1"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('del_money_1')).End)]"
+			}
+			textbox = {
+				position = { 16 468 }
+				size = { 196 30 }
+				align = left|nobaseline
+				elide = right
+				text = "hb_sec_row_40"
+			}
+			button = {
+				position = { 216 468 }
+				size = { 72 28 }
+				using = default_button
+				using = fontsize_small
+				text = "hb_sec_c_40_1"
+				tooltip = "hb_sec_tt_40_1"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('pol_money_1')).End)]"
+			}
+			button = {
+				position = { 292 468 }
+				size = { 72 28 }
+				using = default_button
+				using = fontsize_small
+				text = "hb_sec_c_40_2"
+				tooltip = "hb_sec_tt_40_2"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('pol_money_2')).End)]"
+			}
+			button = {
+				position = { 368 468 }
+				size = { 72 28 }
+				using = default_button
+				using = fontsize_small
+				text = "hb_sec_c_40_3"
+				tooltip = "hb_sec_tt_40_3"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('pol_money_3')).End)]"
+			}
+		}
+		widget = {
+			visible = "[GetVariableSystem.HasValue('hb_sec_tab', 'purse')]"
+			size = { 100% 100% }
+			alwaystransparent = yes
+			textbox = {
+				position = { 16 84 }
+				size = { 196 30 }
+				align = left|nobaseline
+				elide = right
+				text = "hb_sec_row_10"
+			}
+			button = {
+				position = { 216 84 }
+				size = { 72 28 }
+				using = default_button
+				using = fontsize_small
+				text = "hb_sec_ok"
+				tooltip = "hb_sec_tt_10"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('bond_issue')).End)]"
+			}
+			textbox = {
+				position = { 16 116 }
+				size = { 196 30 }
+				align = left|nobaseline
+				elide = right
+				text = "hb_sec_row_11"
+			}
+			button = {
+				position = { 216 116 }
+				size = { 72 28 }
+				using = default_button
+				using = fontsize_small
+				text = "hb_sec_ok"
+				tooltip = "hb_sec_tt_11"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('bond_repay')).End)]"
+			}
+			textbox = {
+				position = { 16 148 }
+				size = { 196 30 }
+				align = left|nobaseline
+				elide = right
+				text = "hb_sec_row_12"
+			}
+			button = {
+				position = { 216 148 }
+				size = { 72 28 }
+				using = default_button
+				using = fontsize_small
+				text = "hb_sec_ok"
+				tooltip = "hb_sec_tt_12"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('foreign_loan')).End)]"
+			}
+			textbox = {
+				position = { 16 180 }
+				size = { 196 30 }
+				align = left|nobaseline
+				elide = right
+				text = "hb_sec_row_13"
+			}
+			button = {
+				position = { 216 180 }
+				size = { 72 28 }
+				using = default_button
+				using = fontsize_small
+				text = "hb_sec_ok"
+				tooltip = "hb_sec_tt_13"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('foreign_repay')).End)]"
+			}
+			textbox = {
+				position = { 16 212 }
+				size = { 196 30 }
+				align = left|nobaseline
+				elide = right
+				text = "hb_sec_row_14"
+			}
+			button = {
+				position = { 216 212 }
+				size = { 72 28 }
+				using = default_button
+				using = fontsize_small
+				text = "hb_sec_ok"
+				tooltip = "hb_sec_tt_14"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('print_money')).End)]"
+			}
+			textbox = {
+				position = { 16 244 }
+				size = { 196 30 }
+				align = left|nobaseline
+				elide = right
+				text = "hb_sec_row_17"
+			}
+			button = {
+				position = { 216 244 }
+				size = { 72 28 }
+				using = default_button
+				using = fontsize_small
+				text = "hb_sec_ok"
+				tooltip = "hb_sec_tt_17"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('stock_new')).End)]"
+			}
+			textbox = {
+				position = { 16 276 }
+				size = { 196 30 }
+				align = left|nobaseline
+				elide = right
+				text = "hb_sec_row_18"
+			}
+			button = {
+				position = { 216 276 }
+				size = { 72 28 }
+				using = default_button
+				using = fontsize_small
+				text = "hb_sec_ok"
+				tooltip = "hb_sec_tt_18"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('stock_buy')).End)]"
+			}
+			textbox = {
+				position = { 16 308 }
+				size = { 196 30 }
+				align = left|nobaseline
+				elide = right
+				text = "hb_sec_row_19"
+			}
+			button = {
+				position = { 216 308 }
+				size = { 72 28 }
+				using = default_button
+				using = fontsize_small
+				text = "hb_sec_ok"
+				tooltip = "hb_sec_tt_19"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('stock_sell')).End)]"
+			}
+			textbox = {
+				position = { 16 340 }
+				size = { 196 30 }
+				align = left|nobaseline
+				elide = right
+				text = "hb_sec_row_31"
+			}
+			button = {
+				position = { 216 340 }
+				size = { 100 28 }
+				using = default_button
+				using = fontsize_small
+				text = "hb_sec_c_31_0"
+				tooltip = "hb_sec_tt_31_0"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('del_debt_0')).End)]"
+			}
+			button = {
+				position = { 320 340 }
+				size = { 100 28 }
+				using = default_button
+				using = fontsize_small
+				text = "hb_sec_c_31_1"
+				tooltip = "hb_sec_tt_31_1"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('del_debt_1')).End)]"
+			}
+			textbox = {
+				position = { 16 372 }
+				size = { 196 30 }
+				align = left|nobaseline
+				elide = right
+				text = "hb_sec_row_41"
+			}
+			button = {
+				position = { 216 372 }
+				size = { 72 28 }
+				using = default_button
+				using = fontsize_small
+				text = "hb_sec_c_41_1"
+				tooltip = "hb_sec_tt_41_1"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('pol_debt_1')).End)]"
+			}
+			button = {
+				position = { 292 372 }
+				size = { 72 28 }
+				using = default_button
+				using = fontsize_small
+				text = "hb_sec_c_41_2"
+				tooltip = "hb_sec_tt_41_2"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('pol_debt_2')).End)]"
+			}
+			button = {
+				position = { 368 372 }
+				size = { 72 28 }
+				using = default_button
+				using = fontsize_small
+				text = "hb_sec_c_41_3"
+				tooltip = "hb_sec_tt_41_3"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('pol_debt_3')).End)]"
+			}
+		}
+		widget = {
+			visible = "[GetVariableSystem.HasValue('hb_sec_tab', 'grain')]"
+			size = { 100% 100% }
+			alwaystransparent = yes
+			textbox = {
+				position = { 16 84 }
+				size = { 196 30 }
+				align = left|nobaseline
+				elide = right
+				text = "hb_sec_row_15"
+			}
+			button = {
+				position = { 216 84 }
+				size = { 72 28 }
+				using = default_button
+				using = fontsize_small
+				text = "hb_sec_ok"
+				tooltip = "hb_sec_tt_15"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('grain_buy')).End)]"
+			}
+			textbox = {
+				position = { 16 116 }
+				size = { 196 30 }
+				align = left|nobaseline
+				elide = right
+				text = "hb_sec_row_16"
+			}
+			button = {
+				position = { 216 116 }
+				size = { 72 28 }
+				using = default_button
+				using = fontsize_small
+				text = "hb_sec_ok"
+				tooltip = "hb_sec_tt_16"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('grain_sell')).End)]"
+			}
+			textbox = {
+				position = { 16 148 }
+				size = { 196 30 }
+				align = left|nobaseline
+				elide = right
+				text = "hb_sec_row_20"
+			}
+			button = {
+				position = { 216 148 }
+				size = { 72 28 }
+				using = default_button
+				using = fontsize_small
+				text = "hb_sec_ok"
+				tooltip = "hb_sec_tt_20"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('std_silver')).End)]"
+			}
+			textbox = {
+				position = { 16 180 }
+				size = { 196 30 }
+				align = left|nobaseline
+				elide = right
+				text = "hb_sec_row_21"
+			}
+			button = {
+				position = { 216 180 }
+				size = { 72 28 }
+				using = default_button
+				using = fontsize_small
+				text = "hb_sec_ok"
+				tooltip = "hb_sec_tt_21"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('std_gold')).End)]"
+			}
+			textbox = {
+				position = { 16 212 }
+				size = { 196 30 }
+				align = left|nobaseline
+				elide = right
+				text = "hb_sec_row_22"
+			}
+			button = {
+				position = { 216 212 }
+				size = { 72 28 }
+				using = default_button
+				using = fontsize_small
+				text = "hb_sec_ok"
+				tooltip = "hb_sec_tt_22"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('std_paper')).End)]"
+			}
+			textbox = {
+				position = { 16 244 }
+				size = { 196 30 }
+				align = left|nobaseline
+				elide = right
+				text = "hb_sec_row_23"
+			}
+			button = {
+				position = { 216 244 }
+				size = { 72 28 }
+				using = default_button
+				using = fontsize_small
+				text = "hb_sec_ok"
+				tooltip = "hb_sec_tt_23"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('rollover')).End)]"
+			}
+			textbox = {
+				position = { 16 276 }
+				size = { 196 30 }
+				align = left|nobaseline
+				elide = right
+				text = "hb_sec_row_24"
+			}
+			button = {
+				position = { 216 276 }
+				size = { 72 28 }
+				using = default_button
+				using = fontsize_small
+				text = "hb_sec_ok"
+				tooltip = "hb_sec_tt_24"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('pledge')).End)]"
+			}
+			textbox = {
+				position = { 16 308 }
+				size = { 196 30 }
+				align = left|nobaseline
+				elide = right
+				text = "hb_sec_row_25"
+			}
+			button = {
+				position = { 216 308 }
+				size = { 72 28 }
+				using = default_button
+				using = fontsize_small
+				text = "hb_sec_ok"
+				tooltip = "hb_sec_tt_25"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('suspend')).End)]"
+			}
+			textbox = {
+				position = { 16 340 }
+				size = { 196 30 }
+				align = left|nobaseline
+				elide = right
+				text = "hb_sec_row_26"
+			}
+			button = {
+				position = { 216 340 }
+				size = { 72 28 }
+				using = default_button
+				using = fontsize_small
+				text = "hb_sec_ok"
+				tooltip = "hb_sec_tt_26"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('default')).End)]"
+			}
+			textbox = {
+				position = { 16 372 }
+				size = { 196 30 }
+				align = left|nobaseline
+				elide = right
+				text = "hb_sec_row_32"
+			}
+			button = {
+				position = { 216 372 }
+				size = { 100 28 }
+				using = default_button
+				using = fontsize_small
+				text = "hb_sec_c_32_0"
+				tooltip = "hb_sec_tt_32_0"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('del_gran_0')).End)]"
+			}
+			button = {
+				position = { 320 372 }
+				size = { 100 28 }
+				using = default_button
+				using = fontsize_small
+				text = "hb_sec_c_32_1"
+				tooltip = "hb_sec_tt_32_1"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('del_gran_1')).End)]"
+			}
+			textbox = {
+				position = { 16 404 }
+				size = { 196 30 }
+				align = left|nobaseline
+				elide = right
+				text = "hb_sec_row_42"
+			}
+			button = {
+				position = { 216 404 }
+				size = { 100 28 }
+				using = default_button
+				using = fontsize_small
+				text = "hb_sec_c_42_1"
+				tooltip = "hb_sec_tt_42_1"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('pol_gran_1')).End)]"
+			}
+			button = {
+				position = { 320 404 }
+				size = { 100 28 }
+				using = default_button
+				using = fontsize_small
+				text = "hb_sec_c_42_2"
+				tooltip = "hb_sec_tt_42_2"
+				onclick = "[GetScriptedGui('hb_sec_word').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('t', MakeScopeFlag('pol_gran_2')).End)]"
+			}
+		}
+		textbox = {
+			visible = "[GetPlayer.MakeScope.Var('hb_sec_show').IsSet]"
+			position = { 16 506 }
+			size = { 420 28 }
+			align = left|nobaseline
+			elide = right
+			text = "hb_sec_line"
+			state = {
+				name = _show
+				duration = 6
+				on_finish = "[GetScriptedGui('hb_sec_seen').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+			}
+		}
+	}
+}

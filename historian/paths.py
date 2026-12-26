@@ -19,6 +19,7 @@ DEFAULTS = {
     "auto_remarks": True,
     "min_minutes_between_remarks": 5,
     "daily_call_limit": 80,
+    "direct_orders": False,  # 直接向游戏窗口投按键传令；玩家试通后自动打开
     "game_dir": "",
     "user_dir": "",
     "opacity": 0.98,

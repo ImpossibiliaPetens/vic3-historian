@@ -1,0 +1,328 @@
+﻿# 由 tools/hubu_gen.py 从 tools/hubu_sim.py 的 core()、deputy()、livelihood() 生成，请勿手改；要调参数，改那边再重新生成
+# 都在国家 scope
+
+# 六刻度一个月的变化。先设好 local_var:hb_noise（−1～1）与 local_var:hb_spark（0～1）
+hb_model = {
+	set_local_variable = { name = hb_D value = { value = var:hb_depth divide = 100 } }
+	# 加息先到银号，再到商号：每月补上差距的八分之一，半年过半，一年八成
+	set_variable = { name = hb_felt value = { value = var:hb_felt add = { value = var:hb_rate subtract = var:hb_felt divide = 8 } } }
+	# 借钱的真实负担：物价跌，同样的利息更重
+	set_local_variable = { name = hb_real value = { value = var:hb_felt subtract = { value = 0.7 multiply = var:hb_infl } } }
+	set_local_variable = { name = hb_ease value = { value = 8 subtract = local_var:hb_real divide = 8 min = -1 max = 1 } }
+	# 炒家借的是短钱，只看月息贵不贵，不管物价
+	set_local_variable = { name = hb_carry value = { value = 8 subtract = var:hb_felt divide = 5 min = -1.5 max = 0.4 } }
+	set_local_variable = { name = hb_cn value = { value = var:hb_conf subtract = 50 divide = 50 } }
+	set_local_variable = { name = hb_duty value = { value = var:hb_moral divide = 100 } }
+
+	# 贪心：没出事的日子越久、钱越便宜、越指望朝廷兜底，胆子长得越快；恐慌一来就吓没
+	set_local_variable = { name = hb_dg value = { value = 0.0105 multiply = { value = 0.4 add = { value = 0.8 multiply = local_var:hb_cn } add = { value = 1.4 multiply = local_var:hb_carry } add = { value = 0.6 multiply = var:hb_idle } add = { value = 4 multiply = local_var:hb_duty } min = -0.8 max = 2.5 } } }
+	if = {
+		limit = { var:hb_phase = 4 }
+		set_local_variable = { name = hb_dg value = { value = -0.12 multiply = var:hb_greed } }
+	}
+	if = {
+		limit = { var:hb_phase >= 5 }
+		set_local_variable = { name = hb_dg value = 0 }
+	}
+	set_variable = { name = hb_greed value = { value = var:hb_greed add = local_var:hb_dg min = 0 max = 1.2 } }
+
+	# 能放多少款：金融越深越多，准备金越高越少，利息太重也没人敢借；炒作再按杠杆放大，朝廷兜过底便更敢放
+	# 准备金厚，挤兑来了撑得住；薄则一挤就倒
+	set_local_variable = { name = hb_thin value = { value = 1 add = { value = 0.02 multiply = { value = 20 subtract = var:hb_reserve } } min = 0.6 max = 1.4 } }
+	set_local_variable = { name = hb_capc value = { value = 140 multiply = local_var:hb_D multiply = { value = 1.4 subtract = { value = var:hb_reserve divide = 50 } min = 0.4 max = 1.3 } multiply = { value = 1 add = { value = 0.35 multiply = local_var:hb_ease } } } }
+	set_local_variable = { name = hb_lev value = { value = 100 divide = var:hb_margin min = 1 max = 5 } }
+	set_local_variable = { name = hb_capb value = { value = 45 multiply = local_var:hb_D } }
+	set_local_variable = { name = hb_caps value = { value = local_var:hb_capb multiply = { value = 0.4 add = { value = 0.3 multiply = local_var:hb_lev } min = 0.7 max = 1.9 } multiply = { value = 1 add = { value = 0.6 multiply = local_var:hb_duty } } } }
+
+	# 实业贷款：信心足、钱便宜就借，坏账多就惜贷；恐慌时抽贷
+	set_local_variable = { name = hb_g value = { value = 0.017 add = { value = 0.025 multiply = local_var:hb_cn } add = { value = 0.012 multiply = local_var:hb_ease } subtract = { value = 0.001 multiply = var:hb_bad } } }
+	if = {
+		limit = { var:hb_phase = 4 }
+		set_local_variable = { name = hb_g value = { value = local_var:hb_g subtract = 0.03 } }
+	}
+	if = {
+		limit = { var:hb_phase = 5 }
+		set_local_variable = { name = hb_g value = { value = local_var:hb_g subtract = 0.01 } }
+	}
+	set_local_variable = { name = hb_room value = { value = 1 subtract = { value = var:hb_credit add = { value = 0.5 multiply = var:hb_spec } divide = local_var:hb_capc } min = -0.5 max = 1 } }
+	if = {
+		limit = { local_var:hb_g > 0 }
+		set_local_variable = { name = hb_g value = { value = local_var:hb_g multiply = local_var:hb_room } }
+	}
+	set_local_variable = { name = hb_base value = { value = var:hb_credit min = { value = 0.3 multiply = local_var:hb_capc } } }
+	set_local_variable = { name = hb_old value = var:hb_credit }
+	set_variable = { name = hb_credit value = { value = local_var:hb_old add = { value = local_var:hb_g multiply = local_var:hb_base } min = { value = 0.08 multiply = local_var:hb_capc min = 1 } max = 200 } }
+	# 一年新增贷款占可放总量几成
+	set_variable = { name = hb_cg value = { value = var:hb_cg add = { value = var:hb_credit subtract = local_var:hb_old divide = local_var:hb_capc multiply = 12 subtract = var:hb_cg multiply = 0.2 } } }
+
+	# 炒作贷款：追涨、便宜钱、闲钱、贪心
+	set_local_variable = { name = hb_want value = { value = local_var:hb_caps multiply = { value = 0.1 add = { value = 0.3 multiply = local_var:hb_cn } add = { value = 5 multiply = var:hb_mom } add = { value = 0.4 multiply = local_var:hb_carry } add = { value = 0.7 multiply = var:hb_greed } add = { value = 0.2 multiply = { value = var:hb_heat subtract = 1 } } add = { value = 0.3 multiply = var:hb_idle } min = 0 max = 1.5 } } }
+	if = {
+		limit = { OR = { var:hb_phase = 4 var:hb_phase = 5 } }
+		set_local_variable = { name = hb_want value = { value = local_var:hb_want multiply = 0.3 } }
+	}
+	set_local_variable = { name = hb_ds value = { value = local_var:hb_want subtract = var:hb_spec multiply = 0.05 } }
+	if = {
+		limit = { local_var:hb_ds < 0 }
+		set_local_variable = { name = hb_ds value = { value = local_var:hb_ds multiply = 1.6 } }
+	}
+	set_variable = { name = hb_spec value = { value = var:hb_spec add = local_var:hb_ds min = 0 max = 100 } }
+	set_local_variable = { name = hb_unit value = { value = local_var:hb_capb min = 1 } }
+	set_local_variable = { name = hb_u value = { value = var:hb_spec divide = local_var:hb_unit } }
+
+	# 热度：追涨、借来的钱、松紧、信心推着走，再往贪心撑得住的高度靠
+	set_local_variable = { name = hb_amp value = { value = 0.4 add = { value = 0.6 multiply = local_var:hb_D } } }
+	set_local_variable = { name = hb_push value = { value = 0.35 multiply = var:hb_mom add = { value = 0.25 multiply = local_var:hb_ds divide = local_var:hb_unit } add = { value = 0.01 multiply = local_var:hb_carry } add = { value = 0.0003 multiply = { value = var:hb_liq subtract = 50 } } add = { value = 0.006 multiply = local_var:hb_cn } add = { value = 0.004 multiply = local_var:hb_duty } add = { value = 0.04 multiply = local_var:hb_noise } } }
+	set_local_variable = { name = hb_perch value = { value = 1 add = { value = local_var:hb_amp multiply = 1.3 multiply = var:hb_greed multiply = var:hb_greed multiply = { value = 1 add = { value = 0.6 multiply = local_var:hb_carry } } } } }
+	set_local_variable = { name = hb_dh value = { value = local_var:hb_amp multiply = local_var:hb_push subtract = { value = 0.03 multiply = { value = var:hb_heat subtract = local_var:hb_perch } } add = { value = var:hb_shock_heat min = -0.6 max = 0.6 } } }
+	if = {
+		limit = { var:hb_phase = 4 }
+		set_local_variable = { name = hb_dh value = { value = local_var:hb_dh subtract = { value = local_var:hb_amp multiply = var:hb_heat multiply = { value = 0.05 add = { value = 0.1 multiply = var:hb_sev } } } } }
+	}
+	if = {
+		limit = { var:hb_phase = 5 }
+		set_local_variable = { name = hb_dh value = { value = local_var:hb_dh subtract = { value = local_var:hb_amp multiply = 0.01 } } }
+	}
+
+	# 强平：跌幅乘杠杆超过一成半，就被迫卖出；卖出再压价，亏空成了钱庄坏账
+	set_local_variable = { name = hb_drop value = { value = 0 subtract = { value = local_var:hb_dh divide = var:hb_heat } min = 0 max = 0.9 } }
+	set_variable = { name = hb_forced value = { value = local_var:hb_drop multiply = local_var:hb_lev subtract = 0.15 min = 0 max = 0.6 } }
+	set_variable = { name = hb_lost value = { value = var:hb_forced multiply = var:hb_spec } }
+	set_variable = { name = hb_spec value = { value = var:hb_spec subtract = var:hb_lost } }
+	set_local_variable = { name = hb_h0 value = var:hb_heat }
+	set_variable = { name = hb_heat value = { value = local_var:hb_h0 add = local_var:hb_dh subtract = { value = var:hb_forced multiply = local_var:hb_u multiply = 0.25 multiply = local_var:hb_h0 } min = 0.3 max = 4 } }
+	set_variable = { name = hb_mom value = { value = var:hb_mom add = { value = var:hb_heat subtract = local_var:hb_h0 subtract = var:hb_mom multiply = 0.2 } } }
+
+	# 地价跌，押地的借款跟着烂。金融越浅，押地的越多
+	set_local_variable = { name = hb_fall value = { value = var:hb_lheat0 subtract = var:hb_lheat divide = var:hb_lheat0 min = 0 max = 0.5 } }
+	set_variable = { name = hb_lheat0 value = var:hb_lheat }
+
+	# 坏账：恐慌里实业贷得越多赔得越惨；平时慢慢核销，救过市的烂账拖着不核
+	set_local_variable = { name = hb_keep value = 0.95 }
+	if = {
+		limit = { var:hb_phase >= 5 }
+		set_local_variable = { name = hb_keep value = { value = 0.91 add = { value = 0.06 multiply = local_var:hb_duty } } }
+	}
+	set_local_variable = { name = hb_hit value = 0 }
+	if = {
+		limit = { var:hb_phase = 4 }
+		set_local_variable = { name = hb_hit value = { value = 0.4 add = var:hb_sev multiply = { value = 0.6 add = { value = 1.2 multiply = var:hb_credit divide = local_var:hb_capc } } } }
+	}
+	if = {
+		limit = { var:hb_phase = 5 }
+		set_local_variable = { name = hb_hit value = { value = 0.3 multiply = var:hb_sev } }
+	}
+	set_local_variable = { name = hb_hit value = { value = local_var:hb_hit multiply = local_var:hb_thin } }
+	set_local_variable = { name = hb_total value = { value = var:hb_credit add = var:hb_spec min = 1 } }
+	set_variable = { name = hb_bad value = { value = var:hb_bad multiply = local_var:hb_keep add = 0.1 add = { value = 0.03 multiply = { value = local_var:hb_real subtract = 9 min = 0 } } add = { value = 0.008 multiply = { value = 50 subtract = var:hb_conf min = 0 } } add = local_var:hb_hit add = { value = 40 multiply = var:hb_lost multiply = local_var:hb_thin divide = local_var:hb_total } add = { value = 25 multiply = { value = 1.1 subtract = local_var:hb_D } multiply = { value = local_var:hb_fall subtract = 0.02 min = 0 } } min = 0 max = 60 } }
+
+	# 信心：看涨跌、看坏账、看物价稳不稳
+	set_local_variable = { name = hb_mood value = 4 }
+	if = {
+		limit = { var:hb_phase = 2 }
+		set_local_variable = { name = hb_mood value = 10 }
+	}
+	if = {
+		limit = { var:hb_phase = 3 }
+		set_local_variable = { name = hb_mood value = 12 }
+	}
+	if = {
+		limit = { var:hb_phase = 4 }
+		set_local_variable = { name = hb_mood value = -25 }
+	}
+	if = {
+		limit = { var:hb_phase = 5 }
+		set_local_variable = { name = hb_mood value = -6 }
+	}
+	if = {
+		limit = { var:hb_phase = 6 }
+		set_local_variable = { name = hb_mood value = 6 }
+	}
+	set_local_variable = { name = hb_tc value = { value = 52 add = local_var:hb_mood add = { value = 8 multiply = local_var:hb_ease } add = { value = 200 multiply = var:hb_mom } add = { value = 8 multiply = { value = var:hb_heat subtract = 1 } } subtract = { value = 0.8 multiply = { value = var:hb_bad subtract = 3 min = 0 } } subtract = { value = 0.8 multiply = { value = var:hb_infl subtract = 4 min = 0 } } subtract = { value = 0.8 multiply = { value = -2 subtract = var:hb_infl min = 0 } } add = { value = 15 multiply = local_var:hb_duty } } }
+	set_local_variable = { name = hb_dc value = { value = local_var:hb_tc subtract = var:hb_conf multiply = 0.06 } }
+	if = {
+		limit = { local_var:hb_dc < 0 }
+		set_local_variable = { name = hb_dc value = { value = local_var:hb_dc multiply = 2 } }
+	}
+	set_variable = { name = hb_conf value = { value = var:hb_conf add = local_var:hb_dc add = { value = var:hb_shock_conf min = -30 max = 30 } min = 0 max = 100 } }
+
+	# 银钱金钱有本价：东西贵了，洋货便宜，金银外流，市面变紧；东西贱了，金银流回来。纸币没有这根绳，本价跟着物价走
+	if = {
+		limit = { var:hb_std = 3 }
+		set_variable = { name = hb_par value = var:hb_price }
+	}
+	set_local_variable = { name = hb_gap value = { value = var:hb_price divide = var:hb_par subtract = 1 min = -0.5 max = 0.5 } }
+
+	# 流动性：贷款在涨、信心足就活；坏账、集中、闲钱趴着就紧
+	set_local_variable = { name = hb_tl value = { value = 52 add = { value = 70 multiply = var:hb_cg } add = { value = 0.3 multiply = { value = var:hb_conf subtract = 58 } } subtract = { value = 0.8 multiply = { value = var:hb_bad subtract = 2 min = 0 } } subtract = { value = 0.4 multiply = { value = var:hb_top subtract = 45 } } subtract = { value = 12 multiply = var:hb_idle multiply = { value = 0.5 subtract = local_var:hb_cn min = 0 max = 1 } } add = { value = 6 multiply = local_var:hb_ease } add = { value = 0.3 multiply = { value = 20 subtract = var:hb_reserve } } subtract = { value = 10 multiply = local_var:hb_gap } } }
+	set_variable = { name = hb_liq value = { value = var:hb_liq add = { value = local_var:hb_tl subtract = var:hb_liq multiply = 0.15 } add = { value = var:hb_shock_liq min = -25 max = 25 } min = 0 max = 100 } }
+
+	# 物价：活钱多就涨，利率长年压着也涨
+	set_local_variable = { name = hb_ti value = { value = 0.25 multiply = { value = var:hb_liq subtract = 47 } add = { value = 4 multiply = { value = local_var:hb_ease min = 0 } } subtract = { value = 20 multiply = local_var:hb_gap } } }
+	set_variable = { name = hb_infl value = { value = var:hb_infl add = { value = local_var:hb_ti subtract = var:hb_infl multiply = 0.08 } add = { value = var:hb_shock_infl min = -8 max = 8 } min = -20 max = 60 } }
+	set_variable = { name = hb_price value = { value = var:hb_price add = { value = var:hb_price multiply = var:hb_infl divide = 1200 } min = 5 max = 100000 } }
+
+	# 财富集中：牛市和清算都往上推，累进税往下拉
+	set_local_variable = { name = hb_tt value = { value = 45 add = { value = 10 multiply = { value = var:hb_heat subtract = 1 } } add = { value = 12 multiply = local_var:hb_D } subtract = var:hb_levy } }
+	if = {
+		limit = { var:hb_phase = 5 }
+		set_local_variable = { name = hb_tt value = { value = local_var:hb_tt add = 15 } }
+	}
+	set_variable = { name = hb_top value = { value = var:hb_top add = { value = local_var:hb_tt subtract = var:hb_top multiply = 0.01 } min = 0 max = 100 } }
+
+	# 产出：贷款在涨就旺；坏账断贷、市面无钱、利息太重、物价乱跳都伤产出
+	set_local_variable = { name = hb_to value = { value = 25 multiply = var:hb_cg add = { value = 0.08 multiply = { value = var:hb_conf subtract = 57 } } subtract = { value = 0.25 add = { value = 0.25 multiply = local_var:hb_D } multiply = { value = var:hb_bad subtract = 4 min = 0 } } subtract = { value = 0.12 multiply = { value = 40 subtract = var:hb_liq min = 0 } } subtract = { value = 0.4 multiply = { value = local_var:hb_real subtract = 9 min = 0 } } subtract = { value = 0.2 multiply = { value = var:hb_infl subtract = 4 min = 0 } } } }
+	set_local_variable = { name = hb_to value = { value = local_var:hb_to multiply = { value = 0.25 add = { value = 0.75 multiply = local_var:hb_D } } min = -20 max = 5 } }
+	set_variable = { name = hb_out value = { value = var:hb_out add = { value = local_var:hb_to subtract = var:hb_out multiply = 0.25 } } }
+
+	set_variable = { name = hb_shock_heat value = 0 }
+	set_variable = { name = hb_shock_conf value = 0 }
+	set_variable = { name = hb_shock_liq value = 0 }
+	set_variable = { name = hb_shock_infl value = 0 }
+
+	# 脆弱度：借钱炒的多、价离谱、坏账高。泡沫大了再加息，就是那根针。够了才会炸，随机只定落在哪个月
+	set_variable = { name = hb_pm value = { value = var:hb_pm add = 1 } }
+	set_variable = { name = hb_frag value = { value = 0.5 multiply = local_var:hb_u add = { value = 0.6 multiply = { value = var:hb_heat subtract = 1.2 min = 0 } divide = local_var:hb_amp } add = { value = 0.03 multiply = var:hb_bad } add = { value = 0.1 multiply = { value = local_var:hb_real subtract = 8 min = 0 } multiply = local_var:hb_u } add = { value = 0.3 multiply = { value = local_var:hb_thin subtract = 1 } } } }
+	set_local_variable = { name = hb_odds value = { value = var:hb_frag subtract = 0.6 multiply = 0.035 min = 0 max = 0.12 } }
+	# 市面浅，涨一点只算兴旺，要涨得离谱才叫狂热
+	set_local_variable = { name = hb_hot value = { value = 1 add = { value = 0.55 multiply = local_var:hb_amp } add = { value = 0.4 multiply = { value = 1 subtract = local_var:hb_D } } } }
+	set_local_variable = { name = hb_cool value = { value = local_var:hb_hot subtract = { value = 0.25 multiply = local_var:hb_amp } } }
+	set_local_variable = { name = hb_new value = var:hb_phase }
+	if = {
+		limit = { AND = { var:hb_phase <= 3 var:hb_pm >= 3 OR = { local_var:hb_spark < local_var:hb_odds var:hb_conf < 20 var:hb_bad > 20 } } }
+		set_local_variable = { name = hb_new value = 4 }
+	}
+	else_if = {
+		limit = { AND = { var:hb_phase = 1 var:hb_conf > 55 var:hb_cg > 0 } }
+		set_local_variable = { name = hb_new value = 2 }
+	}
+	else_if = {
+		limit = { AND = { var:hb_phase = 2 var:hb_heat > local_var:hb_hot } }
+		set_local_variable = { name = hb_new value = 3 }
+	}
+	else_if = {
+		limit = { AND = { var:hb_phase = 2 var:hb_conf < 42 } }
+		set_local_variable = { name = hb_new value = 6 }
+	}
+	else_if = {
+		limit = { AND = { var:hb_phase = 3 var:hb_heat < local_var:hb_cool } }
+		set_local_variable = { name = hb_new value = 2 }
+	}
+	else_if = {
+		limit = { AND = { var:hb_phase = 4 OR = { var:hb_pm >= 10 AND = { var:hb_pm >= 3 var:hb_heat <= 1 } } } }
+		set_local_variable = { name = hb_new value = 5 }
+	}
+	else_if = {
+		limit = { AND = { var:hb_phase = 5 OR = { var:hb_pm >= 24 AND = { var:hb_pm >= 6 var:hb_bad < 12 } } } }
+		set_local_variable = { name = hb_new value = 6 }
+	}
+	else_if = {
+		limit = { AND = { var:hb_phase = 6 var:hb_pm >= 6 var:hb_conf > 45 } }
+		set_local_variable = { name = hb_new value = 1 }
+	}
+	if = {
+		limit = { local_var:hb_new != var:hb_phase }
+		set_variable = { name = hb_pm value = 0 }
+		if = {
+			limit = { local_var:hb_new = 4 }
+			# 摔得多狠，全看摔之前堆得多高
+			set_variable = { name = hb_sev value = { value = 0.5 multiply = { value = var:hb_heat subtract = 1 } add = { value = 0.4 multiply = local_var:hb_u } add = { value = 0.02 multiply = var:hb_bad } add = { value = 0.3 multiply = var:hb_credit divide = local_var:hb_capc } subtract = 0.1 min = 0.1 max = 1 } }
+			set_variable = { name = hb_conf value = { value = var:hb_conf subtract = 8 subtract = { value = 22 multiply = var:hb_sev } min = 0 } }
+		}
+		set_variable = { name = hb_phase value = local_var:hb_new }
+	}
+}
+
+# 钱法属官的主意。先设好 local_var:hb_slip（0～1）；结果在 local_var:hb_sr hb_ss hb_sm（−1、0、1）
+hb_deputy = {
+	set_local_variable = { name = hb_crisis value = 0 }
+	if = {
+		limit = { var:hb_r_phase > 3 }
+		set_local_variable = { name = hb_crisis value = 1 }
+	}
+	# 方针一 稳物价：眼里只有物价，股市疯不疯不归他管
+	set_local_variable = { name = hb_goal value = { value = 8 add = { value = 2 multiply = { value = var:hb_r_infl subtract = 0.3 } } subtract = { value = 5 multiply = local_var:hb_crisis } } }
+	set_local_variable = { name = hb_hold value = { value = 20 add = { value = 6 multiply = { value = var:hb_r_infl subtract = 0.3 } } subtract = { value = 10 multiply = local_var:hb_crisis } } }
+	set_local_variable = { name = hb_guard value = 50 }
+	if = {
+		limit = { AND = { var:hb_pol_money = 1 local_var:hb_crisis = 1 } }
+		set_local_variable = { name = hb_goal value = { value = local_var:hb_goal subtract = 2 } }
+	}
+	if = {
+		limit = { var:hb_pol_money = 2 }
+		# 方针二 保增长：钱要便宜、款要放得出去，出了事就放水
+		set_local_variable = { name = hb_goal value = { value = 5 subtract = { value = 2 multiply = local_var:hb_crisis } add = { value = 0.8 multiply = { value = var:hb_r_infl subtract = 4 min = 0 } } } }
+		set_local_variable = { name = hb_hold value = 10 }
+		set_local_variable = { name = hb_guard value = 40 }
+	}
+	else_if = {
+		limit = { var:hb_pol_money = 3 }
+		# 方针三 防泡沫：见热就压，宁可市面冷清
+		set_local_variable = { name = hb_goal value = { value = 9 add = { value = 5 multiply = { value = var:hb_r_heat subtract = 1.1 min = 0 } } subtract = { value = 3 multiply = local_var:hb_crisis } } }
+		set_local_variable = { name = hb_hold value = 30 }
+		set_local_variable = { name = hb_guard value = 80 }
+	}
+	# 市面浅，经不起重手：票号钱庄的年头最多加到九厘，机构齐了才敢到一分三
+	set_local_variable = { name = hb_goal value = { value = local_var:hb_goal min = 3 max = { value = 8 add = { value = 5 multiply = var:hb_depth divide = 100 } } } }
+	set_local_variable = { name = hb_hold value = { value = local_var:hb_hold min = 10 max = 40 } }
+
+	# 利率隔月动一次，每次一厘。前一步还没传到市面，先等着看；出了事才顾不得等
+	set_local_variable = { name = hb_turn value = { value = var:hb_tick modulo = 2 } }
+	set_local_variable = { name = hb_gap value = { value = local_var:hb_goal subtract = var:hb_rate } }
+	set_local_variable = { name = hb_lag value = { value = var:hb_rate subtract = var:hb_felt } }
+	set_local_variable = { name = hb_sr value = 0 }
+	if = {
+		limit = { AND = { local_var:hb_turn = 0 local_var:hb_gap >= 1 local_var:hb_lag < 1 } }
+		set_local_variable = { name = hb_sr value = 1 }
+	}
+	else_if = {
+		limit = { AND = { local_var:hb_turn = 0 local_var:hb_gap <= -1 OR = { local_var:hb_crisis = 1 local_var:hb_lag > -1 } } }
+		set_local_variable = { name = hb_sr value = -1 }
+	}
+	# 准备金、保证金半年看一回
+	set_local_variable = { name = hb_turn value = { value = var:hb_tick modulo = 6 } }
+	set_local_variable = { name = hb_gap value = { value = local_var:hb_hold subtract = var:hb_reserve } }
+	set_local_variable = { name = hb_ss value = 0 }
+	if = {
+		limit = { AND = { local_var:hb_turn = 3 local_var:hb_gap >= 5 } }
+		set_local_variable = { name = hb_ss value = 1 }
+	}
+	else_if = {
+		limit = { AND = { local_var:hb_turn = 3 local_var:hb_gap <= -5 } }
+		set_local_variable = { name = hb_ss value = -1 }
+	}
+	set_local_variable = { name = hb_gap value = { value = local_var:hb_guard subtract = var:hb_margin } }
+	set_local_variable = { name = hb_sm value = 0 }
+	if = {
+		limit = { AND = { local_var:hb_turn = 0 local_var:hb_gap >= 10 } }
+		set_local_variable = { name = hb_sm value = 1 }
+	}
+	else_if = {
+		limit = { AND = { local_var:hb_turn = 0 local_var:hb_gap <= -10 } }
+		set_local_variable = { name = hb_sm value = -1 }
+	}
+	# 十五件里有一件看反了文书
+	if = {
+		limit = { local_var:hb_slip < 0.07 }
+		set_local_variable = { name = hb_sr value = { value = 0 subtract = local_var:hb_sr } }
+	}
+}
+
+# 谁得谁担：三层的得失与各家的脸色
+hb_livelihood = {
+	set_local_variable = { name = hb_D value = { value = var:hb_depth divide = 100 } }
+	set_local_variable = { name = hb_dear value = { value = var:hb_infl subtract = 3 min = 0 } }
+	set_local_variable = { name = hb_cheap value = { value = -1 subtract = var:hb_infl min = 0 } }
+	set_local_variable = { name = hb_gulf value = { value = var:hb_top subtract = 50 } }
+	# 下层：工钱追不上物价；东家裁人，散工先没饭吃；物价跌，租子和欠债却不减
+	set_variable = { name = hb_sol_low value = { value = 0 subtract = { value = 0.1 multiply = local_var:hb_dear } subtract = { value = 0.03 multiply = { value = -2 subtract = var:hb_out min = 0 } } subtract = { value = 0.03 multiply = local_var:hb_cheap } subtract = { value = 0.015 multiply = local_var:hb_gulf } min = -2 max = 0.3 } }
+	# 中层：积蓄放在钱庄，倒账便没了；物价涨，积蓄变薄；物价跌，领薪水的占点便宜
+	set_variable = { name = hb_sol_mid value = { value = 0 subtract = { value = 0.07 multiply = local_var:hb_dear } subtract = { value = 0.06 multiply = { value = 0.3 add = { value = 0.7 multiply = local_var:hb_D } } multiply = { value = var:hb_bad subtract = 4 min = 0 } } add = { value = 0.04 multiply = local_var:hb_cheap } min = -1.5 max = 0.3 } }
+	# 上层：股票地产都在他们手里，身家高低是一层，眼下正涨正跌又是一层；放债的喜跌不喜涨；钱越集中越好过
+	set_variable = { name = hb_sol_up value = { value = 0.7 multiply = local_var:hb_D multiply = { value = var:hb_heat subtract = 1 } add = { value = 0.5 multiply = { value = 1.2 subtract = local_var:hb_D } multiply = { value = var:hb_lheat subtract = 1 } } add = { value = 4 add = { value = 6 multiply = local_var:hb_D } multiply = var:hb_mom } add = { value = 0.04 multiply = local_var:hb_cheap } subtract = { value = 0.03 multiply = local_var:hb_dear } add = { value = 0.015 multiply = local_var:hb_gulf } min = -1.5 max = 1.5 } }
+	# 两年来官定利率、保证金变了多少。各家的脸色只看这个差，慢慢就习惯了；加了又减，等于没动，刷不出好感
+	set_variable = { name = hb_rate_slow value = { value = var:hb_rate_slow add = { value = var:hb_rate subtract = var:hb_rate_slow divide = 12 } } }
+	set_variable = { name = hb_margin_slow value = { value = var:hb_margin_slow add = { value = var:hb_margin subtract = var:hb_margin_slow divide = 12 } } }
+	set_variable = { name = hb_mood_rate value = { value = var:hb_rate subtract = var:hb_rate_slow min = -4 max = 4 } }
+	set_variable = { name = hb_mood_margin value = { value = var:hb_margin subtract = var:hb_margin_slow divide = 10 min = -3 max = 3 } }
+}

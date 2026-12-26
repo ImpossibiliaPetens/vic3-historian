@@ -1,0 +1,537 @@
+﻿# 户部·事件派发（由 hb_month 每月调用）
+# 平时的事件共用 7 个月冷却，再加随机，一年至多两件；阶段转折、朝廷断粮、别国崩盘不受此限，但各有自己的冷却。
+# 变量：hb_ev_phase 上月阶段；hb_ev_inphase 本阶段已过几月；hb_ev_pk_s / _l 股与地近期热度的高点；
+#       hb_ev_cause 恐慌成因 1 股市 2 土地 3 外国 4 钱荒 5 赖账 6 战败；hb_ev_cd 平时冷却；hb_ev_c_* 单件冷却；
+#       hb_ev_dec_* 十年考成的账；hb_ev_g1–g5 五项（0 下 1 中 2 上）；hb_ev_gt 总分 0–10
+
+hb_ev_init = {
+	set_variable = { name = hb_ev_phase value = var:hb_phase }
+	set_variable = { name = hb_ev_inphase value = 0 }
+	set_variable = { name = hb_ev_pk_s value = 1 }
+	set_variable = { name = hb_ev_pk_l value = 1 }
+	set_variable = { name = hb_ev_cause value = 0 }
+	set_variable = { name = hb_ev_warm value = 0 }
+	set_variable = { name = hb_ev_cd value = 1 months = 6 }
+	set_variable = hb_ev_ready
+	hb_ev_decade_reset = yes
+}
+
+hb_ev_decade_reset = {
+	set_variable = { name = hb_ev_dec_m value = 0 }
+	set_variable = { name = hb_ev_dec_infl value = 0 }
+	set_variable = { name = hb_ev_dec_panics value = 0 }
+	set_variable = { name = hb_ev_dec_def value = 0 }
+	set_variable = { name = hb_ev_dec_top value = var:hb_top }
+	set_variable = { name = hb_ev_dec_sol value = average_sol }
+}
+
+hb_events = {
+	if = {
+		limit = { NOT = { has_variable = hb_ev_ready } }
+		hb_ev_init = yes
+	}
+	hb_ev_tally = yes
+	if = {
+		limit = {
+			NOT = { var:hb_ev_phase = var:hb_phase }
+		}
+		hb_ev_turn = yes
+	}
+	else_if = {
+		limit = {
+			var:hb_ev_dec_m >= 120
+		}
+		hb_ev_grade = yes
+	}
+	else_if = {
+		limit = {
+			hb_ev_must = yes
+		}
+		hb_ev_urgent = yes
+	}
+	else_if = {
+		limit = {
+			hb_ev_quiet = yes
+			NOT = { var:hb_phase = 4 }
+		}
+		hb_ev_daily = yes
+	}
+}
+
+# 每月记账
+hb_ev_tally = {
+	change_variable = { name = hb_moral add = -0.4 }
+	clamp_variable = { name = hb_moral min = 0 max = 100 }
+	change_variable = { name = hb_ev_inphase add = 1 }
+	clamp_variable = { name = hb_ev_inphase min = 0 max = 1200 }
+	change_variable = { name = hb_ev_pk_s multiply = 0.97 }
+	change_variable = { name = hb_ev_pk_l multiply = 0.97 }
+	if = {
+		limit = { var:hb_heat > var:hb_ev_pk_s }
+		set_variable = { name = hb_ev_pk_s value = var:hb_heat }
+	}
+	if = {
+		limit = { var:hb_lheat > var:hb_ev_pk_l }
+		set_variable = { name = hb_ev_pk_l value = var:hb_lheat }
+	}
+	change_variable = { name = hb_ev_dec_m add = 1 }
+	if = {
+		limit = { var:hb_infl >= 0 }
+		change_variable = { name = hb_ev_dec_infl add = var:hb_infl }
+	}
+	else = {
+		change_variable = { name = hb_ev_dec_infl subtract = var:hb_infl }
+	}
+	# 战时加赋、减商税：不走税率（大清的税率修正会与税收能力不足相加，忽大忽小），每月按收入转一笔
+	if = {
+		limit = { has_variable = hb_ev_levy }
+		set_local_variable = { name = hb_ev_x value = hb_ev_levy_amt }
+		add_treasury = local_var:hb_ev_x
+		add_investment_pool = { value = local_var:hb_ev_x multiply = -1 }
+	}
+	if = {
+		limit = { has_variable = hb_ev_relief }
+		set_local_variable = { name = hb_ev_x value = hb_ev_relief_amt }
+		add_treasury = { value = local_var:hb_ev_x multiply = -1 }
+		add_investment_pool = local_var:hb_ev_x
+	}
+	# 打了几个月仗；仗打完，隔两月问战后
+	if = {
+		limit = { is_at_war = yes }
+		change_variable = { name = hb_ev_warm add = 1 }
+		clamp_variable = { name = hb_ev_warm min = 0 max = 600 }
+	}
+	else_if = {
+		limit = { var:hb_ev_warm > 0 }
+		if = {
+			limit = {
+				var:hb_ev_warm >= 6
+				NOT = { has_variable = hb_ev_c_court_3 }
+			}
+			set_variable = { name = hb_ev_c_court_3 value = 1 months = 48 }
+			trigger_event = { id = hb_court.3 days = 60 }
+		}
+		set_variable = { name = hb_ev_warm value = 0 }
+	}
+}
+
+# 阶段转折。每一转自带冷却，阶段来回跳时不会重复弹
+hb_ev_turn = {
+	set_variable = { name = hb_ev_old value = var:hb_ev_phase }
+	set_variable = { name = hb_ev_phase value = var:hb_phase }
+	set_variable = { name = hb_ev_inphase value = 0 }
+	if = {
+		limit = {
+			var:hb_phase = 4
+			NOT = { has_variable = hb_ev_c_panic }
+		}
+		set_variable = { name = hb_ev_c_panic value = 1 months = 24 }
+		set_variable = { name = hb_ev_cd value = 1 months = 4 }
+		change_variable = { name = hb_ev_dec_panics add = 1 }
+		if = {
+			limit = {
+				has_variable = hb_ev_defaulted
+			}
+			set_variable = { name = hb_ev_cause value = 5 }
+		}
+		else_if = {
+			limit = {
+				has_variable = recent_capitulation
+			}
+			set_variable = { name = hb_ev_cause value = 6 }
+		}
+		else_if = {
+			limit = {
+				has_global_variable = hb_w_crisis_now
+				var:hb_ev_pk_s < 2
+				var:hb_ev_pk_l < 2
+			}
+			set_variable = { name = hb_ev_cause value = 3 }
+		}
+		else_if = {
+			limit = {
+				hb_has_exchange = yes
+				var:hb_ev_pk_s > 1.2
+				var:hb_ev_pk_s >= var:hb_ev_pk_l
+			}
+			set_variable = { name = hb_ev_cause value = 1 }
+		}
+		else_if = {
+			limit = {
+				var:hb_ev_pk_l > 1.2
+			}
+			set_variable = { name = hb_ev_cause value = 2 }
+		}
+		else = {
+			set_variable = { name = hb_ev_cause value = 4 }
+		}
+		if = {
+			limit = {
+				var:hb_ev_cause = 1
+			}
+			trigger_event = { id = hb_crisis.10 }
+		}
+		else_if = {
+			limit = {
+				var:hb_ev_cause = 2
+			}
+			trigger_event = { id = hb_crisis.11 }
+		}
+		else_if = {
+			limit = {
+				var:hb_ev_cause = 3
+			}
+			trigger_event = { id = hb_crisis.12 }
+		}
+		else_if = {
+			limit = {
+				var:hb_ev_cause = 4
+			}
+			trigger_event = { id = hb_crisis.13 }
+		}
+		else_if = {
+			limit = {
+				var:hb_ev_cause = 5
+			}
+			trigger_event = { id = hb_crisis.14 }
+		}
+		else_if = {
+			limit = {
+				var:hb_ev_cause = 6
+			}
+			trigger_event = { id = hb_crisis.15 }
+		}
+	}
+	else_if = {
+		limit = {
+			var:hb_phase = 3
+			NOT = { has_variable = hb_ev_c_mania }
+		}
+		set_variable = { name = hb_ev_c_mania value = 1 months = 48 }
+		set_variable = { name = hb_ev_cd value = 1 months = 6 }
+		if = {
+			limit = {
+				hb_has_exchange = yes
+				var:hb_heat >= var:hb_lheat
+			}
+			trigger_event = { id = hb_crisis.5 }
+		}
+		else = {
+			trigger_event = { id = hb_crisis.6 }
+		}
+	}
+	else_if = {
+		limit = {
+			var:hb_phase = 5
+			NOT = { has_variable = hb_ev_c_clear }
+		}
+		set_variable = { name = hb_ev_c_clear value = 1 months = 48 }
+		set_variable = { name = hb_ev_cd value = 1 months = 6 }
+		trigger_event = { id = hb_crisis.20 days = 10 }
+		trigger_event = { id = hb_crisis.21 days = 100 }
+	}
+	else_if = {
+		limit = {
+			var:hb_phase = 6
+			NOT = { has_variable = hb_ev_c_slump }
+		}
+		set_variable = { name = hb_ev_c_slump value = 1 months = 48 }
+		set_variable = { name = hb_ev_cd value = 1 months = 6 }
+		trigger_event = { id = hb_crisis.22 }
+	}
+	else_if = {
+		limit = {
+			var:hb_phase <= 2
+			var:hb_ev_old >= 5
+			NOT = { has_variable = hb_ev_c_revive }
+		}
+		set_variable = { name = hb_ev_c_revive value = 1 months = 48 }
+		set_variable = { name = hb_ev_cd value = 1 months = 6 }
+		trigger_event = { id = hb_crisis.24 }
+	}
+}
+
+# 等不得的事，一月至多一件
+hb_ev_urgent = {
+	if = {
+		limit = {
+			NOT = { has_variable = hb_ev_c_court_1 }
+			hb_cannot_pay = yes
+		}
+		set_variable = { name = hb_ev_c_court_1 value = 1 months = 18 }
+		trigger_event = { id = hb_court.1 }
+	}
+	else_if = {
+		limit = {
+			hb_ev_crisis_abroad = yes
+		}
+		set_variable = { name = hb_ev_c_abroad_1 value = 1 months = 36 }
+		trigger_event = { id = hb_abroad.1 }
+	}
+	else_if = {
+		limit = {
+			hb_ev_second_run = yes
+		}
+		set_variable = { name = hb_ev_c_crisis_16 value = 1 months = 36 }
+		trigger_event = { id = hb_crisis.16 }
+	}
+	else_if = {
+		limit = {
+			hb_ev_long_slump = yes
+		}
+		set_variable = { name = hb_ev_c_crisis_23 value = 1 months = 60 }
+		trigger_event = { id = hb_crisis.23 }
+	}
+	else_if = {
+		limit = {
+			hb_ev_war_bill = yes
+		}
+		set_variable = { name = hb_ev_c_court_2 value = 1 months = 48 }
+		trigger_event = { id = hb_court.2 }
+	}
+	if = {
+		limit = { NOT = { has_variable = hb_ev_cd } }
+		set_variable = { name = hb_ev_cd value = 1 months = 4 }
+	}
+}
+
+# 平时：条件合适的里头抽一件，也可能一件都没有
+hb_ev_daily = {
+	random_list = {
+		60 = { }
+		20 = {
+			trigger = {
+				NOT = { has_variable = hb_ev_c_crisis_1 }
+				hb_has_exchange = yes
+				var:hb_phase <= 2
+				var:hb_heat > 1.25
+				var:hb_spec > 4
+			}
+			set_variable = { name = hb_ev_c_crisis_1 value = 1 months = 60 }
+			trigger_event = { id = hb_crisis.1 }
+			set_variable = { name = hb_ev_cd value = 1 months = 7 }
+		}
+		20 = {
+			trigger = {
+				NOT = { has_variable = hb_ev_c_crisis_2 }
+				var:hb_phase <= 2
+				var:hb_lheat > 1.25
+			}
+			set_variable = { name = hb_ev_c_crisis_2 value = 1 months = 60 }
+			trigger_event = { id = hb_crisis.2 }
+			set_variable = { name = hb_ev_cd value = 1 months = 7 }
+		}
+		15 = {
+			trigger = {
+				NOT = { has_variable = hb_ev_c_crisis_3 }
+				OR = { var:hb_phase <= 2 var:hb_phase = 6 }
+				var:hb_liq < 35
+			}
+			set_variable = { name = hb_ev_c_crisis_3 value = 1 months = 72 }
+			trigger_event = { id = hb_crisis.3 }
+			set_variable = { name = hb_ev_cd value = 1 months = 7 }
+		}
+		20 = {
+			trigger = {
+				NOT = { has_variable = hb_ev_c_crisis_4 }
+				var:hb_infl > 7
+			}
+			set_variable = { name = hb_ev_c_crisis_4 value = 1 months = 72 }
+			trigger_event = { id = hb_crisis.4 }
+			set_variable = { name = hb_ev_cd value = 1 months = 7 }
+		}
+		10 = {
+			trigger = {
+				NOT = { has_variable = hb_ev_c_rival_1 }
+				var:hb_phase <= 3
+				var:hb_rate >= 7
+				ig:ig_industrialists ?= { is_marginal = no }
+			}
+			set_variable = { name = hb_ev_c_rival_1 value = 1 months = 120 }
+			trigger_event = { id = hb_rival.1 }
+			set_variable = { name = hb_ev_cd value = 1 months = 7 }
+		}
+		15 = {
+			trigger = {
+				NOT = { has_variable = hb_ev_c_rival_2 }
+				hb_ev_turned = { IG = industrialists G = ind }
+			}
+			set_variable = { name = hb_ev_c_rival_2 value = 1 months = 96 }
+			trigger_event = { id = hb_rival.2 }
+			set_variable = { name = hb_ev_cd value = 1 months = 7 }
+		}
+		10 = {
+			trigger = {
+				NOT = { has_variable = hb_ev_c_rival_3 }
+				ig:ig_landowners ?= { is_marginal = no }
+				OR = { var:hb_lheat < 0.85 var:hb_phase >= 5 }
+			}
+			set_variable = { name = hb_ev_c_rival_3 value = 1 months = 120 }
+			trigger_event = { id = hb_rival.3 }
+			set_variable = { name = hb_ev_cd value = 1 months = 7 }
+		}
+		15 = {
+			trigger = {
+				NOT = { has_variable = hb_ev_c_rival_4 }
+				hb_ev_turned = { IG = landowners G = land }
+			}
+			set_variable = { name = hb_ev_c_rival_4 value = 1 months = 96 }
+			trigger_event = { id = hb_rival.4 }
+			set_variable = { name = hb_ev_cd value = 1 months = 7 }
+		}
+		12 = {
+			trigger = {
+				NOT = { has_variable = hb_ev_c_rival_5 }
+				has_variable = hb_creditor
+				var:hb_fdebt > 0
+			}
+			set_variable = { name = hb_ev_c_rival_5 value = 1 months = 120 }
+			trigger_event = { id = hb_rival.5 }
+			set_variable = { name = hb_ev_cd value = 1 months = 7 }
+		}
+		15 = {
+			trigger = {
+				NOT = { has_variable = hb_ev_c_rival_6 }
+				var:hb_hot > 3
+				OR = { has_variable = hb_ev_grudge_house var:hb_conf < 35 global_var:hb_w_conf < 35 }
+			}
+			set_variable = { name = hb_ev_c_rival_6 value = 1 months = 96 }
+			trigger_event = { id = hb_rival.6 }
+			set_variable = { name = hb_ev_cd value = 1 months = 7 }
+		}
+		12 = {
+			trigger = {
+				NOT = { has_variable = hb_ev_c_rival_7 }
+				ig:ig_intelligentsia ?= { is_marginal = no }
+				OR = { var:hb_moral > 25 var:hb_top > 60 }
+			}
+			set_variable = { name = hb_ev_c_rival_7 value = 1 months = 120 }
+			trigger_event = { id = hb_rival.7 }
+			set_variable = { name = hb_ev_cd value = 1 months = 7 }
+		}
+		15 = {
+			trigger = {
+				NOT = { has_variable = hb_ev_c_rival_8 }
+				var:hb_stat < 3
+				var:hb_bad > var:hb_r_bad
+				hb_ev_books_differ = yes
+				hb_ev_turned = { IG = intelligentsia G = int }
+			}
+			set_variable = { name = hb_ev_c_rival_8 value = 1 months = 96 }
+			trigger_event = { id = hb_rival.8 }
+			set_variable = { name = hb_ev_cd value = 1 months = 7 }
+		}
+		12 = {
+			trigger = {
+				NOT = { has_variable = hb_ev_c_court_4 }
+				var:hb_stat < 2
+				hb_ev_books_differ = yes
+			}
+			set_variable = { name = hb_ev_c_court_4 value = 1 months = 120 }
+			trigger_event = { id = hb_court.4 }
+			set_variable = { name = hb_ev_cd value = 1 months = 7 }
+		}
+		20 = {
+			trigger = {
+				NOT = { has_variable = hb_ev_c_court_5 }
+				has_variable = hb_gran_short
+			}
+			set_variable = { name = hb_ev_c_court_5 value = 1 months = 120 }
+			trigger_event = { id = hb_court.5 }
+			set_variable = { name = hb_ev_cd value = 1 months = 7 }
+		}
+		12 = {
+			trigger = {
+				NOT = { has_variable = hb_ev_c_abroad_3 }
+				var:hb_hot > 10
+				var:hb_phase <= 3
+			}
+			set_variable = { name = hb_ev_c_abroad_3 value = 1 months = 96 }
+			trigger_event = { id = hb_abroad.3 }
+			set_variable = { name = hb_ev_cd value = 1 months = 7 }
+		}
+	}
+}
+
+# 十年考成
+hb_ev_grade = {
+	change_variable = { name = hb_ev_dec_infl divide = 120 }
+	set_variable = { name = hb_ev_g1 value = 0 }
+	if = {
+		limit = {
+			var:hb_ev_dec_infl < 3
+		}
+		set_variable = { name = hb_ev_g1 value = 2 }
+	}
+	else_if = {
+		limit = {
+			var:hb_ev_dec_infl < 7
+		}
+		set_variable = { name = hb_ev_g1 value = 1 }
+	}
+	set_variable = { name = hb_ev_g2 value = 0 }
+	if = {
+		limit = {
+			hb_ev_sol_gain > 0.4
+		}
+		set_variable = { name = hb_ev_g2 value = 2 }
+	}
+	else_if = {
+		limit = {
+			hb_ev_sol_gain > -0.4
+		}
+		set_variable = { name = hb_ev_g2 value = 1 }
+	}
+	set_variable = { name = hb_ev_g3 value = 0 }
+	if = {
+		limit = {
+			scaled_debt < 0.25
+			var:hb_cred >= 50
+			var:hb_ev_dec_def = 0
+		}
+		set_variable = { name = hb_ev_g3 value = 2 }
+	}
+	else_if = {
+		limit = {
+			scaled_debt < 0.7
+			var:hb_cred >= 25
+			var:hb_ev_dec_def = 0
+		}
+		set_variable = { name = hb_ev_g3 value = 1 }
+	}
+	set_variable = { name = hb_ev_g4 value = 0 }
+	if = {
+		limit = {
+			OR = { var:hb_top < 45 hb_ev_top_gain <= -3 }
+		}
+		set_variable = { name = hb_ev_g4 value = 2 }
+	}
+	else_if = {
+		limit = {
+			var:hb_top < 65
+			hb_ev_top_gain < 5
+		}
+		set_variable = { name = hb_ev_g4 value = 1 }
+	}
+	set_variable = { name = hb_ev_g5 value = 0 }
+	if = {
+		limit = {
+			var:hb_ev_dec_panics = 0
+		}
+		set_variable = { name = hb_ev_g5 value = 2 }
+	}
+	else_if = {
+		limit = {
+			var:hb_ev_dec_panics = 1
+		}
+		set_variable = { name = hb_ev_g5 value = 1 }
+	}
+	set_variable = { name = hb_ev_gt value = var:hb_ev_g1 }
+	change_variable = { name = hb_ev_gt add = var:hb_ev_g2 }
+	change_variable = { name = hb_ev_gt add = var:hb_ev_g3 }
+	change_variable = { name = hb_ev_gt add = var:hb_ev_g4 }
+	change_variable = { name = hb_ev_gt add = var:hb_ev_g5 }
+	set_variable = { name = hb_ev_last_panics value = var:hb_ev_dec_panics }
+	trigger_event = { id = hb_grade.1 }
+	hb_ev_decade_reset = yes
+}

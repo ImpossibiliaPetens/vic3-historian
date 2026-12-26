@@ -1,0 +1,158 @@
+﻿# 由 tools/hubu_pm_sim.py --gen 从 pmonth() 生成，请勿手改；要调参数，改 pmonth() 再重新生成
+# state scope。进来前由 hb_pm_month 设好 local_var:hb_pmq_…（liq aliq aatt aload avul arel lheat out phase sev bad pay head frag ban paid）
+
+hb_pm_model = {
+	# 零、天时。厂田减产引擎自己会算，这里只管它不知道的：赈济掏空省库，买外省的粮银子外流，欠账收不回来
+	set_variable = { name = hb_pm_relief value = 0 }
+	set_variable = { name = hb_pm_remit value = 0 }
+	set_variable = { name = hb_pm_hurt value = 0 }
+	if = {
+		limit = { var:hb_pm_sky > 0 }
+		# 小灾地方上自己扛得过去，大灾翻着倍地要银子；有仓粮就只出运费和粥棚
+		set_local_variable = { name = hb_pmq_t value = { value = 0.07 multiply = var:hb_p_tax multiply = var:hb_pm_sky multiply = var:hb_pm_sky } }
+		set_local_variable = { name = hb_pmq_g value = { value = 0.6 multiply = var:hb_pm_fed } }
+		set_variable = { name = hb_pm_relief value = { value = local_var:hb_pmq_t multiply = { value = 1 subtract = local_var:hb_pmq_g } min = 0 max = { value = 0.4 multiply = var:hb_p_purse min = 0 } } }
+		set_variable = { name = hb_pm_remit value = { value = 0.015 multiply = var:hb_p_tax multiply = var:hb_pm_sky multiply = var:hb_pm_sky } }
+		set_variable = { name = hb_pm_hurt value = { value = 0.33 multiply = var:hb_pm_sky multiply = var:hb_pm_sky multiply = { value = 1 subtract = { value = 0.75 multiply = { value = local_var:hb_pmq_g add = { value = var:hb_pm_relief divide = { value = local_var:hb_pmq_t min = 1 } } min = 0 max = 1 } } } } }
+	}
+
+	# 一、银根。银子往招得住它的地方流：各省流进流出按上月的账算，加起来正好是零
+	set_local_variable = { name = hb_pmq_t value = { value = 0.02 multiply = { value = var:hb_pm_att subtract = local_var:hb_pmq_aatt } multiply = var:hb_pm_w } }
+	set_variable = { name = hb_pm_flow value = { value = local_var:hb_pmq_t add = var:hb_pm_in } }
+	set_variable = { name = hb_pm_in value = 0 }
+	set_variable = { name = hb_pm_unit value = { value = var:hb_pm_gdp multiply = 0.002 min = 10 } }
+	# 全国的松紧由内核定，这里只分摊：松时人人有份，紧时底子虚的多担。摊下去加起来恰是全国那个数，也不会摊穿
+	set_local_variable = { name = hb_pmq_d value = { value = local_var:hb_pmq_liq subtract = local_var:hb_pmq_aliq } }
+	if = {
+		limit = { local_var:hb_pmq_d < 0 }
+		set_local_variable = { name = hb_pmq_d value = { value = local_var:hb_pmq_d multiply = var:hb_pm_load divide = { value = local_var:hb_pmq_aload min = 0.5 } } }
+	}
+	set_variable = { name = hb_pm_liq value = { value = var:hb_pm_liq add = { value = var:hb_pm_flow divide = var:hb_pm_unit } add = local_var:hb_pmq_d min = 0 max = 100 } }
+
+	# 二、市面：厂利厚薄是读来的，银根、关卡、动乱、挤兑再加减
+	set_local_variable = { name = hb_pmq_t value = { value = 50 add = var:hb_pm_prof add = { value = 0.35 multiply = { value = var:hb_pm_liq subtract = 50 } } add = { value = 1.2 multiply = local_var:hb_pmq_out } subtract = { value = 3 multiply = var:hb_pm_lijin } subtract = { value = 1.5 multiply = var:hb_pm_nlj } subtract = { value = 60 multiply = var:hb_p_tur } } }
+	if = {
+		limit = { var:hb_pm_run > 0 }
+		set_local_variable = { name = hb_pmq_t value = { value = local_var:hb_pmq_t subtract = 12 } }
+	}
+	set_variable = { name = hb_pm_biz value = { value = var:hb_pm_biz add = { value = local_var:hb_pmq_t min = 0 max = 100 subtract = var:hb_pm_biz multiply = 0.12 } min = 0 max = 100 } }
+
+	# 三、地价：银子多、市面旺、人有钱的地方贵。各省平均下来就是全国的地价
+	set_local_variable = { name = hb_pmq_t value = { value = 1 add = { value = 0.008 multiply = { value = var:hb_pm_liq subtract = 50 } } add = { value = 0.006 multiply = { value = var:hb_pm_biz subtract = 50 } } add = { value = 0.15 multiply = var:hb_pm_rich } subtract = { value = 0.3 multiply = var:hb_p_tur } min = 0.4 max = 2.2 } }
+	set_variable = { name = hb_pm_rel value = { value = var:hb_pm_rel add = { value = local_var:hb_pmq_t subtract = var:hb_pm_rel multiply = 0.1 } } }
+	set_variable = { name = hb_pm_lheat value = { value = local_var:hb_pmq_lheat multiply = var:hb_pm_rel divide = { value = local_var:hb_pmq_arel min = 0.3 } min = 0.3 max = 5 } }
+	set_variable = { name = hb_pm_land value = { value = 100 multiply = var:hb_pm_lheat divide = { value = 1 add = var:hb_pm_lheat } } }
+
+	# 四、民情：日子比盼头好还是差、乱不乱、有没有灾、衙门办不办事、督抚合不合当地的意、人头税重不重
+	set_local_variable = { name = hb_pmq_t value = { value = 55 add = { value = 4 multiply = var:hb_pm_ease } subtract = { value = 90 multiply = var:hb_p_tur } subtract = { value = 10 multiply = var:hb_pm_hurt } add = { value = 0.15 multiply = { value = var:hb_p_work subtract = 50 } } add = { value = 8 multiply = var:hb_pm_fit } subtract = local_var:hb_pmq_head } }
+	if = {
+		limit = { var:hb_pm_run > 0 }
+		set_local_variable = { name = hb_pmq_t value = { value = local_var:hb_pmq_t subtract = 8 } }
+	}
+	if = {
+		limit = { var:hb_pm_sky < 0 }
+		set_local_variable = { name = hb_pmq_t value = { value = local_var:hb_pmq_t add = 5 } }
+	}
+	set_local_variable = { name = hb_pmq_t value = { value = local_var:hb_pmq_t min = 0 max = 100 subtract = var:hb_pm_mood multiply = 0.15 } }
+	# 人心坏得快，好得慢
+	if = {
+		limit = { local_var:hb_pmq_t < 0 }
+		set_local_variable = { name = hb_pmq_t value = { value = local_var:hb_pmq_t multiply = 2 } }
+	}
+	set_variable = { name = hb_pm_mood value = { value = var:hb_pm_mood add = local_var:hb_pmq_t min = 0 max = 100 } }
+
+	# 五、底子：手里没现银、欠债多、地价虚高、全国坏账多、炒得凶、灾后欠账收不回，钱庄就虚
+	set_variable = { name = hb_pm_vul value = { value = 0.25 add = { value = 0.016 multiply = { value = 50 subtract = var:hb_pm_liq min = 0 } } add = { value = 0.3 multiply = { value = var:hb_p_debt divide = { value = var:hb_p_tax multiply = 24 } min = 0 max = 1.5 } } add = { value = 0.35 multiply = { value = var:hb_pm_lheat subtract = 1.1 min = 0 } } add = { value = 0.02 multiply = { value = local_var:hb_pmq_bad min = 0 max = 20 } } add = { value = 0.4 multiply = { value = local_var:hb_pmq_frag subtract = 0.3 min = 0 max = 1 } } add = { value = 0.15 multiply = var:hb_pm_hurt } min = 0.2 max = 2 } }
+	set_variable = { name = hb_pm_z value = { value = var:hb_pm_z multiply = 0.75 min = 0 max = 1.5 } }
+	set_variable = { name = hb_pm_new value = 0 }
+	set_variable = { name = hb_pm_save value = 0 }
+	set_variable = { name = hb_pm_cool value = { value = var:hb_pm_cool subtract = 1 min = 0 } }
+	if = {
+		limit = { var:hb_pm_run > 0 }
+		set_variable = { name = hb_pm_run value = { value = var:hb_pm_run subtract = 1 } }
+	}
+	else_if = {
+		limit = { var:hb_pm_cool <= 0 }
+		# 底子虚、又听见风声，才挤得起来。全国已在恐慌，虚的省一个个跟着倒
+		set_local_variable = { name = hb_pmq_t value = { value = var:hb_pm_vul add = var:hb_pm_z subtract = 1.05 multiply = 0.12 min = 0 max = 0.3 } }
+		if = {
+			limit = { local_var:hb_pmq_phase = 4 }
+			set_local_variable = { name = hb_pmq_t value = { value = local_var:hb_pmq_t add = { value = 0.05 multiply = local_var:hb_pmq_sev multiply = var:hb_pm_vul } } }
+		}
+		if = {
+			limit = { var:hb_pm_dice < local_var:hb_pmq_t }
+			set_variable = { name = hb_pm_new value = 1 }
+			set_variable = { name = hb_pm_run value = 6 }
+			set_variable = { name = hb_pm_cool value = 48 }
+			# 省库厚的当场搬银子上柜台，三天就压住了
+			set_local_variable = { name = hb_pmq_t value = { value = var:hb_p_tax multiply = 5 } }
+			if = {
+				limit = { AND = { var:hb_p_purse > local_var:hb_pmq_t var:hb_p_stage < 4 } }
+				set_variable = { name = hb_pm_new value = 2 }
+				set_variable = { name = hb_pm_run value = 1 }
+				set_variable = { name = hb_pm_save value = { value = var:hb_p_tax multiply = 2 } }
+			}
+		}
+	}
+
+	# 六、厘金：货主从民间的银子里出（q_pay：民间付得起几成，再乘经济制度与税制的轻重）；市面越淡，关卡越收不上钱
+	set_variable = { name = hb_pm_lijin_rev value = { value = var:hb_pm_lijin multiply = var:hb_pm_gdp multiply = 0.0006 multiply = { value = var:hb_pm_biz divide = 50 min = 0.3 max = 1.5 } multiply = local_var:hb_pmq_pay } }
+
+	# 裁厘的缺口。不准设卡时，省库见底的省年年惦记着；不补，省里慢慢裁人省钱，两年多缺口消一半，衙门从此办事少些；朝廷补着，谁也不肯先裁
+	set_local_variable = { name = hb_pmq_t value = { value = 3 multiply = var:hb_p_tax } }
+	if = {
+		limit = { AND = { local_var:hb_pmq_ban > 0 var:hb_p_stage < 2 var:hb_pm_lijin <= 0 var:hb_p_purse < local_var:hb_pmq_t } }
+		set_variable = { name = hb_pm_cut value = { value = var:hb_pm_cut add = 0.012 min = 0 max = 3 } }
+	}
+	set_local_variable = { name = hb_pmq_t value = { value = var:hb_pm_cut multiply = var:hb_pm_gdp multiply = 0.0006 multiply = { value = var:hb_pm_biz divide = 50 min = 0.3 max = 1.5 } multiply = local_var:hb_pmq_pay } }
+	set_variable = { name = hb_pm_lack value = local_var:hb_pmq_t }
+	set_variable = { name = hb_pm_comp value = { value = local_var:hb_pmq_t multiply = local_var:hb_pmq_paid } }
+	# 扣着钱粮不解的省，不补
+	if = {
+		limit = { var:hb_p_stage >= 2 }
+		set_variable = { name = hb_pm_comp value = 0 }
+	}
+	set_variable = { name = hb_pm_short value = { value = local_var:hb_pmq_t subtract = var:hb_pm_comp divide = { value = 0.1 multiply = var:hb_p_tax min = 1 } min = 0 max = 1 } }
+	if = {
+		limit = { var:hb_pm_comp <= 0 }
+		set_variable = { name = hb_pm_cut value = { value = var:hb_pm_cut multiply = 0.975 } }
+	}
+	if = {
+		limit = { var:hb_pm_cut < 0.05 }
+		set_variable = { name = hb_pm_cut value = 0 }
+	}
+
+	# 出协饷的省：周转的银子年年外解，厂子铺子先紧起来；停了也得慢慢缓
+	set_local_variable = { name = hb_pmq_t value = 0.06 }
+	if = {
+		limit = { var:hb_pm_give > var:hb_pm_worn }
+		set_local_variable = { name = hb_pmq_t value = 0.12 }
+	}
+	set_variable = { name = hb_pm_worn value = { value = var:hb_pm_worn add = { value = var:hb_pm_give subtract = var:hb_pm_worn multiply = local_var:hb_pmq_t } min = 0 max = 2 } }
+
+	# 七、招银子的本事，下月用。富的、旺的、通商的招得来；设卡的、乱的、挤兑的留不住；银子多了利钱薄，又往外走
+	set_variable = { name = hb_pm_att value = { value = 30 multiply = var:hb_pm_rich add = { value = 0.7 multiply = { value = var:hb_pm_biz subtract = 50 } } add = { value = 7 multiply = var:hb_pm_port } subtract = { value = 3 multiply = var:hb_pm_lijin } subtract = { value = 40 multiply = var:hb_p_tur } subtract = { value = 1.2 multiply = { value = var:hb_pm_liq subtract = 50 } } subtract = { value = 8 multiply = var:hb_pm_hurt } } }
+	# 谷贱伤农：粮多了不值钱，换不回银子
+	if = {
+		limit = { var:hb_pm_sky < 0 }
+		set_variable = { name = hb_pm_att value = { value = var:hb_pm_att subtract = 3 } }
+	}
+	if = {
+		limit = { var:hb_pm_run > 0 }
+		set_variable = { name = hb_pm_att value = { value = var:hb_pm_att subtract = 60 } }
+	}
+	set_variable = { name = hb_pm_w value = var:hb_pm_unit }
+	set_variable = { name = hb_pm_load value = { value = var:hb_pm_vul multiply = var:hb_pm_liq } }
+
+	# 八、落到厂里的加减（%）：有银子周转的多开工；全国减产，底子虚的多担、实的少担
+	set_local_variable = { name = hb_pmq_t value = { value = 0.05 multiply = { value = var:hb_pm_liq subtract = local_var:hb_pmq_liq } multiply = { value = 1 add = { value = 0.8 multiply = var:hb_pm_rich } } } }
+	if = {
+		limit = { local_var:hb_pmq_out < 0 }
+		set_local_variable = { name = hb_pmq_t value = { value = local_var:hb_pmq_t add = { value = 0.6 multiply = local_var:hb_pmq_out multiply = { value = var:hb_pm_vul divide = { value = local_var:hb_pmq_avul min = 0.1 } subtract = 1 } } } }
+	}
+	if = {
+		limit = { var:hb_pm_run > 0 }
+		set_local_variable = { name = hb_pmq_t value = { value = local_var:hb_pmq_t subtract = 3 } }
+	}
+	set_variable = { name = hb_pm_out value = { value = local_var:hb_pmq_t min = -8 max = 4 } }
+}

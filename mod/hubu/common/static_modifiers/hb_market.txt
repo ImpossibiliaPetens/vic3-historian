@@ -1,0 +1,5 @@
+﻿# 户部·市场
+hb_mod_cobuild = {	# 公司自己的工程占去的营造力；乘数为每周点数
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_negative.dds
+	country_construction_add = -1
+}

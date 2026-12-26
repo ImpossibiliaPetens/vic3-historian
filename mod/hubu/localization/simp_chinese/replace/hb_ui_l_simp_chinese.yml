@@ -1,0 +1,3 @@
+﻿l_simp_chinese:
+ # 按钮变灰的原因：引擎自带的“!X!”换成原版的红叉
+ TRIGGER_LINE_BLOCKER: "#R @red_cross!$TEXT$#!"

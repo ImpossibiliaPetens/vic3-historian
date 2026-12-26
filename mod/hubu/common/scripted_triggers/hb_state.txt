@@ -1,0 +1,298 @@
+﻿# 国债：各按钮的条件，提示文字在 hb_state 的 yml
+hb_has_lender = {	# 有肯放款的洋行：hb_lender 每月由 hb_st_lender 挑好
+	has_variable = hb_lender
+	exists = var:hb_lender
+	NOT = { has_war_with = var:hb_lender }
+}
+hb_can_issue_bond = {
+	has_variable = hb_st_ready
+	custom_tooltip = {
+		text = hb_tt_no_lockout
+		NOT = { has_variable = hb_lockout }
+	}
+	custom_tooltip = {
+		text = hb_tt_cd_bond
+		NOT = { has_variable = hb_cd_bond }
+	}
+	custom_tooltip = {
+		text = hb_tt_cred20
+		var:hb_cred >= 20
+	}
+	custom_tooltip = {
+		text = hb_tt_pool
+		investment_pool >= { value = hb_sv_lot_floor multiply = 2 }
+	}
+	custom_tooltip = {
+		text = hb_tt_bondcap
+		var:hb_bond < { value = hb_sv_bond_cap subtract = hb_sv_lot_floor }
+	}
+}
+hb_can_repay_bond = {
+	has_variable = hb_st_ready
+	custom_tooltip = {
+		text = hb_tt_hasbond
+		var:hb_bond > 1
+	}
+	custom_tooltip = {
+		text = hb_tt_repaycash
+		gold_reserves > hb_sv_repay_lot
+	}
+}
+hb_can_foreign_loan = {
+	has_variable = hb_st_ready
+	custom_tooltip = {
+		text = hb_tt_no_lockout
+		NOT = { has_variable = hb_lockout }
+	}
+	custom_tooltip = {
+		text = hb_tt_cd_floan
+		NOT = { has_variable = hb_cd_floan }
+	}
+	custom_tooltip = {
+		text = hb_tt_bank
+		hb_has_bank = yes
+	}
+	custom_tooltip = {
+		text = hb_tt_lender
+		hb_has_lender = yes
+	}
+	custom_tooltip = {
+		text = hb_tt_cred25
+		var:hb_cred >= 25
+	}
+	custom_tooltip = {
+		text = hb_tt_fcap
+		hb_sv_fdebt_local < { value = hb_sv_fcap subtract = hb_sv_lot_floor }
+	}
+}
+hb_can_repay_foreign = {
+	has_variable = hb_st_ready
+	custom_tooltip = {
+		text = hb_tt_hasfdebt
+		var:hb_fdebt > 1
+	}
+	custom_tooltip = {
+		text = hb_tt_frepaycash
+		gold_reserves > hb_sv_frepay_lot
+	}
+}
+hb_can_print_money = {
+	has_variable = hb_st_ready
+	custom_tooltip = {
+		text = hb_tt_notgold
+		NOT = { var:hb_std = 2 }
+	}
+	custom_tooltip = {
+		text = hb_tt_cd_print
+		NOT = { has_variable = hb_cd_print }
+	}
+}
+hb_can_std_silver = {
+	has_variable = hb_st_ready
+	custom_tooltip = {
+		text = hb_tt_notsilver
+		NOT = { var:hb_std = 1 }
+	}
+	custom_tooltip = {
+		text = hb_tt_cd_std
+		NOT = { has_variable = hb_cd_std }
+	}
+	custom_tooltip = {
+		text = hb_tt_cover5
+		hb_sv_cover >= 5
+	}
+	custom_tooltip = {
+		text = hb_tt_infl10
+		var:hb_infl < 10
+	}
+}
+hb_can_std_gold = {
+	has_variable = hb_st_ready
+	custom_tooltip = {
+		text = hb_tt_notgoldyet
+		NOT = { var:hb_std = 2 }
+	}
+	custom_tooltip = {
+		text = hb_tt_goldtech
+		OR = { has_technology_researched = international_exchange_standards AND = { has_technology_researched = currency_standards has_technology_researched = central_banking } }
+	}
+	custom_tooltip = {
+		text = hb_tt_cd_std
+		NOT = { has_variable = hb_cd_std }
+	}
+	custom_tooltip = {
+		text = hb_tt_cover10
+		hb_sv_cover >= 10
+	}
+	custom_tooltip = {
+		text = hb_tt_nodebt
+		principal <= 0
+	}
+	custom_tooltip = {
+		text = hb_tt_cred50
+		var:hb_cred >= 50
+	}
+	custom_tooltip = {
+		text = hb_tt_infl6
+		var:hb_infl < 6
+	}
+}
+hb_can_std_paper = {
+	has_variable = hb_st_ready
+	custom_tooltip = {
+		text = hb_tt_notpaper
+		NOT = { var:hb_std = 3 }
+	}
+	custom_tooltip = {
+		text = hb_tt_cd_std
+		NOT = { has_variable = hb_cd_std }
+	}
+	custom_tooltip = {
+		text = hb_tt_cred20
+		var:hb_cred >= 20
+	}
+}
+# 展期：债主还肯谈
+hb_can_rollover = {
+	has_variable = hb_st_ready
+	custom_tooltip = {
+		text = hb_tt_hasdebt
+		OR = { var:hb_bond > 1 var:hb_fdebt > 1 principal > 0 }
+	}
+	custom_tooltip = {
+		text = hb_tt_cd_roll
+		NOT = { has_variable = hb_cd_roll }
+	}
+	custom_tooltip = {
+		text = hb_tt_cred15
+		var:hb_cred >= 15
+	}
+}
+# 抵押：还有东西可押，还有人肯收
+hb_can_pledge = {
+	has_variable = hb_st_ready
+	custom_tooltip = {
+		text = hb_tt_no_lockout
+		NOT = { has_variable = hb_lockout }
+	}
+	custom_tooltip = {
+		text = hb_tt_lender
+		hb_has_lender = yes
+	}
+	custom_tooltip = {
+		text = hb_tt_pledgeleft
+		trigger_if = { limit = { has_variable = hb_pledged } var:hb_pledged < 2 }
+	}
+}
+# 印钞：危急时金本位、银本位也可停兑
+hb_can_print = {
+	has_variable = hb_st_ready
+	custom_tooltip = {
+		text = hb_tt_cd_print
+		NOT = { has_variable = hb_cd_print }
+	}
+}
+# 朝廷还不起钱：付不出利息，或原版国债顶到额度的九成（事件每月查）
+hb_cannot_pay = {
+	has_variable = hb_st_ready
+	OR = {
+		var:hb_miss > 0
+		scaled_debt >= 0.9
+	}
+}
+hb_can_granary_buy = {
+	has_variable = hb_st_ready
+	custom_tooltip = {
+		text = hb_tt_cd_gran
+		NOT = { has_variable = hb_cd_gran }
+	}
+	custom_tooltip = {
+		text = hb_tt_granroom
+		var:hb_gran <= 23
+	}
+	custom_tooltip = {
+		text = hb_tt_granpurse
+		gold_reserves > hb_sv_gran_buycost
+	}
+}
+hb_can_granary_sell = {
+	has_variable = hb_st_ready
+	custom_tooltip = {
+		text = hb_tt_cd_gran
+		NOT = { has_variable = hb_cd_gran }
+	}
+	custom_tooltip = {
+		text = hb_tt_granstock
+		var:hb_gran >= 1
+	}
+}
+# 这份差事归不归属官办
+hb_st_runs_debt = {
+	OR = {
+		is_ai = yes
+		var:hb_del_debt = 1
+	}
+}
+hb_st_runs_gran = {
+	OR = {
+		is_ai = yes
+		var:hb_del_gran = 1
+	}
+}
+hb_can_del_debt = { has_variable = hb_lk_ready }
+hb_can_del_gran = { has_variable = hb_lk_ready }
+hb_can_pol_debt_1 = {
+	has_variable = hb_lk_ready
+	custom_tooltip = {
+		text = hb_tt_pol_wait
+		NOT = { has_variable = hb_wait_debt }
+	}
+	custom_tooltip = {
+		text = hb_tt_pol_new
+		NOT = { var:hb_pol_debt = 1 }
+	}
+}
+hb_can_pol_debt_2 = {
+	has_variable = hb_lk_ready
+	custom_tooltip = {
+		text = hb_tt_pol_wait
+		NOT = { has_variable = hb_wait_debt }
+	}
+	custom_tooltip = {
+		text = hb_tt_pol_new
+		NOT = { var:hb_pol_debt = 2 }
+	}
+}
+hb_can_pol_debt_3 = {
+	has_variable = hb_lk_ready
+	custom_tooltip = {
+		text = hb_tt_pol_wait
+		NOT = { has_variable = hb_wait_debt }
+	}
+	custom_tooltip = {
+		text = hb_tt_pol_new
+		NOT = { var:hb_pol_debt = 3 }
+	}
+}
+hb_can_pol_gran_1 = {
+	has_variable = hb_lk_ready
+	custom_tooltip = {
+		text = hb_tt_pol_wait
+		NOT = { has_variable = hb_wait_gran }
+	}
+	custom_tooltip = {
+		text = hb_tt_pol_new
+		NOT = { var:hb_pol_gran = 1 }
+	}
+}
+hb_can_pol_gran_2 = {
+	has_variable = hb_lk_ready
+	custom_tooltip = {
+		text = hb_tt_pol_wait
+		NOT = { has_variable = hb_wait_gran }
+	}
+	custom_tooltip = {
+		text = hb_tt_pol_new
+		NOT = { var:hb_pol_gran = 2 }
+	}
+}

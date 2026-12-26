@@ -1,0 +1,237 @@
+﻿# 户部按钮：条件与效果都由所属模块定义（hb_can_* 与 hb_act_*），此处只转接
+
+hb_ui_rate_up = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_rate_up = yes }
+	effect = { hb_act_rate_up = yes }
+}
+
+hb_ui_rate_down = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_rate_down = yes }
+	effect = { hb_act_rate_down = yes }
+}
+
+hb_ui_reserve_up = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_reserve_up = yes }
+	effect = { hb_act_reserve_up = yes }
+}
+
+hb_ui_reserve_down = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_reserve_down = yes }
+	effect = { hb_act_reserve_down = yes }
+}
+
+hb_ui_margin_up = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_margin_up = yes }
+	effect = { hb_act_margin_up = yes }
+}
+
+hb_ui_margin_down = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_margin_down = yes }
+	effect = { hb_act_margin_down = yes }
+}
+
+hb_ui_stat_up = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_stat_up = yes }
+	effect = { hb_act_stat_up = yes }
+}
+
+hb_ui_issue_bond = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_issue_bond = yes }
+	effect = { hb_act_issue_bond = yes }
+}
+
+hb_ui_repay_bond = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_repay_bond = yes }
+	effect = { hb_act_repay_bond = yes }
+}
+
+hb_ui_foreign_loan = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_foreign_loan = yes }
+	effect = { hb_act_foreign_loan = yes }
+}
+
+hb_ui_repay_foreign = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_repay_foreign = yes }
+	effect = { hb_act_repay_foreign = yes }
+}
+
+hb_ui_print_money = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_print_money = yes }
+	effect = { hb_act_print_money = yes }
+}
+
+hb_ui_std_silver = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_std_silver = yes }
+	effect = { hb_act_std_silver = yes }
+}
+
+hb_ui_std_gold = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_std_gold = yes }
+	effect = { hb_act_std_gold = yes }
+}
+
+hb_ui_std_paper = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_std_paper = yes }
+	effect = { hb_act_std_paper = yes }
+}
+
+hb_ui_granary_buy = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_granary_buy = yes }
+	effect = { hb_act_granary_buy = yes }
+}
+
+hb_ui_granary_sell = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_granary_sell = yes }
+	effect = { hb_act_granary_sell = yes }
+}
+
+hb_ui_del_money = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_del_money = yes }
+	effect = { hb_act_del_money = yes }
+}
+
+hb_ui_del_debt = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_del_debt = yes }
+	effect = { hb_act_del_debt = yes }
+}
+
+hb_ui_del_gran = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_del_gran = yes }
+	effect = { hb_act_del_gran = yes }
+}
+
+hb_ui_pol_money_1 = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_pol_money_1 = yes }
+	effect = { hb_act_pol_money_1 = yes }
+}
+
+hb_ui_pol_money_2 = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_pol_money_2 = yes }
+	effect = { hb_act_pol_money_2 = yes }
+}
+
+hb_ui_pol_money_3 = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_pol_money_3 = yes }
+	effect = { hb_act_pol_money_3 = yes }
+}
+
+hb_ui_pol_debt_1 = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_pol_debt_1 = yes }
+	effect = { hb_act_pol_debt_1 = yes }
+}
+
+hb_ui_pol_debt_2 = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_pol_debt_2 = yes }
+	effect = { hb_act_pol_debt_2 = yes }
+}
+
+hb_ui_pol_debt_3 = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_pol_debt_3 = yes }
+	effect = { hb_act_pol_debt_3 = yes }
+}
+
+hb_ui_pol_gran_1 = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_pol_gran_1 = yes }
+	effect = { hb_act_pol_gran_1 = yes }
+}
+
+hb_ui_pol_gran_2 = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_pol_gran_2 = yes }
+	effect = { hb_act_pol_gran_2 = yes }
+}
+
+hb_ui_gs_new = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_gs_new = yes }
+	effect = { hb_act_gs_new = yes }
+}
+
+hb_ui_gs_buy = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_gs_buy = yes }
+	effect = { hb_act_gs_buy = yes }
+}
+
+hb_ui_gs_sell = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_gs_sell = yes }
+	effect = { hb_act_gs_sell = yes }
+}
+
+
+# 机构是否开办，只供界面判断显隐
+hb_ui_has_bank = {
+	scope = country
+	is_valid = { hb_has_bank = yes }
+}
+hb_ui_has_exchange = {
+	scope = country
+	is_valid = { hb_has_exchange = yes }
+}
+hb_ui_has_stock = {
+	scope = country
+	is_valid = { hb_has_exchange = yes }
+}
+hb_ui_has_land = {
+	scope = country
+	is_valid = { always = yes }
+}

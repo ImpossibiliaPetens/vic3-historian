@@ -3,20 +3,14 @@ from __future__ import annotations
 
 import json
 import shutil
-import subprocess
 
-from . import paths
+from . import paths, winapi
 
 KEY, WANT = "save_file_format", "zip_text_all"
 
 
 def game_running() -> bool:
-    try:
-        r = subprocess.run(["tasklist", "/FI", "IMAGENAME eq victoria3.exe", "/NH"], capture_output=True, text=True,
-                           errors="replace", creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), timeout=15)
-        return "victoria3.exe" in r.stdout.lower()
-    except (OSError, subprocess.TimeoutExpired):
-        return False
+    return winapi.game_running()
 
 
 def _file():

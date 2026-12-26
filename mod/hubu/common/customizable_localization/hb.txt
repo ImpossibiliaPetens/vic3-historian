@@ -1,0 +1,497 @@
+﻿# 户部界面的断语与奏报，按奏报值取第一条合用的
+
+hb_v_rate = {
+	type = country
+	random_valid = no
+	text = {
+		trigger = { var:hb_r_rate < 4 }
+		localization_key = hb_v_rate_0
+	}
+	text = {
+		trigger = { var:hb_r_rate < 7 }
+		localization_key = hb_v_rate_1
+	}
+	text = {
+		trigger = { var:hb_r_rate <= 10 }
+		localization_key = hb_v_rate_2
+	}
+	text = {
+		trigger = { var:hb_r_rate < 14 }
+		localization_key = hb_v_rate_3
+	}
+	text = {
+		localization_key = hb_v_rate_4
+	}
+}
+
+hb_v_credit = {
+	type = country
+	random_valid = no
+	text = {
+		trigger = { hb_ui_ratio_credit < 0.2 }
+		localization_key = hb_v_credit_0
+	}
+	text = {
+		trigger = { hb_ui_ratio_credit < 0.65 }
+		localization_key = hb_v_credit_1
+	}
+	text = {
+		trigger = { hb_ui_ratio_credit < 0.9 }
+		localization_key = hb_v_credit_2
+	}
+	text = {
+		localization_key = hb_v_credit_3
+	}
+}
+
+hb_v_liq = {
+	type = country
+	random_valid = no
+	text = {
+		trigger = { var:hb_r_liq < 20 }
+		localization_key = hb_v_liq_0
+	}
+	text = {
+		trigger = { var:hb_r_liq < 40 }
+		localization_key = hb_v_liq_1
+	}
+	text = {
+		trigger = { var:hb_r_liq <= 60 }
+		localization_key = hb_v_liq_2
+	}
+	text = {
+		trigger = { var:hb_r_liq <= 80 }
+		localization_key = hb_v_liq_3
+	}
+	text = {
+		localization_key = hb_v_liq_4
+	}
+}
+
+hb_v_stock = {
+	type = country
+	random_valid = no
+	text = {
+		trigger = { hb_has_exchange = no }
+		localization_key = hb_v_stock_0
+	}
+	text = {
+		trigger = { hb_ui_ratio_stock < 0.6 }
+		localization_key = hb_v_stock_1
+	}
+	text = {
+		trigger = { hb_ui_ratio_stock < 0.85 }
+		localization_key = hb_v_stock_2
+	}
+	text = {
+		trigger = { hb_ui_ratio_stock <= 1.2 }
+		localization_key = hb_v_stock_3
+	}
+	text = {
+		trigger = { hb_ui_ratio_stock <= 1.7 }
+		localization_key = hb_v_stock_4
+	}
+	text = {
+		localization_key = hb_v_stock_5
+	}
+}
+
+hb_v_infl = {
+	type = country
+	random_valid = no
+	text = {
+		trigger = { var:hb_r_infl < -5 }
+		localization_key = hb_v_infl_0
+	}
+	text = {
+		trigger = { var:hb_r_infl < -1 }
+		localization_key = hb_v_infl_1
+	}
+	text = {
+		trigger = { var:hb_r_infl <= 3 }
+		localization_key = hb_v_infl_2
+	}
+	text = {
+		trigger = { var:hb_r_infl <= 8 }
+		localization_key = hb_v_infl_3
+	}
+	text = {
+		localization_key = hb_v_infl_4
+	}
+}
+
+hb_v_conf = {
+	type = country
+	random_valid = no
+	text = {
+		trigger = { var:hb_r_conf < 25 }
+		localization_key = hb_v_conf_0
+	}
+	text = {
+		trigger = { var:hb_r_conf < 45 }
+		localization_key = hb_v_conf_1
+	}
+	text = {
+		trigger = { var:hb_r_conf <= 70 }
+		localization_key = hb_v_conf_2
+	}
+	text = {
+		trigger = { var:hb_r_conf <= 85 }
+		localization_key = hb_v_conf_3
+	}
+	text = {
+		localization_key = hb_v_conf_4
+	}
+}
+
+hb_v_cred = {
+	type = country
+	random_valid = no
+	text = {
+		trigger = { var:hb_cred < 25 }
+		localization_key = hb_v_cred_0
+	}
+	text = {
+		trigger = { var:hb_cred < 45 }
+		localization_key = hb_v_cred_1
+	}
+	text = {
+		trigger = { var:hb_cred <= 70 }
+		localization_key = hb_v_cred_2
+	}
+	text = {
+		localization_key = hb_v_cred_3
+	}
+}
+
+hb_v_stat = {
+	type = country
+	random_valid = no
+	text = {
+		trigger = { var:hb_stat < 1 }
+		localization_key = hb_v_stat_0
+	}
+	text = {
+		trigger = { var:hb_stat < 2 }
+		localization_key = hb_v_stat_1
+	}
+	text = {
+		trigger = { var:hb_stat < 3 }
+		localization_key = hb_v_stat_2
+	}
+	text = {
+		localization_key = hb_v_stat_3
+	}
+}
+
+hb_v_std = {
+	type = country
+	random_valid = no
+	text = {
+		trigger = { NOT = { has_variable = hb_std } }
+		localization_key = hb_v_std_0
+	}
+	text = {
+		trigger = { var:hb_std < 2 }
+		localization_key = hb_v_std_1
+	}
+	text = {
+		trigger = { var:hb_std < 3 }
+		localization_key = hb_v_std_2
+	}
+	text = {
+		localization_key = hb_v_std_3
+	}
+}
+
+hb_v_did_money = {
+	type = country
+	random_valid = no
+	text = {
+		trigger = { var:hb_did_money < 2 }
+		localization_key = hb_did_money_1
+	}
+	text = {
+		trigger = { var:hb_did_money < 3 }
+		localization_key = hb_did_money_2
+	}
+	text = {
+		trigger = { var:hb_did_money < 4 }
+		localization_key = hb_did_money_3
+	}
+	text = {
+		trigger = { var:hb_did_money < 5 }
+		localization_key = hb_did_money_4
+	}
+	text = {
+		trigger = { var:hb_did_money < 6 }
+		localization_key = hb_did_money_5
+	}
+	text = {
+		localization_key = hb_did_money_6
+	}
+}
+
+hb_v_did_debt = {
+	type = country
+	random_valid = no
+	text = {
+		trigger = { var:hb_did_debt < 2 }
+		localization_key = HB_DID_DEBT_1
+	}
+	text = {
+		trigger = { var:hb_did_debt < 3 }
+		localization_key = HB_DID_DEBT_2
+	}
+	text = {
+		trigger = { var:hb_did_debt < 4 }
+		localization_key = HB_DID_DEBT_3
+	}
+	text = {
+		localization_key = HB_DID_DEBT_4
+	}
+}
+
+hb_v_did_gran = {
+	type = country
+	random_valid = no
+	text = {
+		trigger = { var:hb_did_gran < 2 }
+		localization_key = HB_DID_GRAN_1
+	}
+	text = {
+		localization_key = HB_DID_GRAN_2
+	}
+}
+
+hb_v_gold = {
+	type = country
+	random_valid = no
+	text = {
+		trigger = { has_variable = hb_goldfall }
+		localization_key = hb_v_gold_0
+	}
+	text = {
+		localization_key = hb_v_gold_1
+	}
+}
+
+hb_v_lag = {
+	type = country
+	random_valid = no
+	text = {
+		trigger = { var:hb_r_lag < 1 }
+		localization_key = hb_v_lag_0
+	}
+	text = {
+		trigger = { var:hb_r_lag < 2 }
+		localization_key = hb_v_lag_1
+	}
+	text = {
+		trigger = { var:hb_r_lag < 3 }
+		localization_key = hb_v_lag_2
+	}
+	text = {
+		localization_key = hb_v_lag_3
+	}
+}
+
+hb_v_phase = {
+	type = country
+	random_valid = no
+	text = {
+		trigger = { NOT = { has_variable = hb_phase } }
+		localization_key = hb_v_phase_0
+	}
+	text = {
+		trigger = { var:hb_phase < 2 }
+		localization_key = hb_v_phase_1
+	}
+	text = {
+		trigger = { var:hb_phase < 3 }
+		localization_key = hb_v_phase_2
+	}
+	text = {
+		trigger = { var:hb_phase < 4 }
+		localization_key = hb_v_phase_3
+	}
+	text = {
+		trigger = { var:hb_phase < 5 }
+		localization_key = hb_v_phase_4
+	}
+	text = {
+		trigger = { var:hb_phase < 6 }
+		localization_key = hb_v_phase_5
+	}
+	text = {
+		localization_key = hb_v_phase_6
+	}
+}
+
+hb_v_phase_long = {
+	type = country
+	random_valid = no
+	text = {
+		trigger = { var:hb_r_phase < 2 }
+		localization_key = hb_v_phase_long_0
+	}
+	text = {
+		trigger = { var:hb_r_phase < 3 }
+		localization_key = hb_v_phase_long_1
+	}
+	text = {
+		trigger = { var:hb_r_phase < 4 }
+		localization_key = hb_v_phase_long_2
+	}
+	text = {
+		trigger = { var:hb_r_phase < 5 }
+		localization_key = hb_v_phase_long_3
+	}
+	text = {
+		trigger = { var:hb_r_phase < 6 }
+		localization_key = hb_v_phase_long_4
+	}
+	text = {
+		localization_key = hb_v_phase_long_5
+	}
+}
+
+hb_v_phase_line = {
+	type = country
+	random_valid = no
+	text = {
+		trigger = { var:hb_r_phase < 2 }
+		localization_key = hb_v_phase_line_0
+	}
+	text = {
+		trigger = { var:hb_r_phase < 3 }
+		localization_key = hb_v_phase_line_1
+	}
+	text = {
+		trigger = { var:hb_r_phase < 4 }
+		localization_key = hb_v_phase_line_2
+	}
+	text = {
+		trigger = { var:hb_r_phase < 5 }
+		localization_key = hb_v_phase_line_3
+	}
+	text = {
+		trigger = { var:hb_r_phase < 6 }
+		localization_key = hb_v_phase_line_4
+	}
+	text = {
+		localization_key = hb_v_phase_line_5
+	}
+}
+
+hb_v_gap_stock = {
+	type = country
+	random_valid = no
+	text = {
+		trigger = { hb_ui_ratio_stock < 0.7 }
+		localization_key = hb_v_gap_stock_0
+	}
+	text = {
+		trigger = { hb_ui_ratio_stock < 0.93 }
+		localization_key = hb_v_gap_stock_1
+	}
+	text = {
+		trigger = { hb_ui_ratio_stock <= 1.1 }
+		localization_key = hb_v_gap_stock_2
+	}
+	text = {
+		trigger = { hb_ui_ratio_stock <= 1.5 }
+		localization_key = hb_v_gap_stock_3
+	}
+	text = {
+		localization_key = hb_v_gap_stock_4
+	}
+}
+
+hb_v_gap_land = {
+	type = country
+	random_valid = no
+	text = {
+		trigger = { hb_ui_ratio_land < 0.7 }
+		localization_key = hb_v_gap_land_0
+	}
+	text = {
+		trigger = { hb_ui_ratio_land < 0.93 }
+		localization_key = hb_v_gap_land_1
+	}
+	text = {
+		trigger = { hb_ui_ratio_land <= 1.1 }
+		localization_key = hb_v_gap_land_2
+	}
+	text = {
+		trigger = { hb_ui_ratio_land <= 1.5 }
+		localization_key = hb_v_gap_land_3
+	}
+	text = {
+		localization_key = hb_v_gap_land_4
+	}
+}
+
+hb_memo = {
+	type = country
+	random_valid = no
+	text = {
+		trigger = { var:hb_r_phase >= 4 var:hb_r_phase < 5 }
+		localization_key = hb_memo_0
+	}
+	text = {
+		trigger = { var:hb_r_phase >= 5 var:hb_r_phase < 6 }
+		localization_key = hb_memo_1
+	}
+	text = {
+		trigger = { var:hb_r_phase >= 6 }
+		localization_key = hb_memo_2
+	}
+	text = {
+		trigger = { var:hb_r_spec > 25 }
+		localization_key = hb_memo_3
+	}
+	text = {
+		trigger = { hb_has_exchange = yes hb_ui_ratio_stock > 1.5 }
+		localization_key = hb_memo_4
+	}
+	text = {
+		trigger = { hb_ui_ratio_land > 1.5 }
+		localization_key = hb_memo_5
+	}
+	text = {
+		trigger = { var:hb_r_infl > 8 }
+		localization_key = hb_memo_6
+	}
+	text = {
+		trigger = { var:hb_r_infl < -3 }
+		localization_key = hb_memo_7
+	}
+	text = {
+		trigger = { var:hb_r_liq < 30 }
+		localization_key = hb_memo_8
+	}
+	text = {
+		trigger = { hb_ui_ratio_credit > 0.9 }
+		localization_key = hb_memo_9
+	}
+	text = {
+		trigger = { var:hb_cred < 35 }
+		localization_key = hb_memo_10
+	}
+	text = {
+		trigger = { var:hb_gran < 2 }
+		localization_key = hb_memo_11
+	}
+	text = {
+		trigger = { var:hb_r_phase >= 3 }
+		localization_key = hb_memo_12
+	}
+	text = {
+		trigger = { var:hb_r_phase >= 2 }
+		localization_key = hb_memo_13
+	}
+	text = {
+		localization_key = hb_memo_14
+	}
+}

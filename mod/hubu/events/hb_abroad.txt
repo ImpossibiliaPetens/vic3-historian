@@ -1,0 +1,248 @@
+﻿# 户部·别国崩盘与洋银进出
+# 何时触发，见 common/scripted_effects/hb_events.txt
+namespace = hb_abroad
+
+# 别国崩盘
+hb_abroad.1 = {
+	type = country_event
+	placement = ROOT
+
+	title = hb_abroad.1.t
+	desc = hb_abroad.1.desc
+	flavor = hb_abroad.1.flavor
+
+	duration = 3
+
+	event_image = {
+		video = "europenorthamerica_london_center"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+
+	immediate = {
+		if = {
+			limit = { has_global_variable = hb_w_crisis_now }
+			global_var:hb_w_crisis_now = { save_scope_as = hb_w }
+		}
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_abroad.1"
+		}
+	}
+
+	option = {
+		name = hb_abroad.1.a
+		trigger = {
+			hb_w_can_afford = yes
+			exists = scope:hb_w
+		}
+		ai_chance = {
+			base = 20
+		}
+		custom_tooltip = hb_abroad.1.a_tt
+		hb_w_do_buy = yes
+		scope:hb_w ?= {
+			ROOT = { change_relations = { country = prev value = -15 } }
+		}
+	}
+
+	option = {
+		name = hb_abroad.1.b
+		trigger = {
+			hb_w_can_afford = yes
+			exists = scope:hb_w
+		}
+		ai_chance = {
+			base = 20
+		}
+		custom_tooltip = hb_abroad.1.b_tt
+		hb_w_do_rescue = yes
+		scope:hb_w ?= {
+			ROOT = { change_relations = { country = prev value = 30 } }
+		}
+		scope:hb_w ?= { save_scope_as = hb_saved }
+		set_variable = { name = hb_ev_saved value = scope:hb_saved }
+		trigger_event = { id = hb_abroad.2 days = 500 }
+	}
+
+	option = {
+		name = hb_abroad.1.c
+		ai_chance = {
+			base = 30
+		}
+		custom_tooltip = {
+			text = hb_abroad.1.c_tt
+			change_variable = { name = hb_hot add = -3 }
+			clamp_variable = { name = hb_hot min = -20 max = 60 }
+			change_variable = { name = hb_spec add = -1 }
+			clamp_variable = { name = hb_spec min = 0 max = 100 }
+			change_variable = { name = hb_shock_conf add = -3 }
+			change_variable = { name = hb_shock_heat add = -0.06 }
+		}
+	}
+
+	option = {
+		name = hb_abroad.1.d
+		default_option = yes
+		ai_chance = {
+			base = 25
+		}
+		custom_tooltip = {
+			text = hb_abroad.1.d_tt
+			change_variable = { name = hb_moral add = 2 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+		}
+	}
+}
+
+# 还人情
+hb_abroad.2 = {
+	type = country_event
+	placement = ROOT
+
+	title = hb_abroad.2.t
+	desc = hb_abroad.2.desc
+	flavor = hb_abroad.2.flavor
+
+	duration = 3
+
+	event_image = {
+		trigger = { hb_ev_east_asia = yes }
+		video = "unspecific_steam_ship"
+	}
+	event_image = {
+		trigger = { hb_ev_east_asia = no }
+		video = "unspecific_signed_contract"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_portrait.dds"
+
+	immediate = {
+		if = {
+			limit = { has_variable = hb_ev_saved }
+			set_variable = {
+				name = hb_ev_amt_a
+				value = { value = gdp multiply = 0.006 max = hb_sv_room max = var:hb_ev_saved.gold_reserves min = 0 }
+			}
+		}
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_abroad.2"
+		}
+	}
+
+	option = {
+		name = hb_abroad.2.a
+		ai_chance = {
+			base = 35
+		}
+		custom_tooltip = hb_abroad.2.a_tt
+		var:hb_ev_saved ?= {
+			add_treasury = { value = ROOT.var:hb_ev_amt_a multiply = -1 }
+			ROOT = { add_treasury = var:hb_ev_amt_a }
+		}
+		var:hb_ev_saved ?= {
+			ROOT = { change_relations = { country = prev value = -5 } }
+		}
+	}
+
+	option = {
+		name = hb_abroad.2.b
+		ai_chance = {
+			base = 30
+		}
+		custom_tooltip = hb_abroad.2.b_tt
+		add_modifier = { name = hb_ev_open_market days = normal_modifier_time }
+	}
+
+	option = {
+		name = hb_abroad.2.c
+		default_option = yes
+		ai_chance = {
+			base = 20
+		}
+		custom_tooltip = hb_abroad.2.c_tt
+		var:hb_ev_saved ?= {
+			ROOT = { change_relations = { country = prev value = 25 } }
+		}
+		add_modifier = { name = hb_ev_dignity days = normal_modifier_time }
+	}
+}
+
+# 洋银涌入
+hb_abroad.3 = {
+	type = country_event
+	placement = ROOT
+
+	title = hb_abroad.3.t
+	desc = hb_abroad.3.desc
+	flavor = hb_abroad.3.flavor
+
+	duration = 3
+
+	event_image = {
+		trigger = { hb_ev_east_asia = yes }
+		video = "unspecific_steam_ship"
+	}
+	event_image = {
+		trigger = { hb_ev_east_asia = no }
+		video = "asia_westerners_arriving"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_trade.dds"
+
+	immediate = {
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_abroad.3"
+		}
+	}
+
+	option = {
+		name = hb_abroad.3.a
+		ai_chance = {
+			base = 30
+		}
+		custom_tooltip = {
+			text = hb_abroad.3.a_tt
+			change_variable = { name = hb_moral add = 3 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+			change_variable = { name = hb_hot add = 2 }
+			clamp_variable = { name = hb_hot min = -20 max = 60 }
+			change_variable = { name = hb_shock_liq add = 6 }
+			change_variable = { name = hb_shock_heat add = 0.08 }
+		}
+		add_modifier = { name = hb_ev_ind_up days = short_modifier_time }
+	}
+
+	option = {
+		name = hb_abroad.3.b
+		default_option = yes
+		ai_chance = {
+			base = 25
+		}
+		custom_tooltip = {
+			text = hb_abroad.3.b_tt
+			change_variable = { name = hb_hot add = -4 }
+			clamp_variable = { name = hb_hot min = -20 max = 60 }
+			change_variable = { name = hb_shock_conf add = -2 }
+		}
+		add_modifier = { name = hb_ev_int_up days = short_modifier_time }
+	}
+
+	option = {
+		name = hb_abroad.3.c
+		trigger = {
+			hb_has_bank = yes
+		}
+		ai_chance = {
+			base = 30
+		}
+		custom_tooltip = {
+			text = hb_abroad.3.c_tt
+			change_variable = { name = hb_reserve add = 5 }
+			clamp_variable = { name = hb_reserve min = 5 max = 50 }
+			change_variable = { name = hb_shock_liq add = -4 }
+		}
+	}
+}

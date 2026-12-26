@@ -1,0 +1,266 @@
+﻿# 户部·十年考成
+# 何时触发，见 common/scripted_effects/hb_events.txt
+namespace = hb_grade
+
+# 十年考成
+hb_grade.1 = {
+	type = country_event
+	placement = ROOT
+
+	title = {
+		first_valid = {
+			triggered_desc = {
+				desc = hb_grade.1.t_1
+				trigger = { var:hb_ev_gt >= 10 }
+			}
+			triggered_desc = {
+				desc = hb_grade.1.t_2
+				trigger = { var:hb_ev_gt >= 9 }
+			}
+			triggered_desc = {
+				desc = hb_grade.1.t_3
+				trigger = { var:hb_ev_gt >= 8 }
+			}
+			triggered_desc = {
+				desc = hb_grade.1.t_4
+				trigger = { var:hb_ev_gt >= 7 }
+			}
+			triggered_desc = {
+				desc = hb_grade.1.t_5
+				trigger = { var:hb_ev_gt >= 6 }
+			}
+			triggered_desc = {
+				desc = hb_grade.1.t_6
+				trigger = { var:hb_ev_gt >= 5 }
+			}
+			triggered_desc = {
+				desc = hb_grade.1.t_7
+				trigger = { var:hb_ev_gt >= 4 }
+			}
+			triggered_desc = {
+				desc = hb_grade.1.t_8
+				trigger = { var:hb_ev_gt >= 3 }
+			}
+			triggered_desc = {
+				desc = hb_grade.1.t_9
+				trigger = { always = yes }
+			}
+		}
+	}
+	desc = {
+		desc = hb_grade.1.desc1
+		first_valid = {
+			triggered_desc = {
+				desc = hb_grade.1.desc2_1
+				trigger = { var:hb_ev_g1 = 2 }
+			}
+			triggered_desc = {
+				desc = hb_grade.1.desc2_2
+				trigger = { var:hb_ev_g1 = 1 }
+			}
+			triggered_desc = {
+				desc = hb_grade.1.desc2_3
+				trigger = { always = yes }
+			}
+		}
+		first_valid = {
+			triggered_desc = {
+				desc = hb_grade.1.desc3_1
+				trigger = { var:hb_ev_g2 = 2 }
+			}
+			triggered_desc = {
+				desc = hb_grade.1.desc3_2
+				trigger = { var:hb_ev_g2 = 1 }
+			}
+			triggered_desc = {
+				desc = hb_grade.1.desc3_3
+				trigger = { always = yes }
+			}
+		}
+		first_valid = {
+			triggered_desc = {
+				desc = hb_grade.1.desc4_1
+				trigger = { var:hb_ev_g3 = 2 }
+			}
+			triggered_desc = {
+				desc = hb_grade.1.desc4_2
+				trigger = { var:hb_ev_g3 = 1 }
+			}
+			triggered_desc = {
+				desc = hb_grade.1.desc4_3
+				trigger = { always = yes }
+			}
+		}
+		first_valid = {
+			triggered_desc = {
+				desc = hb_grade.1.desc5_1
+				trigger = { var:hb_ev_g4 = 2 }
+			}
+			triggered_desc = {
+				desc = hb_grade.1.desc5_2
+				trigger = { var:hb_ev_g4 = 1 }
+			}
+			triggered_desc = {
+				desc = hb_grade.1.desc5_3
+				trigger = { always = yes }
+			}
+		}
+		first_valid = {
+			triggered_desc = {
+				desc = hb_grade.1.desc6_1
+				trigger = { var:hb_ev_g5 = 2 }
+			}
+			triggered_desc = {
+				desc = hb_grade.1.desc6_2
+				trigger = { var:hb_ev_last_panics = 1 }
+			}
+			triggered_desc = {
+				desc = hb_grade.1.desc6_3
+				trigger = { always = yes }
+			}
+		}
+	}
+	flavor = {
+		first_valid = {
+			triggered_desc = {
+				desc = hb_grade.1.flavor_1
+				trigger = { var:hb_ev_gt >= 8 }
+			}
+			triggered_desc = {
+				desc = hb_grade.1.flavor_2
+				trigger = { var:hb_ev_gt >= 5 }
+			}
+			triggered_desc = {
+				desc = hb_grade.1.flavor_3
+				trigger = { always = yes }
+			}
+		}
+	}
+
+	duration = 3
+
+	event_image = {
+		trigger = { hb_ev_east_asia = yes }
+		video = "asia_union_leader"
+	}
+	event_image = {
+		trigger = { hb_ev_east_asia = no }
+		video = "votp_monarch_holding_court"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_scales.dds"
+
+	immediate = {
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_grade.1"
+		}
+	}
+
+	option = {
+		name = hb_grade.1.a
+		trigger = {
+			var:hb_ev_gt >= 8
+			hb_ev_can_m1 = yes
+		}
+		ai_chance = {
+			base = 30
+		}
+		custom_tooltip = hb_grade.1.a_tt
+		add_treasury = { value = hb_ev_m1 multiply = -1 }
+		add_investment_pool = { value = hb_ev_m1 multiply = 1 }
+		add_loyalists = { value = medium_radicals strata = lower }
+		add_modifier = { name = hb_ev_grade_good days = short_modifier_time }
+	}
+
+	option = {
+		name = hb_grade.1.b
+		trigger = {
+			var:hb_ev_gt >= 8
+			hb_ev_can_m1 = yes
+		}
+		ai_chance = {
+			base = 20
+		}
+		custom_tooltip = {
+			text = hb_grade.1.b_tt
+			change_variable = { name = hb_moral add = 3 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+		}
+		add_treasury = { value = hb_ev_m1 multiply = -0.5 }
+		add_investment_pool = { value = hb_ev_m1 multiply = 0.5 }
+		add_modifier = { name = hb_ev_grade_merit days = short_modifier_time }
+	}
+
+	option = {
+		name = hb_grade.1.c
+		default_option = yes
+		trigger = {
+			var:hb_ev_gt >= 5
+		}
+		ai_chance = {
+			base = 30
+		}
+		custom_tooltip = {
+			text = hb_grade.1.c_tt
+			change_variable = { name = hb_moral add = 2 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+			change_variable = { name = hb_shock_conf add = -1 }
+		}
+	}
+
+	option = {
+		name = hb_grade.1.d
+		trigger = {
+			var:hb_ev_gt >= 5
+			var:hb_ev_gt < 8
+		}
+		ai_chance = {
+			base = 15
+		}
+		custom_tooltip = {
+			text = hb_grade.1.d_tt
+			change_variable = { name = hb_moral add = -4 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+			change_variable = { name = hb_shock_conf add = -2 }
+		}
+		add_modifier = { name = hb_ev_int_up days = short_modifier_time }
+	}
+
+	option = {
+		name = hb_grade.1.e
+		default_option = yes
+		trigger = {
+			var:hb_ev_gt < 5
+		}
+		ai_chance = {
+			base = 30
+		}
+		custom_tooltip = {
+			text = hb_grade.1.e_tt
+			change_variable = { name = hb_moral add = -10 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+			change_variable = { name = hb_cred add = 3 }
+			clamp_variable = { name = hb_cred min = 0 max = 100 }
+		}
+		add_modifier = { name = hb_ev_shame days = short_modifier_time }
+		add_loyalists = { value = small_radicals strata = lower }
+	}
+
+	option = {
+		name = hb_grade.1.f
+		trigger = {
+			var:hb_ev_gt < 5
+		}
+		ai_chance = {
+			base = 25
+		}
+		custom_tooltip = {
+			text = hb_grade.1.f_tt
+			change_variable = { name = hb_moral add = -3 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+		}
+		add_modifier = { name = hb_ev_purge days = very_short_modifier_time }
+		add_radicals = { value = small_radicals strata = middle }
+	}
+}

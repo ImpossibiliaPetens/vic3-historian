@@ -1,0 +1,70 @@
+﻿# 户部·事件的条件
+
+# 没有在冷却：平时的事件共用一个冷却
+hb_ev_quiet = { NOT = { has_variable = hb_ev_cd } }
+
+# 国家文化属东亚：事件换用东亚的画
+hb_ev_east_asia = { any_primary_culture = { has_discrimination_trait_group = heritage_group_east_asian } }
+
+# 库里（连借带存）拿得出这笔钱
+hb_ev_can_m1 = { hb_sv_purse >= hb_ev_m1 }
+hb_ev_can_m2 = { hb_sv_purse >= hb_ev_m2 }
+hb_ev_can_m3 = { hb_sv_purse >= hb_ev_m3 }
+
+# 某集团在朝野说得上话，且已翻脸（$IG$ = industrialists 等，$G$ = ind land int）
+hb_ev_turned = {
+	ig:ig_$IG$ ?= { is_marginal = no }
+	OR = {
+		ig:ig_$IG$ ?= { ig_approval <= -5 }
+		AND = {
+			has_variable = hb_ev_grudge_$G$
+			ig:ig_$IG$ ?= { ig_approval < 0 }
+		}
+	}
+}
+
+# 奏报与实情差得多
+hb_ev_books_differ = {
+	OR = {
+		hb_ev_gap_bad > 1.5
+		hb_ev_gap_conf > 8
+		hb_ev_gap_conf < -8
+	}
+}
+
+hb_ev_crisis_abroad = {
+	has_global_variable = hb_w_crisis_now
+	NOT = { global_var:hb_w_crisis_now = this }
+	NOT = { has_variable = hb_ev_c_abroad_1 }
+	NOT = { var:hb_phase = 4 }
+}
+hb_ev_second_run = {
+	NOT = { has_variable = hb_ev_c_crisis_16 }
+	var:hb_phase = 4
+	var:hb_ev_inphase >= 3
+	var:hb_conf < 30
+}
+hb_ev_long_slump = {
+	NOT = { has_variable = hb_ev_c_crisis_23 }
+	var:hb_phase = 6
+	var:hb_ev_inphase >= 18
+}
+# 仗打了三个月，且入不敷出
+hb_ev_war_bill = {
+	NOT = { has_variable = hb_ev_c_court_2 }
+	is_at_war = yes
+	var:hb_ev_warm >= 3
+	total_expenses > income
+}
+hb_ev_must = {
+	OR = {
+		AND = {
+			NOT = { has_variable = hb_ev_c_court_1 }
+			hb_cannot_pay = yes
+		}
+		hb_ev_crisis_abroad = yes
+		hb_ev_second_run = yes
+		hb_ev_long_slump = yes
+		hb_ev_war_bill = yes
+	}
+}

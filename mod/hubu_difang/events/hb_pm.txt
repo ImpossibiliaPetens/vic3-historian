@@ -1,0 +1,652 @@
+﻿# 省市的事。派发在 common/scripted_effects/hb_pm.txt；单省的事，那一省存作 scope:hb_pm_st
+# 控制台 event hb_pm.99：在有 hb_debug 时，把全部事件逐日触发一遍
+namespace = hb_pm
+
+# 柜台前排了三条街
+hb_pm.1 = {
+	type = country_event
+	placement = scope:hb_pm_st
+
+	title = hb_pm.1.t
+	desc = hb_pm.1.d
+	flavor = hb_pm.1.f
+
+	duration = 3
+
+	event_image = {
+		video = "unspecific_vandalized_storefront"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_scales.dds"
+
+	immediate = {
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_pm.1"
+		}
+	}
+
+	option = {
+		name = hb_pm.1.a
+		trigger = {
+			scope:hb_pm_st ?= { hb_can_pm_rescue = yes }
+		}
+		ai_chance = {
+			base = 40
+		}
+		custom_tooltip = {
+			text = hb_pm.1.a_tt
+			scope:hb_pm_st ?= {
+				hb_do_pm_rescue = yes
+			}
+		}
+	}
+
+	option = {
+		name = hb_pm.1.b
+		trigger = {
+			scope:hb_pm_st ?= { any_neighbouring_state = { owner = root has_variable = hb_pm_liq } }
+		}
+		ai_chance = {
+			base = 30
+		}
+		custom_tooltip = {
+			text = hb_pm.1.b_tt
+			scope:hb_pm_st ?= {
+				set_local_variable = { name = hb_pmq_b value = 0 }
+				every_neighbouring_state = {
+					limit = { owner = root has_variable = hb_pm_liq }
+					change_variable = { name = hb_pm_in subtract = { value = var:hb_pm_unit multiply = 3 } }
+					change_local_variable = { name = hb_pmq_b add = { value = var:hb_pm_unit multiply = 3 } }
+					hb_p_favor = { N = -4 }
+				}
+				change_variable = { name = hb_pm_in add = local_var:hb_pmq_b }
+				set_variable = { name = hb_pm_run value = 2 }
+			}
+		}
+	}
+
+	option = {
+		name = hb_pm.1.c
+		default_option = yes
+		ai_chance = {
+			base = 25
+		}
+		custom_tooltip = {
+			text = hb_pm.1.c_tt
+			change_variable = { name = hb_moral subtract = 4 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+			change_variable = { name = hb_bad add = { value = scope:hb_pm_st.var:hb_pm_gdp multiply = 20 divide = { value = var:hb_pm_gdpsum min = 1000 } max = 3 } }
+			scope:hb_pm_st ?= {
+				hb_pm_mood_add = { N = -12 }
+				add_radicals_in_state = { value = 0.08 strata = middle }
+			}
+		}
+	}
+}
+
+# 一省接一省
+hb_pm.2 = {
+	type = country_event
+
+	title = hb_pm.2.t
+	desc = hb_pm.2.d
+	flavor = hb_pm.2.f
+
+	duration = 3
+
+	event_image = {
+		video = "asia_poor_people_moving"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+
+	immediate = {
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_pm.2"
+		}
+	}
+
+	option = {
+		name = hb_pm.2.a
+		ai_chance = {
+			base = 30
+		}
+		custom_tooltip = {
+			text = hb_pm.2.a_tt
+			change_variable = { name = hb_shock_liq subtract = 10 }
+			change_variable = { name = hb_moral add = 4 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+			every_scope_state = {
+				limit = { has_variable = hb_pm_run var:hb_pm_run > 0 }
+				set_variable = { name = hb_pm_run value = 1 }
+				add_radicals_in_state = { value = 0.04 strata = lower }
+			}
+		}
+	}
+
+	option = {
+		name = hb_pm.2.b
+		trigger = {
+			hb_ev_can_m2 = yes
+		}
+		ai_chance = {
+			base = 35
+		}
+		custom_tooltip = {
+			text = hb_pm.2.b_tt
+			add_investment_pool = hb_ev_m2
+			add_treasury = { value = hb_ev_m2 multiply = -1 }
+			change_variable = { name = hb_shock_conf add = 20 }
+			change_variable = { name = hb_moral add = 10 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+			every_scope_state = {
+				limit = { has_variable = hb_pm_z }
+				change_variable = { name = hb_pm_z multiply = 0.5 }
+			}
+		}
+	}
+
+	option = {
+		name = hb_pm.2.c
+		default_option = yes
+		ai_chance = {
+			base = 20
+		}
+		custom_tooltip = {
+			text = hb_pm.2.c_tt
+			change_variable = { name = hb_moral subtract = 10 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+			change_variable = { name = hb_bad add = 4 }
+			every_scope_state = {
+				limit = { has_variable = hb_pm_run var:hb_pm_run > 0 }
+				hb_pm_mood_add = { N = -8 }
+				add_radicals_in_state = { value = 0.04 strata = middle }
+			}
+		}
+	}
+}
+
+# 我省的银子，他省的城墙
+hb_pm.3 = {
+	type = country_event
+	placement = scope:hb_pm_st
+
+	title = hb_pm.3.t
+	desc = hb_pm.3.d
+	flavor = hb_pm.3.f
+
+	duration = 3
+
+	event_image = {
+		video = "asia_farmers_market"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_scales.dds"
+
+	immediate = {
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_pm.3"
+		}
+	}
+
+	option = {
+		name = hb_pm.3.a
+		ai_chance = {
+			base = 35
+		}
+		custom_tooltip = {
+			text = hb_pm.3.a_tt
+			scope:hb_pm_st ?= {
+				hb_p_favor = { N = 10 }
+				if = {
+					limit = { has_variable = hb_pm_to exists = var:hb_pm_to }
+					var:hb_pm_to = { hb_p_favor = { N = -6 } }
+				}
+				if = {
+					limit = { var:hb_pm_lv >= 2 }
+					set_variable = { name = hb_pm_lv value = 1 }
+				}
+				else = { hb_pm_end_aid = yes }
+			}
+		}
+	}
+
+	option = {
+		name = hb_pm.3.b
+		default_option = yes
+		ai_chance = {
+			base = 30
+		}
+		custom_tooltip = {
+			text = hb_pm.3.b_tt
+			scope:hb_pm_st ?= {
+				hb_p_favor = { N = -8 }
+			}
+		}
+	}
+
+	option = {
+		name = hb_pm.3.c
+		trigger = {
+			scope:hb_pm_st ?= { owner = { hb_sv_purse >= prev.hb_p_sv_aid } }
+		}
+		ai_chance = {
+			base = 20
+		}
+		custom_tooltip = {
+			text = hb_pm.3.c_tt
+			scope:hb_pm_st ?= {
+				set_local_variable = { name = hb_v value = hb_p_sv_aid }
+				hb_pm_purse = { V = local_var:hb_v }
+				hb_pm_silver_in = yes
+				hb_p_favor = { N = 8 }
+				set_local_variable = { name = hb_v value = { value = local_var:hb_v multiply = -1 } }
+			}
+			add_treasury = { value = scope:hb_pm_st.hb_p_sv_aid multiply = -1 }
+			every_scope_state = {
+				limit = { is_incorporated = yes has_variable = hb_p_loy }
+				hb_p_favor = { N = -1 }
+			}
+		}
+	}
+}
+
+# 一船布，过了十一道关
+hb_pm.4 = {
+	type = country_event
+	placement = scope:hb_pm_st
+
+	title = hb_pm.4.t
+	desc = hb_pm.4.d
+	flavor = hb_pm.4.f
+
+	duration = 3
+
+	event_image = {
+		video = "unspecific_steam_ship"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+
+	immediate = {
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_pm.4"
+		}
+	}
+
+	option = {
+		name = hb_pm.4.a
+		trigger = {
+			scope:hb_pm_st ?= { hb_can_pm_lijin_cut = yes }
+		}
+		ai_chance = {
+			base = 35
+		}
+		custom_tooltip = {
+			text = hb_pm.4.a_tt
+			scope:hb_pm_st ?= {
+				hb_pm_strip = yes
+			}
+		}
+	}
+
+	option = {
+		name = hb_pm.4.b
+		ai_chance = {
+			base = 35
+		}
+		custom_tooltip = {
+			text = hb_pm.4.b_tt
+			scope:hb_pm_st ?= {
+				change_variable = { name = hb_pm_cut add = { value = var:hb_pm_lijin subtract = 1 min = 0 } }
+				set_variable = { name = hb_pm_lijin value = 1 }
+				set_variable = { name = hb_pm_cd_lijin value = 1 months = 24 }
+				set_variable = hb_pm_dirty
+				hb_pm_tell = yes
+				hb_p_favor = { N = -3 }
+				add_radicals_in_state = { value = 0.01 strata = lower }
+			}
+		}
+	}
+
+	option = {
+		name = hb_pm.4.c
+		default_option = yes
+		ai_chance = {
+			base = 20
+		}
+		custom_tooltip = {
+			text = hb_pm.4.c_tt
+			scope:hb_pm_st ?= {
+				hb_p_favor = { N = 4 }
+				add_radicals_in_state = { value = 0.03 strata = middle }
+			}
+		}
+	}
+}
+
+# 折子上的水
+hb_pm.5 = {
+	type = country_event
+	placement = scope:hb_pm_st
+
+	title = hb_pm.5.t
+	desc = hb_pm.5.d
+	flavor = hb_pm.5.f
+
+	duration = 3
+
+	event_image = {
+		video = "asia_dead_cattle_poor_harvest"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_fire.dds"
+
+	immediate = {
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_pm.5"
+		}
+	}
+
+	option = {
+		name = hb_pm.5.a
+		trigger = {
+			hb_sv_purse >= scope:hb_pm_st.hb_pm_sv_disaster
+		}
+		ai_chance = {
+			base = 45
+		}
+		custom_tooltip = {
+			text = hb_pm.5.a_tt
+			scope:hb_pm_st ?= {
+				set_local_variable = { name = hb_v value = hb_pm_sv_disaster }
+				hb_pm_silver_in = yes
+				hb_pm_mood_add = { N = 12 }
+				hb_p_favor = { N = 3 }
+				add_radicals_in_state = { value = -0.05 }
+			}
+			add_investment_pool = scope:hb_pm_st.hb_pm_sv_disaster
+			add_treasury = { value = scope:hb_pm_st.hb_pm_sv_disaster multiply = -1 }
+		}
+	}
+
+	option = {
+		name = hb_pm.5.b
+		trigger = {
+			scope:hb_pm_st ?= { var:hb_p_tax > 0 var:hb_p_purse >= hb_pm_sv_twotax }
+		}
+		ai_chance = {
+			base = 30
+		}
+		custom_tooltip = {
+			text = hb_pm.5.b_tt
+			scope:hb_pm_st ?= {
+				set_local_variable = { name = hb_v value = { value = var:hb_p_tax multiply = 2 max = { value = var:hb_p_purse multiply = 0.6 min = 0 } } }
+				set_local_variable = { name = hb_pmq_n value = { value = local_var:hb_v multiply = -1 } }
+				hb_pm_purse = { V = local_var:hb_pmq_n }
+				hb_pm_mood_add = { N = 6 }
+				hb_p_favor = { N = -5 }
+				add_radicals_in_state = { value = -0.02 }
+				owner = { add_investment_pool = local_var:hb_v }
+			}
+		}
+	}
+
+	option = {
+		name = hb_pm.5.c
+		default_option = yes
+		ai_chance = {
+			base = 10
+		}
+		custom_tooltip = {
+			text = hb_pm.5.c_tt
+			scope:hb_pm_st ?= {
+				set_local_variable = { name = hb_v value = { value = var:hb_p_tax multiply = 0.5 max = { value = owner.investment_pool multiply = 0.05 min = 0 } } }
+				hb_pm_purse = { V = local_var:hb_v }
+				hb_pm_mood_add = { N = -15 }
+				add_radicals_in_state = { value = 0.12 strata = lower }
+				owner = { add_investment_pool = { value = local_var:hb_v multiply = -1 } }
+			}
+		}
+	}
+}
+
+# 城里找不出十两现银
+hb_pm.6 = {
+	type = country_event
+	placement = scope:hb_pm_st
+
+	title = hb_pm.6.t
+	desc = hb_pm.6.d
+	flavor = hb_pm.6.f
+
+	duration = 3
+
+	event_image = {
+		video = "asia_farmers_market"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_scales.dds"
+
+	immediate = {
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_pm.6"
+		}
+	}
+
+	option = {
+		name = hb_pm.6.a
+		trigger = {
+			hb_pm_hub_can = yes
+		}
+		ai_chance = {
+			base = 40
+		}
+		custom_tooltip = {
+			text = hb_pm.6.a_tt
+			scope:hb_pm_st ?= { save_scope_as = hb_pm_poor }
+			var:hb_pm_hub ?= {
+				hb_pm_pair = { LV = 1 }
+				set_variable = { name = hb_pm_hand value = 1 months = 60 }
+				hb_p_favor = { N = -5 }
+			}
+		}
+	}
+
+	option = {
+		name = hb_pm.6.b
+		ai_chance = {
+			base = 30
+		}
+		custom_tooltip = {
+			text = hb_pm.6.b_tt
+			scope:hb_pm_st ?= {
+				change_variable = { name = hb_pm_liq add = 8 }
+				clamp_variable = { name = hb_pm_liq min = 0 max = 100 }
+				hb_pm_mood_add = { N = 3 }
+			}
+			change_variable = { name = hb_shock_infl add = 0.6 }
+		}
+	}
+
+	option = {
+		name = hb_pm.6.c
+		default_option = yes
+		ai_chance = {
+			base = 20
+		}
+		custom_tooltip = {
+			text = hb_pm.6.c_tt
+			scope:hb_pm_st ?= {
+				hb_pm_mood_add = { N = -8 }
+				add_radicals_in_state = { value = 0.03 strata = lower }
+			}
+		}
+	}
+}
+
+# 粮满仓，钱袋空
+hb_pm.7 = {
+	type = country_event
+	placement = scope:hb_pm_st
+
+	title = hb_pm.7.t
+	desc = hb_pm.7.d
+	flavor = hb_pm.7.f
+
+	duration = 3
+
+	event_image = {
+		video = "asia_farmers_market"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_scales.dds"
+
+	immediate = {
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_pm.7"
+		}
+	}
+
+	option = {
+		name = hb_pm.7.a
+		trigger = {
+			hb_can_granary_buy = yes
+		}
+		ai_chance = {
+			base = 45
+		}
+		custom_tooltip = {
+			text = hb_pm.7.a_tt
+			save_scope_value_as = { name = hb_pm_x value = hb_sv_gran_buycost }
+			hb_act_granary_buy = yes
+			scope:hb_pm_st ?= {
+				set_local_variable = { name = hb_v value = { value = scope:hb_pm_x max = { value = var:hb_pm_unit multiply = 8 } } }
+				hb_pm_silver_in = yes
+				hb_pm_mood_add = { N = 5 }
+			}
+		}
+	}
+
+	option = {
+		name = hb_pm.7.b
+		trigger = {
+			scope:hb_pm_st ?= { var:hb_p_tax > 0 var:hb_p_purse >= hb_pm_sv_twotax }
+		}
+		ai_chance = {
+			base = 30
+		}
+		custom_tooltip = {
+			text = hb_pm.7.b_tt
+			scope:hb_pm_st ?= {
+				set_local_variable = { name = hb_v value = { value = var:hb_p_tax max = { value = var:hb_p_purse multiply = 0.5 min = 0 } } }
+				set_local_variable = { name = hb_pmq_n value = { value = local_var:hb_v multiply = -1 } }
+				hb_pm_purse = { V = local_var:hb_pmq_n }
+				hb_pm_mood_add = { N = 6 }
+				hb_p_favor = { N = -2 }
+				owner = { add_investment_pool = local_var:hb_v }
+			}
+		}
+	}
+
+	option = {
+		name = hb_pm.7.c
+		default_option = yes
+		ai_chance = {
+			base = 25
+		}
+		custom_tooltip = {
+			text = hb_pm.7.c_tt
+			change_variable = { name = hb_top add = 1 }
+			clamp_variable = { name = hb_top min = 0 max = 100 }
+			scope:hb_pm_st ?= {
+				hb_pm_mood_add = { N = -5 }
+			}
+		}
+	}
+}
+
+# 仓门上的封条
+hb_pm.8 = {
+	type = country_event
+	placement = scope:hb_pm_st
+
+	title = hb_pm.8.t
+	desc = hb_pm.8.d
+	flavor = hb_pm.8.f
+
+	duration = 3
+
+	event_image = {
+		video = "asia_dead_cattle_poor_harvest"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_fire.dds"
+
+	immediate = {
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_pm.8"
+		}
+	}
+
+	option = {
+		name = hb_pm.8.a
+		default_option = yes
+		ai_chance = {
+			base = 70
+		}
+		custom_tooltip = {
+			text = hb_pm.8.a_tt
+			set_variable = { name = hb_pm_feed_ok value = 1 months = 8 }
+		}
+	}
+
+	option = {
+		name = hb_pm.8.b
+		ai_chance = {
+			base = 30
+		}
+		custom_tooltip = {
+			text = hb_pm.8.b_tt
+			set_variable = { name = hb_pm_feed_no value = 1 months = 8 }
+			every_scope_state = {
+				limit = { has_variable = hb_pm_liq has_variable = hb_pm_sky var:hb_pm_sky >= 2 }
+				hb_pm_mood_add = { N = -6 }
+				hb_p_favor = { N = -3 }
+				add_radicals_in_state = { value = 0.03 strata = lower }
+			}
+		}
+	}
+}
+
+# 测试用
+hb_pm.99 = {
+	type = country_event
+	hidden = yes
+	orphan = yes
+	trigger = { has_global_variable = hb_debug has_variable = hb_pm_ready }
+	immediate = {
+		random_scope_state = {
+			limit = { is_incorporated = yes has_variable = hb_pm_liq }
+			save_scope_as = hb_pm_st
+			set_variable = { name = hb_pm_run value = 4 }
+			set_variable = { name = hb_pm_lijin value = 2 }
+		}
+		trigger_event = { id = hb_pm.1 days = 1 }
+		trigger_event = { id = hb_pm.2 days = 2 }
+		trigger_event = { id = hb_pm.3 days = 3 }
+		trigger_event = { id = hb_pm.4 days = 4 }
+		trigger_event = { id = hb_pm.5 days = 5 }
+		trigger_event = { id = hb_pm.6 days = 6 }
+		trigger_event = { id = hb_pm.7 days = 7 }
+		trigger_event = { id = hb_pm.8 days = 8 }
+	}
+}

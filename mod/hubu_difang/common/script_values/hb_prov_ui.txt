@@ -1,0 +1,25 @@
+﻿# 只供“各省”窗口：刻度换成指针位置，不改任何状态。state scope
+hb_ui_pg_liq = {
+	value = var:hb_pm_liq
+	divide = 100
+	min = 0.05
+	max = 0.95
+}
+hb_ui_pg_biz = {
+	value = var:hb_pm_biz
+	divide = 100
+	min = 0.05
+	max = 0.95
+}
+hb_ui_pg_land = {
+	value = var:hb_pm_land
+	divide = 100
+	min = 0.05
+	max = 0.95
+}
+hb_ui_pg_mood = {
+	value = var:hb_pm_mood
+	divide = 100
+	min = 0.05
+	max = 0.95
+}

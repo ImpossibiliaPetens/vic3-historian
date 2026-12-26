@@ -1,0 +1,7 @@
+﻿l_simp_chinese:
+ hb_w_cycle:0 "市面盛衰"
+ hb_w_cycle_desc:0 "市面兴旺，工厂便开足；恐慌一来，机器先停。"
+ hb_w_interest:0 "官定利率"
+ hb_w_interest_desc:0 "央行加息，国家借钱也贵。"
+ hb_w_trade:0 "汇率高低"
+ hb_w_trade_desc:0 "本国钱贱，货物好卖到外国，外国货却贵；钱贵则反过来。"

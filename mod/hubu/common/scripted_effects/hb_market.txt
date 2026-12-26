@@ -1,0 +1,3209 @@
+﻿# 户部·市场：公司股、大盘、地价、发新股、凭价扩产
+#
+# 钱的来去（只动 investment_pool，每一镑都有去处）：
+#   发新股    投资池 → 公司账上股款 hb_ccash
+#   盖厂      hb_ccash → 工程款：按民间、官办工程各占几成，分还投资池和国库（工程局的开销本是这两家垫的）
+#             同时从全国营造力里划走相应点数（hb_mod_cobuild），所以厂不是凭空冒出来的；完工后归公司名下
+#   炒别家    hb_ccash → 投资池（卖老股的人拿钱），公司换得持仓 hb_cinv
+#   抛持仓    投资池 → hb_ccash（接盘的人出钱）
+#   回购      hb_ccash → 投资池
+#   公司没了  账上剩的股款退回投资池
+#   官股认新  国库 → hb_ccash          官股买旧  国库 → 投资池
+#   官股出售  投资池 → 国库            官股分红  投资池 → 国库（红利本要流进投资池，朝廷先取自己那份）
+# 买卖旧股、买卖田地只是换手，不动钱。
+
+hb_market = {
+	save_temporary_scope_as = hb_c
+	hb_mk_init = yes
+	# 对账：投资池加公司账上的钱，月初记一笔，月末再比，多一镑少一镑都写进日志（leak）
+	set_local_variable = { name = hb_chk value = { value = investment_pool add = var:hb_mk_cash } }
+	set_local_variable = { name = hb_tre value = 0 }		# 本月由市场流进国库的
+	hb_mk_scan = yes
+	every_company = { hb_mk_company = yes }
+	hb_mk_index = yes
+	hb_mk_land = yes
+	hb_mk_refund = yes
+	set_variable = { name = hb_mk_issue value = 0 }
+	set_variable = { name = hb_mk_spent value = 0 }
+	set_variable = { name = hb_mk_built value = 0 }
+	set_variable = { name = hb_mk_div value = 0 }		# 本月派还的股款
+	set_variable = { name = hb_mk_divg value = 0 }		# 其中进国库的
+	hb_mk_works = yes
+	every_company = {
+		limit = { has_variable = hb_cage var:hb_cage >= 6 }
+		hb_mk_finance = yes
+	}
+	hb_mk_pace = yes
+	hb_gs_month = yes
+	set_variable = {
+		name = hb_mk_cash
+		value = {
+			value = 0
+			every_company = {
+				limit = { has_variable = hb_ccash }
+				add = var:hb_ccash
+			}
+		}
+	}
+	# 价格放在最后记：公司这个月看到的，是上个月为止的行情
+	hb_mk_prices = yes
+	set_variable = { name = hb_mk_leak value = { value = investment_pool add = var:hb_mk_cash add = local_var:hb_tre subtract = local_var:hb_chk } }
+	hb_mk_log = yes
+}
+
+hb_mk_init = {
+	if = {
+		limit = { NOT = { has_variable = hb_mk_age } }
+		set_variable = { name = hb_mk_age value = 0 }
+		set_variable = { name = hb_mk_pps value = 0 }
+		set_variable = { name = hb_mk_base value = 6000 }
+		set_variable = { name = hb_mk_rl value = 0 }
+		set_variable = { name = hb_mk_cl value = 0 }
+		set_variable = { name = hb_mk_rent value = 0 }
+		set_variable = { name = hb_mk_lbase value = 100 }
+		set_variable = { name = hb_mk_lshare value = 85 }
+		set_variable = { name = hb_mk_cash value = 0 }
+		set_variable = { name = hb_mk_cpp value = 600 }
+	}
+	if = {
+		limit = { NOT = { has_variable = hb_gs_u } }
+		set_variable = { name = hb_mk_used value = 0 }		# 公司工程占用的每周营造点
+		set_variable = { name = hb_mk_jobs value = 0 }		# 在建几处
+		set_variable = { name = hb_gs_u value = 0 }			# 官股里的大盘份额，乘 hb_stock 得镑
+		set_variable = { name = hb_gs_val value = 0 }		# 官股现值，镑
+		set_variable = { name = hb_gs_cost value = 0 }		# 历来净投入，镑；卖得比买得多可为负
+		set_variable = { name = hb_gs_div value = 0 }		# 本月分红，镑
+	}
+}
+
+# 一次遍历，把全国的厂、田、工程局各加一遍
+hb_mk_scan = {
+	set_local_variable = { name = hb_tp value = 0 }
+	set_local_variable = { name = hb_tl value = 0 }
+	set_local_variable = { name = hb_lp value = 0 }
+	set_local_variable = { name = hb_fp value = 0 }		# 其中非自给的田庄、种植园
+	# 庄园、金融区、公司总部不可建造，被 is_buildable 挡在外面：它们的利润是从厂里分来的，不能再算一遍
+	every_scope_building = {
+		limit = { is_buildable = yes is_government_funded = no is_subsistence_building = no }
+		change_local_variable = { name = hb_tp add = weekly_profit }
+		change_local_variable = { name = hb_tl add = level }
+	}
+	every_scope_building = {
+		limit = {
+			OR = {
+				is_building_group = bg_agriculture
+				is_building_group = bg_ranching
+				is_building_group = bg_plantations
+			}
+		}
+		change_local_variable = { name = hb_lp add = weekly_profit }
+		if = {
+			limit = { is_subsistence_building = no }
+			change_local_variable = { name = hb_fp add = weekly_profit }
+		}
+	}
+}
+
+# ---------- 公司股（company scope） ----------
+hb_mk_company = {
+	if = {
+		limit = { NOT = { has_variable = hb_cage } }
+		set_variable = { name = hb_cage value = 0 }
+		set_variable = { name = hb_ccash value = 0 }
+		set_variable = { name = hb_cinv value = 0 }
+		set_variable = { name = hb_cwait value = 0 }
+		set_variable = { name = hb_csig value = 0 }
+		set_variable = { name = hb_cheat value = 1 }
+		set_variable = { name = hb_cfund value = 100 }
+		set_variable = { name = hb_cpx value = 100 }
+		set_variable = { name = hb_cchg value = 0 }
+		set_variable = { name = hb_cppl value = 0 }
+		set_variable = { name = hb_cslow value = 0 }
+		set_variable = { name = hb_cbase value = 6000 }
+		set_variable = { name = hb_clast value = 0 }
+	}
+	if = {
+		limit = { NOT = { exists = var:hb_chq } }
+		hb_mk_find_all = yes
+	}
+	if = {
+		limit = { exists = var:hb_chq company_owned_levels >= 1 }
+		# 总部的周利润就是名下各厂按股份分上来的钱
+		set_variable = {
+			name = hb_clast
+			value = {
+				value = var:hb_chq.weekly_profit
+				every_scope_regional_hqs = { add = weekly_profit }
+			}
+		}
+		hb_mk_share = yes
+		set_local_variable = {
+			name = hb_x
+			value = { value = var:hb_clast divide = var:hb_clv }
+		}
+		if = {
+			limit = { var:hb_cage < 3 }
+			set_variable = { name = hb_cppl value = local_var:hb_x }
+			set_variable = { name = hb_cslow value = local_var:hb_x }
+		}
+		else = {
+			set_variable = { name = hb_cppl value = { value = var:hb_cppl multiply = 0.8 add = { value = local_var:hb_x multiply = 0.2 } } }
+			set_variable = { name = hb_cslow value = { value = var:hb_cslow multiply = 0.95 add = { value = local_var:hb_x multiply = 0.05 } } }
+		}
+		# 每级合理价（镑）＝ 年利润 ÷（利率＋风险 6%）；底价 6000 镑，是厂房机器拆了卖的钱
+		set_local_variable = {
+			name = hb_v
+			value = {
+				value = var:hb_cppl
+				multiply = 5200
+				divide = { value = scope:hb_c.var:hb_felt add = 6 min = 3 }
+				min = 6000
+			}
+		}
+		if = {
+			limit = { var:hb_cage < 3 }		# 头三个月还没挂牌，价恒为 100
+			set_variable = { name = hb_cbase value = local_var:hb_v }
+		}
+		set_variable = {
+			name = hb_cfund
+			value = { value = local_var:hb_v multiply = 100 divide = var:hb_cbase min = 5 max = 2000 }
+		}
+		# 热度跟着大盘走，再看自家利润是在涨还是在跌
+		set_local_variable = {
+			name = hb_x
+			value = {
+				value = 1
+				if = {
+					limit = { var:hb_cslow > 10 }
+					value = { value = var:hb_cppl divide = var:hb_cslow subtract = 1 multiply = 0.6 add = 1 }
+				}
+				min = 0.6
+				max = 1.6
+				multiply = scope:hb_c.var:hb_heat
+			}
+		}
+		set_variable = {
+			name = hb_cheat
+			value = {
+				value = local_var:hb_x
+				subtract = var:hb_cheat
+				multiply = 0.35
+				add = var:hb_cheat
+				min = 0.3
+				max = 4
+			}
+		}
+		set_local_variable = { name = hb_x value = { value = var:hb_cpx min = 1 } }
+		if = {
+			limit = { var:hb_cage < 3 }
+			set_variable = { name = hb_cheat value = 1 }
+			set_variable = { name = hb_cpx value = 100 }
+		}
+		else = { set_variable = { name = hb_cpx value = { value = var:hb_cfund multiply = var:hb_cheat min = 1 max = 8000 } } }
+		set_variable = { name = hb_cchg value = { value = var:hb_cpx divide = local_var:hb_x subtract = 1 multiply = 100 } }
+		# 市值（镑）：每级合理价 × 级数 × 热度
+		set_variable = {
+			name = hb_cval
+			value = {
+				value = local_var:hb_v
+				multiply = var:hb_clv
+				multiply = var:hb_cheat
+				add = var:hb_ccash		# 账上现钱也是股东的。漏了它，赶在派息前认购就能白赚
+				add = { value = var:hb_cinv multiply = scope:hb_c.var:hb_stock divide = 100 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_variable = hb_cgs } }
+			set_variable = { name = hb_cgs value = 0 }		# 朝廷占几成股，%
+		}
+		if = {
+			limit = { var:hb_cage < 999 }
+			change_variable = { name = hb_cage add = 1 }
+		}
+		if = {
+			limit = { var:hb_cwait > 0 }
+			change_variable = { name = hb_cwait subtract = 1 }
+		}
+	}
+}
+
+# 出资份额：公司出钱、民间队列盖起来的级数（hb_cpn），产权不在它名下，照那几座厂的平均每级利润算给它
+hb_mk_share = {
+	if = {
+		limit = { NOT = { has_variable = hb_cpn } }
+		set_variable = { name = hb_cpn value = 0 }		# 已投产
+		set_variable = { name = hb_cpq value = 0 }		# 已下单，还在盖
+		set_variable = { name = hb_cown value = company_owned_levels }
+	}
+	# 原版也可能把这一级判给公司自己：名下多出来的先抵掉在盖的，免得算两遍
+	if = {
+		limit = { var:hb_cpq > 0 company_owned_levels > var:hb_cown }
+		change_variable = { name = hb_cpq subtract = { value = company_owned_levels subtract = var:hb_cown max = var:hb_cpq } }
+	}
+	set_variable = { name = hb_cown value = company_owned_levels }
+	if = {
+		# 盖一级约十个月，每月当作完工一成
+		limit = { var:hb_cpq > 0 }
+		set_local_variable = { name = hb_x value = { value = var:hb_cpq multiply = 0.1 } }
+		if = {
+			limit = { var:hb_cpq < 0.1 }
+			set_local_variable = { name = hb_x value = var:hb_cpq }
+		}
+		change_variable = { name = hb_cpq subtract = local_var:hb_x }
+		change_variable = { name = hb_cpn add = local_var:hb_x }
+	}
+	set_variable = { name = hb_clv value = company_owned_levels }
+	if = {
+		limit = { var:hb_cpn > 0 }
+		set_local_variable = { name = hb_x value = 0 }
+		set_local_variable = { name = hb_y value = 0 }
+		every_in_list = {
+			variable = hb_cpb
+			if = {
+				limit = { exists = this level >= 1 }
+				change_local_variable = { name = hb_x add = weekly_profit }
+				change_local_variable = { name = hb_y add = level }
+			}
+		}
+		if = {
+			limit = { local_var:hb_y > 0 }		# 厂子全没了，份额也就没了
+			set_variable = { name = hb_cpn value = { value = var:hb_cpn max = local_var:hb_y } }
+			change_variable = { name = hb_clast add = { value = local_var:hb_x divide = local_var:hb_y multiply = var:hb_cpn } }
+			change_variable = { name = hb_clv add = var:hb_cpn }
+		}
+		else = { set_variable = { name = hb_cpn value = 0 } }
+	}
+}
+
+# 认总部：每家公司的总部是引擎按公司名生成的建筑，只认一次，记在 hb_chq
+hb_mk_find_all = {
+	save_temporary_scope_as = hb_co
+	hb_mk_find = { T = misr }
+	hb_mk_find = { T = egyptian_rail }
+	hb_mk_find = { T = suez_company }
+	hb_mk_find = { T = fundidora_monterrey }
+	hb_mk_find = { T = el_aguila }
+	hb_mk_find = { T = csfa }
+	hb_mk_find = { T = caribbean_petroleum }
+	hb_mk_find = { T = bunge_born }
+	hb_mk_find = { T = la_rosada }
+	hb_mk_find = { T = famae }
+	hb_mk_find = { T = peruvian_amazon }
+	hb_mk_find = { T = kablin }
+	hb_mk_find = { T = hbc }
+	hb_mk_find = { T = panama_company }
+	hb_mk_find = { T = east_india_company }
+	hb_mk_find = { T = imperial_arsenal }
+	hb_mk_find = { T = ottoman_tobacco_regie }
+	hb_mk_find = { T = allatini_mills }
+	hb_mk_find = { T = orient_express }
+	hb_mk_find = { T = great_indian_railway }
+	hb_mk_find = { T = tata }
+	hb_mk_find = { T = sunhwaguk }
+	hb_mk_find = { T = nam_dinh }
+	hb_mk_find = { T = imperial_tobacco }
+	hb_mk_find = { T = san_miguel }
+	hb_mk_find = { T = william_sandford }
+	hb_mk_find = { T = b_grimm }
+	hb_mk_find = { T = skoda }
+	hb_mk_find = { T = mav }
+	hb_mk_find = { T = manfred_weiss }
+	hb_mk_find = { T = galician_carpathian_oil }
+	hb_mk_find = { T = oevg }
+	hb_mk_find = { T = kaiping_mining }
+	hb_mk_find = { T = hanyang_arsenal }
+	hb_mk_find = { T = foochow_arsenal }
+	hb_mk_find = { T = jingdezhen }
+	hb_mk_find = { T = sao_paulo_railway }
+	hb_mk_find = { T = estaleiro_maua }
+	hb_mk_find = { T = pernambuco_textiles }
+	hb_mk_find = { T = fundicao_ipanema }
+	hb_mk_find = { T = rossi }
+	hb_mk_find = { T = estanifera_llallagua }
+	hb_mk_find = { T = argentinian_wine }
+	hb_mk_find = { T = sudamericana_de_vapores }
+	hb_mk_find = { T = electricidad_de_caracas }
+	hb_mk_find = { T = cordoba_railway }
+	hb_mk_find = { T = eea }
+	hb_mk_find = { T = sumitomo }
+	hb_mk_find = { T = yasuda }
+	hb_mk_find = { T = tokyo_electric_light_company }
+	hb_mk_find = { T = guthrie }
+	hb_mk_find = { T = societe_francaise_charbonnages_du_tonkin }
+	hb_mk_find = { T = broken_hill_proprietary_company }
+	hb_mk_find = { T = ramirez }
+	hb_mk_find = { T = oriental_consolidated_mining }
+	hb_mk_find = { T = siam_electrical_company_limited }
+	hb_mk_find = { T = ferranti_ltd }
+	hb_mk_find = { T = van_vlissingen_en_dudok_van_heel }
+	hb_mk_find = { T = maschinenfabrik_oerlikon }
+	hb_mk_find = { T = a_markwald_and_company }
+	hb_mk_find = { T = nhm }
+	hb_mk_find = { T = white_star_line }
+	hb_mk_find = { T = noda_shoyu }
+	hb_mk_find = { T = ccci }
+	hb_mk_find = { T = franco_belge }
+	hb_mk_find = { T = john_cockerill }
+	hb_mk_find = { T = nederlandse_petroleum }
+	hb_mk_find = { T = philips }
+	hb_mk_find = { T = basileiades }
+	hb_mk_find = { T = kouppas }
+	hb_mk_find = { T = ericsson }
+	hb_mk_find = { T = lkab }
+	hb_mk_find = { T = gotaverken }
+	hb_mk_find = { T = aker_mek }
+	hb_mk_find = { T = nokia }
+	hb_mk_find = { T = ursus }
+	hb_mk_find = { T = lilpop }
+	hb_mk_find = { T = mozambique_company }
+	hb_mk_find = { T = altos_hornos_de_vizcaya }
+	hb_mk_find = { T = duro_y_compania }
+	hb_mk_find = { T = espana_industrial }
+	hb_mk_find = { T = trubia }
+	hb_mk_find = { T = zastava }
+	hb_mk_find = { T = chr_hansens }
+	hb_mk_find = { T = ap_moller }
+	hb_mk_find = { T = cfr }
+	hb_mk_find = { T = romanian_star }
+	hb_mk_find = { T = societe_mokta_el_hadid }
+	hb_mk_find = { T = schneider_creusot }
+	hb_mk_find = { T = dmc }
+	hb_mk_find = { T = cgv }
+	hb_mk_find = { T = saint_etienne }
+	hb_mk_find = { T = fcm }
+	hb_mk_find = { T = mines_anzin }
+	hb_mk_find = { T = krupp }
+	hb_mk_find = { T = rheinmetall }
+	hb_mk_find = { T = schichau }
+	hb_mk_find = { T = siemens_and_halske }
+	hb_mk_find = { T = prussian_state_railways }
+	hb_mk_find = { T = basf }
+	hb_mk_find = { T = j_p_coats }
+	hb_mk_find = { T = armstrong_whitworth }
+	hb_mk_find = { T = john_brown }
+	hb_mk_find = { T = gwr }
+	hb_mk_find = { T = bolckow_vaughan }
+	hb_mk_find = { T = bengal_coal_company }
+	hb_mk_find = { T = bombay_dyeing_company }
+	hb_mk_find = { T = david_sassoon }
+	hb_mk_find = { T = bombay_burmah_trading_corporation }
+	hb_mk_find = { T = madura_mills }
+	hb_mk_find = { T = assam_company }
+	hb_mk_find = { T = wadia_shipbuilders }
+	hb_mk_find = { T = steel_brothers }
+	hb_mk_find = { T = ralli_brothers }
+	hb_mk_find = { T = calcutta_electric }
+	hb_mk_find = { T = united_tobacco_factories }
+	hb_mk_find = { T = mate_gavrilovic }
+	hb_mk_find = { T = stabilimento_tecnico_di_fiume }
+	hb_mk_find = { T = klanicko_drustvo }
+	hb_mk_find = { T = jakub_klein }
+	hb_mk_find = { T = elso_budapesti_gozmalom }
+	hb_mk_find = { T = witkowitzer_bergbau_und_huttengewerkschaft }
+	hb_mk_find = { T = oesterreichisch_alpine_montangesellschaft }
+	hb_mk_find = { T = getzner_mutter }
+	hb_mk_find = { T = erste_brunner }
+	hb_mk_find = { T = douro_wine_company }
+	hb_mk_find = { T = secn }
+	hb_mk_find = { T = gran_azucarera }
+	hb_mk_find = { T = rodriguez_arguelles_y_cia }
+	hb_mk_find = { T = ynchausti_y_compania }
+	hb_mk_find = { T = office_cherifien_des_phosphates }
+	hb_mk_find = { T = uniao_fabril }
+	hb_mk_find = { T = pedro_domecq }
+	hb_mk_find = { T = bacardi }
+	hb_mk_find = { T = hispano_suiza }
+	hb_mk_find = { T = dobrush_paper }
+	hb_mk_find = { T = grodno_tobacco }
+	hb_mk_find = { T = maslosoyuz }
+	hb_mk_find = { T = kreenholmi_manufaktuur }
+	hb_mk_find = { T = kharitonenko_and_son }
+	hb_mk_find = { T = fiskars }
+	hb_mk_find = { T = poznanski_cotton_products }
+	hb_mk_find = { T = resita_works }
+	hb_mk_find = { T = malaxa }
+	hb_mk_find = { T = ilva }
+	hb_mk_find = { T = ansaldo }
+	hb_mk_find = { T = ricordi }
+	hb_mk_find = { T = fiat }
+	hb_mk_find = { T = stt }
+	hb_mk_find = { T = mitsui }
+	hb_mk_find = { T = mitsubishi }
+	hb_mk_find = { T = mantetsu }
+	hb_mk_find = { T = ludwig_moser_and_sons }
+	hb_mk_find = { T = compania_sansinena_de_carnes_congeladas }
+	hb_mk_find = { T = konigliche_porzellan_manufaktur_meissen }
+	hb_mk_find = { T = jiangnan_weaving_bureaus }
+	hb_mk_find = { T = russian_american_company }
+	hb_mk_find = { T = maison_worth }
+	hb_mk_find = { T = lee_wilson }
+	hb_mk_find = { T = colt_firearms }
+	hb_mk_find = { T = gebruder_thonet }
+	hb_mk_find = { T = kinkozan_sobei }
+	hb_mk_find = { T = maple_and_co }
+	hb_mk_find = { T = ong_lung_sheng_tea_company }
+	hb_mk_find = { T = anglo_sicilian_sulphur_company }
+	hb_mk_find = { T = mantero_seta }
+	hb_mk_find = { T = norsk_hydro }
+	hb_mk_find = { T = massey_harris }
+	hb_mk_find = { T = de_beers }
+	hb_mk_find = { T = john_holt }
+	hb_mk_find = { T = imperial_ethiopian_railways }
+	hb_mk_find = { T = lanfang_kongsi }
+	hb_mk_find = { T = paradox }
+	hb_mk_find = { T = vodka_monopoly }
+	hb_mk_find = { T = putilov_company }
+	hb_mk_find = { T = branobel }
+	hb_mk_find = { T = izhevsk_arms_plant }
+	hb_mk_find = { T = savva_morozov }
+	hb_mk_find = { T = john_hughes }
+	hb_mk_find = { T = da_afghan_nassaji_sherkat }
+	hb_mk_find = { T = iranian_state_railway }
+	hb_mk_find = { T = tashkent_railroad }
+	hb_mk_find = { T = west_ural_petroleum }
+	hb_mk_find = { T = sherkat_shemali }
+	hb_mk_find = { T = opium_export_monopoly }
+	hb_mk_find = { T = sherkate_eslamiya }
+	hb_mk_find = { T = nicolas_portalis }
+	hb_mk_find = { T = hanseong_jeongi_hoesa }
+	hb_mk_find = { T = kirgizian_mining_company }
+	hb_mk_find = { T = persshelk }
+	hb_mk_find = { T = perskhlopok }
+	hb_mk_find = { T = moscow_irrigation_company }
+	hb_mk_find = { T = guinness }
+	hb_mk_find = { T = oriental_development_company }
+	hb_mk_find = { T = turkish_petroleum }
+	hb_mk_find = { T = anglo_persian_oil }
+	hb_mk_find = { T = national_iranian_oil }
+	hb_mk_find = { T = ingolstadt_electrical_company }
+	hb_mk_find = { T = standard_oil }
+	hb_mk_find = { T = united_fruit }
+	hb_mk_find = { T = us_steel }
+	hb_mk_find = { T = general_electric }
+	hb_mk_find = { T = william_cramp }
+	hb_mk_find = { T = ford_motor }
+	hb_mk_find = { T = basic_agriculture_1 }
+	hb_mk_find = { T = basic_agriculture_2 }
+	hb_mk_find = { T = basic_fabrics }
+	hb_mk_find = { T = basic_colonial_plantations_1 }
+	hb_mk_find = { T = basic_colonial_plantations_2 }
+	hb_mk_find = { T = basic_silk_and_dye }
+	hb_mk_find = { T = basic_wine_and_fruit }
+	hb_mk_find = { T = basic_fishing }
+	hb_mk_find = { T = basic_forestry }
+	hb_mk_find = { T = basic_oil }
+	hb_mk_find = { T = basic_gold_mining }
+	hb_mk_find = { T = basic_metal_mining }
+	hb_mk_find = { T = basic_mineral_mining }
+	hb_mk_find = { T = basic_food }
+	hb_mk_find = { T = basic_paper }
+	hb_mk_find = { T = basic_home_goods }
+	hb_mk_find = { T = basic_textiles }
+	hb_mk_find = { T = basic_steel }
+	hb_mk_find = { T = basic_metalworks }
+	hb_mk_find = { T = basic_shipyards }
+	hb_mk_find = { T = basic_chemicals }
+	hb_mk_find = { T = basic_motors }
+	hb_mk_find = { T = basic_munitions }
+	hb_mk_find = { T = basic_electrics }
+	hb_mk_find = { T = basic_weapons }
+	hb_mk_find = { T = construction_power_bloc }
+}
+hb_mk_find = {
+	if = {
+		limit = { is_company_type = company_type:company_$T$ }
+		scope:hb_c = {
+			random_scope_building = {
+				limit = { is_building_type = building_company_$T$ }
+				save_temporary_scope_as = hb_h
+				scope:hb_co = { set_variable = { name = hb_chq value = scope:hb_h } }
+			}
+		}
+	}
+}
+
+# ---------- 大盘 ----------
+hb_mk_index = {
+	# 已挂牌公司名下的级数和利润，从全国总数里扣掉
+	set_local_variable = {
+		name = hb_cl
+		value = {
+			value = 0
+			every_company = {
+				limit = { has_variable = hb_clv has_variable = hb_cage var:hb_cage >= 4 }
+				add = var:hb_clv
+			}
+		}
+	}
+	set_local_variable = {
+		name = hb_cp
+		value = {
+			value = 0
+			every_company = {
+				limit = { has_variable = hb_cage var:hb_cage >= 4 }
+				add = var:hb_clast
+			}
+		}
+	}
+	set_local_variable = { name = hb_rl value = { value = local_var:hb_tl subtract = local_var:hb_cl min = 1 } }
+	set_local_variable = { name = hb_rp value = { value = local_var:hb_tp subtract = local_var:hb_cp } }
+	set_local_variable = { name = hb_x value = { value = local_var:hb_rp divide = local_var:hb_rl } }
+
+	if = {
+		limit = { var:hb_mk_age < 3 }
+		set_variable = { name = hb_mk_pps value = local_var:hb_x }
+	}
+	else = {
+		# 厂子换了主：一边少了几级、另一边多了几级，才算换主；自己新盖的不算
+		set_local_variable = { name = hb_dc value = { value = local_var:hb_cl subtract = var:hb_mk_cl } }
+		set_local_variable = { name = hb_dr value = { value = var:hb_mk_rl subtract = local_var:hb_rl } }
+		set_local_variable = { name = hb_t value = 0 }
+		if = {
+			limit = { local_var:hb_dc > 0 local_var:hb_dr > 0 }
+			set_local_variable = { name = hb_t value = { value = local_var:hb_dc max = local_var:hb_dr } }
+		}
+		else_if = {
+			limit = { local_var:hb_dc < 0 local_var:hb_dr < 0 }
+			set_local_variable = { name = hb_t value = { value = local_var:hb_dc min = local_var:hb_dr } }
+		}
+		if = {
+			limit = {
+				NOT = { local_var:hb_t = 0 }
+				local_var:hb_rp > 0
+				local_var:hb_cl > 0
+			}
+			# 旧的一篮子若留到今天，每级该挣多少；新旧之比乘进基数，指数便不跳
+			set_local_variable = {
+				name = hb_y
+				value = {
+					value = local_var:hb_t
+					multiply = { value = local_var:hb_cp divide = local_var:hb_cl }
+					add = local_var:hb_rp
+					divide = { value = local_var:hb_rl add = local_var:hb_t min = 1 }
+					min = 0.01
+				}
+			}
+			set_local_variable = { name = hb_y value = { value = local_var:hb_x divide = local_var:hb_y min = 0.5 max = 2 } }
+			change_variable = { name = hb_mk_pps multiply = local_var:hb_y }
+			change_variable = { name = hb_mk_base multiply = local_var:hb_y }
+		}
+		set_variable = { name = hb_mk_pps value = { value = var:hb_mk_pps multiply = 0.85 add = { value = local_var:hb_x multiply = 0.15 } } }
+	}
+	set_variable = { name = hb_mk_rl value = local_var:hb_rl }
+	set_variable = { name = hb_mk_cl value = local_var:hb_cl }
+
+	# 散厂比大公司险一些，风险算 7%
+	set_local_variable = {
+		name = hb_v
+		value = {
+			value = var:hb_mk_pps
+			multiply = 5200
+			divide = { value = var:hb_felt add = 7 min = 3 }
+			min = 3000
+		}
+	}
+	if = {
+		limit = { var:hb_mk_age < 3 }
+		set_variable = { name = hb_mk_base value = local_var:hb_v }
+	}
+	set_variable = { name = hb_fund value = { value = local_var:hb_v multiply = 100 divide = var:hb_mk_base min = 5 max = 2000 } }
+	set_variable = { name = hb_stock value = { value = var:hb_fund multiply = var:hb_heat } }
+	set_variable = { name = hb_mk_cap value = { value = local_var:hb_v multiply = local_var:hb_rl multiply = var:hb_heat } }	# 散厂总市值，镑
+}
+
+# ---------- 田地 ----------
+hb_mk_land = {
+	# 地租：田庄、种植园、自给农田一年的盈余，摊到每一份耕地
+	set_local_variable = {
+		name = hb_x
+		value = { value = local_var:hb_lp divide = { value = 0 every_scope_state = { add = arable_land } min = 1 } }
+	}
+	if = {
+		limit = { var:hb_mk_age < 3 }
+		set_variable = { name = hb_mk_rent value = local_var:hb_x }
+	}
+	else = { set_variable = { name = hb_mk_rent value = { value = var:hb_mk_rent multiply = 0.85 add = { value = local_var:hb_x multiply = 0.15 } } } }
+	# 田地跑不了也倒不了，风险只算 4%
+	set_local_variable = {
+		name = hb_v
+		value = {
+			value = var:hb_mk_rent
+			multiply = 5200
+			divide = { value = var:hb_felt add = 4 min = 3 }
+			min = 100
+		}
+	}
+	if = {
+		limit = { var:hb_mk_age < 3 }
+		set_variable = { name = hb_mk_lbase value = local_var:hb_v }
+	}
+	set_variable = { name = hb_lfund value = { value = local_var:hb_v multiply = 100 divide = var:hb_mk_lbase min = 5 max = 2000 } }
+
+	set_local_variable = { name = hb_ip value = { value = local_var:hb_tp subtract = local_var:hb_fp min = 0 } }
+	# 闲钱里有几成去买地：没有交易所时八成五，厂子挣得越多、股市越热，去地里的越少
+	set_local_variable = {
+		name = hb_x
+		value = {
+			value = 85
+			if = { limit = { hb_has_bank = yes } subtract = 5 }
+			if = { limit = { hb_has_exchange = yes } subtract = 20 }
+			subtract = { value = local_var:hb_ip divide = { value = local_var:hb_lp min = 0 add = local_var:hb_ip min = 1 } multiply = 45 }
+			add = { value = var:hb_lheat subtract = var:hb_heat multiply = 15 min = -15 max = 15 }
+			min = 5
+			max = 95
+		}
+	}
+	set_variable = { name = hb_mk_lshare value = { value = var:hb_mk_lshare multiply = 0.9 add = { value = local_var:hb_x multiply = 0.1 } } }
+
+	# 趴着的钱：投资池相当于多少周进项，和近两年惯常的数比。钱一直多，人就看惯了，地不会永远热下去
+	set_local_variable = {
+		name = hb_x
+		value = { value = investment_pool min = 0 divide = { value = investment_pool_gross_income min = 1000 } max = 500 }
+	}
+	if = {
+		limit = { NOT = { has_variable = hb_mk_wk } }
+		set_variable = { name = hb_mk_wk value = local_var:hb_x }
+	}
+	set_variable = { name = hb_mk_wk value = { value = var:hb_mk_wk multiply = 0.95 add = { value = local_var:hb_x multiply = 0.05 } } }
+	set_local_variable = {
+		name = hb_idle
+		value = { value = local_var:hb_x divide = { value = var:hb_mk_wk min = 8 } subtract = 1 min = -0.3 max = 2 }
+	}
+	set_local_variable = { name = hb_y value = var:hb_lheat }
+	set_local_variable = {
+		name = hb_x
+		value = {
+			value = 1
+			add = { value = local_var:hb_idle multiply = var:hb_mk_lshare multiply = 0.0025 }
+			add = { value = var:hb_liq subtract = 50 multiply = 0.006 }
+			add = { value = var:hb_conf subtract = 60 multiply = 0.006 }
+			subtract = { value = var:hb_felt subtract = 8 multiply = 0.03 }
+			# 追涨杀跌
+			if = {
+				limit = { has_variable = hb_mk_lmom }
+				add = { value = var:hb_mk_lmom multiply = 4 min = -0.5 max = 0.5 }
+			}
+			if = { limit = { var:hb_phase = 4 } subtract = 0.3 }
+			if = { limit = { var:hb_phase = 5 } subtract = 0.2 }
+			min = 0.3
+			max = 4
+		}
+	}
+	set_variable = {
+		name = hb_lheat
+		value = { value = local_var:hb_x subtract = var:hb_lheat multiply = 0.12 add = var:hb_lheat min = 0.3 max = 4 }
+	}
+	set_variable = { name = hb_mk_lmom value = { value = var:hb_lheat subtract = local_var:hb_y } }
+	set_variable = { name = hb_land value = { value = var:hb_lfund multiply = var:hb_lheat } }
+	if = {
+		limit = { var:hb_mk_age < 999 }
+		change_variable = { name = hb_mk_age add = 1 }
+	}
+}
+
+# ---------- 钱账 ----------
+# 公司散了伙，账上没花掉的股款退回民间
+hb_mk_refund = {
+	set_local_variable = {
+		name = hb_x
+		value = {
+			value = var:hb_mk_cash
+			every_company = {
+				limit = { has_variable = hb_ccash }
+				subtract = var:hb_ccash
+			}
+		}
+	}
+	if = {
+		limit = { local_var:hb_x > 1 }
+		add_investment_pool = local_var:hb_x
+	}
+	# 每点营造值多少钱：拿工程局的亏空除以产出，慢慢校准
+	set_local_variable = {
+		name = hb_x
+		value = {
+			value = 0
+			every_scope_building = {
+				limit = { is_building_type = building_construction_sector }
+				subtract = weekly_profit
+			}
+			divide = { value = modifier:country_construction_add add = var:hb_mk_used min = 1 }
+			min = 200
+			max = 3000
+		}
+	}
+	set_variable = { name = hb_mk_cpp value = { value = var:hb_mk_cpp multiply = 0.8 add = { value = local_var:hb_x multiply = 0.2 } } }
+	# 可动用的闲钱：投资池留足两周工程款，剩下的才拿来买新股
+	set_local_variable = {
+		name = hb_free
+		value = { value = investment_pool subtract = { value = investment_pool_gross_income multiply = 2 } min = 0 }
+	}
+}
+
+# 公司的融资与扩产（company scope）
+hb_mk_finance = {
+	if = {
+		limit = { NOT = { has_variable = hb_cidle } }
+		set_variable = { name = hb_cmiss value = 0 }		# 最好的那种厂连着几个月找不到地
+		set_variable = { name = hb_cidle value = 0 }		# 股款连着躺了几个月
+	}
+	set_local_variable = { name = hb_ok value = 0 }
+	set_local_variable = { name = hb_hur value = 0 }
+	hb_mk_signal = yes
+	# 一级厂要多少钱
+	set_local_variable = { name = hb_cost value = { value = local_var:hb_pts multiply = scope:hb_c.var:hb_mk_cpp min = 20000 } }
+
+	# 1 发新股：有交易所发得多，只有钱庄票号时靠合股，减半
+	if = {
+		limit = {
+			var:hb_cwait <= 0
+			var:hb_cppl > 0
+			var:hb_cheat >= 0.95
+			local_var:hb_bt > 0
+			scope:hb_c = {
+				var:hb_conf >= 40
+				var:hb_phase <= 3
+				OR = { hb_has_bank = yes hb_has_exchange = yes }
+			}
+			OR = { var:hb_csig > 0.03 var:hb_cheat > 1.5 }
+			OR = {		# 钱够盖一级了，手上又有工程，或已躺了三个月，就别再募
+				var:hb_ccash < local_var:hb_cost
+				AND = { NOT = { has_variable = hb_cjob } var:hb_cidle < 3 }
+			}
+			var:hb_ccash < { value = local_var:hb_cost multiply = 3 }
+		}
+		set_local_variable = {
+			name = hb_x
+			value = {
+				value = var:hb_cppl
+				multiply = 5200
+				divide = { value = scope:hb_c.var:hb_felt add = 6 min = 3 }
+				multiply = var:hb_clv
+				multiply = var:hb_cheat
+				multiply = 0.1
+				if = {
+					limit = { scope:hb_c = { hb_has_exchange = no } }
+					multiply = 0.5
+				}
+				max = { value = local_var:hb_free multiply = 0.25 }
+				max = { value = local_var:hb_cost multiply = 4 }
+			}
+		}
+		if = {
+			limit = { local_var:hb_x >= 5000 }
+			change_variable = { name = hb_ccash add = local_var:hb_x }
+			hb_gs_dilute = yes		# 此时 hb_cval 还没含这笔新钱
+			change_variable = { name = hb_cval add = local_var:hb_x }
+			set_variable = { name = hb_cwait value = 6 }
+			set_variable = { name = hb_cidle value = 0 }
+			change_local_variable = { name = hb_free subtract = local_var:hb_x }
+			set_local_variable = { name = hb_n value = { value = 0 subtract = local_var:hb_x } }
+			scope:hb_c = {
+				add_investment_pool = local_var:hb_n
+				change_variable = { name = hb_mk_issue add = local_var:hb_x }
+			}
+		}
+	}
+
+	# 2 市面过热：拿股款去炒别家
+	if = {
+		limit = {
+			scope:hb_c = { hb_has_exchange = yes var:hb_heat > 1.6 var:hb_phase <= 3 }
+			var:hb_ccash > 10000
+		}
+		set_local_variable = { name = hb_x value = { value = var:hb_ccash multiply = 0.25 } }
+		change_variable = { name = hb_ccash subtract = local_var:hb_x }
+		change_variable = { name = hb_cinv add = { value = local_var:hb_x multiply = 100 divide = { value = scope:hb_c.var:hb_stock min = 1 } } }
+		scope:hb_c = {
+			add_investment_pool = local_var:hb_x
+			change_variable = { name = hb_shock_heat add = 0.01 }
+		}
+	}
+	# 风头过了就抛，接盘的钱出自投资池；抛盘把热度再压低一点
+	else_if = {
+		limit = {
+			var:hb_cinv > 1
+			scope:hb_c = { OR = { var:hb_heat < 1.1 var:hb_phase >= 4 } }
+			scope:hb_c = { investment_pool > 20000 }
+		}
+		set_local_variable = {
+			name = hb_x
+			value = {
+				value = var:hb_cinv
+				divide = 300
+				multiply = scope:hb_c.var:hb_stock
+				max = { value = scope:hb_c.investment_pool multiply = 0.05 }
+			}
+		}
+		change_variable = { name = hb_cinv subtract = { value = local_var:hb_x multiply = 100 divide = { value = scope:hb_c.var:hb_stock min = 1 } } }
+		change_variable = { name = hb_ccash add = local_var:hb_x }
+		set_local_variable = { name = hb_n value = { value = 0 subtract = local_var:hb_x } }
+		scope:hb_c = {
+			add_investment_pool = local_var:hb_n
+			change_variable = { name = hb_shock_heat subtract = 0.01 }
+		}
+	}
+
+	set_local_variable = { name = hb_y value = { value = var:hb_cppl multiply = 5200 } }
+	set_local_variable = { name = hb_z value = { value = local_var:hb_cost multiply = scope:hb_c.var:hb_felt } }
+	# 3 扩产：只看自家卖价和自家利润。年利要盖得过利率，信心要在，账上要有现钱
+	if = {
+		limit = {
+			local_var:hb_bt > 0
+			var:hb_csig > 0.05
+			OR = {
+				var:hb_ccash >= local_var:hb_cost
+				var:hb_cmiss >= 3
+			}
+			NOT = { has_variable = hb_cjob }
+			scope:hb_c = {
+				var:hb_conf >= 40
+				var:hb_mk_jobs < { value = modifier:country_construction_add add = var:hb_mk_used multiply = 0.4 divide = 5 }	# 一处至少每周五点，最多占全国四成
+			}
+			local_var:hb_y > local_var:hb_z
+		}
+		if = {
+			limit = { var:hb_ccash >= local_var:hb_cost }
+			hb_mk_place = yes
+		}
+		if = {
+			limit = { local_var:hb_ok = 0 }
+			change_variable = { name = hb_cmiss add = 1 }
+			if = {
+				limit = { var:hb_cmiss >= 3 }		# 连着三个月没地，退而求其次
+				hb_mk_next = yes
+			}
+		}
+		else = { set_variable = { name = hb_cmiss value = 0 } }
+	}
+	# 4 行情下行又不慌：没处用的钱慢慢买回自家股票；信心不足时一文不动
+	else_if = {
+		limit = {
+			var:hb_csig < -0.05
+			var:hb_ccash > 1000
+			NOT = { has_variable = hb_cjob }
+			scope:hb_c = { var:hb_conf >= 40 }
+		}
+		set_local_variable = { name = hb_x value = { value = var:hb_ccash multiply = 0.1 } }
+		change_variable = { name = hb_ccash subtract = local_var:hb_x }
+		change_variable = { name = hb_cval subtract = local_var:hb_x }
+		scope:hb_c = { add_investment_pool = local_var:hb_x }
+	}
+
+	# 5 股款躺了一年还没处花：照股份派还股东。信心低时是有意攒着，不计
+	if = {
+		limit = { OR = { has_variable = hb_cjob local_var:hb_ok > 0 var:hb_ccash <= 1000 } }
+		set_variable = { name = hb_cidle value = 0 }
+	}
+	else_if = {
+		limit = { scope:hb_c = { var:hb_conf >= 40 } }
+		change_variable = { name = hb_cidle add = 1 }
+		if = {
+			limit = { var:hb_cidle >= 12 }
+			hb_mk_payout = yes
+		}
+	}
+}
+# 按行情从高到低，一种一种往下找地。退而求其次的，那座厂自己每级的利润也要盖得过利息
+hb_mk_next = {
+	while = {
+		count = 12
+		limit = { local_var:hb_ok = 0 local_var:hb_bt > 0 }
+		hb_mk_signal_next = yes
+		set_local_variable = { name = hb_cost value = { value = local_var:hb_pts multiply = scope:hb_c.var:hb_mk_cpp min = 20000 } }
+		set_local_variable = { name = hb_hur value = { value = local_var:hb_cost multiply = scope:hb_c.var:hb_felt divide = 5200 } }
+		if = {
+			limit = { local_var:hb_bt > 0 var:hb_ccash >= local_var:hb_cost }
+			hb_mk_place = yes
+		}
+	}
+}
+# 派息（company scope）：这家公司的官股（hb_cgs）那份进国库，其余回民间；国库装不下的也归民间。
+# 大盘官股（hb_gs_u）买的是散厂，不含公司股，所以分不到
+hb_mk_payout = {
+	set_local_variable = { name = hb_x value = var:hb_ccash }
+	set_local_variable = { name = hb_y value = 0 }
+	if = {
+		limit = { has_variable = hb_cgs }
+		set_local_variable = { name = hb_y value = { value = local_var:hb_x multiply = var:hb_cgs divide = 100 } }
+	}
+	set_variable = { name = hb_ccash value = 0 }
+	set_variable = { name = hb_cval value = { value = var:hb_cval subtract = local_var:hb_x min = 0 } }
+	scope:hb_c = {
+		set_local_variable = { name = hb_y value = { value = local_var:hb_y max = hb_sv_room min = 0 } }
+		if = {
+			limit = { local_var:hb_y > 0 }
+			add_treasury = local_var:hb_y
+		}
+		set_local_variable = { name = hb_z value = { value = local_var:hb_x subtract = local_var:hb_y } }
+		add_investment_pool = local_var:hb_z
+		change_local_variable = { name = hb_tre add = local_var:hb_y }
+		change_variable = { name = hb_mk_div add = local_var:hb_x }
+		change_variable = { name = hb_mk_divg add = local_var:hb_y }
+	}
+	set_variable = { name = hb_cidle value = 0 }
+	set_variable = { name = hb_cmiss value = 0 }
+	set_variable = { name = hb_cwait value = 12 }		# 一年内不再募股，免得募了又还
+}
+
+# 按 hb_bt（哪种厂）、hb_pts（几点营造）、hb_cost（工价）选址下单（company scope）
+hb_mk_place = {
+		set_local_variable = { name = hb_ok value = 0 }
+	hb_mk_order = { T = steel_mill N = 1 U = yes }
+	hb_mk_order = { T = motor_industry N = 2 U = yes }
+	hb_mk_order = { T = iron_mine N = 3 U = no }
+	hb_mk_order = { T = logging_camp N = 4 U = no }
+	hb_mk_order = { T = coal_mine N = 5 U = no }
+	hb_mk_order = { T = railway N = 6 U = no }
+	hb_mk_order = { T = textile_mill N = 7 U = yes }
+	hb_mk_order = { T = shipyard N = 8 U = no }
+	hb_mk_order = { T = cotton_plantation N = 9 U = no }
+	hb_mk_order = { T = power_plant N = 10 U = no }
+	hb_mk_order = { T = food_industry N = 11 U = yes }
+	hb_mk_order = { T = tooling_workshop N = 12 U = yes }
+	hb_mk_order = { T = artillery_foundry N = 13 U = yes }
+	hb_mk_order = { T = port N = 14 U = no }
+	hb_mk_order = { T = automotive_industry N = 15 U = yes }
+	hb_mk_order = { T = wheat_farm N = 16 U = no }
+	hb_mk_order = { T = rice_farm N = 17 U = no }
+	hb_mk_order = { T = rye_farm N = 18 U = no }
+	hb_mk_order = { T = maize_farm N = 19 U = no }
+	hb_mk_order = { T = millet_farm N = 20 U = no }
+	hb_mk_order = { T = munition_plant N = 21 U = yes }
+	hb_mk_order = { T = oil_rig N = 22 U = no }
+	hb_mk_order = { T = arms_industry N = 23 U = yes }
+	hb_mk_order = { T = livestock_ranch N = 24 U = no }
+	hb_mk_order = { T = sulfur_mine N = 25 U = no }
+	hb_mk_order = { T = lead_mine N = 26 U = no }
+	hb_mk_order = { T = copper_mine N = 27 U = no }
+	hb_mk_order = { T = chemical_plant N = 28 U = yes }
+	hb_mk_order = { T = tobacco_plantation N = 29 U = no }
+	hb_mk_order = { T = glassworks N = 30 U = yes }
+	hb_mk_order = { T = silk_plantation N = 31 U = no }
+	hb_mk_order = { T = explosives_factory N = 32 U = yes }
+	hb_mk_order = { T = electrics_industry N = 33 U = yes }
+	hb_mk_order = { T = tea_plantation N = 34 U = no }
+	hb_mk_order = { T = rubber_plantation N = 35 U = no }
+	hb_mk_order = { T = opium_plantation N = 36 U = no }
+	hb_mk_order = { T = vineyard N = 37 U = no }
+	hb_mk_order = { T = paper_mill N = 38 U = yes }
+	hb_mk_order = { T = sugar_plantation N = 39 U = no }
+	hb_mk_order = { T = dye_plantation N = 40 U = no }
+	hb_mk_order = { T = art_academy N = 41 U = no }
+	hb_mk_order = { T = fishing_wharf N = 42 U = no }
+	hb_mk_order = { T = synthetics_plant N = 43 U = yes }
+	hb_mk_order = { T = coffee_plantation N = 44 U = no }
+	hb_mk_order = { T = whaling_station N = 45 U = no }
+	hb_mk_order = { T = furniture_manufactory N = 46 U = yes }
+	hb_mk_order = { T = banana_plantation N = 47 U = no }
+		if = {
+			limit = { local_var:hb_ok > 0 }
+			set_variable = { name = hb_cjob value = local_var:hb_bt }
+			set_variable = { name = hb_cjst value = scope:hb_js }
+			set_variable = { name = hb_cjleft value = local_var:hb_pts }
+			set_variable = { name = hb_cjspd value = 0 }
+			set_variable = { name = hb_cjpaid value = 0 }
+			if = {
+				limit = { local_var:hb_ok = 1 }
+				scope:hb_js = { set_variable = { name = hb_site value = 1 days = 1800 } }		# 这块地有公司占了，别家另找
+				scope:hb_c = {
+					change_variable = { name = hb_mk_jobs add = 1 }
+					change_variable = { name = hb_mk_built add = 1 }
+				}
+			}
+			else = {
+				# 民间队列：工价一次交进投资池，由投资池照常付工程款
+				set_local_variable = { name = hb_k value = 0 }
+				hb_mk_queue = yes
+				if = {
+					limit = { local_var:hb_k = 1 }
+					change_variable = { name = hb_ccash subtract = local_var:hb_cost }
+					scope:hb_c = {
+						add_investment_pool = local_var:hb_cost
+						change_variable = { name = hb_mk_spent add = local_var:hb_cost }
+						change_variable = { name = hb_mk_built add = 1 }
+					}
+				}
+				else = { set_local_variable = { name = hb_ok value = 0 } }		# 没排上，不算数
+				remove_variable = hb_cjst		# 这块地不是它占的，别去动人家的标记
+				hb_mk_job_end = yes
+			}
+		}
+}
+
+# 自家各样产品近几个月的平均行情，和其中卖得最好的一样
+hb_mk_signal = {
+	set_local_variable = { name = hb_lim value = 99 }
+	set_local_variable = { name = hb_best value = -9 }
+	hb_mk_signal_run = yes
+}
+# 比刚才那种次一等的；卖价没比基准贵出半成的不看
+hb_mk_signal_next = {
+	set_local_variable = { name = hb_lim value = local_var:hb_best }
+	set_local_variable = { name = hb_best value = 0.05 }
+	hb_mk_signal_run = yes
+}
+hb_mk_signal_run = {
+	set_local_variable = { name = hb_s value = 0 }
+	set_local_variable = { name = hb_n value = 0 }
+	set_local_variable = { name = hb_bt value = 0 }
+	set_local_variable = { name = hb_pts value = 400 }
+	if = {
+		limit = { exists = var:hb_chq }
+	hb_mk_sig = { T = steel_mill G = steel N = 1 }
+	hb_mk_sig = { T = motor_industry G = engines N = 2 }
+	hb_mk_sig = { T = iron_mine G = iron N = 3 }
+	hb_mk_sig = { T = logging_camp G = wood N = 4 }
+	hb_mk_sig = { T = coal_mine G = coal N = 5 }
+	hb_mk_sig = { T = railway G = transportation N = 6 }
+	hb_mk_sig = { T = textile_mill G = clothes N = 7 }
+	hb_mk_sig = { T = shipyard G = clippers N = 8 }
+	hb_mk_sig = { T = cotton_plantation G = fabric N = 9 }
+	hb_mk_sig = { T = power_plant G = electricity N = 10 }
+	hb_mk_sig = { T = food_industry G = groceries N = 11 }
+	hb_mk_sig = { T = tooling_workshop G = tools N = 12 }
+	hb_mk_sig = { T = artillery_foundry G = artillery N = 13 }
+	hb_mk_sig = { T = port G = merchant_marine N = 14 }
+	hb_mk_sig = { T = automotive_industry G = automobiles N = 15 }
+	hb_mk_sig = { T = wheat_farm G = grain N = 16 }
+	hb_mk_sig = { T = rice_farm G = grain N = 17 }
+	hb_mk_sig = { T = rye_farm G = grain N = 18 }
+	hb_mk_sig = { T = maize_farm G = grain N = 19 }
+	hb_mk_sig = { T = millet_farm G = grain N = 20 }
+	hb_mk_sig = { T = munition_plant G = ammunition N = 21 }
+	hb_mk_sig = { T = oil_rig G = oil N = 22 }
+	hb_mk_sig = { T = arms_industry G = small_arms N = 23 }
+	hb_mk_sig = { T = livestock_ranch G = meat N = 24 }
+	hb_mk_sig = { T = sulfur_mine G = sulfur N = 25 }
+	hb_mk_sig = { T = lead_mine G = lead N = 26 }
+	hb_mk_sig = { T = copper_mine G = copper N = 27 }
+	hb_mk_sig = { T = chemical_plant G = fertilizer N = 28 }
+	hb_mk_sig = { T = tobacco_plantation G = tobacco N = 29 }
+	hb_mk_sig = { T = glassworks G = glass N = 30 }
+	hb_mk_sig = { T = silk_plantation G = silk N = 31 }
+	hb_mk_sig = { T = explosives_factory G = explosives N = 32 }
+	hb_mk_sig = { T = electrics_industry G = telephones N = 33 }
+	hb_mk_sig = { T = tea_plantation G = tea N = 34 }
+	hb_mk_sig = { T = rubber_plantation G = rubber N = 35 }
+	hb_mk_sig = { T = opium_plantation G = opium N = 36 }
+	hb_mk_sig = { T = vineyard G = wine N = 37 }
+	hb_mk_sig = { T = paper_mill G = paper N = 38 }
+	hb_mk_sig = { T = sugar_plantation G = sugar N = 39 }
+	hb_mk_sig = { T = dye_plantation G = dye N = 40 }
+	hb_mk_sig = { T = art_academy G = fine_art N = 41 }
+	hb_mk_sig = { T = fishing_wharf G = fish N = 42 }
+	hb_mk_sig = { T = synthetics_plant G = dye N = 43 }
+	hb_mk_sig = { T = coffee_plantation G = coffee N = 44 }
+	hb_mk_sig = { T = whaling_station G = oil N = 45 }
+	hb_mk_sig = { T = furniture_manufactory G = furniture N = 46 }
+	hb_mk_sig = { T = banana_plantation G = fruit N = 47 }
+	}
+	set_variable = { name = hb_csig value = { value = local_var:hb_s divide = { value = local_var:hb_n min = 1 } } }
+}
+hb_mk_sig = {
+	if = {
+		limit = {
+			var:hb_chq = { num_building_assets_of_type = { type = building_$T$ value >= 1 } }
+			scope:hb_c = { has_variable = hb_pp_$G$ }
+		}
+		change_local_variable = { name = hb_s add = scope:hb_c.var:hb_pp_$G$ }
+		change_local_variable = { name = hb_n add = 1 }
+		set_local_variable = { name = hb_kk value = { value = scope:hb_c.var:hb_pp_$G$ subtract = { value = $N$ multiply = 0.0001 } } }		# 同价的按次序错开，免得漏看
+		if = {
+			limit = {
+				local_var:hb_best < local_var:hb_kk
+				local_var:hb_lim > local_var:hb_kk
+				scope:hb_c = { any_scope_building = { is_building_type = building_$T$ } }
+			}
+			set_local_variable = { name = hb_best value = local_var:hb_kk }
+			set_local_variable = { name = hb_bt value = $N$ }
+			set_local_variable = { name = hb_pts value = bt:building_$T$.required_construction }
+		}
+	}
+}
+# 选址：只在自己看得见的地方看——厂子满工、还赚钱、有路有人，不问全国缺不缺
+# 引擎里 add_ownership 是把这家业主的级数“设成”几，不是“加上”几，而公司在某座厂占几级又读不出来。
+# 所以只有证得出公司没有股份的地方，才由公司自己盖（hb_ok = 1）：厂子没有私人产权，或那省没有这种厂。
+# 别处交给民间队列（hb_ok = 2），按出资算利润。
+hb_mk_order = {
+	if = {
+		limit = { local_var:hb_bt = $N$ }
+		scope:hb_c = {
+			random_scope_building = {
+				limit = {
+					is_building_type = building_$T$
+					occupancy >= 0.85
+					weekly_profit > 0
+					weekly_profit > { value = level multiply = local_var:hb_hur }
+					can_queue_building_levels = 1
+					level >= 1
+					private_ownership_fraction = 0
+					state = {
+						NOT = { has_variable = hb_site }
+						infrastructure > infrastructure_usage
+						OR = {
+							state_unemployment_rate > 0.03
+							pop_type_percent_state = { target = pop_type:peasants value > 0.05 }
+						}
+					}
+				}
+				state = { save_temporary_scope_as = hb_js }
+				set_local_variable = { name = hb_ok value = 1 }
+			}
+			if = {
+				limit = { local_var:hb_ok = 0 always = $U$ }		# 工厂不挑地，可到没有这种厂的省去开新的
+				ordered_scope_state = {
+					limit = {
+						is_incorporated = yes
+						NOT = { has_variable = hb_site }
+						NOT = { any_scope_building = { is_building_type = building_$T$ } }
+						scope:hb_c = {		# 别处的同行得有挣钱的
+							any_scope_building = {
+								is_building_type = building_$T$
+								occupancy >= 0.85
+								weekly_profit > 0
+								weekly_profit > { value = level multiply = local_var:hb_hur }
+							}
+						}
+						infrastructure > infrastructure_usage
+						OR = {
+							state_unemployment_rate > 0.03
+							pop_type_percent_state = { target = pop_type:peasants value > 0.05 }
+						}
+					}
+					order_by = gdp
+					position = 0
+					save_temporary_scope_as = hb_js
+					set_local_variable = { name = hb_ok value = 1 }
+				}
+			}
+			if = {
+				limit = { local_var:hb_ok = 0 }
+				random_scope_building = {
+					limit = {
+						is_building_type = building_$T$
+						occupancy >= 0.85
+						weekly_profit > 0
+					weekly_profit > { value = level multiply = local_var:hb_hur }
+						can_queue_building_levels = 1
+						state = {
+							infrastructure > infrastructure_usage
+							OR = {
+								state_unemployment_rate > 0.03
+								pop_type_percent_state = { target = pop_type:peasants value > 0.05 }
+							}
+						}
+					}
+					state = { save_temporary_scope_as = hb_js }
+					set_local_variable = { name = hb_ok value = 2 }
+				}
+			}
+		}
+	}
+}
+
+# 各样货物的行情：比基准价贵几成，三四个月的滑动平均
+hb_mk_prices = {
+	hb_mk_good = { G = steel }
+	hb_mk_good = { G = engines }
+	hb_mk_good = { G = iron }
+	hb_mk_good = { G = wood }
+	hb_mk_good = { G = coal }
+	hb_mk_good = { G = transportation }
+	hb_mk_good = { G = clothes }
+	hb_mk_good = { G = clippers }
+	hb_mk_good = { G = fabric }
+	hb_mk_good = { G = electricity }
+	hb_mk_good = { G = groceries }
+	hb_mk_good = { G = tools }
+	hb_mk_good = { G = artillery }
+	hb_mk_good = { G = merchant_marine }
+	hb_mk_good = { G = automobiles }
+	hb_mk_good = { G = grain }
+	hb_mk_good = { G = ammunition }
+	hb_mk_good = { G = oil }
+	hb_mk_good = { G = small_arms }
+	hb_mk_good = { G = meat }
+	hb_mk_good = { G = sulfur }
+	hb_mk_good = { G = lead }
+	hb_mk_good = { G = copper }
+	hb_mk_good = { G = fertilizer }
+	hb_mk_good = { G = tobacco }
+	hb_mk_good = { G = glass }
+	hb_mk_good = { G = silk }
+	hb_mk_good = { G = explosives }
+	hb_mk_good = { G = telephones }
+	hb_mk_good = { G = tea }
+	hb_mk_good = { G = rubber }
+	hb_mk_good = { G = opium }
+	hb_mk_good = { G = wine }
+	hb_mk_good = { G = paper }
+	hb_mk_good = { G = sugar }
+	hb_mk_good = { G = dye }
+	hb_mk_good = { G = fine_art }
+	hb_mk_good = { G = fish }
+	hb_mk_good = { G = coffee }
+	hb_mk_good = { G = furniture }
+	hb_mk_good = { G = fruit }
+}
+hb_mk_good = {
+	market = {
+		mg:$G$ ?= {
+			set_local_variable = { name = hb_x value = market_goods_pricier }
+			scope:hb_c = {
+				if = {
+					limit = { has_variable = hb_pp_$G$ }
+					set_variable = { name = hb_pp_$G$ value = { value = var:hb_pp_$G$ multiply = 0.75 add = { value = local_var:hb_x multiply = 0.25 } } }
+				}
+				else = { set_variable = { name = hb_pp_$G$ value = local_var:hb_x } }
+			}
+		}
+	}
+}
+
+hb_mk_log = {
+	if = {
+		limit = { has_global_variable = hb_debug }
+		set_variable = { name = hb_mk_raw value = { value = local_var:hb_rp divide = local_var:hb_rl } }
+		set_variable = { name = hb_mk_pool value = investment_pool }
+		debug_log = "HB|[TimeKeeper.GetCurrentDate.GetString]|[THIS.GetCountry.GetNameNoFormatting]|fund=[THIS.GetCountry.MakeScope.Var('hb_fund').GetValue|3]|heat=[THIS.GetCountry.MakeScope.Var('hb_heat').GetValue|3]|stock=[THIS.GetCountry.MakeScope.Var('hb_stock').GetValue|3]|lfund=[THIS.GetCountry.MakeScope.Var('hb_lfund').GetValue|3]|lheat=[THIS.GetCountry.MakeScope.Var('hb_lheat').GetValue|3]|land=[THIS.GetCountry.MakeScope.Var('hb_land').GetValue|3]|mk_pps=[THIS.GetCountry.MakeScope.Var('hb_mk_pps').GetValue|3]|mk_rent=[THIS.GetCountry.MakeScope.Var('hb_mk_rent').GetValue|3]|mk_lshare=[THIS.GetCountry.MakeScope.Var('hb_mk_lshare').GetValue|3]|mk_rl=[THIS.GetCountry.MakeScope.Var('hb_mk_rl').GetValue|3]|mk_cl=[THIS.GetCountry.MakeScope.Var('hb_mk_cl').GetValue|3]|mk_cpp=[THIS.GetCountry.MakeScope.Var('hb_mk_cpp').GetValue|3]|mk_cash=[THIS.GetCountry.MakeScope.Var('hb_mk_cash').GetValue|3]|mk_issue=[THIS.GetCountry.MakeScope.Var('hb_mk_issue').GetValue|3]|mk_spent=[THIS.GetCountry.MakeScope.Var('hb_mk_spent').GetValue|3]|mk_built=[THIS.GetCountry.MakeScope.Var('hb_mk_built').GetValue|3]|mk_div=[THIS.GetCountry.MakeScope.Var('hb_mk_div').GetValue|0]|mk_divg=[THIS.GetCountry.MakeScope.Var('hb_mk_divg').GetValue|0]|mk_leak=[THIS.GetCountry.MakeScope.Var('hb_mk_leak').GetValue|2]|mk_jobs=[THIS.GetCountry.MakeScope.Var('hb_mk_jobs').GetValue|2]|mk_used=[THIS.GetCountry.MakeScope.Var('hb_mk_used').GetValue|2]|mk_cap=[THIS.GetCountry.MakeScope.Var('hb_mk_cap').GetValue|2]|gs_u=[THIS.GetCountry.MakeScope.Var('hb_gs_u').GetValue|2]|gs_val=[THIS.GetCountry.MakeScope.Var('hb_gs_val').GetValue|2]|gs_cost=[THIS.GetCountry.MakeScope.Var('hb_gs_cost').GetValue|2]|gs_div=[THIS.GetCountry.MakeScope.Var('hb_gs_div').GetValue|2]|mk_raw=[THIS.GetCountry.MakeScope.Var('hb_mk_raw').GetValue|2]|mk_pool=[THIS.GetCountry.MakeScope.Var('hb_mk_pool').GetValue|0]"
+		set_local_variable = { name = hb_i value = 0 }
+		every_company = {
+			limit = { has_variable = hb_cage }
+			change_local_variable = { name = hb_i add = 1 }
+			save_temporary_scope_as = hb_lc
+			scope:hb_c = {
+				set_variable = { name = hb_w_i value = local_var:hb_i }
+				hb_mk_logv = { V = cpx }
+				hb_mk_logv = { V = cfund }
+				hb_mk_logv = { V = cheat }
+				hb_mk_logv = { V = cppl }
+				hb_mk_logv = { V = ccash }
+				hb_mk_logv = { V = csig }
+				hb_mk_logv = { V = cinv }
+				hb_mk_logv = { V = cage }
+				hb_mk_logv = { V = clast }
+				hb_mk_logv = { V = cval }
+				hb_mk_logv = { V = cgs }
+				hb_mk_logv = { V = cjob }
+				hb_mk_logv = { V = cjleft }
+				hb_mk_logv = { V = cown }
+				hb_mk_logv = { V = cpn }
+				hb_mk_logv = { V = cpq }
+				hb_mk_logv = { V = cmiss }
+				hb_mk_logv = { V = cidle }
+				debug_log = "HBC|[TimeKeeper.GetCurrentDate.GetString]|[THIS.GetCountry.GetNameNoFormatting]|no=[THIS.GetCountry.MakeScope.Var('hb_w_i').GetValue|0]|cpx=[THIS.GetCountry.MakeScope.Var('hb_w_cpx').GetValue|2]|cfund=[THIS.GetCountry.MakeScope.Var('hb_w_cfund').GetValue|2]|cheat=[THIS.GetCountry.MakeScope.Var('hb_w_cheat').GetValue|2]|cppl=[THIS.GetCountry.MakeScope.Var('hb_w_cppl').GetValue|2]|ccash=[THIS.GetCountry.MakeScope.Var('hb_w_ccash').GetValue|2]|csig=[THIS.GetCountry.MakeScope.Var('hb_w_csig').GetValue|2]|cinv=[THIS.GetCountry.MakeScope.Var('hb_w_cinv').GetValue|2]|cage=[THIS.GetCountry.MakeScope.Var('hb_w_cage').GetValue|2]|clast=[THIS.GetCountry.MakeScope.Var('hb_w_clast').GetValue|2]|cval=[THIS.GetCountry.MakeScope.Var('hb_w_cval').GetValue|2]|cgs=[THIS.GetCountry.MakeScope.Var('hb_w_cgs').GetValue|2]|cjob=[THIS.GetCountry.MakeScope.Var('hb_w_cjob').GetValue|2]|cjleft=[THIS.GetCountry.MakeScope.Var('hb_w_cjleft').GetValue|2]|cown=[THIS.GetCountry.MakeScope.Var('hb_w_cown').GetValue|2]|cpn=[THIS.GetCountry.MakeScope.Var('hb_w_cpn').GetValue|2]|cpq=[THIS.GetCountry.MakeScope.Var('hb_w_cpq').GetValue|2]|cmiss=[THIS.GetCountry.MakeScope.Var('hb_w_cmiss').GetValue|0]|cidle=[THIS.GetCountry.MakeScope.Var('hb_w_cidle').GetValue|0]"
+			}
+		}
+	}
+}
+
+hb_mk_logv = {
+	set_variable = { name = hb_w_$V$ value = 0 }
+	if = {
+		limit = { scope:hb_lc = { has_variable = hb_$V$ } }
+		set_variable = { name = hb_w_$V$ value = scope:hb_lc.var:hb_$V$ }
+	}
+}
+
+# ---------- 公司的工程 ----------
+# 每家公司同时只盖一处。按上月划到的营造点往前推，推一点付一点的钱；钱不够就停工，等下回发股
+hb_mk_works = {
+	every_company = {
+		limit = { has_variable = hb_cjob }
+		if = {
+			# 那一省丢了，工程作废，没花的钱还在账上
+			limit = { OR = { NOT = { exists = var:hb_cjst } NOT = { var:hb_cjst.owner = scope:hb_c } } }
+			hb_mk_job_end = yes
+		}
+		else = {
+			set_local_variable = {
+				name = hb_n
+				value = {
+					value = var:hb_cjspd
+					multiply = 4.35
+					max = var:hb_cjleft
+					max = { value = var:hb_ccash divide = scope:hb_c.var:hb_mk_cpp }
+					min = 0
+				}
+			}
+			set_local_variable = { name = hb_x value = { value = local_var:hb_n multiply = scope:hb_c.var:hb_mk_cpp } }
+			change_variable = { name = hb_cjleft subtract = local_var:hb_n }
+			change_variable = { name = hb_ccash subtract = local_var:hb_x }
+			if = {
+				limit = { NOT = { has_variable = hb_cjpaid } }
+				set_variable = { name = hb_cjpaid value = 0 }
+			}
+			change_variable = { name = hb_cjpaid add = local_var:hb_x }
+			scope:hb_c = { hb_mk_pay = yes }
+			if = {
+				limit = { var:hb_cjleft < 0.5 }
+				hb_mk_raise = yes
+				hb_mk_job_end = yes
+			}
+		}
+	}
+}
+# 工程款分给垫钱的两家；国库装不下的归投资池
+hb_mk_pay = {
+	set_local_variable = {
+		name = hb_y
+		value = {
+			value = construction_queue_num_queued_government_levels
+			divide = { value = construction_queue_num_queued_government_levels add = construction_queue_num_queued_private_levels min = 1 }
+			multiply = local_var:hb_x
+			max = hb_sv_room
+			min = 0
+		}
+	}
+	set_local_variable = { name = hb_z value = { value = local_var:hb_x subtract = local_var:hb_y } }
+	if = {
+		limit = { local_var:hb_y > 0 }
+		add_treasury = local_var:hb_y
+	}
+	add_investment_pool = local_var:hb_z
+	change_local_variable = { name = hb_tre add = local_var:hb_y }
+	change_variable = { name = hb_mk_spent add = local_var:hb_x }
+}
+hb_mk_job_end = {
+	if = {
+		limit = { exists = var:hb_cjst }
+		var:hb_cjst = { remove_variable = hb_site }
+	}
+	remove_variable = hb_cjpaid
+	remove_variable = hb_cjob
+	remove_variable = hb_cjst
+	remove_variable = hb_cjleft
+	remove_variable = hb_cjspd
+}
+# 分派营造力：公司合起来最多占全国四成，每处每周最多十二点
+hb_mk_pace = {
+	set_variable = {
+		name = hb_mk_jobs
+		value = {
+			value = 0
+			every_company = {
+				limit = { has_variable = hb_cjob var:hb_ccash >= scope:hb_c.var:hb_mk_cpp }
+				add = 1
+			}
+		}
+	}
+	set_local_variable = {
+		name = hb_x
+		value = {
+			value = modifier:country_construction_add
+			add = var:hb_mk_used
+			multiply = 0.4
+			divide = { value = var:hb_mk_jobs min = 1 }
+			min = 0
+			max = 12
+		}
+	}
+	every_company = {
+		limit = { has_variable = hb_cjob }
+		set_variable = { name = hb_cjspd value = local_var:hb_x }
+		if = {
+			# 账上没钱便停工，不白占营造力
+			limit = { var:hb_ccash < scope:hb_c.var:hb_mk_cpp }
+			set_variable = { name = hb_cjspd value = 0 }
+		}
+	}
+	set_variable = {
+		name = hb_mk_used
+		value = {
+			value = 0
+			every_company = {
+				limit = { has_variable = hb_cjob }
+				add = var:hb_cjspd
+			}
+		}
+	}
+	if = {
+		limit = { has_modifier = hb_mod_cobuild }
+		remove_modifier = hb_mod_cobuild
+	}
+	if = {
+		limit = { var:hb_mk_used > 0 }
+		add_modifier = { name = hb_mod_cobuild multiplier = var:hb_mk_used days = 62 }
+	}
+}
+# 完工（company scope）。先证明公司在那座厂没有股份，再加一级、写它的名字；证不出就转民间队列
+hb_mk_raise = {
+	set_local_variable = { name = hb_lz value = 0 }		# 1 = 证得出没有股份
+	set_local_variable = { name = hb_lv value = 0 }		# 那座厂现有几级
+	hb_mk_site_all = yes
+	set_local_variable = { name = hb_l0 value = local_var:hb_lv }
+	set_local_variable = { name = hb_k value = 0 }
+	if = {
+		limit = { local_var:hb_lz = 1 }
+		hb_mk_raise_go = yes
+		set_local_variable = { name = hb_lv value = 0 }
+		hb_mk_site_all = yes
+		if = {
+			limit = { local_var:hb_lv > local_var:hb_l0 }
+			set_local_variable = { name = hb_k value = 2 }
+			if = {
+				limit = { has_variable = hb_cown }
+				change_variable = { name = hb_cown add = 1 }
+			}
+		}
+		else = {
+			set_local_variable = { name = hb_x value = var:hb_cjob }
+			scope:hb_c = {		# 护栏：没多出一级，记下来
+				set_variable = { name = hb_w_t value = local_var:hb_x }
+				set_variable = { name = hb_w_a value = local_var:hb_l0 }
+				set_variable = { name = hb_w_b value = local_var:hb_lv }
+				debug_log = "HBG|[TimeKeeper.GetCurrentDate.GetString]|[THIS.GetCountry.GetNameNoFormatting]|type=[THIS.GetCountry.MakeScope.Var('hb_w_t').GetValue|0]|from=[THIS.GetCountry.MakeScope.Var('hb_w_a').GetValue|0]|to=[THIS.GetCountry.MakeScope.Var('hb_w_b').GetValue|0]"
+			}
+		}
+	}
+	if = {
+		limit = { local_var:hb_k = 0 }		# 已付的工钱都在投资池和国库里，投资池照付第二回，公司只多等些日子
+		hb_mk_queue = yes
+	}
+	if = {
+		limit = { local_var:hb_k = 0 has_variable = hb_cjpaid var:hb_cjpaid > 0 }		# 队列也排不进：退钱
+		set_local_variable = { name = hb_x value = { value = var:hb_cjpaid max = { value = scope:hb_c.investment_pool min = 0 } } }
+		change_variable = { name = hb_ccash add = local_var:hb_x }
+		set_local_variable = { name = hb_n value = { value = 0 subtract = local_var:hb_x } }
+		scope:hb_c = { add_investment_pool = local_var:hb_n }
+	}
+}
+hb_mk_site_all = {
+	hb_mk_site = { T = steel_mill N = 1 }
+	hb_mk_site = { T = motor_industry N = 2 }
+	hb_mk_site = { T = iron_mine N = 3 }
+	hb_mk_site = { T = logging_camp N = 4 }
+	hb_mk_site = { T = coal_mine N = 5 }
+	hb_mk_site = { T = railway N = 6 }
+	hb_mk_site = { T = textile_mill N = 7 }
+	hb_mk_site = { T = shipyard N = 8 }
+	hb_mk_site = { T = cotton_plantation N = 9 }
+	hb_mk_site = { T = power_plant N = 10 }
+	hb_mk_site = { T = food_industry N = 11 }
+	hb_mk_site = { T = tooling_workshop N = 12 }
+	hb_mk_site = { T = artillery_foundry N = 13 }
+	hb_mk_site = { T = port N = 14 }
+	hb_mk_site = { T = automotive_industry N = 15 }
+	hb_mk_site = { T = wheat_farm N = 16 }
+	hb_mk_site = { T = rice_farm N = 17 }
+	hb_mk_site = { T = rye_farm N = 18 }
+	hb_mk_site = { T = maize_farm N = 19 }
+	hb_mk_site = { T = millet_farm N = 20 }
+	hb_mk_site = { T = munition_plant N = 21 }
+	hb_mk_site = { T = oil_rig N = 22 }
+	hb_mk_site = { T = arms_industry N = 23 }
+	hb_mk_site = { T = livestock_ranch N = 24 }
+	hb_mk_site = { T = sulfur_mine N = 25 }
+	hb_mk_site = { T = lead_mine N = 26 }
+	hb_mk_site = { T = copper_mine N = 27 }
+	hb_mk_site = { T = chemical_plant N = 28 }
+	hb_mk_site = { T = tobacco_plantation N = 29 }
+	hb_mk_site = { T = glassworks N = 30 }
+	hb_mk_site = { T = silk_plantation N = 31 }
+	hb_mk_site = { T = explosives_factory N = 32 }
+	hb_mk_site = { T = electrics_industry N = 33 }
+	hb_mk_site = { T = tea_plantation N = 34 }
+	hb_mk_site = { T = rubber_plantation N = 35 }
+	hb_mk_site = { T = opium_plantation N = 36 }
+	hb_mk_site = { T = vineyard N = 37 }
+	hb_mk_site = { T = paper_mill N = 38 }
+	hb_mk_site = { T = sugar_plantation N = 39 }
+	hb_mk_site = { T = dye_plantation N = 40 }
+	hb_mk_site = { T = art_academy N = 41 }
+	hb_mk_site = { T = fishing_wharf N = 42 }
+	hb_mk_site = { T = synthetics_plant N = 43 }
+	hb_mk_site = { T = coffee_plantation N = 44 }
+	hb_mk_site = { T = whaling_station N = 45 }
+	hb_mk_site = { T = furniture_manufactory N = 46 }
+	hb_mk_site = { T = banana_plantation N = 47 }
+}
+hb_mk_site = {
+	if = {
+		limit = { var:hb_cjob = $N$ exists = var:hb_cjst }
+		var:hb_cjst = {
+			if = {
+				limit = { NOT = { any_scope_building = { is_building_type = building_$T$ } } }
+				set_local_variable = { name = hb_lz value = 1 }
+			}
+			else = {
+				random_scope_building = {
+					limit = { is_building_type = building_$T$ }
+					set_local_variable = { name = hb_lv value = level }
+					if = {
+						limit = { level >= 1 private_ownership_fraction = 0 }
+						set_local_variable = { name = hb_lz value = 1 }
+					}
+				}
+			}
+		}
+	}
+}
+# 往民间队列里排一级；排上了 hb_k = 1，并把那座厂记进公司的出资名册
+hb_mk_queue = {
+	hb_mk_queue_one = { T = steel_mill N = 1 }
+	hb_mk_queue_one = { T = motor_industry N = 2 }
+	hb_mk_queue_one = { T = iron_mine N = 3 }
+	hb_mk_queue_one = { T = logging_camp N = 4 }
+	hb_mk_queue_one = { T = coal_mine N = 5 }
+	hb_mk_queue_one = { T = railway N = 6 }
+	hb_mk_queue_one = { T = textile_mill N = 7 }
+	hb_mk_queue_one = { T = shipyard N = 8 }
+	hb_mk_queue_one = { T = cotton_plantation N = 9 }
+	hb_mk_queue_one = { T = power_plant N = 10 }
+	hb_mk_queue_one = { T = food_industry N = 11 }
+	hb_mk_queue_one = { T = tooling_workshop N = 12 }
+	hb_mk_queue_one = { T = artillery_foundry N = 13 }
+	hb_mk_queue_one = { T = port N = 14 }
+	hb_mk_queue_one = { T = automotive_industry N = 15 }
+	hb_mk_queue_one = { T = wheat_farm N = 16 }
+	hb_mk_queue_one = { T = rice_farm N = 17 }
+	hb_mk_queue_one = { T = rye_farm N = 18 }
+	hb_mk_queue_one = { T = maize_farm N = 19 }
+	hb_mk_queue_one = { T = millet_farm N = 20 }
+	hb_mk_queue_one = { T = munition_plant N = 21 }
+	hb_mk_queue_one = { T = oil_rig N = 22 }
+	hb_mk_queue_one = { T = arms_industry N = 23 }
+	hb_mk_queue_one = { T = livestock_ranch N = 24 }
+	hb_mk_queue_one = { T = sulfur_mine N = 25 }
+	hb_mk_queue_one = { T = lead_mine N = 26 }
+	hb_mk_queue_one = { T = copper_mine N = 27 }
+	hb_mk_queue_one = { T = chemical_plant N = 28 }
+	hb_mk_queue_one = { T = tobacco_plantation N = 29 }
+	hb_mk_queue_one = { T = glassworks N = 30 }
+	hb_mk_queue_one = { T = silk_plantation N = 31 }
+	hb_mk_queue_one = { T = explosives_factory N = 32 }
+	hb_mk_queue_one = { T = electrics_industry N = 33 }
+	hb_mk_queue_one = { T = tea_plantation N = 34 }
+	hb_mk_queue_one = { T = rubber_plantation N = 35 }
+	hb_mk_queue_one = { T = opium_plantation N = 36 }
+	hb_mk_queue_one = { T = vineyard N = 37 }
+	hb_mk_queue_one = { T = paper_mill N = 38 }
+	hb_mk_queue_one = { T = sugar_plantation N = 39 }
+	hb_mk_queue_one = { T = dye_plantation N = 40 }
+	hb_mk_queue_one = { T = art_academy N = 41 }
+	hb_mk_queue_one = { T = fishing_wharf N = 42 }
+	hb_mk_queue_one = { T = synthetics_plant N = 43 }
+	hb_mk_queue_one = { T = coffee_plantation N = 44 }
+	hb_mk_queue_one = { T = whaling_station N = 45 }
+	hb_mk_queue_one = { T = furniture_manufactory N = 46 }
+	hb_mk_queue_one = { T = banana_plantation N = 47 }
+	if = {
+		limit = { local_var:hb_k = 1 }
+		if = {
+			limit = { NOT = { has_variable = hb_cpq } }
+			set_variable = { name = hb_cpn value = 0 }
+			set_variable = { name = hb_cpq value = 0 }
+			set_variable = { name = hb_cown value = company_owned_levels }
+		}
+		change_variable = { name = hb_cpq add = 1 }
+		add_to_variable_list = { name = hb_cpb target = scope:hb_jb }
+	}
+}
+hb_mk_queue_one = {
+	if = {
+		limit = { var:hb_cjob = $N$ exists = var:hb_cjst }
+		var:hb_cjst = {
+			random_scope_building = {
+				limit = { is_building_type = building_$T$ can_queue_building_levels = 1 }
+				save_temporary_scope_as = hb_jb
+				set_local_variable = { name = hb_k value = 1 }
+			}
+			if = {
+				limit = { local_var:hb_k = 1 }
+				start_privately_funded_building_construction = building_$T$
+			}
+		}
+	}
+}
+hb_mk_raise_go = {
+	if = {
+		limit = { is_company_type = company_type:company_misr }
+		hb_mk_raise_one = { C = misr T = textile_mill N = 7 }
+		hb_mk_raise_one = { C = misr T = cotton_plantation N = 9 }
+		hb_mk_raise_one = { C = misr T = silk_plantation N = 31 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_egyptian_rail }
+		hb_mk_raise_one = { C = egyptian_rail T = motor_industry N = 2 }
+		hb_mk_raise_one = { C = egyptian_rail T = railway N = 6 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_suez_company }
+		hb_mk_raise_one = { C = suez_company T = shipyard N = 8 }
+		hb_mk_raise_one = { C = suez_company T = port N = 14 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_fundidora_monterrey }
+		hb_mk_raise_one = { C = fundidora_monterrey T = steel_mill N = 1 }
+		hb_mk_raise_one = { C = fundidora_monterrey T = iron_mine N = 3 }
+		hb_mk_raise_one = { C = fundidora_monterrey T = coal_mine N = 5 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_el_aguila }
+		hb_mk_raise_one = { C = el_aguila T = power_plant N = 10 }
+		hb_mk_raise_one = { C = el_aguila T = oil_rig N = 22 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_csfa }
+		hb_mk_raise_one = { C = csfa T = iron_mine N = 3 }
+		hb_mk_raise_one = { C = csfa T = railway N = 6 }
+		hb_mk_raise_one = { C = csfa T = sulfur_mine N = 25 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_caribbean_petroleum }
+		hb_mk_raise_one = { C = caribbean_petroleum T = power_plant N = 10 }
+		hb_mk_raise_one = { C = caribbean_petroleum T = oil_rig N = 22 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_bunge_born }
+		hb_mk_raise_one = { C = bunge_born T = food_industry N = 11 }
+		hb_mk_raise_one = { C = bunge_born T = wheat_farm N = 16 }
+		hb_mk_raise_one = { C = bunge_born T = maize_farm N = 19 }
+		hb_mk_raise_one = { C = bunge_born T = chemical_plant N = 28 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_la_rosada }
+		hb_mk_raise_one = { C = la_rosada T = steel_mill N = 1 }
+		hb_mk_raise_one = { C = la_rosada T = iron_mine N = 3 }
+		hb_mk_raise_one = { C = la_rosada T = artillery_foundry N = 13 }
+		hb_mk_raise_one = { C = la_rosada T = arms_industry N = 23 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_famae }
+		hb_mk_raise_one = { C = famae T = artillery_foundry N = 13 }
+		hb_mk_raise_one = { C = famae T = munition_plant N = 21 }
+		hb_mk_raise_one = { C = famae T = arms_industry N = 23 }
+		hb_mk_raise_one = { C = famae T = explosives_factory N = 32 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_peruvian_amazon }
+		hb_mk_raise_one = { C = peruvian_amazon T = logging_camp N = 4 }
+		hb_mk_raise_one = { C = peruvian_amazon T = rubber_plantation N = 35 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_kablin }
+		hb_mk_raise_one = { C = kablin T = logging_camp N = 4 }
+		hb_mk_raise_one = { C = kablin T = sulfur_mine N = 25 }
+		hb_mk_raise_one = { C = kablin T = paper_mill N = 38 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_hbc }
+		hb_mk_raise_one = { C = hbc T = logging_camp N = 4 }
+		hb_mk_raise_one = { C = hbc T = food_industry N = 11 }
+		hb_mk_raise_one = { C = hbc T = port N = 14 }
+		hb_mk_raise_one = { C = hbc T = fishing_wharf N = 42 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_panama_company }
+		hb_mk_raise_one = { C = panama_company T = shipyard N = 8 }
+		hb_mk_raise_one = { C = panama_company T = port N = 14 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_east_india_company }
+		hb_mk_raise_one = { C = east_india_company T = tobacco_plantation N = 29 }
+		hb_mk_raise_one = { C = east_india_company T = silk_plantation N = 31 }
+		hb_mk_raise_one = { C = east_india_company T = tea_plantation N = 34 }
+		hb_mk_raise_one = { C = east_india_company T = opium_plantation N = 36 }
+		hb_mk_raise_one = { C = east_india_company T = sugar_plantation N = 39 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_imperial_arsenal }
+		hb_mk_raise_one = { C = imperial_arsenal T = steel_mill N = 1 }
+		hb_mk_raise_one = { C = imperial_arsenal T = shipyard N = 8 }
+		hb_mk_raise_one = { C = imperial_arsenal T = artillery_foundry N = 13 }
+		hb_mk_raise_one = { C = imperial_arsenal T = explosives_factory N = 32 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_ottoman_tobacco_regie }
+		hb_mk_raise_one = { C = ottoman_tobacco_regie T = tobacco_plantation N = 29 }
+		hb_mk_raise_one = { C = ottoman_tobacco_regie T = opium_plantation N = 36 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_allatini_mills }
+		hb_mk_raise_one = { C = allatini_mills T = food_industry N = 11 }
+		hb_mk_raise_one = { C = allatini_mills T = wheat_farm N = 16 }
+		hb_mk_raise_one = { C = allatini_mills T = rye_farm N = 18 }
+		hb_mk_raise_one = { C = allatini_mills T = glassworks N = 30 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_orient_express }
+		hb_mk_raise_one = { C = orient_express T = motor_industry N = 2 }
+		hb_mk_raise_one = { C = orient_express T = railway N = 6 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_great_indian_railway }
+		hb_mk_raise_one = { C = great_indian_railway T = iron_mine N = 3 }
+		hb_mk_raise_one = { C = great_indian_railway T = railway N = 6 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_tata }
+		hb_mk_raise_one = { C = tata T = steel_mill N = 1 }
+		hb_mk_raise_one = { C = tata T = motor_industry N = 2 }
+		hb_mk_raise_one = { C = tata T = iron_mine N = 3 }
+		hb_mk_raise_one = { C = tata T = textile_mill N = 7 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_sunhwaguk }
+		hb_mk_raise_one = { C = sunhwaguk T = food_industry N = 11 }
+		hb_mk_raise_one = { C = sunhwaguk T = rice_farm N = 17 }
+		hb_mk_raise_one = { C = sunhwaguk T = chemical_plant N = 28 }
+		hb_mk_raise_one = { C = sunhwaguk T = tobacco_plantation N = 29 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_nam_dinh }
+		hb_mk_raise_one = { C = nam_dinh T = textile_mill N = 7 }
+		hb_mk_raise_one = { C = nam_dinh T = cotton_plantation N = 9 }
+		hb_mk_raise_one = { C = nam_dinh T = silk_plantation N = 31 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_imperial_tobacco }
+		hb_mk_raise_one = { C = imperial_tobacco T = tobacco_plantation N = 29 }
+		hb_mk_raise_one = { C = imperial_tobacco T = opium_plantation N = 36 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_san_miguel }
+		hb_mk_raise_one = { C = san_miguel T = food_industry N = 11 }
+		hb_mk_raise_one = { C = san_miguel T = wheat_farm N = 16 }
+		hb_mk_raise_one = { C = san_miguel T = rye_farm N = 18 }
+		hb_mk_raise_one = { C = san_miguel T = maize_farm N = 19 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_william_sandford }
+		hb_mk_raise_one = { C = william_sandford T = steel_mill N = 1 }
+		hb_mk_raise_one = { C = william_sandford T = iron_mine N = 3 }
+		hb_mk_raise_one = { C = william_sandford T = coal_mine N = 5 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_b_grimm }
+		hb_mk_raise_one = { C = b_grimm T = rice_farm N = 17 }
+		hb_mk_raise_one = { C = b_grimm T = chemical_plant N = 28 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_skoda }
+		hb_mk_raise_one = { C = skoda T = steel_mill N = 1 }
+		hb_mk_raise_one = { C = skoda T = motor_industry N = 2 }
+		hb_mk_raise_one = { C = skoda T = artillery_foundry N = 13 }
+		hb_mk_raise_one = { C = skoda T = automotive_industry N = 15 }
+		hb_mk_raise_one = { C = skoda T = arms_industry N = 23 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_mav }
+		hb_mk_raise_one = { C = mav T = motor_industry N = 2 }
+		hb_mk_raise_one = { C = mav T = tooling_workshop N = 12 }
+		hb_mk_raise_one = { C = mav T = automotive_industry N = 15 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_manfred_weiss }
+		hb_mk_raise_one = { C = manfred_weiss T = steel_mill N = 1 }
+		hb_mk_raise_one = { C = manfred_weiss T = iron_mine N = 3 }
+		hb_mk_raise_one = { C = manfred_weiss T = automotive_industry N = 15 }
+		hb_mk_raise_one = { C = manfred_weiss T = munition_plant N = 21 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_galician_carpathian_oil }
+		hb_mk_raise_one = { C = galician_carpathian_oil T = coal_mine N = 5 }
+		hb_mk_raise_one = { C = galician_carpathian_oil T = power_plant N = 10 }
+		hb_mk_raise_one = { C = galician_carpathian_oil T = oil_rig N = 22 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_oevg }
+		hb_mk_raise_one = { C = oevg T = steel_mill N = 1 }
+		hb_mk_raise_one = { C = oevg T = artillery_foundry N = 13 }
+		hb_mk_raise_one = { C = oevg T = munition_plant N = 21 }
+		hb_mk_raise_one = { C = oevg T = arms_industry N = 23 }
+		hb_mk_raise_one = { C = oevg T = electrics_industry N = 33 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_kaiping_mining }
+		hb_mk_raise_one = { C = kaiping_mining T = iron_mine N = 3 }
+		hb_mk_raise_one = { C = kaiping_mining T = coal_mine N = 5 }
+		hb_mk_raise_one = { C = kaiping_mining T = railway N = 6 }
+		hb_mk_raise_one = { C = kaiping_mining T = lead_mine N = 26 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_hanyang_arsenal }
+		hb_mk_raise_one = { C = hanyang_arsenal T = artillery_foundry N = 13 }
+		hb_mk_raise_one = { C = hanyang_arsenal T = munition_plant N = 21 }
+		hb_mk_raise_one = { C = hanyang_arsenal T = arms_industry N = 23 }
+		hb_mk_raise_one = { C = hanyang_arsenal T = explosives_factory N = 32 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_foochow_arsenal }
+		hb_mk_raise_one = { C = foochow_arsenal T = steel_mill N = 1 }
+		hb_mk_raise_one = { C = foochow_arsenal T = shipyard N = 8 }
+		hb_mk_raise_one = { C = foochow_arsenal T = tooling_workshop N = 12 }
+		hb_mk_raise_one = { C = foochow_arsenal T = artillery_foundry N = 13 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_jingdezhen }
+		hb_mk_raise_one = { C = jingdezhen T = lead_mine N = 26 }
+		hb_mk_raise_one = { C = jingdezhen T = glassworks N = 30 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_sao_paulo_railway }
+		hb_mk_raise_one = { C = sao_paulo_railway T = motor_industry N = 2 }
+		hb_mk_raise_one = { C = sao_paulo_railway T = logging_camp N = 4 }
+		hb_mk_raise_one = { C = sao_paulo_railway T = railway N = 6 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_estaleiro_maua }
+		hb_mk_raise_one = { C = estaleiro_maua T = logging_camp N = 4 }
+		hb_mk_raise_one = { C = estaleiro_maua T = shipyard N = 8 }
+		hb_mk_raise_one = { C = estaleiro_maua T = artillery_foundry N = 13 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_pernambuco_textiles }
+		hb_mk_raise_one = { C = pernambuco_textiles T = textile_mill N = 7 }
+		hb_mk_raise_one = { C = pernambuco_textiles T = cotton_plantation N = 9 }
+		hb_mk_raise_one = { C = pernambuco_textiles T = livestock_ranch N = 24 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_fundicao_ipanema }
+		hb_mk_raise_one = { C = fundicao_ipanema T = steel_mill N = 1 }
+		hb_mk_raise_one = { C = fundicao_ipanema T = iron_mine N = 3 }
+		hb_mk_raise_one = { C = fundicao_ipanema T = coal_mine N = 5 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_rossi }
+		hb_mk_raise_one = { C = rossi T = munition_plant N = 21 }
+		hb_mk_raise_one = { C = rossi T = arms_industry N = 23 }
+		hb_mk_raise_one = { C = rossi T = explosives_factory N = 32 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_estanifera_llallagua }
+		hb_mk_raise_one = { C = estanifera_llallagua T = iron_mine N = 3 }
+		hb_mk_raise_one = { C = estanifera_llallagua T = sulfur_mine N = 25 }
+		hb_mk_raise_one = { C = estanifera_llallagua T = lead_mine N = 26 }
+		hb_mk_raise_one = { C = estanifera_llallagua T = copper_mine N = 27 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_argentinian_wine }
+		hb_mk_raise_one = { C = argentinian_wine T = livestock_ranch N = 24 }
+		hb_mk_raise_one = { C = argentinian_wine T = vineyard N = 37 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_sudamericana_de_vapores }
+		hb_mk_raise_one = { C = sudamericana_de_vapores T = logging_camp N = 4 }
+		hb_mk_raise_one = { C = sudamericana_de_vapores T = shipyard N = 8 }
+		hb_mk_raise_one = { C = sudamericana_de_vapores T = port N = 14 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_electricidad_de_caracas }
+		hb_mk_raise_one = { C = electricidad_de_caracas T = motor_industry N = 2 }
+		hb_mk_raise_one = { C = electricidad_de_caracas T = coal_mine N = 5 }
+		hb_mk_raise_one = { C = electricidad_de_caracas T = power_plant N = 10 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_cordoba_railway }
+		hb_mk_raise_one = { C = cordoba_railway T = motor_industry N = 2 }
+		hb_mk_raise_one = { C = cordoba_railway T = coal_mine N = 5 }
+		hb_mk_raise_one = { C = cordoba_railway T = railway N = 6 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_eea }
+		hb_mk_raise_one = { C = eea T = coal_mine N = 5 }
+		hb_mk_raise_one = { C = eea T = power_plant N = 10 }
+		hb_mk_raise_one = { C = eea T = copper_mine N = 27 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_sumitomo }
+		hb_mk_raise_one = { C = sumitomo T = steel_mill N = 1 }
+		hb_mk_raise_one = { C = sumitomo T = iron_mine N = 3 }
+		hb_mk_raise_one = { C = sumitomo T = coal_mine N = 5 }
+		hb_mk_raise_one = { C = sumitomo T = tooling_workshop N = 12 }
+		hb_mk_raise_one = { C = sumitomo T = copper_mine N = 27 }
+		hb_mk_raise_one = { C = sumitomo T = chemical_plant N = 28 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_yasuda }
+		hb_mk_raise_one = { C = yasuda T = coal_mine N = 5 }
+		hb_mk_raise_one = { C = yasuda T = railway N = 6 }
+		hb_mk_raise_one = { C = yasuda T = textile_mill N = 7 }
+		hb_mk_raise_one = { C = yasuda T = tooling_workshop N = 12 }
+		hb_mk_raise_one = { C = yasuda T = port N = 14 }
+		hb_mk_raise_one = { C = yasuda T = sulfur_mine N = 25 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_tokyo_electric_light_company }
+		hb_mk_raise_one = { C = tokyo_electric_light_company T = railway N = 6 }
+		hb_mk_raise_one = { C = tokyo_electric_light_company T = power_plant N = 10 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_guthrie }
+		hb_mk_raise_one = { C = guthrie T = logging_camp N = 4 }
+		hb_mk_raise_one = { C = guthrie T = tooling_workshop N = 12 }
+		hb_mk_raise_one = { C = guthrie T = tea_plantation N = 34 }
+		hb_mk_raise_one = { C = guthrie T = rubber_plantation N = 35 }
+		hb_mk_raise_one = { C = guthrie T = coffee_plantation N = 44 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_societe_francaise_charbonnages_du_tonkin }
+		hb_mk_raise_one = { C = societe_francaise_charbonnages_du_tonkin T = logging_camp N = 4 }
+		hb_mk_raise_one = { C = societe_francaise_charbonnages_du_tonkin T = coal_mine N = 5 }
+		hb_mk_raise_one = { C = societe_francaise_charbonnages_du_tonkin T = railway N = 6 }
+		hb_mk_raise_one = { C = societe_francaise_charbonnages_du_tonkin T = power_plant N = 10 }
+		hb_mk_raise_one = { C = societe_francaise_charbonnages_du_tonkin T = port N = 14 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_broken_hill_proprietary_company }
+		hb_mk_raise_one = { C = broken_hill_proprietary_company T = steel_mill N = 1 }
+		hb_mk_raise_one = { C = broken_hill_proprietary_company T = iron_mine N = 3 }
+		hb_mk_raise_one = { C = broken_hill_proprietary_company T = automotive_industry N = 15 }
+		hb_mk_raise_one = { C = broken_hill_proprietary_company T = copper_mine N = 27 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_ramirez }
+		hb_mk_raise_one = { C = ramirez T = food_industry N = 11 }
+		hb_mk_raise_one = { C = ramirez T = port N = 14 }
+		hb_mk_raise_one = { C = ramirez T = fishing_wharf N = 42 }
+		hb_mk_raise_one = { C = ramirez T = whaling_station N = 45 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_oriental_consolidated_mining }
+		hb_mk_raise_one = { C = oriental_consolidated_mining T = iron_mine N = 3 }
+		hb_mk_raise_one = { C = oriental_consolidated_mining T = logging_camp N = 4 }
+		hb_mk_raise_one = { C = oriental_consolidated_mining T = lead_mine N = 26 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_siam_electrical_company_limited }
+		hb_mk_raise_one = { C = siam_electrical_company_limited T = railway N = 6 }
+		hb_mk_raise_one = { C = siam_electrical_company_limited T = power_plant N = 10 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_ferranti_ltd }
+		hb_mk_raise_one = { C = ferranti_ltd T = motor_industry N = 2 }
+		hb_mk_raise_one = { C = ferranti_ltd T = power_plant N = 10 }
+		hb_mk_raise_one = { C = ferranti_ltd T = tooling_workshop N = 12 }
+		hb_mk_raise_one = { C = ferranti_ltd T = electrics_industry N = 33 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_van_vlissingen_en_dudok_van_heel }
+		hb_mk_raise_one = { C = van_vlissingen_en_dudok_van_heel T = steel_mill N = 1 }
+		hb_mk_raise_one = { C = van_vlissingen_en_dudok_van_heel T = motor_industry N = 2 }
+		hb_mk_raise_one = { C = van_vlissingen_en_dudok_van_heel T = iron_mine N = 3 }
+		hb_mk_raise_one = { C = van_vlissingen_en_dudok_van_heel T = shipyard N = 8 }
+		hb_mk_raise_one = { C = van_vlissingen_en_dudok_van_heel T = tooling_workshop N = 12 }
+		hb_mk_raise_one = { C = van_vlissingen_en_dudok_van_heel T = automotive_industry N = 15 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_maschinenfabrik_oerlikon }
+		hb_mk_raise_one = { C = maschinenfabrik_oerlikon T = motor_industry N = 2 }
+		hb_mk_raise_one = { C = maschinenfabrik_oerlikon T = tooling_workshop N = 12 }
+		hb_mk_raise_one = { C = maschinenfabrik_oerlikon T = artillery_foundry N = 13 }
+		hb_mk_raise_one = { C = maschinenfabrik_oerlikon T = automotive_industry N = 15 }
+		hb_mk_raise_one = { C = maschinenfabrik_oerlikon T = arms_industry N = 23 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_a_markwald_and_company }
+		hb_mk_raise_one = { C = a_markwald_and_company T = logging_camp N = 4 }
+		hb_mk_raise_one = { C = a_markwald_and_company T = tooling_workshop N = 12 }
+		hb_mk_raise_one = { C = a_markwald_and_company T = port N = 14 }
+		hb_mk_raise_one = { C = a_markwald_and_company T = rice_farm N = 17 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_nhm }
+		hb_mk_raise_one = { C = nhm T = tobacco_plantation N = 29 }
+		hb_mk_raise_one = { C = nhm T = tea_plantation N = 34 }
+		hb_mk_raise_one = { C = nhm T = opium_plantation N = 36 }
+		hb_mk_raise_one = { C = nhm T = sugar_plantation N = 39 }
+		hb_mk_raise_one = { C = nhm T = dye_plantation N = 40 }
+		hb_mk_raise_one = { C = nhm T = coffee_plantation N = 44 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_white_star_line }
+		hb_mk_raise_one = { C = white_star_line T = shipyard N = 8 }
+		hb_mk_raise_one = { C = white_star_line T = port N = 14 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_noda_shoyu }
+		hb_mk_raise_one = { C = noda_shoyu T = food_industry N = 11 }
+		hb_mk_raise_one = { C = noda_shoyu T = rice_farm N = 17 }
+		hb_mk_raise_one = { C = noda_shoyu T = vineyard N = 37 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_ccci }
+		hb_mk_raise_one = { C = ccci T = iron_mine N = 3 }
+		hb_mk_raise_one = { C = ccci T = logging_camp N = 4 }
+		hb_mk_raise_one = { C = ccci T = railway N = 6 }
+		hb_mk_raise_one = { C = ccci T = livestock_ranch N = 24 }
+		hb_mk_raise_one = { C = ccci T = rubber_plantation N = 35 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_franco_belge }
+		hb_mk_raise_one = { C = franco_belge T = steel_mill N = 1 }
+		hb_mk_raise_one = { C = franco_belge T = motor_industry N = 2 }
+		hb_mk_raise_one = { C = franco_belge T = railway N = 6 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_john_cockerill }
+		hb_mk_raise_one = { C = john_cockerill T = steel_mill N = 1 }
+		hb_mk_raise_one = { C = john_cockerill T = motor_industry N = 2 }
+		hb_mk_raise_one = { C = john_cockerill T = iron_mine N = 3 }
+		hb_mk_raise_one = { C = john_cockerill T = tooling_workshop N = 12 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_nederlandse_petroleum }
+		hb_mk_raise_one = { C = nederlandse_petroleum T = power_plant N = 10 }
+		hb_mk_raise_one = { C = nederlandse_petroleum T = oil_rig N = 22 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_philips }
+		hb_mk_raise_one = { C = philips T = motor_industry N = 2 }
+		hb_mk_raise_one = { C = philips T = power_plant N = 10 }
+		hb_mk_raise_one = { C = philips T = electrics_industry N = 33 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_basileiades }
+		hb_mk_raise_one = { C = basileiades T = motor_industry N = 2 }
+		hb_mk_raise_one = { C = basileiades T = shipyard N = 8 }
+		hb_mk_raise_one = { C = basileiades T = tooling_workshop N = 12 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_kouppas }
+		hb_mk_raise_one = { C = kouppas T = motor_industry N = 2 }
+		hb_mk_raise_one = { C = kouppas T = tooling_workshop N = 12 }
+		hb_mk_raise_one = { C = kouppas T = automotive_industry N = 15 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_ericsson }
+		hb_mk_raise_one = { C = ericsson T = iron_mine N = 3 }
+		hb_mk_raise_one = { C = ericsson T = copper_mine N = 27 }
+		hb_mk_raise_one = { C = ericsson T = electrics_industry N = 33 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_lkab }
+		hb_mk_raise_one = { C = lkab T = steel_mill N = 1 }
+		hb_mk_raise_one = { C = lkab T = iron_mine N = 3 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_gotaverken }
+		hb_mk_raise_one = { C = gotaverken T = steel_mill N = 1 }
+		hb_mk_raise_one = { C = gotaverken T = motor_industry N = 2 }
+		hb_mk_raise_one = { C = gotaverken T = logging_camp N = 4 }
+		hb_mk_raise_one = { C = gotaverken T = shipyard N = 8 }
+		hb_mk_raise_one = { C = gotaverken T = tooling_workshop N = 12 }
+		hb_mk_raise_one = { C = gotaverken T = automotive_industry N = 15 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_aker_mek }
+		hb_mk_raise_one = { C = aker_mek T = motor_industry N = 2 }
+		hb_mk_raise_one = { C = aker_mek T = shipyard N = 8 }
+		hb_mk_raise_one = { C = aker_mek T = tooling_workshop N = 12 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_nokia }
+		hb_mk_raise_one = { C = nokia T = logging_camp N = 4 }
+		hb_mk_raise_one = { C = nokia T = power_plant N = 10 }
+		hb_mk_raise_one = { C = nokia T = electrics_industry N = 33 }
+		hb_mk_raise_one = { C = nokia T = paper_mill N = 38 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_ursus }
+		hb_mk_raise_one = { C = ursus T = steel_mill N = 1 }
+		hb_mk_raise_one = { C = ursus T = motor_industry N = 2 }
+		hb_mk_raise_one = { C = ursus T = automotive_industry N = 15 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_lilpop }
+		hb_mk_raise_one = { C = lilpop T = steel_mill N = 1 }
+		hb_mk_raise_one = { C = lilpop T = motor_industry N = 2 }
+		hb_mk_raise_one = { C = lilpop T = iron_mine N = 3 }
+		hb_mk_raise_one = { C = lilpop T = tooling_workshop N = 12 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_mozambique_company }
+		hb_mk_raise_one = { C = mozambique_company T = logging_camp N = 4 }
+		hb_mk_raise_one = { C = mozambique_company T = cotton_plantation N = 9 }
+		hb_mk_raise_one = { C = mozambique_company T = millet_farm N = 20 }
+		hb_mk_raise_one = { C = mozambique_company T = tea_plantation N = 34 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_altos_hornos_de_vizcaya }
+		hb_mk_raise_one = { C = altos_hornos_de_vizcaya T = steel_mill N = 1 }
+		hb_mk_raise_one = { C = altos_hornos_de_vizcaya T = iron_mine N = 3 }
+		hb_mk_raise_one = { C = altos_hornos_de_vizcaya T = coal_mine N = 5 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_duro_y_compania }
+		hb_mk_raise_one = { C = duro_y_compania T = steel_mill N = 1 }
+		hb_mk_raise_one = { C = duro_y_compania T = iron_mine N = 3 }
+		hb_mk_raise_one = { C = duro_y_compania T = logging_camp N = 4 }
+		hb_mk_raise_one = { C = duro_y_compania T = coal_mine N = 5 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_espana_industrial }
+		hb_mk_raise_one = { C = espana_industrial T = textile_mill N = 7 }
+		hb_mk_raise_one = { C = espana_industrial T = cotton_plantation N = 9 }
+		hb_mk_raise_one = { C = espana_industrial T = silk_plantation N = 31 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_trubia }
+		hb_mk_raise_one = { C = trubia T = artillery_foundry N = 13 }
+		hb_mk_raise_one = { C = trubia T = munition_plant N = 21 }
+		hb_mk_raise_one = { C = trubia T = arms_industry N = 23 }
+		hb_mk_raise_one = { C = trubia T = explosives_factory N = 32 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_zastava }
+		hb_mk_raise_one = { C = zastava T = artillery_foundry N = 13 }
+		hb_mk_raise_one = { C = zastava T = munition_plant N = 21 }
+		hb_mk_raise_one = { C = zastava T = arms_industry N = 23 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_chr_hansens }
+		hb_mk_raise_one = { C = chr_hansens T = food_industry N = 11 }
+		hb_mk_raise_one = { C = chr_hansens T = chemical_plant N = 28 }
+		hb_mk_raise_one = { C = chr_hansens T = synthetics_plant N = 43 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_ap_moller }
+		hb_mk_raise_one = { C = ap_moller T = logging_camp N = 4 }
+		hb_mk_raise_one = { C = ap_moller T = shipyard N = 8 }
+		hb_mk_raise_one = { C = ap_moller T = port N = 14 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_cfr }
+		hb_mk_raise_one = { C = cfr T = motor_industry N = 2 }
+		hb_mk_raise_one = { C = cfr T = railway N = 6 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_romanian_star }
+		hb_mk_raise_one = { C = romanian_star T = power_plant N = 10 }
+		hb_mk_raise_one = { C = romanian_star T = oil_rig N = 22 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_societe_mokta_el_hadid }
+		hb_mk_raise_one = { C = societe_mokta_el_hadid T = iron_mine N = 3 }
+		hb_mk_raise_one = { C = societe_mokta_el_hadid T = sulfur_mine N = 25 }
+		hb_mk_raise_one = { C = societe_mokta_el_hadid T = lead_mine N = 26 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_schneider_creusot }
+		hb_mk_raise_one = { C = schneider_creusot T = steel_mill N = 1 }
+		hb_mk_raise_one = { C = schneider_creusot T = motor_industry N = 2 }
+		hb_mk_raise_one = { C = schneider_creusot T = tooling_workshop N = 12 }
+		hb_mk_raise_one = { C = schneider_creusot T = artillery_foundry N = 13 }
+		hb_mk_raise_one = { C = schneider_creusot T = electrics_industry N = 33 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_dmc }
+		hb_mk_raise_one = { C = dmc T = coal_mine N = 5 }
+		hb_mk_raise_one = { C = dmc T = textile_mill N = 7 }
+		hb_mk_raise_one = { C = dmc T = cotton_plantation N = 9 }
+		hb_mk_raise_one = { C = dmc T = dye_plantation N = 40 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_cgv }
+		hb_mk_raise_one = { C = cgv T = food_industry N = 11 }
+		hb_mk_raise_one = { C = cgv T = glassworks N = 30 }
+		hb_mk_raise_one = { C = cgv T = vineyard N = 37 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_saint_etienne }
+		hb_mk_raise_one = { C = saint_etienne T = artillery_foundry N = 13 }
+		hb_mk_raise_one = { C = saint_etienne T = munition_plant N = 21 }
+		hb_mk_raise_one = { C = saint_etienne T = arms_industry N = 23 }
+		hb_mk_raise_one = { C = saint_etienne T = explosives_factory N = 32 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_fcm }
+		hb_mk_raise_one = { C = fcm T = steel_mill N = 1 }
+		hb_mk_raise_one = { C = fcm T = shipyard N = 8 }
+		hb_mk_raise_one = { C = fcm T = port N = 14 }
+		hb_mk_raise_one = { C = fcm T = automotive_industry N = 15 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_mines_anzin }
+		hb_mk_raise_one = { C = mines_anzin T = iron_mine N = 3 }
+		hb_mk_raise_one = { C = mines_anzin T = coal_mine N = 5 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_krupp }
+		hb_mk_raise_one = { C = krupp T = steel_mill N = 1 }
+		hb_mk_raise_one = { C = krupp T = iron_mine N = 3 }
+		hb_mk_raise_one = { C = krupp T = artillery_foundry N = 13 }
+		hb_mk_raise_one = { C = krupp T = munition_plant N = 21 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_rheinmetall }
+		hb_mk_raise_one = { C = rheinmetall T = steel_mill N = 1 }
+		hb_mk_raise_one = { C = rheinmetall T = motor_industry N = 2 }
+		hb_mk_raise_one = { C = rheinmetall T = artillery_foundry N = 13 }
+		hb_mk_raise_one = { C = rheinmetall T = munition_plant N = 21 }
+		hb_mk_raise_one = { C = rheinmetall T = explosives_factory N = 32 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_schichau }
+		hb_mk_raise_one = { C = schichau T = steel_mill N = 1 }
+		hb_mk_raise_one = { C = schichau T = motor_industry N = 2 }
+		hb_mk_raise_one = { C = schichau T = railway N = 6 }
+		hb_mk_raise_one = { C = schichau T = shipyard N = 8 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_siemens_and_halske }
+		hb_mk_raise_one = { C = siemens_and_halske T = motor_industry N = 2 }
+		hb_mk_raise_one = { C = siemens_and_halske T = railway N = 6 }
+		hb_mk_raise_one = { C = siemens_and_halske T = electrics_industry N = 33 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_prussian_state_railways }
+		hb_mk_raise_one = { C = prussian_state_railways T = motor_industry N = 2 }
+		hb_mk_raise_one = { C = prussian_state_railways T = railway N = 6 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_basf }
+		hb_mk_raise_one = { C = basf T = sulfur_mine N = 25 }
+		hb_mk_raise_one = { C = basf T = chemical_plant N = 28 }
+		hb_mk_raise_one = { C = basf T = dye_plantation N = 40 }
+		hb_mk_raise_one = { C = basf T = synthetics_plant N = 43 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_j_p_coats }
+		hb_mk_raise_one = { C = j_p_coats T = textile_mill N = 7 }
+		hb_mk_raise_one = { C = j_p_coats T = cotton_plantation N = 9 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_armstrong_whitworth }
+		hb_mk_raise_one = { C = armstrong_whitworth T = motor_industry N = 2 }
+		hb_mk_raise_one = { C = armstrong_whitworth T = shipyard N = 8 }
+		hb_mk_raise_one = { C = armstrong_whitworth T = automotive_industry N = 15 }
+		hb_mk_raise_one = { C = armstrong_whitworth T = munition_plant N = 21 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_john_brown }
+		hb_mk_raise_one = { C = john_brown T = steel_mill N = 1 }
+		hb_mk_raise_one = { C = john_brown T = iron_mine N = 3 }
+		hb_mk_raise_one = { C = john_brown T = shipyard N = 8 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_gwr }
+		hb_mk_raise_one = { C = gwr T = coal_mine N = 5 }
+		hb_mk_raise_one = { C = gwr T = railway N = 6 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_bolckow_vaughan }
+		hb_mk_raise_one = { C = bolckow_vaughan T = steel_mill N = 1 }
+		hb_mk_raise_one = { C = bolckow_vaughan T = iron_mine N = 3 }
+		hb_mk_raise_one = { C = bolckow_vaughan T = coal_mine N = 5 }
+		hb_mk_raise_one = { C = bolckow_vaughan T = lead_mine N = 26 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_bengal_coal_company }
+		hb_mk_raise_one = { C = bengal_coal_company T = iron_mine N = 3 }
+		hb_mk_raise_one = { C = bengal_coal_company T = coal_mine N = 5 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_bombay_dyeing_company }
+		hb_mk_raise_one = { C = bombay_dyeing_company T = textile_mill N = 7 }
+		hb_mk_raise_one = { C = bombay_dyeing_company T = cotton_plantation N = 9 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_david_sassoon }
+		hb_mk_raise_one = { C = david_sassoon T = cotton_plantation N = 9 }
+		hb_mk_raise_one = { C = david_sassoon T = port N = 14 }
+		hb_mk_raise_one = { C = david_sassoon T = opium_plantation N = 36 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_bombay_burmah_trading_corporation }
+		hb_mk_raise_one = { C = bombay_burmah_trading_corporation T = logging_camp N = 4 }
+		hb_mk_raise_one = { C = bombay_burmah_trading_corporation T = cotton_plantation N = 9 }
+		hb_mk_raise_one = { C = bombay_burmah_trading_corporation T = oil_rig N = 22 }
+		hb_mk_raise_one = { C = bombay_burmah_trading_corporation T = tea_plantation N = 34 }
+		hb_mk_raise_one = { C = bombay_burmah_trading_corporation T = rubber_plantation N = 35 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_madura_mills }
+		hb_mk_raise_one = { C = madura_mills T = textile_mill N = 7 }
+		hb_mk_raise_one = { C = madura_mills T = cotton_plantation N = 9 }
+		hb_mk_raise_one = { C = madura_mills T = rubber_plantation N = 35 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_assam_company }
+		hb_mk_raise_one = { C = assam_company T = logging_camp N = 4 }
+		hb_mk_raise_one = { C = assam_company T = tea_plantation N = 34 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_wadia_shipbuilders }
+		hb_mk_raise_one = { C = wadia_shipbuilders T = motor_industry N = 2 }
+		hb_mk_raise_one = { C = wadia_shipbuilders T = shipyard N = 8 }
+		hb_mk_raise_one = { C = wadia_shipbuilders T = artillery_foundry N = 13 }
+		hb_mk_raise_one = { C = wadia_shipbuilders T = explosives_factory N = 32 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_steel_brothers }
+		hb_mk_raise_one = { C = steel_brothers T = logging_camp N = 4 }
+		hb_mk_raise_one = { C = steel_brothers T = rice_farm N = 17 }
+		hb_mk_raise_one = { C = steel_brothers T = oil_rig N = 22 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_ralli_brothers }
+		hb_mk_raise_one = { C = ralli_brothers T = textile_mill N = 7 }
+		hb_mk_raise_one = { C = ralli_brothers T = cotton_plantation N = 9 }
+		hb_mk_raise_one = { C = ralli_brothers T = port N = 14 }
+		hb_mk_raise_one = { C = ralli_brothers T = wheat_farm N = 16 }
+		hb_mk_raise_one = { C = ralli_brothers T = rice_farm N = 17 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_calcutta_electric }
+		hb_mk_raise_one = { C = calcutta_electric T = coal_mine N = 5 }
+		hb_mk_raise_one = { C = calcutta_electric T = power_plant N = 10 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_united_tobacco_factories }
+		hb_mk_raise_one = { C = united_tobacco_factories T = tobacco_plantation N = 29 }
+		hb_mk_raise_one = { C = united_tobacco_factories T = opium_plantation N = 36 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_mate_gavrilovic }
+		hb_mk_raise_one = { C = mate_gavrilovic T = food_industry N = 11 }
+		hb_mk_raise_one = { C = mate_gavrilovic T = livestock_ranch N = 24 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_stabilimento_tecnico_di_fiume }
+		hb_mk_raise_one = { C = stabilimento_tecnico_di_fiume T = steel_mill N = 1 }
+		hb_mk_raise_one = { C = stabilimento_tecnico_di_fiume T = shipyard N = 8 }
+		hb_mk_raise_one = { C = stabilimento_tecnico_di_fiume T = explosives_factory N = 32 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_klanicko_drustvo }
+		hb_mk_raise_one = { C = klanicko_drustvo T = logging_camp N = 4 }
+		hb_mk_raise_one = { C = klanicko_drustvo T = food_industry N = 11 }
+		hb_mk_raise_one = { C = klanicko_drustvo T = wheat_farm N = 16 }
+		hb_mk_raise_one = { C = klanicko_drustvo T = livestock_ranch N = 24 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_jakub_klein }
+		hb_mk_raise_one = { C = jakub_klein T = logging_camp N = 4 }
+		hb_mk_raise_one = { C = jakub_klein T = chemical_plant N = 28 }
+		hb_mk_raise_one = { C = jakub_klein T = paper_mill N = 38 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_elso_budapesti_gozmalom }
+		hb_mk_raise_one = { C = elso_budapesti_gozmalom T = logging_camp N = 4 }
+		hb_mk_raise_one = { C = elso_budapesti_gozmalom T = food_industry N = 11 }
+		hb_mk_raise_one = { C = elso_budapesti_gozmalom T = wheat_farm N = 16 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_witkowitzer_bergbau_und_huttengewerkschaft }
+		hb_mk_raise_one = { C = witkowitzer_bergbau_und_huttengewerkschaft T = iron_mine N = 3 }
+		hb_mk_raise_one = { C = witkowitzer_bergbau_und_huttengewerkschaft T = coal_mine N = 5 }
+		hb_mk_raise_one = { C = witkowitzer_bergbau_und_huttengewerkschaft T = sulfur_mine N = 25 }
+		hb_mk_raise_one = { C = witkowitzer_bergbau_und_huttengewerkschaft T = lead_mine N = 26 }
+		hb_mk_raise_one = { C = witkowitzer_bergbau_und_huttengewerkschaft T = copper_mine N = 27 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_oesterreichisch_alpine_montangesellschaft }
+		hb_mk_raise_one = { C = oesterreichisch_alpine_montangesellschaft T = steel_mill N = 1 }
+		hb_mk_raise_one = { C = oesterreichisch_alpine_montangesellschaft T = iron_mine N = 3 }
+		hb_mk_raise_one = { C = oesterreichisch_alpine_montangesellschaft T = railway N = 6 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_getzner_mutter }
+		hb_mk_raise_one = { C = getzner_mutter T = textile_mill N = 7 }
+		hb_mk_raise_one = { C = getzner_mutter T = power_plant N = 10 }
+		hb_mk_raise_one = { C = getzner_mutter T = synthetics_plant N = 43 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_erste_brunner }
+		hb_mk_raise_one = { C = erste_brunner T = motor_industry N = 2 }
+		hb_mk_raise_one = { C = erste_brunner T = power_plant N = 10 }
+		hb_mk_raise_one = { C = erste_brunner T = tooling_workshop N = 12 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_douro_wine_company }
+		hb_mk_raise_one = { C = douro_wine_company T = food_industry N = 11 }
+		hb_mk_raise_one = { C = douro_wine_company T = port N = 14 }
+		hb_mk_raise_one = { C = douro_wine_company T = glassworks N = 30 }
+		hb_mk_raise_one = { C = douro_wine_company T = vineyard N = 37 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_secn }
+		hb_mk_raise_one = { C = secn T = steel_mill N = 1 }
+		hb_mk_raise_one = { C = secn T = motor_industry N = 2 }
+		hb_mk_raise_one = { C = secn T = shipyard N = 8 }
+		hb_mk_raise_one = { C = secn T = artillery_foundry N = 13 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_gran_azucarera }
+		hb_mk_raise_one = { C = gran_azucarera T = logging_camp N = 4 }
+		hb_mk_raise_one = { C = gran_azucarera T = railway N = 6 }
+		hb_mk_raise_one = { C = gran_azucarera T = livestock_ranch N = 24 }
+		hb_mk_raise_one = { C = gran_azucarera T = sugar_plantation N = 39 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_rodriguez_arguelles_y_cia }
+		hb_mk_raise_one = { C = rodriguez_arguelles_y_cia T = logging_camp N = 4 }
+		hb_mk_raise_one = { C = rodriguez_arguelles_y_cia T = rice_farm N = 17 }
+		hb_mk_raise_one = { C = rodriguez_arguelles_y_cia T = tobacco_plantation N = 29 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_ynchausti_y_compania }
+		hb_mk_raise_one = { C = ynchausti_y_compania T = shipyard N = 8 }
+		hb_mk_raise_one = { C = ynchausti_y_compania T = food_industry N = 11 }
+		hb_mk_raise_one = { C = ynchausti_y_compania T = port N = 14 }
+		hb_mk_raise_one = { C = ynchausti_y_compania T = rice_farm N = 17 }
+		hb_mk_raise_one = { C = ynchausti_y_compania T = sugar_plantation N = 39 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_office_cherifien_des_phosphates }
+		hb_mk_raise_one = { C = office_cherifien_des_phosphates T = iron_mine N = 3 }
+		hb_mk_raise_one = { C = office_cherifien_des_phosphates T = sulfur_mine N = 25 }
+		hb_mk_raise_one = { C = office_cherifien_des_phosphates T = chemical_plant N = 28 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_uniao_fabril }
+		hb_mk_raise_one = { C = uniao_fabril T = textile_mill N = 7 }
+		hb_mk_raise_one = { C = uniao_fabril T = shipyard N = 8 }
+		hb_mk_raise_one = { C = uniao_fabril T = food_industry N = 11 }
+		hb_mk_raise_one = { C = uniao_fabril T = port N = 14 }
+		hb_mk_raise_one = { C = uniao_fabril T = wheat_farm N = 16 }
+		hb_mk_raise_one = { C = uniao_fabril T = chemical_plant N = 28 }
+		hb_mk_raise_one = { C = uniao_fabril T = tobacco_plantation N = 29 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_pedro_domecq }
+		hb_mk_raise_one = { C = pedro_domecq T = food_industry N = 11 }
+		hb_mk_raise_one = { C = pedro_domecq T = rice_farm N = 17 }
+		hb_mk_raise_one = { C = pedro_domecq T = livestock_ranch N = 24 }
+		hb_mk_raise_one = { C = pedro_domecq T = vineyard N = 37 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_bacardi }
+		hb_mk_raise_one = { C = bacardi T = food_industry N = 11 }
+		hb_mk_raise_one = { C = bacardi T = glassworks N = 30 }
+		hb_mk_raise_one = { C = bacardi T = vineyard N = 37 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_hispano_suiza }
+		hb_mk_raise_one = { C = hispano_suiza T = motor_industry N = 2 }
+		hb_mk_raise_one = { C = hispano_suiza T = tooling_workshop N = 12 }
+		hb_mk_raise_one = { C = hispano_suiza T = automotive_industry N = 15 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_dobrush_paper }
+		hb_mk_raise_one = { C = dobrush_paper T = logging_camp N = 4 }
+		hb_mk_raise_one = { C = dobrush_paper T = paper_mill N = 38 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_grodno_tobacco }
+		hb_mk_raise_one = { C = grodno_tobacco T = railway N = 6 }
+		hb_mk_raise_one = { C = grodno_tobacco T = tobacco_plantation N = 29 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_maslosoyuz }
+		hb_mk_raise_one = { C = maslosoyuz T = food_industry N = 11 }
+		hb_mk_raise_one = { C = maslosoyuz T = wheat_farm N = 16 }
+		hb_mk_raise_one = { C = maslosoyuz T = livestock_ranch N = 24 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_kreenholmi_manufaktuur }
+		hb_mk_raise_one = { C = kreenholmi_manufaktuur T = textile_mill N = 7 }
+		hb_mk_raise_one = { C = kreenholmi_manufaktuur T = cotton_plantation N = 9 }
+		hb_mk_raise_one = { C = kreenholmi_manufaktuur T = power_plant N = 10 }
+		hb_mk_raise_one = { C = kreenholmi_manufaktuur T = livestock_ranch N = 24 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_kharitonenko_and_son }
+		hb_mk_raise_one = { C = kharitonenko_and_son T = logging_camp N = 4 }
+		hb_mk_raise_one = { C = kharitonenko_and_son T = wheat_farm N = 16 }
+		hb_mk_raise_one = { C = kharitonenko_and_son T = rye_farm N = 18 }
+		hb_mk_raise_one = { C = kharitonenko_and_son T = art_academy N = 41 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_fiskars }
+		hb_mk_raise_one = { C = fiskars T = steel_mill N = 1 }
+		hb_mk_raise_one = { C = fiskars T = motor_industry N = 2 }
+		hb_mk_raise_one = { C = fiskars T = iron_mine N = 3 }
+		hb_mk_raise_one = { C = fiskars T = tooling_workshop N = 12 }
+		hb_mk_raise_one = { C = fiskars T = livestock_ranch N = 24 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_poznanski_cotton_products }
+		hb_mk_raise_one = { C = poznanski_cotton_products T = textile_mill N = 7 }
+		hb_mk_raise_one = { C = poznanski_cotton_products T = cotton_plantation N = 9 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_resita_works }
+		hb_mk_raise_one = { C = resita_works T = steel_mill N = 1 }
+		hb_mk_raise_one = { C = resita_works T = motor_industry N = 2 }
+		hb_mk_raise_one = { C = resita_works T = iron_mine N = 3 }
+		hb_mk_raise_one = { C = resita_works T = tooling_workshop N = 12 }
+		hb_mk_raise_one = { C = resita_works T = electrics_industry N = 33 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_malaxa }
+		hb_mk_raise_one = { C = malaxa T = steel_mill N = 1 }
+		hb_mk_raise_one = { C = malaxa T = motor_industry N = 2 }
+		hb_mk_raise_one = { C = malaxa T = railway N = 6 }
+		hb_mk_raise_one = { C = malaxa T = automotive_industry N = 15 }
+		hb_mk_raise_one = { C = malaxa T = arms_industry N = 23 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_ilva }
+		hb_mk_raise_one = { C = ilva T = steel_mill N = 1 }
+		hb_mk_raise_one = { C = ilva T = iron_mine N = 3 }
+		hb_mk_raise_one = { C = ilva T = coal_mine N = 5 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_ansaldo }
+		hb_mk_raise_one = { C = ansaldo T = steel_mill N = 1 }
+		hb_mk_raise_one = { C = ansaldo T = power_plant N = 10 }
+		hb_mk_raise_one = { C = ansaldo T = tooling_workshop N = 12 }
+		hb_mk_raise_one = { C = ansaldo T = artillery_foundry N = 13 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_ricordi }
+		hb_mk_raise_one = { C = ricordi T = vineyard N = 37 }
+		hb_mk_raise_one = { C = ricordi T = art_academy N = 41 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_fiat }
+		hb_mk_raise_one = { C = fiat T = steel_mill N = 1 }
+		hb_mk_raise_one = { C = fiat T = motor_industry N = 2 }
+		hb_mk_raise_one = { C = fiat T = automotive_industry N = 15 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_stt }
+		hb_mk_raise_one = { C = stt T = steel_mill N = 1 }
+		hb_mk_raise_one = { C = stt T = motor_industry N = 2 }
+		hb_mk_raise_one = { C = stt T = shipyard N = 8 }
+		hb_mk_raise_one = { C = stt T = artillery_foundry N = 13 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_mitsui }
+		hb_mk_raise_one = { C = mitsui T = coal_mine N = 5 }
+		hb_mk_raise_one = { C = mitsui T = textile_mill N = 7 }
+		hb_mk_raise_one = { C = mitsui T = food_industry N = 11 }
+		hb_mk_raise_one = { C = mitsui T = glassworks N = 30 }
+		hb_mk_raise_one = { C = mitsui T = silk_plantation N = 31 }
+		hb_mk_raise_one = { C = mitsui T = tea_plantation N = 34 }
+		hb_mk_raise_one = { C = mitsui T = dye_plantation N = 40 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_mitsubishi }
+		hb_mk_raise_one = { C = mitsubishi T = steel_mill N = 1 }
+		hb_mk_raise_one = { C = mitsubishi T = motor_industry N = 2 }
+		hb_mk_raise_one = { C = mitsubishi T = iron_mine N = 3 }
+		hb_mk_raise_one = { C = mitsubishi T = coal_mine N = 5 }
+		hb_mk_raise_one = { C = mitsubishi T = shipyard N = 8 }
+		hb_mk_raise_one = { C = mitsubishi T = artillery_foundry N = 13 }
+		hb_mk_raise_one = { C = mitsubishi T = paper_mill N = 38 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_mantetsu }
+		hb_mk_raise_one = { C = mantetsu T = coal_mine N = 5 }
+		hb_mk_raise_one = { C = mantetsu T = railway N = 6 }
+		hb_mk_raise_one = { C = mantetsu T = food_industry N = 11 }
+		hb_mk_raise_one = { C = mantetsu T = chemical_plant N = 28 }
+		hb_mk_raise_one = { C = mantetsu T = glassworks N = 30 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_ludwig_moser_and_sons }
+		hb_mk_raise_one = { C = ludwig_moser_and_sons T = lead_mine N = 26 }
+		hb_mk_raise_one = { C = ludwig_moser_and_sons T = glassworks N = 30 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_compania_sansinena_de_carnes_congeladas }
+		hb_mk_raise_one = { C = compania_sansinena_de_carnes_congeladas T = food_industry N = 11 }
+		hb_mk_raise_one = { C = compania_sansinena_de_carnes_congeladas T = port N = 14 }
+		hb_mk_raise_one = { C = compania_sansinena_de_carnes_congeladas T = livestock_ranch N = 24 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_konigliche_porzellan_manufaktur_meissen }
+		hb_mk_raise_one = { C = konigliche_porzellan_manufaktur_meissen T = lead_mine N = 26 }
+		hb_mk_raise_one = { C = konigliche_porzellan_manufaktur_meissen T = glassworks N = 30 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_jiangnan_weaving_bureaus }
+		hb_mk_raise_one = { C = jiangnan_weaving_bureaus T = textile_mill N = 7 }
+		hb_mk_raise_one = { C = jiangnan_weaving_bureaus T = cotton_plantation N = 9 }
+		hb_mk_raise_one = { C = jiangnan_weaving_bureaus T = silk_plantation N = 31 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_russian_american_company }
+		hb_mk_raise_one = { C = russian_american_company T = logging_camp N = 4 }
+		hb_mk_raise_one = { C = russian_american_company T = coal_mine N = 5 }
+		hb_mk_raise_one = { C = russian_american_company T = port N = 14 }
+		hb_mk_raise_one = { C = russian_american_company T = fishing_wharf N = 42 }
+		hb_mk_raise_one = { C = russian_american_company T = whaling_station N = 45 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_maison_worth }
+		hb_mk_raise_one = { C = maison_worth T = textile_mill N = 7 }
+		hb_mk_raise_one = { C = maison_worth T = cotton_plantation N = 9 }
+		hb_mk_raise_one = { C = maison_worth T = art_academy N = 41 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_lee_wilson }
+		hb_mk_raise_one = { C = lee_wilson T = logging_camp N = 4 }
+		hb_mk_raise_one = { C = lee_wilson T = railway N = 6 }
+		hb_mk_raise_one = { C = lee_wilson T = cotton_plantation N = 9 }
+		hb_mk_raise_one = { C = lee_wilson T = wheat_farm N = 16 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_colt_firearms }
+		hb_mk_raise_one = { C = colt_firearms T = munition_plant N = 21 }
+		hb_mk_raise_one = { C = colt_firearms T = arms_industry N = 23 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_gebruder_thonet }
+		hb_mk_raise_one = { C = gebruder_thonet T = logging_camp N = 4 }
+		hb_mk_raise_one = { C = gebruder_thonet T = furniture_manufactory N = 46 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_kinkozan_sobei }
+		hb_mk_raise_one = { C = kinkozan_sobei T = logging_camp N = 4 }
+		hb_mk_raise_one = { C = kinkozan_sobei T = glassworks N = 30 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_maple_and_co }
+		hb_mk_raise_one = { C = maple_and_co T = logging_camp N = 4 }
+		hb_mk_raise_one = { C = maple_and_co T = furniture_manufactory N = 46 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_ong_lung_sheng_tea_company }
+		hb_mk_raise_one = { C = ong_lung_sheng_tea_company T = food_industry N = 11 }
+		hb_mk_raise_one = { C = ong_lung_sheng_tea_company T = tea_plantation N = 34 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_anglo_sicilian_sulphur_company }
+		hb_mk_raise_one = { C = anglo_sicilian_sulphur_company T = port N = 14 }
+		hb_mk_raise_one = { C = anglo_sicilian_sulphur_company T = sulfur_mine N = 25 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_mantero_seta }
+		hb_mk_raise_one = { C = mantero_seta T = textile_mill N = 7 }
+		hb_mk_raise_one = { C = mantero_seta T = cotton_plantation N = 9 }
+		hb_mk_raise_one = { C = mantero_seta T = silk_plantation N = 31 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_norsk_hydro }
+		hb_mk_raise_one = { C = norsk_hydro T = power_plant N = 10 }
+		hb_mk_raise_one = { C = norsk_hydro T = sulfur_mine N = 25 }
+		hb_mk_raise_one = { C = norsk_hydro T = copper_mine N = 27 }
+		hb_mk_raise_one = { C = norsk_hydro T = chemical_plant N = 28 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_massey_harris }
+		hb_mk_raise_one = { C = massey_harris T = motor_industry N = 2 }
+		hb_mk_raise_one = { C = massey_harris T = iron_mine N = 3 }
+		hb_mk_raise_one = { C = massey_harris T = tooling_workshop N = 12 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_de_beers }
+		hb_mk_raise_one = { C = de_beers T = iron_mine N = 3 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_john_holt }
+		hb_mk_raise_one = { C = john_holt T = logging_camp N = 4 }
+		hb_mk_raise_one = { C = john_holt T = shipyard N = 8 }
+		hb_mk_raise_one = { C = john_holt T = port N = 14 }
+		hb_mk_raise_one = { C = john_holt T = rubber_plantation N = 35 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_imperial_ethiopian_railways }
+		hb_mk_raise_one = { C = imperial_ethiopian_railways T = motor_industry N = 2 }
+		hb_mk_raise_one = { C = imperial_ethiopian_railways T = railway N = 6 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_lanfang_kongsi }
+		hb_mk_raise_one = { C = lanfang_kongsi T = iron_mine N = 3 }
+		hb_mk_raise_one = { C = lanfang_kongsi T = port N = 14 }
+		hb_mk_raise_one = { C = lanfang_kongsi T = rice_farm N = 17 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_paradox }
+		hb_mk_raise_one = { C = paradox T = coal_mine N = 5 }
+		hb_mk_raise_one = { C = paradox T = electrics_industry N = 33 }
+		hb_mk_raise_one = { C = paradox T = paper_mill N = 38 }
+		hb_mk_raise_one = { C = paradox T = art_academy N = 41 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_vodka_monopoly }
+		hb_mk_raise_one = { C = vodka_monopoly T = food_industry N = 11 }
+		hb_mk_raise_one = { C = vodka_monopoly T = wheat_farm N = 16 }
+		hb_mk_raise_one = { C = vodka_monopoly T = rye_farm N = 18 }
+		hb_mk_raise_one = { C = vodka_monopoly T = vineyard N = 37 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_putilov_company }
+		hb_mk_raise_one = { C = putilov_company T = motor_industry N = 2 }
+		hb_mk_raise_one = { C = putilov_company T = shipyard N = 8 }
+		hb_mk_raise_one = { C = putilov_company T = artillery_foundry N = 13 }
+		hb_mk_raise_one = { C = putilov_company T = munition_plant N = 21 }
+		hb_mk_raise_one = { C = putilov_company T = explosives_factory N = 32 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_branobel }
+		hb_mk_raise_one = { C = branobel T = power_plant N = 10 }
+		hb_mk_raise_one = { C = branobel T = oil_rig N = 22 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_izhevsk_arms_plant }
+		hb_mk_raise_one = { C = izhevsk_arms_plant T = steel_mill N = 1 }
+		hb_mk_raise_one = { C = izhevsk_arms_plant T = artillery_foundry N = 13 }
+		hb_mk_raise_one = { C = izhevsk_arms_plant T = munition_plant N = 21 }
+		hb_mk_raise_one = { C = izhevsk_arms_plant T = arms_industry N = 23 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_savva_morozov }
+		hb_mk_raise_one = { C = savva_morozov T = textile_mill N = 7 }
+		hb_mk_raise_one = { C = savva_morozov T = cotton_plantation N = 9 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_john_hughes }
+		hb_mk_raise_one = { C = john_hughes T = steel_mill N = 1 }
+		hb_mk_raise_one = { C = john_hughes T = iron_mine N = 3 }
+		hb_mk_raise_one = { C = john_hughes T = coal_mine N = 5 }
+		hb_mk_raise_one = { C = john_hughes T = railway N = 6 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_da_afghan_nassaji_sherkat }
+		hb_mk_raise_one = { C = da_afghan_nassaji_sherkat T = textile_mill N = 7 }
+		hb_mk_raise_one = { C = da_afghan_nassaji_sherkat T = cotton_plantation N = 9 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_iranian_state_railway }
+		hb_mk_raise_one = { C = iranian_state_railway T = motor_industry N = 2 }
+		hb_mk_raise_one = { C = iranian_state_railway T = railway N = 6 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_tashkent_railroad }
+		hb_mk_raise_one = { C = tashkent_railroad T = motor_industry N = 2 }
+		hb_mk_raise_one = { C = tashkent_railroad T = railway N = 6 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_west_ural_petroleum }
+		hb_mk_raise_one = { C = west_ural_petroleum T = railway N = 6 }
+		hb_mk_raise_one = { C = west_ural_petroleum T = power_plant N = 10 }
+		hb_mk_raise_one = { C = west_ural_petroleum T = oil_rig N = 22 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_sherkat_shemali }
+		hb_mk_raise_one = { C = sherkat_shemali T = textile_mill N = 7 }
+		hb_mk_raise_one = { C = sherkat_shemali T = cotton_plantation N = 9 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_opium_export_monopoly }
+		hb_mk_raise_one = { C = opium_export_monopoly T = tobacco_plantation N = 29 }
+		hb_mk_raise_one = { C = opium_export_monopoly T = opium_plantation N = 36 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_sherkate_eslamiya }
+		hb_mk_raise_one = { C = sherkate_eslamiya T = textile_mill N = 7 }
+		hb_mk_raise_one = { C = sherkate_eslamiya T = cotton_plantation N = 9 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_nicolas_portalis }
+		hb_mk_raise_one = { C = nicolas_portalis T = cotton_plantation N = 9 }
+		hb_mk_raise_one = { C = nicolas_portalis T = silk_plantation N = 31 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_hanseong_jeongi_hoesa }
+		hb_mk_raise_one = { C = hanseong_jeongi_hoesa T = railway N = 6 }
+		hb_mk_raise_one = { C = hanseong_jeongi_hoesa T = power_plant N = 10 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_kirgizian_mining_company }
+		hb_mk_raise_one = { C = kirgizian_mining_company T = iron_mine N = 3 }
+		hb_mk_raise_one = { C = kirgizian_mining_company T = coal_mine N = 5 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_persshelk }
+		hb_mk_raise_one = { C = persshelk T = textile_mill N = 7 }
+		hb_mk_raise_one = { C = persshelk T = silk_plantation N = 31 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_perskhlopok }
+		hb_mk_raise_one = { C = perskhlopok T = textile_mill N = 7 }
+		hb_mk_raise_one = { C = perskhlopok T = cotton_plantation N = 9 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_moscow_irrigation_company }
+		hb_mk_raise_one = { C = moscow_irrigation_company T = cotton_plantation N = 9 }
+		hb_mk_raise_one = { C = moscow_irrigation_company T = wheat_farm N = 16 }
+		hb_mk_raise_one = { C = moscow_irrigation_company T = rice_farm N = 17 }
+		hb_mk_raise_one = { C = moscow_irrigation_company T = opium_plantation N = 36 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_guinness }
+		hb_mk_raise_one = { C = guinness T = food_industry N = 11 }
+		hb_mk_raise_one = { C = guinness T = wheat_farm N = 16 }
+		hb_mk_raise_one = { C = guinness T = rye_farm N = 18 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_oriental_development_company }
+		hb_mk_raise_one = { C = oriental_development_company T = food_industry N = 11 }
+		hb_mk_raise_one = { C = oriental_development_company T = wheat_farm N = 16 }
+		hb_mk_raise_one = { C = oriental_development_company T = rice_farm N = 17 }
+		hb_mk_raise_one = { C = oriental_development_company T = maize_farm N = 19 }
+		hb_mk_raise_one = { C = oriental_development_company T = millet_farm N = 20 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_turkish_petroleum }
+		hb_mk_raise_one = { C = turkish_petroleum T = power_plant N = 10 }
+		hb_mk_raise_one = { C = turkish_petroleum T = oil_rig N = 22 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_anglo_persian_oil }
+		hb_mk_raise_one = { C = anglo_persian_oil T = power_plant N = 10 }
+		hb_mk_raise_one = { C = anglo_persian_oil T = oil_rig N = 22 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_national_iranian_oil }
+		hb_mk_raise_one = { C = national_iranian_oil T = power_plant N = 10 }
+		hb_mk_raise_one = { C = national_iranian_oil T = oil_rig N = 22 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_ingolstadt_electrical_company }
+		hb_mk_raise_one = { C = ingolstadt_electrical_company T = textile_mill N = 7 }
+		hb_mk_raise_one = { C = ingolstadt_electrical_company T = power_plant N = 10 }
+		hb_mk_raise_one = { C = ingolstadt_electrical_company T = livestock_ranch N = 24 }
+		hb_mk_raise_one = { C = ingolstadt_electrical_company T = copper_mine N = 27 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_standard_oil }
+		hb_mk_raise_one = { C = standard_oil T = railway N = 6 }
+		hb_mk_raise_one = { C = standard_oil T = port N = 14 }
+		hb_mk_raise_one = { C = standard_oil T = oil_rig N = 22 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_united_fruit }
+		hb_mk_raise_one = { C = united_fruit T = railway N = 6 }
+		hb_mk_raise_one = { C = united_fruit T = sugar_plantation N = 39 }
+		hb_mk_raise_one = { C = united_fruit T = banana_plantation N = 47 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_us_steel }
+		hb_mk_raise_one = { C = us_steel T = steel_mill N = 1 }
+		hb_mk_raise_one = { C = us_steel T = iron_mine N = 3 }
+		hb_mk_raise_one = { C = us_steel T = coal_mine N = 5 }
+		hb_mk_raise_one = { C = us_steel T = art_academy N = 41 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_general_electric }
+		hb_mk_raise_one = { C = general_electric T = motor_industry N = 2 }
+		hb_mk_raise_one = { C = general_electric T = power_plant N = 10 }
+		hb_mk_raise_one = { C = general_electric T = copper_mine N = 27 }
+		hb_mk_raise_one = { C = general_electric T = electrics_industry N = 33 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_william_cramp }
+		hb_mk_raise_one = { C = william_cramp T = motor_industry N = 2 }
+		hb_mk_raise_one = { C = william_cramp T = shipyard N = 8 }
+		hb_mk_raise_one = { C = william_cramp T = artillery_foundry N = 13 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_ford_motor }
+		hb_mk_raise_one = { C = ford_motor T = steel_mill N = 1 }
+		hb_mk_raise_one = { C = ford_motor T = motor_industry N = 2 }
+		hb_mk_raise_one = { C = ford_motor T = automotive_industry N = 15 }
+		hb_mk_raise_one = { C = ford_motor T = rubber_plantation N = 35 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_basic_agriculture_1 }
+		hb_mk_raise_one = { C = basic_agriculture_1 T = wheat_farm N = 16 }
+		hb_mk_raise_one = { C = basic_agriculture_1 T = rye_farm N = 18 }
+		hb_mk_raise_one = { C = basic_agriculture_1 T = maize_farm N = 19 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_basic_agriculture_2 }
+		hb_mk_raise_one = { C = basic_agriculture_2 T = rice_farm N = 17 }
+		hb_mk_raise_one = { C = basic_agriculture_2 T = rye_farm N = 18 }
+		hb_mk_raise_one = { C = basic_agriculture_2 T = maize_farm N = 19 }
+		hb_mk_raise_one = { C = basic_agriculture_2 T = millet_farm N = 20 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_basic_fabrics }
+		hb_mk_raise_one = { C = basic_fabrics T = textile_mill N = 7 }
+		hb_mk_raise_one = { C = basic_fabrics T = cotton_plantation N = 9 }
+		hb_mk_raise_one = { C = basic_fabrics T = livestock_ranch N = 24 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_basic_colonial_plantations_1 }
+		hb_mk_raise_one = { C = basic_colonial_plantations_1 T = tobacco_plantation N = 29 }
+		hb_mk_raise_one = { C = basic_colonial_plantations_1 T = tea_plantation N = 34 }
+		hb_mk_raise_one = { C = basic_colonial_plantations_1 T = opium_plantation N = 36 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_basic_colonial_plantations_2 }
+		hb_mk_raise_one = { C = basic_colonial_plantations_2 T = tobacco_plantation N = 29 }
+		hb_mk_raise_one = { C = basic_colonial_plantations_2 T = tea_plantation N = 34 }
+		hb_mk_raise_one = { C = basic_colonial_plantations_2 T = sugar_plantation N = 39 }
+		hb_mk_raise_one = { C = basic_colonial_plantations_2 T = coffee_plantation N = 44 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_basic_silk_and_dye }
+		hb_mk_raise_one = { C = basic_silk_and_dye T = textile_mill N = 7 }
+		hb_mk_raise_one = { C = basic_silk_and_dye T = silk_plantation N = 31 }
+		hb_mk_raise_one = { C = basic_silk_and_dye T = dye_plantation N = 40 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_basic_wine_and_fruit }
+		hb_mk_raise_one = { C = basic_wine_and_fruit T = vineyard N = 37 }
+		hb_mk_raise_one = { C = basic_wine_and_fruit T = sugar_plantation N = 39 }
+		hb_mk_raise_one = { C = basic_wine_and_fruit T = banana_plantation N = 47 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_basic_fishing }
+		hb_mk_raise_one = { C = basic_fishing T = shipyard N = 8 }
+		hb_mk_raise_one = { C = basic_fishing T = fishing_wharf N = 42 }
+		hb_mk_raise_one = { C = basic_fishing T = whaling_station N = 45 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_basic_forestry }
+		hb_mk_raise_one = { C = basic_forestry T = logging_camp N = 4 }
+		hb_mk_raise_one = { C = basic_forestry T = tooling_workshop N = 12 }
+		hb_mk_raise_one = { C = basic_forestry T = rubber_plantation N = 35 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_basic_oil }
+		hb_mk_raise_one = { C = basic_oil T = coal_mine N = 5 }
+		hb_mk_raise_one = { C = basic_oil T = oil_rig N = 22 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_basic_gold_mining }
+		hb_mk_raise_one = { C = basic_gold_mining T = lead_mine N = 26 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_basic_metal_mining }
+		hb_mk_raise_one = { C = basic_metal_mining T = iron_mine N = 3 }
+		hb_mk_raise_one = { C = basic_metal_mining T = coal_mine N = 5 }
+		hb_mk_raise_one = { C = basic_metal_mining T = lead_mine N = 26 }
+		hb_mk_raise_one = { C = basic_metal_mining T = copper_mine N = 27 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_basic_mineral_mining }
+		hb_mk_raise_one = { C = basic_mineral_mining T = iron_mine N = 3 }
+		hb_mk_raise_one = { C = basic_mineral_mining T = coal_mine N = 5 }
+		hb_mk_raise_one = { C = basic_mineral_mining T = sulfur_mine N = 25 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_basic_food }
+		hb_mk_raise_one = { C = basic_food T = food_industry N = 11 }
+		hb_mk_raise_one = { C = basic_food T = wheat_farm N = 16 }
+		hb_mk_raise_one = { C = basic_food T = livestock_ranch N = 24 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_basic_paper }
+		hb_mk_raise_one = { C = basic_paper T = logging_camp N = 4 }
+		hb_mk_raise_one = { C = basic_paper T = paper_mill N = 38 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_basic_home_goods }
+		hb_mk_raise_one = { C = basic_home_goods T = logging_camp N = 4 }
+		hb_mk_raise_one = { C = basic_home_goods T = lead_mine N = 26 }
+		hb_mk_raise_one = { C = basic_home_goods T = glassworks N = 30 }
+		hb_mk_raise_one = { C = basic_home_goods T = furniture_manufactory N = 46 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_basic_textiles }
+		hb_mk_raise_one = { C = basic_textiles T = textile_mill N = 7 }
+		hb_mk_raise_one = { C = basic_textiles T = cotton_plantation N = 9 }
+		hb_mk_raise_one = { C = basic_textiles T = silk_plantation N = 31 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_basic_steel }
+		hb_mk_raise_one = { C = basic_steel T = steel_mill N = 1 }
+		hb_mk_raise_one = { C = basic_steel T = iron_mine N = 3 }
+		hb_mk_raise_one = { C = basic_steel T = coal_mine N = 5 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_basic_metalworks }
+		hb_mk_raise_one = { C = basic_metalworks T = steel_mill N = 1 }
+		hb_mk_raise_one = { C = basic_metalworks T = tooling_workshop N = 12 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_basic_shipyards }
+		hb_mk_raise_one = { C = basic_shipyards T = logging_camp N = 4 }
+		hb_mk_raise_one = { C = basic_shipyards T = shipyard N = 8 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_basic_chemicals }
+		hb_mk_raise_one = { C = basic_chemicals T = sulfur_mine N = 25 }
+		hb_mk_raise_one = { C = basic_chemicals T = chemical_plant N = 28 }
+		hb_mk_raise_one = { C = basic_chemicals T = synthetics_plant N = 43 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_basic_motors }
+		hb_mk_raise_one = { C = basic_motors T = steel_mill N = 1 }
+		hb_mk_raise_one = { C = basic_motors T = motor_industry N = 2 }
+		hb_mk_raise_one = { C = basic_motors T = automotive_industry N = 15 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_basic_munitions }
+		hb_mk_raise_one = { C = basic_munitions T = steel_mill N = 1 }
+		hb_mk_raise_one = { C = basic_munitions T = munition_plant N = 21 }
+		hb_mk_raise_one = { C = basic_munitions T = sulfur_mine N = 25 }
+		hb_mk_raise_one = { C = basic_munitions T = explosives_factory N = 32 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_basic_electrics }
+		hb_mk_raise_one = { C = basic_electrics T = iron_mine N = 3 }
+		hb_mk_raise_one = { C = basic_electrics T = copper_mine N = 27 }
+		hb_mk_raise_one = { C = basic_electrics T = electrics_industry N = 33 }
+		hb_mk_raise_one = { C = basic_electrics T = rubber_plantation N = 35 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_basic_weapons }
+		hb_mk_raise_one = { C = basic_weapons T = steel_mill N = 1 }
+		hb_mk_raise_one = { C = basic_weapons T = artillery_foundry N = 13 }
+		hb_mk_raise_one = { C = basic_weapons T = automotive_industry N = 15 }
+		hb_mk_raise_one = { C = basic_weapons T = arms_industry N = 23 }
+	}
+	if = {
+		limit = { is_company_type = company_type:company_construction_power_bloc }
+		hb_mk_raise_one = { C = construction_power_bloc T = steel_mill N = 1 }
+		hb_mk_raise_one = { C = construction_power_bloc T = tooling_workshop N = 12 }
+		hb_mk_raise_one = { C = construction_power_bloc T = lead_mine N = 26 }
+		hb_mk_raise_one = { C = construction_power_bloc T = glassworks N = 30 }
+	}
+}
+hb_mk_raise_one = {
+	if = {
+		limit = { var:hb_cjob = $N$ }
+		var:hb_cjst = {
+			create_building = {
+				building = building_$T$
+				add_ownership = { company = { type = company_$C$ country = scope:hb_c levels = 1 } }
+			}
+		}
+	}
+}
+
+# ---------- 官股 ----------
+# 朝廷的股分两样：某家公司的（公司身上 hb_cgs，占几成），和一篮子散厂的（国家身上 hb_gs_u）。
+# 不保本：买贵了、跌了，都是国库的亏空。
+hb_gs_dilute = {	# company scope；hb_x 是别人投进来的新钱，旧股东的份额随之变薄
+	if = {
+		limit = { has_variable = hb_cgs var:hb_cgs > 0 }
+		set_variable = {
+			name = hb_cgs
+			value = { value = var:hb_cgs multiply = var:hb_cval divide = { value = var:hb_cval add = local_var:hb_x min = 1 } }
+		}
+	}
+}
+# 每月：分红，再估现值。厂子挣的钱一半留作周转，一半分红
+hb_gs_month = {
+	set_local_variable = {
+		name = hb_x
+		value = {
+			value = 0
+			every_company = {
+				limit = { has_variable = hb_cgs var:hb_cgs > 0 }
+				add = { value = var:hb_clast min = 0 multiply = var:hb_cgs multiply = 0.02175 }
+			}
+			if = {
+				limit = { var:hb_gs_u > 0 }
+				add = {
+					value = var:hb_gs_u
+					multiply = var:hb_fund
+					multiply = { value = var:hb_felt add = 7 }
+					divide = 2400
+				}
+			}
+			max = { value = investment_pool multiply = 0.05 min = 0 }
+			max = hb_sv_room
+			min = 0
+		}
+	}
+	set_variable = { name = hb_gs_div value = { value = local_var:hb_x add = var:hb_mk_divg } }
+	if = {
+		limit = { local_var:hb_x > 0 }
+		add_investment_pool = { value = local_var:hb_x multiply = -1 }
+		add_treasury = local_var:hb_x
+		change_local_variable = { name = hb_tre add = local_var:hb_x }
+	}
+	hb_gs_mark = yes
+}
+hb_gs_mark = {
+	set_variable = {
+		name = hb_gs_val
+		value = {
+			value = var:hb_gs_u
+			multiply = var:hb_stock
+			every_company = {
+				limit = { has_variable = hb_cgs var:hb_cgs > 0 }
+				add = { value = var:hb_cval multiply = var:hb_cgs divide = 100 }
+			}
+		}
+	}
+}
+# 认购新股：国库 → 行情最好的那家公司账上。钱真进了厂，不推高市面
+hb_act_gs_new = {
+	save_temporary_scope_as = hb_c
+	set_local_variable = { name = hb_x value = 0 }
+	ordered_company = {
+		limit = { hb_mk_gs_open = yes }
+		order_by = var:hb_csig
+		position = 0
+		set_local_variable = { name = hb_x value = { value = scope:hb_c.hb_sv_gs_lot max = { value = var:hb_cval multiply = 0.25 } } }
+		set_variable = {
+			name = hb_cgs
+			value = {
+				value = var:hb_cval
+				multiply = var:hb_cgs
+				divide = 100
+				add = local_var:hb_x
+				multiply = 100
+				divide = { value = var:hb_cval add = local_var:hb_x min = 1 }
+			}
+		}
+		change_variable = { name = hb_ccash add = local_var:hb_x }
+		change_variable = { name = hb_cval add = local_var:hb_x }
+		set_variable = { name = hb_cidle value = 0 }		# 官款另起一年
+	}
+	# 官款入账，月底对账要认得它
+	change_variable = { name = hb_mk_cash add = local_var:hb_x }
+	hb_gs_out = yes
+}
+# 跌市买旧股：国库 → 卖股的人（投资池）。托住热度，也教人以为朝廷总会兜底
+hb_act_gs_buy = {
+	set_local_variable = { name = hb_x value = { value = hb_sv_gs_lot max = { value = var:hb_mk_cap multiply = 0.2 subtract = { value = var:hb_gs_u multiply = var:hb_stock } min = 0 } } }
+	hb_gs_buy_core = yes
+}
+# 照 hb_x（镑，局部变量，调用前设好）买旧股，事件救市也走这里。买价加一分经纪，卖价让一分，来回倒手必亏
+hb_gs_buy_core = {
+	change_variable = { name = hb_gs_u add = { value = local_var:hb_x divide = { value = var:hb_stock multiply = 1.01 min = 1 } } }
+	add_investment_pool = local_var:hb_x
+	change_variable = { name = hb_shock_heat add = 0.04 }
+	change_variable = { name = hb_shock_conf add = 2 }
+	change_variable = { name = hb_moral add = { value = 2 if = { limit = { var:hb_phase >= 4 } add = 3 } } }
+	hb_gs_out = yes
+}
+hb_gs_out = {
+	add_treasury = { value = local_var:hb_x multiply = -1 }
+	change_variable = { name = hb_gs_cost add = local_var:hb_x }
+	set_variable = { name = hb_cd_gs value = 1 days = 25 }
+	hb_gs_mark = yes
+}
+# 出售：投资池 → 国库。先卖散厂的，不够再卖公司的；抛盘压低热度
+hb_act_gs_sell = {
+	save_temporary_scope_as = hb_c
+	set_local_variable = { name = hb_x value = { value = hb_sv_gs_sell max = { value = var:hb_gs_u multiply = var:hb_stock multiply = 0.99 } min = 0 } }
+	set_local_variable = { name = hb_y value = { value = hb_sv_gs_sell subtract = local_var:hb_x min = 0 } }
+	change_variable = { name = hb_gs_u subtract = { value = local_var:hb_x divide = { value = var:hb_stock multiply = 0.99 min = 1 } } }
+	if = {
+		limit = { var:hb_gs_u < 0.01 }
+		set_variable = { name = hb_gs_u value = 0 }
+	}
+	every_company = {
+		limit = { has_variable = hb_cgs var:hb_cgs > 0 }
+		set_local_variable = { name = hb_z value = { value = var:hb_cval multiply = var:hb_cgs multiply = 0.0099 max = local_var:hb_y } }
+		change_variable = { name = hb_cgs subtract = { value = local_var:hb_z multiply = 101.0101 divide = { value = var:hb_cval min = 1 } } }
+		if = {
+			limit = { var:hb_cgs < 0.01 }
+			set_variable = { name = hb_cgs value = 0 }
+		}
+		change_local_variable = { name = hb_x add = local_var:hb_z }
+		change_local_variable = { name = hb_y subtract = local_var:hb_z }
+	}
+	add_investment_pool = { value = local_var:hb_x multiply = -1 }
+	add_treasury = local_var:hb_x
+	change_variable = { name = hb_gs_cost subtract = local_var:hb_x }
+	change_variable = { name = hb_shock_heat subtract = 0.04 }
+	change_variable = { name = hb_shock_conf subtract = 2 }
+	set_variable = { name = hb_cd_gs value = 1 days = 25 }
+	hb_gs_mark = yes
+}

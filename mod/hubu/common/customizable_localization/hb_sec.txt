@@ -1,0 +1,443 @@
+﻿# 秘书的手令。由 tools/hubu_sec_gen.py 据 historian/orders.py 译出，勿手改
+hb_sec_said = {
+	type = country
+	random_valid = no
+	text = {
+		trigger = { var:hb_sec_op = 1 }
+		localization_key = hb_sec_o_1
+	}
+	text = {
+		trigger = { var:hb_sec_op = 2 }
+		localization_key = hb_sec_o_2
+	}
+	text = {
+		trigger = { var:hb_sec_op = 3 }
+		localization_key = hb_sec_o_3
+	}
+	text = {
+		trigger = { var:hb_sec_op = 4 }
+		localization_key = hb_sec_o_4
+	}
+	text = {
+		trigger = { var:hb_sec_op = 5 }
+		localization_key = hb_sec_o_5
+	}
+	text = {
+		trigger = { var:hb_sec_op = 6 }
+		localization_key = hb_sec_o_6
+	}
+	text = {
+		trigger = { var:hb_sec_op = 7 }
+		localization_key = hb_sec_o_7
+	}
+	text = {
+		trigger = { var:hb_sec_op = 8 }
+		localization_key = hb_sec_o_8
+	}
+	text = {
+		trigger = { var:hb_sec_op = 9 }
+		localization_key = hb_sec_o_9
+	}
+	text = {
+		trigger = { var:hb_sec_op = 10 }
+		localization_key = hb_sec_o_10
+	}
+	text = {
+		trigger = { var:hb_sec_op = 11 }
+		localization_key = hb_sec_o_11
+	}
+	text = {
+		trigger = { var:hb_sec_op = 12 }
+		localization_key = hb_sec_o_12
+	}
+	text = {
+		trigger = { var:hb_sec_op = 13 }
+		localization_key = hb_sec_o_13
+	}
+	text = {
+		trigger = { var:hb_sec_op = 14 }
+		localization_key = hb_sec_o_14
+	}
+	text = {
+		trigger = { var:hb_sec_op = 15 }
+		localization_key = hb_sec_o_15
+	}
+	text = {
+		trigger = { var:hb_sec_op = 16 }
+		localization_key = hb_sec_o_16
+	}
+	text = {
+		trigger = { var:hb_sec_op = 17 }
+		localization_key = hb_sec_o_17
+	}
+	text = {
+		trigger = { var:hb_sec_op = 18 }
+		localization_key = hb_sec_o_18
+	}
+	text = {
+		trigger = { var:hb_sec_op = 19 }
+		localization_key = hb_sec_o_19
+	}
+	text = {
+		trigger = { var:hb_sec_op = 20 }
+		localization_key = hb_sec_o_20
+	}
+	text = {
+		trigger = { var:hb_sec_op = 21 }
+		localization_key = hb_sec_o_21
+	}
+	text = {
+		trigger = { var:hb_sec_op = 22 }
+		localization_key = hb_sec_o_22
+	}
+	text = {
+		trigger = { var:hb_sec_op = 23 }
+		localization_key = hb_sec_o_23
+	}
+	text = {
+		trigger = { var:hb_sec_op = 24 }
+		localization_key = hb_sec_o_24
+	}
+	text = {
+		trigger = { var:hb_sec_op = 25 }
+		localization_key = hb_sec_o_25
+	}
+	text = {
+		trigger = { var:hb_sec_op = 26 }
+		localization_key = hb_sec_o_26
+	}
+	text = {
+		trigger = { var:hb_sec_op = 30 }
+		localization_key = hb_sec_o_30
+	}
+	text = {
+		trigger = { var:hb_sec_op = 31 }
+		localization_key = hb_sec_o_31
+	}
+	text = {
+		trigger = { var:hb_sec_op = 32 }
+		localization_key = hb_sec_o_32
+	}
+	text = {
+		trigger = { var:hb_sec_op = 40 }
+		localization_key = hb_sec_o_40
+	}
+	text = {
+		trigger = { var:hb_sec_op = 41 }
+		localization_key = hb_sec_o_41
+	}
+	text = {
+		trigger = { var:hb_sec_op = 33 }
+		localization_key = hb_sec_o_33
+	}
+	text = {
+		trigger = { var:hb_sec_op = 43 }
+		localization_key = hb_sec_o_43
+	}
+	text = {
+		trigger = { var:hb_sec_op = 50 }
+		localization_key = hb_sec_o_50
+	}
+	text = {
+		trigger = { var:hb_sec_op = 51 }
+		localization_key = hb_sec_o_51
+	}
+	text = {
+		trigger = { var:hb_sec_op = 52 }
+		localization_key = hb_sec_o_52
+	}
+	text = {
+		trigger = { var:hb_sec_op = 53 }
+		localization_key = hb_sec_o_53
+	}
+	text = {
+		trigger = { var:hb_sec_op = 60 }
+		localization_key = hb_sec_o_60
+	}
+	text = {
+		trigger = { var:hb_sec_op = 61 }
+		localization_key = hb_sec_o_61
+	}
+	text = {
+		trigger = { var:hb_sec_op = 62 }
+		localization_key = hb_sec_o_62
+	}
+	text = {
+		trigger = { var:hb_sec_op = 63 }
+		localization_key = hb_sec_o_63
+	}
+	text = {
+		trigger = { var:hb_sec_op = 54 }
+		localization_key = hb_sec_o_54
+	}
+	text = {
+		trigger = { var:hb_sec_op = 55 }
+		localization_key = hb_sec_o_55
+	}
+	text = {
+		trigger = { var:hb_sec_op = 56 }
+		localization_key = hb_sec_o_56
+	}
+	text = {
+		trigger = { var:hb_sec_op = 57 }
+		localization_key = hb_sec_o_57
+	}
+	text = {
+		trigger = { var:hb_sec_op = 58 }
+		localization_key = hb_sec_o_58
+	}
+	text = {
+		trigger = { var:hb_sec_op = 70 }
+		localization_key = hb_sec_o_70
+	}
+	text = {
+		trigger = { var:hb_sec_op = 71 }
+		localization_key = hb_sec_o_71
+	}
+	text = {
+		trigger = { var:hb_sec_op = 72 }
+		localization_key = hb_sec_o_72
+	}
+	text = {
+		trigger = { var:hb_sec_op = 99 }
+		localization_key = hb_sec_o_99
+	}
+	text = {
+		trigger = { var:hb_sec_op = 42 }
+		localization_key = hb_sec_o_42
+	}
+	text = {
+		localization_key = hb_sec_o_0
+	}
+}
+hb_sec_answer = {
+	type = country
+	random_valid = no
+	text = {
+		trigger = { var:hb_sec_res = 1 }
+		localization_key = hb_sec_r_1
+	}
+	text = {
+		trigger = { var:hb_sec_res = 2 }
+		localization_key = hb_sec_r_2
+	}
+	text = {
+		trigger = { var:hb_sec_res = 3 }
+		localization_key = hb_sec_r_3
+	}
+	text = {
+		trigger = { var:hb_sec_res = 4 }
+		localization_key = hb_sec_r_4
+	}
+	text = {
+		trigger = { var:hb_sec_res = 5 }
+		localization_key = hb_sec_r_5
+	}
+	text = {
+		trigger = { var:hb_sec_res = 6 }
+		localization_key = hb_sec_r_6
+	}
+	text = {
+		trigger = { var:hb_sec_res = 7 }
+		localization_key = hb_sec_r_7
+	}
+	text = {
+		trigger = { var:hb_sec_res = 8 }
+		localization_key = hb_sec_r_8
+	}
+	text = {
+		trigger = { var:hb_sec_res = 20 }
+		localization_key = hb_sec_r_20
+	}
+	text = {
+		trigger = { var:hb_sec_res = 21 }
+		localization_key = hb_sec_r_21
+	}
+	text = {
+		trigger = { var:hb_sec_res = 22 }
+		localization_key = hb_sec_r_22
+	}
+	text = {
+		trigger = { var:hb_sec_res = 23 }
+		localization_key = hb_sec_r_23
+	}
+	text = {
+		trigger = { var:hb_sec_res = 24 }
+		localization_key = hb_sec_r_24
+	}
+	text = {
+		trigger = { var:hb_sec_res = 25 }
+		localization_key = hb_sec_r_25
+	}
+	text = {
+		trigger = { var:hb_sec_res = 26 }
+		localization_key = hb_sec_r_26
+	}
+	text = {
+		trigger = { var:hb_sec_res = 27 }
+		localization_key = hb_sec_r_27
+	}
+	text = {
+		trigger = { var:hb_sec_res = 28 }
+		localization_key = hb_sec_r_28
+	}
+	text = {
+		trigger = { var:hb_sec_res = 29 }
+		localization_key = hb_sec_r_29
+	}
+	text = {
+		trigger = { var:hb_sec_res = 30 }
+		localization_key = hb_sec_r_30
+	}
+	text = {
+		trigger = { var:hb_sec_res = 31 }
+		localization_key = hb_sec_r_31
+	}
+	text = {
+		trigger = { var:hb_sec_res = 32 }
+		localization_key = hb_sec_r_32
+	}
+	text = {
+		trigger = { var:hb_sec_res = 34 }
+		localization_key = hb_sec_r_34
+	}
+	text = {
+		trigger = { var:hb_sec_res = 35 }
+		localization_key = hb_sec_r_35
+	}
+	text = {
+		trigger = { var:hb_sec_res = 36 }
+		localization_key = hb_sec_r_36
+	}
+	text = {
+		trigger = { var:hb_sec_res = 37 }
+		localization_key = hb_sec_r_37
+	}
+	text = {
+		trigger = { var:hb_sec_res = 38 }
+		localization_key = hb_sec_r_38
+	}
+	text = {
+		trigger = { var:hb_sec_res = 39 }
+		localization_key = hb_sec_r_39
+	}
+	text = {
+		trigger = { var:hb_sec_res = 40 }
+		localization_key = hb_sec_r_40
+	}
+	text = {
+		trigger = { var:hb_sec_res = 41 }
+		localization_key = hb_sec_r_41
+	}
+	text = {
+		trigger = { var:hb_sec_res = 42 }
+		localization_key = hb_sec_r_42
+	}
+	text = {
+		trigger = { var:hb_sec_res = 43 }
+		localization_key = hb_sec_r_43
+	}
+	text = {
+		trigger = { var:hb_sec_res = 44 }
+		localization_key = hb_sec_r_44
+	}
+	text = {
+		trigger = { var:hb_sec_res = 45 }
+		localization_key = hb_sec_r_45
+	}
+	text = {
+		trigger = { var:hb_sec_res = 46 }
+		localization_key = hb_sec_r_46
+	}
+	text = {
+		trigger = { var:hb_sec_res = 47 }
+		localization_key = hb_sec_r_47
+	}
+	text = {
+		trigger = { var:hb_sec_res = 48 }
+		localization_key = hb_sec_r_48
+	}
+	text = {
+		trigger = { var:hb_sec_res = 49 }
+		localization_key = hb_sec_r_49
+	}
+	text = {
+		trigger = { var:hb_sec_res = 50 }
+		localization_key = hb_sec_r_50
+	}
+	text = {
+		trigger = { var:hb_sec_res = 51 }
+		localization_key = hb_sec_r_51
+	}
+	text = {
+		trigger = { var:hb_sec_res = 52 }
+		localization_key = hb_sec_r_52
+	}
+	text = {
+		trigger = { var:hb_sec_res = 53 }
+		localization_key = hb_sec_r_53
+	}
+	text = {
+		trigger = { var:hb_sec_res = 54 }
+		localization_key = hb_sec_r_54
+	}
+	text = {
+		trigger = { var:hb_sec_res = 55 }
+		localization_key = hb_sec_r_55
+	}
+	text = {
+		trigger = { var:hb_sec_res = 57 }
+		localization_key = hb_sec_r_57
+	}
+	text = {
+		trigger = { var:hb_sec_res = 58 }
+		localization_key = hb_sec_r_58
+	}
+	text = {
+		trigger = { var:hb_sec_res = 59 }
+		localization_key = hb_sec_r_59
+	}
+	text = {
+		trigger = { var:hb_sec_res = 60 }
+		localization_key = hb_sec_r_60
+	}
+	text = {
+		trigger = { var:hb_sec_res = 61 }
+		localization_key = hb_sec_r_61
+	}
+	text = {
+		trigger = { var:hb_sec_res = 62 }
+		localization_key = hb_sec_r_62
+	}
+	text = {
+		trigger = { var:hb_sec_res = 63 }
+		localization_key = hb_sec_r_63
+	}
+	text = {
+		trigger = { var:hb_sec_res = 64 }
+		localization_key = hb_sec_r_64
+	}
+	text = {
+		trigger = { var:hb_sec_res = 65 }
+		localization_key = hb_sec_r_65
+	}
+	text = {
+		trigger = { var:hb_sec_res = 66 }
+		localization_key = hb_sec_r_66
+	}
+	text = {
+		trigger = { var:hb_sec_res = 67 }
+		localization_key = hb_sec_r_67
+	}
+	text = {
+		trigger = { var:hb_sec_res = 68 }
+		localization_key = hb_sec_r_68
+	}
+	text = {
+		trigger = { var:hb_sec_res = 69 }
+		localization_key = hb_sec_r_69
+	}
+	text = {
+		localization_key = hb_sec_r_20
+	}
+}

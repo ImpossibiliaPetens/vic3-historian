@@ -1,0 +1,1225 @@
+﻿# 国债：内债、外债、朝廷信用、战争、本位、常平仓。每月入口 hb_state
+# 钱的来处去处：
+#   内债  投资池 → 国库；付息还本反向
+#   外债  债主国投资池 → 国库（实到九成，一成是洋行回扣，留在债主手里）；付息还本反向，汇兑损益不归任何人
+#   印钞  凭空而来，代价是通胀
+#   原版国债 principal 另算，利息由引擎收
+
+hb_state = {
+	if = {
+		limit = { NOT = { has_variable = hb_st_ready } }
+		hb_st_init = yes
+	}
+	hb_st_lender = yes
+	hb_st_rate = yes
+	hb_st_service = yes
+	hb_st_war = yes
+	hb_st_std = yes
+	hb_st_granary = yes
+	hb_st_credit = yes
+	hb_st_mods = yes
+	hb_st_clerk = yes
+}
+
+hb_st_init = {
+	set_variable = { name = hb_arrears value = 0 }		# 拖欠的内债利息
+	set_variable = { name = hb_miss value = 0 }			# 连续几个月付不出
+	set_variable = { name = hb_scar value = 0 }			# 赖账的污点，压低信用，每月消 2.5%
+	set_variable = { name = hb_warbond value = 0 }		# 内债里战时借的部分
+	set_variable = { name = hb_printed value = 0 }		# 近来印的钱，占 GDP %，每月消 5%
+	set_variable = { name = hb_war_m value = 0 }
+	set_variable = { name = hb_milbase value = military_expenses }
+	set_variable = { name = hb_milpeak value = 0 }
+	set_variable = { name = hb_demob value = 0 }
+	set_variable = { name = hb_demob_k value = 0 }
+	set_variable = { name = hb_hot_last value = var:hb_hot }
+	set_variable = { name = hb_run value = 0 }			# 兑付吃紧了几个月
+	set_variable = { name = hb_gran_gap value = 0 }		# 账上有、仓里没有的粮，几个月
+	hb_st_gran_look = yes
+	set_variable = { name = hb_gran_avg value = var:hb_gran_px }
+	set_variable = hb_st_ready
+}
+
+# 收钱、付钱的小工具。AMT 是已存好的 scope 值（正数，镑）
+hb_st_pay = {	# 国库付出
+	add_treasury = {
+		value = scope:$AMT$
+		multiply = -1
+	}
+}
+hb_st_pool_out = {	# 投资池付出，绝不透支（引擎允许为负，随后拿国库去填）
+	add_investment_pool = {
+		value = scope:$AMT$
+		max = investment_pool
+		min = 0
+		multiply = -1
+	}
+}
+
+# 朝廷付钱给百姓，或从百姓手里收钱，两边同数
+hb_st_pay_people = {
+	hb_st_pay = { AMT = $AMT$ }
+	add_investment_pool = scope:$AMT$
+}
+hb_st_from_people = {
+	hb_st_pool_out = { AMT = $AMT$ }
+	add_treasury = scope:$AMT$
+}
+
+# 挑放款的洋行：列强里闲钱最多、没跟我们打仗、关系不太坏的
+hb_st_lender = {
+	if = {
+		limit = {
+			has_variable = hb_creditor
+			OR = {
+				NOT = { exists = var:hb_creditor }
+				var:hb_fdebt <= 1
+			}
+		}
+		remove_variable = hb_creditor
+	}
+	if = {	# 已有债主就认准他，直到翻脸
+		limit = {
+			has_variable = hb_creditor
+			NOT = { has_war_with = var:hb_creditor }
+			var:hb_creditor = { relations:prev > -60 }
+		}
+		set_variable = { name = hb_lender value = var:hb_creditor }
+	}
+	else = {
+		if = {
+			limit = { has_variable = hb_lender }
+			remove_variable = hb_lender
+		}
+		save_scope_as = hb_me
+		ordered_country = {
+			limit = {
+				country_rank = rank_value:great_power
+				NOT = { this = scope:hb_me }
+				NOT = { has_war_with = scope:hb_me }
+				NOT = { is_subject_of = scope:hb_me }
+				relations:prev > -40
+				investment_pool > 0
+			}
+			order_by = investment_pool
+			position = 0
+			check_range_bounds = no
+			save_scope_as = hb_lend
+		}
+		if = {
+			limit = { exists = scope:hb_lend }
+			set_variable = { name = hb_lender value = scope:hb_lend }
+		}
+	}
+}
+
+# 旧债陆续到期换新债，票息每月向时价靠 1/40；没有债时即时价
+hb_st_rate = {
+	if = {
+		limit = { var:hb_bond <= 1 }
+		set_variable = { name = hb_bond value = 0 }
+		set_variable = { name = hb_warbond value = 0 }
+		set_variable = { name = hb_bondrate value = hb_sv_bond_newrate }
+	}
+	else = {
+		change_variable = {
+			name = hb_bondrate
+			add = {
+				value = hb_sv_bond_newrate
+				subtract = var:hb_bondrate
+				divide = 40
+			}
+		}
+	}
+	clamp_variable = { name = hb_bondrate min = 1 max = 30 }
+	if = {
+		limit = { var:hb_warbond > var:hb_bond }
+		set_variable = { name = hb_warbond value = var:hb_bond }
+	}
+}
+
+# 付息。展期内利息滚入本金；付得起就付；付不起，内债记欠息，外债滚入本金并伤邦交
+hb_st_service = {
+	save_scope_value_as = { name = hb_bi value = hb_sv_bond_interest }
+	save_scope_value_as = { name = hb_fi value = hb_sv_f_interest }
+	save_scope_value_as = { name = hb_due value = hb_sv_service }
+	save_scope_value_as = { name = hb_purse value = hb_sv_purse }
+	if = {
+		limit = { has_variable = hb_grace }
+		change_variable = { name = hb_bond add = scope:hb_bi }
+		change_variable = { name = hb_fdebt add = scope:hb_fi }
+		set_variable = { name = hb_miss value = 0 }
+	}
+	else_if = {
+		limit = { scope:hb_due > 0 scope:hb_purse < scope:hb_due }
+		change_variable = { name = hb_arrears add = scope:hb_bi }
+		change_variable = { name = hb_fdebt add = scope:hb_fi }
+		change_variable = { name = hb_miss add = 1 }
+		change_variable = { name = hb_cred subtract = 3 }
+		change_variable = { name = hb_shock_conf add = -2 }
+		if = {
+			limit = { scope:hb_fi > 0 has_variable = hb_creditor }
+			change_relations = { country = var:hb_creditor value = -5 }
+		}
+	}
+	else = {
+		if = {
+			limit = { scope:hb_due > 0 }
+			hb_st_pay = { AMT = hb_due }
+			add_investment_pool = scope:hb_bi
+			if = {
+				limit = { has_variable = hb_creditor }
+				var:hb_creditor = { add_investment_pool = scope:hb_fi }
+			}
+			# 利息落到有产者手里：每年付掉 GDP 的 1%，集中度一年加 0.6
+			change_variable = {
+				name = hb_top
+				add = {
+					value = scope:hb_bi
+					multiply = 60
+					divide = hb_sv_gdp
+				}
+			}
+			clamp_variable = { name = hb_top min = 0 max = 100 }
+		}
+		set_variable = { name = hb_miss value = 0 }
+		if = {	# 手头松了，先清旧欠
+			limit = { var:hb_arrears > 0 }
+			save_scope_value_as = {
+				name = hb_back
+				value = {
+					value = scope:hb_purse
+					subtract = scope:hb_due
+					multiply = 0.5
+					max = var:hb_arrears
+					min = 0
+				}
+			}
+			hb_st_pay = { AMT = hb_back }
+			add_investment_pool = scope:hb_back
+			change_variable = { name = hb_arrears subtract = scope:hb_back }
+		}
+	}
+	# 内债压过 GDP 三成，就开始挤占民间信用
+	if = {
+		limit = { hb_sv_bond_pct > 30 }
+		change_variable = {
+			name = hb_shock_liq
+			add = {
+				value = hb_sv_bond_pct
+				subtract = 30
+				multiply = -0.02
+				min = -1
+			}
+		}
+	}
+}
+
+# 战争与复员
+hb_st_war = {
+	if = {
+		limit = { is_at_war = yes }
+		change_variable = { name = hb_war_m add = 1 }
+		if = {
+			limit = { var:hb_milpeak < military_expenses }
+			set_variable = { name = hb_milpeak value = military_expenses }
+		}
+	}
+	else = {
+		if = {	# 停战：军费从高处落回多少，就是多少订单一夜没了。小仗不算
+			limit = { var:hb_war_m >= 6 }
+			set_variable = {
+				name = hb_demob_k
+				value = {
+					value = var:hb_milpeak
+					subtract = var:hb_milbase
+					multiply = 5200
+					divide = hb_sv_gdp
+					min = 0
+					max = 6
+				}
+			}
+			if = {
+				limit = { var:hb_demob_k >= 0.3 }
+				set_variable = { name = hb_demob value = 12 }
+				set_variable = { name = hb_demobbed value = 1 months = 12 }
+			}
+		}
+		set_variable = { name = hb_war_m value = 0 }
+		set_variable = { name = hb_milpeak value = 0 }
+		change_variable = {	# 太平军费的慢平均，免得停战头几个月把战时开支当常态
+			name = hb_milbase
+			add = {
+				value = military_expenses
+				subtract = var:hb_milbase
+				divide = 12
+			}
+		}
+		if = {
+			limit = { var:hb_demob > 0 }
+			change_variable = { name = hb_demob subtract = 1 }
+			change_variable = { name = hb_shock_liq add = { value = var:hb_demob_k multiply = -0.4 } }
+			change_variable = { name = hb_shock_conf add = { value = var:hb_demob_k multiply = -0.3 } }
+			change_variable = { name = hb_shock_infl add = { value = var:hb_demob_k multiply = -0.1 } }
+		}
+		if = {	# 战争债期限短，停战后按月强还 1/48，这才是战后财政的紧处
+			limit = { var:hb_warbond > 1 NOT = { has_variable = hb_grace } }
+			save_scope_value_as = {
+				name = hb_wb
+				value = {
+					value = hb_sv_gdp
+					divide = 2400
+					min = { value = var:hb_warbond divide = 48 }
+					max = var:hb_warbond
+				}
+			}
+			if = {
+				limit = { hb_sv_purse > scope:hb_wb }
+				hb_st_pay = { AMT = hb_wb }
+				add_investment_pool = scope:hb_wb
+				change_variable = { name = hb_bond subtract = scope:hb_wb }
+				change_variable = { name = hb_warbond subtract = scope:hb_wb }
+			}
+		}
+	}
+}
+
+# 本位：金本位要守住黄金
+hb_st_std = {
+	change_variable = { name = hb_printed multiply = 0.95 }
+	if = {	# 外流压力（天下模块算）居高不下，兑付就吃紧
+		limit = {
+			has_variable = hb_stress
+			var:hb_stress > 80
+		}
+		change_variable = { name = hb_run add = 1 }
+	}
+	else = {
+		set_variable = { name = hb_run value = 0 }
+	}
+	if = {	# 银本位熬一年也守不住，只好停兑发官票
+		limit = { var:hb_std = 1 var:hb_run >= 12 }
+		set_variable = { name = hb_std value = 3 }
+		set_variable = { name = hb_run value = 0 }
+		set_variable = { name = hb_goldfall value = 1 months = 12 }
+		set_variable = { name = hb_cd_std value = 1 months = 60 }
+		change_variable = { name = hb_shock_conf add = -10 }
+		change_variable = { name = hb_cred subtract = 8 }
+	}
+	if = {
+		limit = { var:hb_std = 2 }
+		# 热钱流走多少，黄金就跟着出去一截（到放款的那国去）
+		if = {
+			limit = { var:hb_hot < var:hb_hot_last }
+			save_scope_value_as = {
+				name = hb_drain
+				value = {
+					value = var:hb_hot_last
+					subtract = var:hb_hot
+					multiply = 0.002
+					multiply = hb_sv_gdp
+					max = gold_reserves
+				}
+			}
+			hb_st_pay = { AMT = hb_drain }
+			if = {
+				limit = { hb_has_lender = yes }
+				var:hb_lender = { add_investment_pool = scope:hb_drain }
+			}
+		}
+		if = {	# 停兑
+			limit = {
+				OR = {
+					hb_sv_cover < 1.5
+					var:hb_run >= 6
+					principal > { value = hb_sv_gdp multiply = 0.25 }
+				}
+			}
+			set_variable = { name = hb_std value = 3 }
+			set_variable = { name = hb_run value = 0 }
+			set_variable = { name = hb_goldfall value = 1 months = 12 }
+			set_variable = { name = hb_cd_std value = 1 months = 60 }
+			change_variable = { name = hb_shock_conf add = -15 }
+			change_variable = { name = hb_cred subtract = 12 }
+		}
+		else_if = {	# 被迫加息，不由你
+			limit = {
+				OR = {
+					hb_sv_cover < 4
+					var:hb_run > 0
+				}
+			}
+			change_variable = { name = hb_rate add = 0.5 }
+			clamp_variable = { name = hb_rate min = 1 max = 20 }
+			change_variable = { name = hb_shock_conf add = -1 }
+			set_variable = { name = hb_goldstrain value = 1 months = 2 }
+		}
+	}
+	set_variable = { name = hb_hot_last value = var:hb_hot }
+}
+
+hb_st_credit = {
+	change_variable = { name = hb_scar multiply = 0.975 }
+	change_variable = {
+		name = hb_cred
+		add = {
+			value = hb_sv_cred_target
+			subtract = var:hb_cred
+			multiply = 0.04
+		}
+	}
+	clamp_variable = { name = hb_cred min = 0 max = 100 }
+}
+
+hb_st_mods = {
+	if = {
+		limit = { has_modifier = hb_m_pledge }
+		remove_modifier = hb_m_pledge
+	}
+	if = {	# 还清了，海关赎回来
+		limit = {
+			has_variable = hb_pledged
+			var:hb_fdebt <= 1
+		}
+		remove_variable = hb_pledged
+	}
+	if = {
+		limit = { has_variable = hb_pledged }
+		add_modifier = {
+			name = hb_m_pledge
+			multiplier = {
+				value = hb_sv_fdebt_local
+				multiply = 10
+				divide = hb_sv_gdp
+				min = 0.5
+				max = 2.5
+				multiply = var:hb_pledged
+			}
+		}
+	}
+	if = {
+		limit = { has_modifier = hb_m_demob }
+		remove_modifier = hb_m_demob
+	}
+	if = {
+		limit = { var:hb_demob > 0 }
+		add_modifier = {
+			name = hb_m_demob
+			multiplier = {
+				value = var:hb_demob
+				divide = 12
+				multiply = var:hb_demob_k
+				min = 0.1
+			}
+		}
+	}
+	if = {
+		limit = { has_modifier = hb_m_gold NOT = { var:hb_std = 2 } }
+		remove_modifier = hb_m_gold
+	}
+	if = {
+		limit = { has_modifier = hb_m_paper NOT = { var:hb_std = 3 } }
+		remove_modifier = hb_m_paper
+	}
+	if = {
+		limit = { var:hb_std = 2 NOT = { has_modifier = hb_m_gold } }
+		add_modifier = { name = hb_m_gold }
+	}
+	if = {
+		limit = { var:hb_std = 3 NOT = { has_modifier = hb_m_paper } }
+		add_modifier = { name = hb_m_paper }
+	}
+}
+
+# ———— 按钮 ————
+hb_act_issue_bond = {
+	if = {
+		limit = { hb_can_issue_bond = yes }
+		hb_st_hand = { X = bond }
+		save_scope_value_as = { name = hb_x value = hb_sv_bond_lot }
+		set_variable = {	# 新旧票息按数额摊匀
+			name = hb_bondrate
+			value = {
+				value = var:hb_bond
+				multiply = var:hb_bondrate
+				add = { value = scope:hb_x multiply = hb_sv_bond_newrate }
+				divide = { value = var:hb_bond add = scope:hb_x min = 1 }
+				min = 1
+				max = 30
+			}
+		}
+		hb_st_pool_out = { AMT = hb_x }
+		add_treasury = scope:hb_x
+		change_variable = { name = hb_bond add = scope:hb_x }
+		if = {
+			limit = { is_at_war = yes }
+			change_variable = { name = hb_warbond add = scope:hb_x }
+		}
+		change_variable = {	# 抽走 GDP 的 1%，流动性减 3
+			name = hb_shock_liq
+			add = { value = scope:hb_x multiply = -300 divide = hb_sv_gdp }
+		}
+		set_variable = { name = hb_cd_bond value = 1 months = 3 }
+	}
+}
+hb_st_repay_cred = {	# 还多少长多少信用：K＝100 即每 1% 产值加 1。刚借过债的不算，免得借新还旧刷名声
+	if = {
+		limit = {
+			NOT = { has_variable = hb_cd_bond }
+			NOT = { has_variable = hb_cd_floan }
+		}
+		change_variable = {
+			name = hb_cred
+			add = { value = scope:$AMT$ multiply = $K$ divide = hb_sv_gdp max = 2 }
+		}
+		clamp_variable = { name = hb_cred min = 0 max = 100 }
+	}
+}
+hb_act_repay_bond = {
+	if = {
+		limit = { hb_can_repay_bond = yes }
+		hb_st_hand = { X = bond }
+		save_scope_value_as = { name = hb_x value = hb_sv_repay_lot }
+		hb_st_pay_people = { AMT = hb_x }
+		change_variable = { name = hb_bond subtract = scope:hb_x }
+		change_variable = {
+			name = hb_shock_liq
+			add = { value = scope:hb_x multiply = 200 divide = hb_sv_gdp }
+		}
+		hb_st_repay_cred = { AMT = hb_x K = 100 }
+		hb_st_rate = yes
+	}
+}
+
+# 外债入账。scope:hb_x 面额（金），NET 实到成数
+hb_st_borrow = {
+	save_scope_value_as = { name = hb_net value = { value = scope:hb_x multiply = $NET$ } }
+	var:hb_lender = {
+		add_investment_pool = { value = scope:hb_net multiply = -1 }
+	}
+	add_treasury = { value = scope:hb_net divide = hb_sv_fxrate }
+	change_variable = { name = hb_fdebt add = scope:hb_x }
+	if = {
+		limit = { NOT = { has_variable = hb_creditor } }
+		set_variable = { name = hb_creditor value = var:hb_lender }
+	}
+	if = {
+		limit = { NOT = { owes_obligation_to = var:hb_lender } }
+		set_owes_obligation_to = { country = var:hb_lender setting = yes }
+	}
+}
+hb_act_foreign_loan = {
+	if = {
+		limit = { hb_can_foreign_loan = yes }
+		hb_st_hand = { X = fdebt }
+		save_scope_value_as = { name = hb_x value = hb_sv_floan_lot }
+		hb_st_borrow = { NET = 0.9 }
+		if = {
+			limit = { NOT = { has_variable = hb_pledged } }
+			set_variable = { name = hb_pledged value = 1 }
+		}
+		set_variable = { name = hb_cd_floan value = 1 months = 6 }
+		hb_st_mods = yes
+	}
+}
+hb_act_repay_foreign = {
+	if = {
+		limit = { hb_can_repay_foreign = yes }
+		hb_st_hand = { X = fdebt }
+		save_scope_value_as = { name = hb_x value = hb_sv_frepay_lot }
+		save_scope_value_as = { name = hb_xg value = { value = scope:hb_x multiply = hb_sv_fxrate } }
+		hb_st_pay = { AMT = hb_x }
+		if = {
+			limit = { has_variable = hb_creditor }
+			var:hb_creditor = { add_investment_pool = scope:hb_xg }
+		}
+		change_variable = { name = hb_fdebt subtract = scope:hb_xg }
+		clamp_variable = { name = hb_fdebt min = 0 max = 1000000000000 }
+		hb_st_repay_cred = { AMT = hb_x K = 60 }
+		if = {	# 两清：收回海关，人情也了了
+			limit = { var:hb_fdebt <= 1 }
+			set_variable = { name = hb_fdebt value = 0 }
+			if = {
+				limit = { has_variable = hb_creditor }
+				if = {
+					limit = { owes_obligation_to = var:hb_creditor }
+					set_owes_obligation_to = { country = var:hb_creditor setting = no }
+				}
+				change_relations = { country = var:hb_creditor value = 10 }
+				remove_variable = hb_creditor
+			}
+		}
+		hb_st_mods = yes
+	}
+}
+
+# 印钞。PCT 占 GDP %；INF 每 1% 推高多少通胀，近来印得越多越凶
+hb_st_print = {
+	save_scope_value_as = { name = hb_x value = { value = $PCT$ multiply = hb_sv_gdp divide = 100 max = hb_sv_room } }
+	save_scope_value_as = { name = hb_xp value = { value = scope:hb_x multiply = 100 divide = hb_sv_gdp } }
+	add_treasury = scope:hb_x
+	change_variable = {
+		name = hb_shock_infl
+		add = {
+			value = var:hb_printed
+			multiply = 0.8
+			add = $INF$
+			multiply = scope:hb_xp
+			max = 8
+		}
+	}
+	change_variable = { name = hb_shock_liq add = { value = scope:hb_xp multiply = 3 } }
+	change_variable = { name = hb_printed add = scope:hb_xp }
+	change_variable = { name = hb_cred add = { value = scope:hb_xp multiply = -2 } }
+	clamp_variable = { name = hb_cred min = 0 max = 100 }
+	set_variable = { name = hb_cd_print value = 1 months = 3 }
+}
+hb_act_print_money = {
+	if = {
+		limit = { hb_can_print_money = yes }
+		if = {
+			limit = { var:hb_std = 3 }
+			hb_st_print = { PCT = hb_sv_print_pct INF = 2.5 }
+		}
+		else = {	# 银本位下铸大钱，一望便知是折当，涨得更凶
+			hb_st_print = { PCT = hb_sv_print_pct INF = 4 }
+		}
+	}
+}
+
+hb_act_std_silver = {
+	if = {
+		limit = { hb_can_std_silver = yes }
+		if = {
+			limit = { var:hb_std = 2 }
+			change_variable = { name = hb_shock_conf add = -8 }
+			change_variable = { name = hb_cred subtract = 5 }
+		}
+		else = {	# 收回纸币兑银，市面钱紧
+			change_variable = { name = hb_shock_conf add = 5 }
+			change_variable = { name = hb_shock_liq add = -6 }
+			change_variable = { name = hb_shock_infl add = -2 }
+		}
+		set_variable = { name = hb_std value = 1 }
+		set_variable = { name = hb_cd_std value = 1 months = 36 }
+		hb_st_mods = yes
+	}
+}
+hb_act_std_gold = {
+	if = {
+		limit = { hb_can_std_gold = yes }
+		save_scope_value_as = { name = hb_x value = { value = hb_sv_gdp multiply = 0.01 } }
+		hb_st_pay = { AMT = hb_x }	# 向外国买金条的差价与火耗
+		if = {
+			limit = { hb_has_lender = yes }
+			var:hb_lender = { add_investment_pool = scope:hb_x }
+		}
+		else = {	# 没有洋行可买，就向本国金银商收
+			add_investment_pool = scope:hb_x
+		}
+		change_variable = { name = hb_shock_conf add = 8 }
+		change_variable = { name = hb_shock_liq add = -8 }
+		change_variable = { name = hb_shock_infl add = -2 }
+		set_variable = { name = hb_std value = 2 }
+		set_variable = { name = hb_cd_std value = 1 months = 36 }
+		hb_st_mods = yes
+	}
+}
+hb_act_std_paper = {
+	if = {
+		limit = { hb_can_std_paper = yes }
+		if = {
+			limit = { var:hb_std = 2 }
+			change_variable = { name = hb_shock_conf add = -7 }
+		}
+		change_variable = { name = hb_shock_conf add = -8 }
+		change_variable = { name = hb_cred subtract = 10 }
+		clamp_variable = { name = hb_cred min = 0 max = 100 }
+		set_variable = { name = hb_std value = 3 }
+		set_variable = { name = hb_cd_std value = 1 months = 36 }
+		hb_st_mods = yes
+	}
+}
+
+# ———— 还不起时的四条路（事件调用）————
+# 展期：利息停付一年、滚入本金；欠息和四分之一的原版短债换成长债，多认一成五
+hb_do_rollover = {
+	save_scope_value_as = { name = hb_x value = { value = principal multiply = 0.25 } }
+	if = {
+		limit = { scope:hb_x > 0 }
+		add_treasury = scope:hb_x
+	}
+	change_variable = {
+		name = hb_bond
+		add = { value = scope:hb_x add = var:hb_arrears multiply = 1.15 }
+	}
+	set_variable = { name = hb_arrears value = 0 }
+	set_variable = { name = hb_miss value = 0 }
+	change_variable = { name = hb_bondrate add = 2 }
+	clamp_variable = { name = hb_bondrate min = 1 max = 30 }
+	set_variable = { name = hb_grace value = 1 months = 12 }
+	set_variable = { name = hb_cd_roll value = 1 months = 36 }
+	change_variable = { name = hb_cred subtract = 8 }
+	clamp_variable = { name = hb_cred min = 0 max = 100 }
+	change_variable = { name = hb_shock_conf add = -5 }
+}
+# 抵押：再押一项税（先关税、后盐税），洋行急贷 GDP 的 5%，实到八成五
+hb_do_pledge = {
+	if = {
+		limit = { hb_has_lender = yes }
+		save_scope_value_as = {
+			name = hb_x
+			value = {
+				value = hb_sv_gdp
+				multiply = 0.05
+				max = hb_sv_room
+				multiply = hb_sv_fxrate
+				max = { value = hb_sv_lender_pool multiply = 0.6 }
+				min = 0
+			}
+		}
+		hb_st_borrow = { NET = 0.85 }
+		if = {
+			limit = { has_variable = hb_pledged }
+			set_variable = { name = hb_pledged value = 2 }
+		}
+		else = {
+			set_variable = { name = hb_pledged value = 1 }
+		}
+		set_variable = { name = hb_miss value = 0 }
+		change_variable = { name = hb_cred subtract = 4 }
+		clamp_variable = { name = hb_cred min = 0 max = 100 }
+		hb_st_mods = yes
+	}
+}
+# 印钞：停兑，改纸币，一口气印 GDP 的 3%
+hb_do_print = {
+	if = {
+		limit = { NOT = { var:hb_std = 3 } }
+		set_variable = { name = hb_std value = 3 }
+		set_variable = { name = hb_cd_std value = 1 months = 36 }
+		change_variable = { name = hb_shock_conf add = -10 }
+		change_variable = { name = hb_cred subtract = 8 }
+	}
+	hb_st_print = {
+		PCT = hb_sv_emprint_pct
+		INF = 2.5
+	}
+	set_variable = { name = hb_miss value = 0 }
+	hb_st_mods = yes
+}
+# 赖账：内债和欠息只认三成，外债只认四成，原版国债抹掉一半。先倒的是买了国债的钱庄
+hb_do_default = {
+	save_scope_value_as = { name = hb_x value = { value = principal multiply = 0.5 } }
+	save_scope_value_as = {	# 国内损失，占 GDP %
+		name = hb_xp
+		value = {
+			value = var:hb_bond
+			add = var:hb_arrears
+			multiply = 0.7
+			add = scope:hb_x
+			multiply = 100
+			divide = hb_sv_gdp
+		}
+	}
+	if = {
+		limit = { scope:hb_x > 0 }
+		add_treasury = scope:hb_x
+	}
+	change_variable = { name = hb_bond add = var:hb_arrears }
+	change_variable = { name = hb_bond multiply = 0.3 }
+	change_variable = { name = hb_warbond multiply = 0.3 }
+	set_variable = { name = hb_arrears value = 0 }
+	set_variable = { name = hb_miss value = 0 }
+	change_variable = {	# 一半在钱庄手里；坏账＝损失占全部贷款的几成
+		name = hb_bad
+		add = {
+			value = scope:hb_xp
+			multiply = 50
+			divide = { value = var:hb_credit add = var:hb_spec min = 2 }
+			min = 5
+			max = 30
+		}
+	}
+	clamp_variable = { name = hb_bad min = 0 max = 60 }
+	change_variable = { name = hb_shock_conf add = -20 }
+	change_variable = { name = hb_shock_liq add = -12 }
+	if = {
+		limit = { var:hb_fdebt > 1 has_variable = hb_creditor }
+		change_relations = { country = var:hb_creditor value = -60 }
+	}
+	change_variable = { name = hb_fdebt multiply = 0.4 }
+	set_variable = { name = hb_scar value = 45 }
+	change_variable = { name = hb_cred subtract = 40 }
+	clamp_variable = { name = hb_cred min = 0 max = 100 }
+	set_variable = { name = hb_lockout value = 1 months = 60 }
+	if = {
+		limit = { has_modifier = hb_m_default }
+		remove_modifier = hb_m_default
+	}
+	add_modifier = { name = hb_m_default months = 120 is_decaying = yes }
+}
+
+# ———— 属官代办（AI 朝廷也走这条路）————
+# 差事：国债 hb_del_debt、仓储 hb_del_gran，1 委派 0 亲理。方针 hb_pol_debt 1 少借 2 量入为出 3 放手借；hb_pol_gran 1 平粮价 2 多备荒
+# 属官看的是迟 hb_r_lag 个月的账，每办一笔进出还要刮一点。
+# 换本位、赖账、抵押、停兑、印钞不代办；头一笔外债要押海关，也等于抵押，须玩家亲自开头
+hb_st_hand = {	# 玩家亲手动过的一项，属官半年不碰
+	if = {
+		limit = {
+			is_ai = no
+			NOT = { has_variable = hb_by_clerk }
+		}
+		set_variable = { name = hb_own_$X$ value = 1 months = 6 }
+	}
+}
+hb_st_clerk_init = {
+	set_variable = { name = hb_del_debt value = 0 }
+	set_variable = { name = hb_del_gran value = 1 }
+	set_variable = { name = hb_gran_auto value = 1 }	# 与 hb_del_gran 同值，界面在读
+	set_variable = { name = hb_pol_debt value = 2 }
+	set_variable = { name = hb_pol_gran value = 1 }
+	set_variable = { name = hb_graft value = 0 }		# 历来刮走的银子，镑
+	hb_st_look_fill = { X = debt V = scaled_debt }
+	hb_st_look_fill = { X = cov V = hb_sv_cover }
+	hb_st_look_fill = { X = full V = hb_sv_fullness }
+	hb_st_look_fill = { X = px V = var:hb_gran_px }
+	set_variable = hb_lk_ready
+}
+hb_st_look_fill = {
+	set_variable = { name = hb_lk_$X$ value = $V$ }
+	set_variable = { name = hb_lk_$X$_0 value = $V$ }
+	set_variable = { name = hb_lk_$X$_1 value = $V$ }
+	set_variable = { name = hb_lk_$X$_2 value = $V$ }
+	set_variable = { name = hb_lk_$X$_3 value = $V$ }
+}
+hb_st_look = {	# 往后挪一个月，再按奏报的迟滞取一份
+	set_variable = { name = hb_lk_$X$_3 value = var:hb_lk_$X$_2 }
+	set_variable = { name = hb_lk_$X$_2 value = var:hb_lk_$X$_1 }
+	set_variable = { name = hb_lk_$X$_1 value = var:hb_lk_$X$_0 }
+	set_variable = { name = hb_lk_$X$_0 value = $V$ }
+	if = {
+		limit = { var:hb_r_lag >= 3 }
+		set_variable = { name = hb_lk_$X$ value = var:hb_lk_$X$_3 }
+	}
+	else_if = {
+		limit = { var:hb_r_lag >= 2 }
+		set_variable = { name = hb_lk_$X$ value = var:hb_lk_$X$_2 }
+	}
+	else_if = {
+		limit = { var:hb_r_lag >= 1 }
+		set_variable = { name = hb_lk_$X$ value = var:hb_lk_$X$_1 }
+	}
+	else = {
+		set_variable = { name = hb_lk_$X$ value = var:hb_lk_$X$_0 }
+	}
+}
+hb_st_clerk = {
+	if = {
+		limit = { NOT = { has_variable = hb_lk_ready } }
+		hb_st_clerk_init = yes
+	}
+	hb_st_look = { X = debt V = scaled_debt }
+	hb_st_look = { X = cov V = hb_sv_cover }
+	hb_st_look = { X = full V = hb_sv_fullness }
+	if = {	# 自己正在收放的月份，粮价是自己推的，沿用上一回的
+		limit = { has_variable = hb_cd_gran }
+		hb_st_look = { X = px V = var:hb_lk_px_0 }
+	}
+	else = {
+		hb_st_look = { X = px V = var:hb_gran_px }
+	}
+	set_variable = hb_by_clerk
+	if = {
+		limit = {
+			hb_st_runs_debt = yes
+			NOT = { has_variable = hb_wait_debt }
+		}
+		if = {
+			limit = { NOT = { has_variable = hb_own_bond } }
+			hb_st_clerk_bond = yes
+		}
+		if = {
+			limit = { NOT = { has_variable = hb_own_fdebt } }
+			hb_st_clerk_fdebt = yes
+		}
+	}
+	if = {
+		limit = {
+			hb_st_runs_gran = yes
+			NOT = { has_variable = hb_wait_gran }
+			NOT = { has_variable = hb_own_gran }
+		}
+		hb_st_clerk_gran = yes
+	}
+	if = {
+		limit = { is_ai = yes }
+		hb_st_ai_big = yes
+	}
+	remove_variable = hb_by_clerk
+}
+hb_st_skim = {	# 刮走 AMT 的百分之几，进私囊，也就是民间闲钱
+	save_scope_value_as = {
+		name = hb_skim
+		value = { value = scope:$AMT$ multiply = hb_sv_graft_pct divide = 100 max = gold_reserves min = 0 }
+	}
+	hb_st_pay = { AMT = hb_skim }
+	add_investment_pool = scope:hb_skim
+	change_variable = { name = hb_graft add = scope:hb_skim }
+	clamp_variable = { name = hb_graft min = 0 max = 100000000000 }
+}
+hb_st_clerk_bond = {
+	if = {
+		limit = {
+			hb_can_issue_bond = yes
+			OR = {	# 半年内刚还过债的不借，除非真揭不开锅
+				NOT = { has_variable = hb_paid_bond }
+				var:hb_lk_debt > 0.25
+				var:hb_lk_cov < 1
+			}
+			OR = {
+				AND = {	# 少借：真揭不开锅才借
+					var:hb_pol_debt = 1
+					var:hb_cred > 35
+					hb_sv_bond_newrate < 10
+					OR = {
+						var:hb_lk_debt > 0.5
+						AND = { is_at_war = yes var:hb_lk_cov < 1 }
+					}
+				}
+				AND = {	# 量入为出
+					var:hb_pol_debt = 2
+					var:hb_cred > 35
+					hb_sv_bond_newrate < 14
+					OR = {
+						AND = {	# 打仗，且库银已不足四成
+							is_at_war = yes
+							var:hb_lk_full < 0.4
+						}
+						var:hb_lk_debt > 0.25
+						var:hb_lk_cov < 2
+					}
+				}
+				AND = {	# 放手借：借到上限六成
+					var:hb_pol_debt = 3
+					var:hb_cred > 25
+					hb_sv_bond_newrate < 18
+					var:hb_lk_full < 0.6
+					var:hb_bond < { value = hb_sv_bond_cap multiply = 0.6 }
+				}
+			}
+		}
+		save_scope_value_as = { name = hb_deal value = hb_sv_bond_lot }
+		hb_act_issue_bond = yes
+		hb_st_skim = { AMT = hb_deal }
+		set_variable = { name = hb_did_debt value = 1 days = 35 }
+		set_variable = { name = hb_held_bond value = 1 months = 12 }
+	}
+	else_if = {
+		limit = {
+			hb_can_repay_bond = yes
+			NOT = { has_variable = hb_held_bond }	# 发债未满一年不还，免得一手借一手还
+			OR = {	# 打仗时留着银子
+				is_at_war = no
+				var:hb_lk_full > 0.9
+			}
+			principal <= 0
+			var:hb_lk_full > hb_sv_repay_line
+		}
+		save_scope_value_as = { name = hb_deal value = hb_sv_repay_lot }
+		hb_act_repay_bond = yes
+		hb_st_skim = { AMT = hb_deal }
+		set_variable = { name = hb_did_debt value = 2 days = 35 }
+		set_variable = { name = hb_paid_bond value = 1 months = 6 }
+	}
+}
+hb_st_clerk_fdebt = {
+	if = {
+		limit = {
+			hb_can_foreign_loan = yes
+			hb_sv_floan_cash >= { value = hb_sv_gdp multiply = 0.003 }	# 洋行手头太薄，为几两银子押上海关不值
+			var:hb_cred > 40
+			OR = {
+				is_ai = yes
+				has_variable = hb_pledged
+			}
+			OR = {
+				AND = {
+					var:hb_pol_debt = 2
+					OR = {
+						AND = { is_at_war = yes var:hb_lk_cov < 3 }
+						var:hb_lk_debt > 0.5
+					}
+				}
+				AND = {
+					var:hb_pol_debt = 3
+					OR = {
+						var:hb_lk_cov < 6
+						var:hb_lk_debt > 0.3
+					}
+				}
+			}
+		}
+		save_scope_value_as = { name = hb_deal value = hb_sv_floan_cash }
+		hb_act_foreign_loan = yes
+		hb_st_skim = { AMT = hb_deal }
+		set_variable = { name = hb_did_debt value = 3 days = 35 }
+		set_variable = { name = hb_held_fdebt value = 1 months = 12 }
+	}
+	else_if = {
+		limit = {
+			hb_can_repay_foreign = yes
+			NOT = { has_variable = hb_held_fdebt }
+			principal <= 0
+			var:hb_lk_full > { value = hb_sv_repay_line multiply = 0.67 }
+		}
+		save_scope_value_as = { name = hb_deal value = hb_sv_frepay_lot }
+		hb_act_repay_foreign = yes
+		hb_st_skim = { AMT = hb_deal }
+		set_variable = { name = hb_did_debt value = 4 days = 35 }
+	}
+}
+hb_st_clerk_gran = {
+	if = {
+		limit = {
+			hb_can_granary_sell = yes
+			NOT = { has_variable = hb_gran_bought }	# 刚收过半年内不放，刚放过半年内不收：粮价是迟到的，不隔开就左手倒右手
+			OR = {
+				AND = {	# 平粮价：贵一成二就放，但留三个月底子
+					var:hb_pol_gran = 1
+					var:hb_gran >= 4
+					var:hb_lk_px > { value = var:hb_gran_avg multiply = 1.12 }
+				}
+				AND = {
+					var:hb_pol_gran = 1
+					var:hb_gran >= 2
+					var:hb_lk_px > { value = var:hb_gran_avg multiply = 1.3 }
+				}
+				AND = {	# 多备荒：贵三成才放，留六个月
+					var:hb_pol_gran = 2
+					var:hb_gran >= 7
+					var:hb_lk_px > { value = var:hb_gran_avg multiply = 1.3 }
+				}
+			}
+		}
+		save_scope_value_as = { name = hb_deal value = hb_sv_gran_sellgain }
+		hb_act_granary_sell = yes
+		if = {	# 开仓对账后不足一批的，没卖成，不刮也不报
+			limit = { has_variable = hb_just_sold }
+			remove_variable = hb_just_sold
+			hb_st_skim = { AMT = hb_deal }
+			set_variable = { name = hb_did_gran value = 2 days = 35 }
+			set_variable = { name = hb_gran_sold value = 1 months = 6 }
+		}
+	}
+	else_if = {
+		limit = {
+			hb_can_granary_buy = yes
+			NOT = { has_variable = hb_gran_sold }
+			principal <= 0
+			OR = {
+				AND = {
+					var:hb_pol_gran = 1
+					var:hb_gran < 12
+					var:hb_lk_px < { value = var:hb_gran_avg multiply = 0.92 }
+				}
+				AND = {
+					var:hb_pol_gran = 1
+					var:hb_gran < 6
+					var:hb_lk_px < { value = var:hb_gran_avg multiply = 1.05 }
+				}
+				AND = {
+					var:hb_pol_gran = 2
+					var:hb_gran < 18
+					var:hb_lk_px < { value = var:hb_gran_avg multiply = 1.1 }
+				}
+			}
+		}
+		save_scope_value_as = { name = hb_deal value = hb_sv_gran_buycost }
+		hb_act_granary_buy = yes
+		hb_st_skim = { AMT = hb_deal }
+		set_variable = { name = hb_did_gran value = 1 days = 35 }
+		set_variable = { name = hb_gran_bought value = 1 months = 6 }
+	}
+}
+# 大事：只有 AI 朝廷自己拿主意，玩家的属官不碰
+hb_st_ai_big = {
+	if = {
+		limit = {
+			hb_can_print_money = yes
+			var:hb_std = 3
+			var:hb_infl < 8
+			OR = { is_at_war = yes scaled_debt > 0.6 }
+		}
+		hb_act_print_money = yes
+	}
+	if = {
+		limit = { hb_can_std_gold = yes hb_sv_cover >= 13 is_at_war = no }
+		hb_act_std_gold = yes
+	}
+	else_if = {
+		limit = { var:hb_std = 3 hb_can_std_silver = yes is_at_war = no hb_sv_cover >= 8 }
+		hb_act_std_silver = yes
+	}
+}
+
+# 委派与方针（界面、秘书调用）。拨动委派＝不再计较先前亲手动过的
+hb_act_del_debt = {
+	if = {
+		limit = { hb_can_del_debt = yes }
+		set_variable = { name = hb_del_debt value = { value = 1 subtract = var:hb_del_debt } }
+		if = {
+			limit = { has_variable = hb_own_bond }
+			remove_variable = hb_own_bond
+		}
+		if = {
+			limit = { has_variable = hb_own_fdebt }
+			remove_variable = hb_own_fdebt
+		}
+	}
+}
+hb_act_del_gran = {
+	if = {
+		limit = { hb_can_del_gran = yes }
+		set_variable = { name = hb_del_gran value = { value = 1 subtract = var:hb_del_gran } }
+		set_variable = { name = hb_gran_auto value = var:hb_del_gran }
+		if = {
+			limit = { has_variable = hb_own_gran }
+			remove_variable = hb_own_gran
+		}
+	}
+}
+hb_act_pol_debt_1 = {
+	if = {
+		limit = { hb_can_pol_debt_1 = yes }
+		set_variable = { name = hb_pol_debt value = 1 }
+		set_variable = { name = hb_wait_debt value = 1 days = 90 }	# 重订章程，三个月不办事
+		if = {
+			limit = { hb_st_runs_debt = yes }
+			change_variable = { name = hb_shock_conf add = -2 }
+		}
+	}
+}
+hb_act_pol_debt_2 = {
+	if = {
+		limit = { hb_can_pol_debt_2 = yes }
+		set_variable = { name = hb_pol_debt value = 2 }
+		set_variable = { name = hb_wait_debt value = 1 days = 90 }	# 重订章程，三个月不办事
+		if = {
+			limit = { hb_st_runs_debt = yes }
+			change_variable = { name = hb_shock_conf add = -2 }
+		}
+	}
+}
+hb_act_pol_debt_3 = {
+	if = {
+		limit = { hb_can_pol_debt_3 = yes }
+		set_variable = { name = hb_pol_debt value = 3 }
+		set_variable = { name = hb_wait_debt value = 1 days = 90 }	# 重订章程，三个月不办事
+		if = {
+			limit = { hb_st_runs_debt = yes }
+			change_variable = { name = hb_shock_conf add = -2 }
+		}
+	}
+}
+hb_act_pol_gran_1 = {
+	if = {
+		limit = { hb_can_pol_gran_1 = yes }
+		set_variable = { name = hb_pol_gran value = 1 }
+		set_variable = { name = hb_wait_gran value = 1 days = 90 }	# 重订章程，三个月不办事
+	}
+}
+hb_act_pol_gran_2 = {
+	if = {
+		limit = { hb_can_pol_gran_2 = yes }
+		set_variable = { name = hb_pol_gran value = 2 }
+		set_variable = { name = hb_wait_gran value = 1 days = 90 }	# 重订章程，三个月不办事
+	}
+}
+
+# ———— 常平仓 ————
+# 一个月存粮＝全国一个月吃粮的一成（只管京师与灾区）。收放一批，粮在一个月里进出市面：
+# 收粮时全国粮产的一小截不上市，粮价被托高；放粮时反过来。引擎没有存货，只能走产量（投入品的路子实测无效）
+hb_st_gran_look = {
+	market = {
+		mg:grain = { save_temporary_scope_as = hb_g }
+	}
+	set_variable = {	# 粮价，基价为 1
+		name = hb_gran_px
+		value = { value = scope:hb_g.market_goods_pricier add = 1 min = 0.25 max = 1.75 }
+	}
+	set_variable = {	# 一批的量，每周多少单位
+		name = hb_gran_q
+		value = { value = scope:hb_g.market_goods_buy_orders multiply = 0.1 min = 1 }
+	}
+	set_variable = {	# 一批占全国粮产多少，至多一成
+		name = hb_gran_k
+		value = {
+			value = var:hb_gran_q
+			divide = { value = scope:hb_g.market_goods_sell_orders min = 10 }
+			max = 0.1
+		}
+	}
+}
+hb_st_granary = {
+	hb_st_gran_look = yes
+	# 仓储、霉烂、贪墨。查得严（统计衙门）亏空就少
+	save_scope_value_as = { name = hb_keep value = { value = hb_sv_gran_unit multiply = var:hb_gran multiply = 0.005 } }
+	if = {
+		limit = { hb_sv_purse > scope:hb_keep }
+		hb_st_pay_people = { AMT = hb_keep }	# 仓房、看守、搬运，都是民间挣去的
+	}
+	change_variable = { name = hb_gran multiply = 0.992 }
+	change_variable = {
+		name = hb_gran_gap
+		add = {
+			value = var:hb_gran
+			multiply = 0.01
+			divide = { value = var:hb_stat add = 1 min = 1 }
+		}
+	}
+	clamp_variable = { name = hb_gran min = 0 max = 24 }
+	clamp_variable = { name = hb_gran_gap min = 0 max = var:hb_gran }
+	if = {	# 自己正在收放的月份，粮价是自己推的，不作数
+		limit = { NOT = { has_variable = hb_cd_gran } }
+		change_variable = {
+			name = hb_gran_avg
+			add = { value = var:hb_gran_px subtract = var:hb_gran_avg divide = 18 }
+		}
+	}
+}
+hb_act_granary_buy = {	# 国库出银，付给粮户与粮商；比市价多出的一成是经手人的
+	if = {
+		limit = { hb_can_granary_buy = yes }
+		hb_st_hand = { X = gran }
+		save_scope_value_as = { name = hb_x value = hb_sv_gran_buycost }
+		hb_st_pay_people = { AMT = hb_x }
+		change_variable = { name = hb_gran add = 1 }
+		clamp_variable = { name = hb_gran min = 0 max = 24 }
+		add_modifier = { name = hb_m_gran_in multiplier = var:hb_gran_k days = 32 }
+		set_variable = { name = hb_cd_gran value = 1 days = 55 }
+	}
+}
+hb_act_granary_sell = {	# 平粜，比市价便宜一成
+	if = {
+		limit = { hb_can_granary_sell = yes }
+		hb_st_hand = { X = gran }
+		if = {	# 开仓一看，数目对不上：先把账改过来
+			limit = { var:hb_gran_gap >= { value = var:hb_gran multiply = 0.25 } }
+			change_variable = { name = hb_gran subtract = var:hb_gran_gap }
+			set_variable = { name = hb_gran_gap value = 0 }
+			set_variable = { name = hb_gran_short value = 1 months = 12 }
+			change_variable = { name = hb_shock_conf add = -2 }
+		}
+		if = {	# 改完账不足一批的，下月再说
+			limit = { var:hb_gran >= 1 }
+			save_scope_value_as = { name = hb_x value = hb_sv_gran_sellgain }
+			hb_st_from_people = { AMT = hb_x }
+			change_variable = { name = hb_gran subtract = 1 }
+			set_variable = { name = hb_just_sold value = 1 days = 10 }
+			add_modifier = { name = hb_m_gran_out multiplier = var:hb_gran_k days = 32 }
+		}
+		set_variable = { name = hb_cd_gran value = 1 days = 55 }
+	}
+}
+hb_act_gran_auto = { hb_act_del_gran = yes }	# 旧名，与委派仓储是一回事

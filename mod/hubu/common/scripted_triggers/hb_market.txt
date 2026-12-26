@@ -1,0 +1,64 @@
+﻿# 户部·市场：官股按钮的条件，提示文字在 hb_market 的 yml
+hb_mk_gs_open = {	# company scope：已挂牌，朝廷占股还不到四成九
+	has_variable = hb_cgs
+	has_variable = hb_cage
+	trigger_if = {	# 界面每帧都来问，变量没设时别去取值
+		limit = { has_variable = hb_cgs has_variable = hb_cage }
+		var:hb_cage >= 3
+		var:hb_cgs < 49
+	}
+}
+hb_can_gs_new = {
+	has_variable = hb_gs_u
+	custom_tooltip = {
+		text = hb_tt_gs_house
+		OR = { hb_has_bank = yes hb_has_exchange = yes }
+	}
+	custom_tooltip = {
+		text = hb_tt_gs_company
+		any_company = { hb_mk_gs_open = yes }
+	}
+	custom_tooltip = {
+		text = hb_tt_gs_cash
+		gold_reserves >= hb_sv_gs_lot
+	}
+	custom_tooltip = {
+		text = hb_tt_gs_cd
+		NOT = { has_variable = hb_cd_gs }
+	}
+}
+hb_can_gs_buy = {
+	has_variable = hb_gs_u
+	has_variable = hb_mk_cap
+	custom_tooltip = {
+		text = hb_tt_gs_exchange
+		hb_has_exchange = yes
+	}
+	custom_tooltip = {
+		text = hb_tt_gs_cap
+		hb_sv_gs_basket < { value = var:hb_mk_cap multiply = 0.19 }
+	}
+	custom_tooltip = {
+		text = hb_tt_gs_cash
+		gold_reserves >= hb_sv_gs_lot
+	}
+	custom_tooltip = {
+		text = hb_tt_gs_cd
+		NOT = { has_variable = hb_cd_gs }
+	}
+}
+hb_can_gs_sell = {
+	has_variable = hb_gs_u
+	custom_tooltip = {
+		text = hb_tt_gs_have
+		var:hb_gs_val >= 1000
+	}
+	custom_tooltip = {
+		text = hb_tt_gs_buyer
+		hb_sv_gs_sell >= 1000
+	}
+	custom_tooltip = {
+		text = hb_tt_gs_cd
+		NOT = { has_variable = hb_cd_gs }
+	}
+}

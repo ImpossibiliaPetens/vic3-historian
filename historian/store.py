@@ -7,7 +7,7 @@ import time
 from pathlib import Path
 
 from . import events as ev_mod
-from . import aftermath, economy, ideology, leviathan, nation, oath, paths, strife
+from . import aftermath, economy, ideology, leviathan, nation, oath, paths, strife, wealth
 from .gamedata import GameData
 from .snapshot import date_key
 
@@ -49,6 +49,11 @@ class Game:
         if date:
             return min(old, key=lambda t: abs(ideology.years_between(t["date"], date)))
         return min(old, key=lambda t: abs(ideology.years_between(t["date"], self.date) - years))
+
+    def rich_past(self, years=1.0) -> dict | None:
+        """约一年前、且录有财富的那次记录（装此页之前的旧档没有）。"""
+        old = [t for t in self.timeline[:-1] if t.get("wealth")]
+        return min(old, key=lambda t: abs(ideology.years_between(t["date"], self.date) - years)) if old else None
 
     def live_events(self) -> list[dict]:
         return [e for e in self.events if not e.get("void")]
@@ -94,6 +99,7 @@ class Game:
             status = "first" if status == "new" else status
         elif date_key(self.date) == date_key(date):
             self.save()
+            self._fill_wealth(self.snapshot(), s)
             return {"status": status, "events": []}
         else:
             old = self.snapshot()
@@ -111,8 +117,10 @@ class Game:
         nat = nation.assess(s)
         told = nation.news(prev.get("nation"), nat, s, prev.get("date"), marks)
         told += self._gdp_drop(s, gd, marks)
+        told += wealth.news(prev.get("wealth"), s.get("wealth"), date, marks, ev_mod._ev)
         self._add(told)
         self.timeline.append({"date": date, "score": sc, "leviathan": leviathan.measure(s, self.events, gd), "nation": nat, "marks": marks,
+                              "wealth": wealth.brief(s.get("wealth")),
                               "oath": json.loads(json.dumps(self.oath)), "stats": s["stats"]})
         slim = {k: v for k, v in s.items() if k != "world"}  # 各国数据算完即弃，免得每月存档撑大磁盘
         paths.write_json(self.dir / "snapshots" / f"{date}.json", slim, compact=True)
@@ -123,9 +131,19 @@ class Game:
     def _told(self) -> set:
         return {e["data"].get("war") for e in self.live_events() if "civil_war_sides" in e["tags"]}
 
+    def _fill_wealth(self, old: dict | None, s: dict):
+        if not old or not s.get("wealth") or old.get("wealth"):
+            return
+        old["wealth"], last = s["wealth"], self.timeline[-1]
+        last["wealth"] = wealth.brief(s["wealth"])
+        wealth.news(None, {**s["wealth"], "hb": {}}, self.date, last.setdefault("marks", {}), ev_mod._ev)  # 只立基准，不记事
+        paths.write_json(self.dir / "snapshots" / f"{self.date}.json", old, compact=True)
+        self.save()
+
     def _fill(self, s: dict, gd: GameData) -> list[dict]:
-        """重读同一存档时，补上旧版漏记的内战。"""
+        """重读同一存档时，补上旧版漏记的内战与财富。"""
         old = self.snapshot()
+        self._fill_wealth(old, s)
         fresh = strife.news(old, s, gd, ev_mod._ev, self._told()) if old else []
         if not old or "strife" in old and not fresh:
             return []

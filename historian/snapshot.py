@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 
-from . import economy, strife, worldstats
+from . import economy, strife, wealth, worldstats
 from .gamedata import GameData
 from .savefile import NONE_ID, SaveError, SaveFile, as_list
 
@@ -239,6 +239,7 @@ def build(save: SaveFile, gd: GameData) -> dict:
         "history": worldstats.history(me, short_date(save.head("date"))),
         "world": worldstats.collect(save, gd, country_names, pid),
         "economy": economy.collect(save, gd, states, pid),
+        "wealth": wealth.collect(save, states, me, pid),
         "budget": {"income": _sum(budget.get("weekly_income")), "expense": _sum(budget.get("weekly_expenses")),
                    "money": budget.get("money"), "tax": me.get("tax_level", "medium"),
                    "gov_wages": me.get("salaries", "medium"), "mil_wages": me.get("mil_salaries", "medium")},

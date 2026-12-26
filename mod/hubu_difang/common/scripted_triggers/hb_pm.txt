@@ -1,0 +1,174 @@
+﻿# 省市：条件。灰掉的理由取自 custom_tooltip
+hb_can_pm_aid_pol_0 = {
+	has_variable = hb_pm_ready
+	custom_tooltip = {
+		text = hb_tt_pm_same
+		NOT = { var:hb_pm_aid_pol = 0 }
+	}
+}
+hb_can_pm_aid_pol_1 = {
+	has_variable = hb_pm_ready
+	custom_tooltip = {
+		text = hb_tt_pm_same
+		NOT = { var:hb_pm_aid_pol = 1 }
+	}
+}
+hb_can_pm_aid_pol_2 = {
+	has_variable = hb_pm_ready
+	custom_tooltip = {
+		text = hb_tt_pm_same
+		NOT = { var:hb_pm_aid_pol = 2 }
+	}
+}
+hb_can_pm_lijin_ban = {
+	has_variable = hb_pm_ready
+	custom_tooltip = {
+		text = hb_tt_pm_same
+		NOT = { var:hb_pm_lijin_pol = 0 }
+	}
+	custom_tooltip = {
+		text = hb_tt_pm_cd_lijin
+		NOT = { has_variable = hb_cd_lijin }
+	}
+}
+hb_can_pm_lijin_allow = {
+	has_variable = hb_pm_ready
+	custom_tooltip = {
+		text = hb_tt_pm_same
+		NOT = { var:hb_pm_lijin_pol = 1 }
+	}
+	custom_tooltip = {
+		text = hb_tt_pm_cd_lijin
+		NOT = { has_variable = hb_cd_lijin }
+	}
+}
+hb_can_pm_lijin_comp = {
+	has_variable = hb_pm_ready
+	custom_tooltip = {
+		text = hb_tt_pm_nocut
+		OR = { var:hb_pm_lijin_pol = 0 var:hb_pm_cutsum > 0 var:hb_pm_lj_comp = 1 }
+	}
+	custom_tooltip = {
+		text = hb_tt_pm_cd_ljcomp
+		NOT = { has_variable = hb_cd_ljcomp }
+	}
+	custom_tooltip = {
+		text = hb_tt_p_money
+		OR = { var:hb_pm_lj_comp = 1 hb_sv_purse >= hb_pm_sv_thin }
+	}
+}
+
+# 以下 state scope
+hb_can_pm_lijin_cut = {
+	has_variable = hb_pm_liq
+	is_incorporated = yes
+	owner = { has_variable = hb_pm_ready }
+	custom_tooltip = {
+		text = hb_tt_pm_nolijin
+		var:hb_pm_lijin > 0
+	}
+	custom_tooltip = {
+		text = hb_tt_pm_deaf
+		var:hb_p_stage < 3
+	}
+}
+hb_can_pm_aid_from = {
+	has_variable = hb_pm_liq
+	is_incorporated = yes
+	owner = { has_variable = hb_pm_ready }
+	custom_tooltip = {
+		text = hb_tt_pm_deaf2
+		var:hb_p_stage < 2
+	}
+}
+hb_can_pm_aid_to = {
+	has_variable = hb_pm_liq
+	is_incorporated = yes
+	owner = { has_variable = hb_pm_ready }
+	custom_tooltip = {
+		text = hb_tt_pm_nopick
+		owner = { has_variable = hb_pm_pick exists = var:hb_pm_pick }
+	}
+	custom_tooltip = {
+		text = hb_tt_pm_self
+		NOT = { owner.var:hb_pm_pick ?= this }
+	}
+	custom_tooltip = {
+		text = hb_tt_pm_max
+		NOT = { AND = { has_variable = hb_pm_from var:hb_pm_from ?= owner.var:hb_pm_pick var:hb_pm_from ?= { var:hb_pm_lv >= 2 } } }
+	}
+}
+hb_can_pm_aid_stop = {
+	has_variable = hb_pm_liq
+	is_incorporated = yes
+	owner = { has_variable = hb_pm_ready }
+	custom_tooltip = {
+		text = hb_tt_pm_noaid
+		OR = { has_variable = hb_pm_to has_variable = hb_pm_from }
+	}
+}
+hb_can_pm_rescue = {
+	has_variable = hb_pm_liq
+	is_incorporated = yes
+	owner = { has_variable = hb_pm_ready }
+	custom_tooltip = {
+		text = hb_tt_pm_norun
+		var:hb_pm_run > 0
+	}
+	custom_tooltip = {
+		text = hb_tt_pm_saved
+		NOT = { var:hb_pm_new = 3 }
+	}
+	custom_tooltip = {
+		text = hb_tt_p_money
+		owner = { hb_sv_purse >= prev.hb_pm_sv_rescue }
+	}
+}
+
+# 督抚能不能再设一档卡：禁厘时只有已截留的敢抽；商人已无利可图的不值得抽
+hb_pm_can_lijin = {
+	has_variable = hb_pm_lijin
+	var:hb_pm_lijin < 3
+	NOT = { has_variable = hb_pm_cd_lijin }
+	OR = {
+		var:hb_p_stage >= 2
+		owner = { var:hb_pm_lijin_pol = 1 }
+	}
+}
+hb_pm_can_undo_lijin = {
+	has_variable = hb_pm_lijin
+	var:hb_pm_lijin > 0
+}
+hb_pm_can_give = {	# 派得动的省
+	is_incorporated = yes
+	has_variable = hb_pm_liq
+	has_variable = hb_p_stage
+	var:hb_p_stage < 2
+	NOT = { has_variable = hb_pm_to }
+	NOT = { has_variable = hb_pm_from }
+	var:hb_pm_sky <= 0
+	var:hb_pm_run = 0
+}
+hb_pm_can_get = {
+	is_incorporated = yes
+	has_variable = hb_pm_liq
+	has_variable = hb_p_stage
+	var:hb_p_stage < 3
+	NOT = { has_variable = hb_pm_to }
+	NOT = { has_variable = hb_pm_from }
+}
+hb_pm_hub_can = {	# country：银子最多的省派得动，且不是眼前这一省
+	has_variable = hb_pm_hub
+	exists = var:hb_pm_hub
+	NOT = { var:hb_pm_hub ?= scope:hb_pm_st }
+	var:hb_pm_hub ?= { has_variable = hb_p_stage var:hb_p_stage < 2 NOT = { has_variable = hb_pm_to } }
+}
+hb_pm_has_news = {
+	OR = {
+		var:hb_pm_sky >= 2
+		var:hb_pm_sky < 0
+		AND = { has_variable = hb_pm_to var:hb_p_fav < -8 }
+		AND = { var:hb_pm_lijin >= 2 var:hb_pm_nlj >= 1 }
+		var:hb_pm_liq < { value = owner.var:hb_liq subtract = 15 }
+	}
+}

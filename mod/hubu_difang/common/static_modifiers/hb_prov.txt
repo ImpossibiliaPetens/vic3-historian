@@ -1,0 +1,67 @@
+﻿# 省级修正，乘多少由 hb_p_apply 定
+# 每 1%：税交到省里就停住了
+hb_p_mod_take = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_negative.dds
+	state_tax_waste_add = 0.01
+}
+# 每 1%：从地方要回来的
+hb_p_mod_back = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	state_tax_capacity_mult = 0.01
+}
+# 办事的劲头，−1～1
+hb_p_mod_work = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_positive.dds
+	state_construction_mult = 0.12
+	state_infrastructure_mult = 0.08
+	state_lower_strata_standard_of_living_add = 0.4
+	state_middle_strata_standard_of_living_add = 0.4
+	state_mortality_mult = -0.02
+}
+# 每一级抗命：调不动兵，处处设卡
+hb_p_mod_defy = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds
+	state_conscription_rate_mult = -0.22
+	building_throughput_add = -0.012
+}
+# 每 10 点团练
+hb_p_mod_arm = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_rifle_positive.dds
+	state_conscription_rate_mult = 0.05
+	state_turmoil_effects_mult = -0.08
+	state_radicals_from_political_movements_mult = -0.05
+}
+# 督抚交接，衙门停摆
+hb_p_mod_idle = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	state_construction_mult = -0.3
+	state_tax_waste_add = 0.05
+}
+# 旧例的耗羡、胥吏的手，都伸向下层。1 约为留成二成五而无中饱
+hb_p_mod_levy = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_negative.dds
+	state_lower_strata_standard_of_living_add = -0.25
+}
+# 整顿胥吏，头半年没人替你收税
+hb_p_mod_clean = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	state_tax_waste_add = 0.12
+}
+# 利益集团：点了我家的人／撵了我家的人（一年里慢慢淡掉）
+hb_p_mod_ig_yes = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_positive.dds
+	interest_group_approval_add = 1
+}
+hb_p_mod_ig_no = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	interest_group_approval_add = -2
+}
+# 朝廷驳回了选出来的人
+hb_p_mod_veto = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	country_legitimacy_base_add = -6
+}
+hb_p_mod_ig_pass = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	interest_group_approval_add = -1
+}

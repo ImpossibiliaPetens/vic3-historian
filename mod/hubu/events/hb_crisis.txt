@@ -1,0 +1,1935 @@
+﻿# 户部·盛衰主线：苗头、狂热、恐慌、清算、萧条、复苏
+# 何时触发，见 common/scripted_effects/hb_events.txt
+namespace = hb_crisis
+
+# 苗头·股
+hb_crisis.1 = {
+	type = country_event
+	placement = ROOT
+
+	title = hb_crisis.1.t
+	desc = hb_crisis.1.desc
+	flavor = hb_crisis.1.flavor
+
+	duration = 3
+
+	event_image = {
+		trigger = { hb_ev_east_asia = yes }
+		video = "asia_union_leader"
+	}
+	event_image = {
+		trigger = { hb_ev_east_asia = no }
+		video = "middleeast_middleclass_cafe"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+
+	immediate = {
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_crisis.1"
+		}
+	}
+
+	option = {
+		name = hb_crisis.1.a
+		trigger = {
+			hb_has_exchange = yes
+		}
+		ai_chance = {
+			base = 30
+			modifier = {
+				trigger = { var:hb_spec > 15 }
+				add = 30
+			}
+		}
+		custom_tooltip = {
+			text = hb_crisis.1.a_tt
+			change_variable = { name = hb_margin add = 10 }
+			clamp_variable = { name = hb_margin min = 10 max = 100 }
+			change_variable = { name = hb_shock_heat add = -0.12 }
+		}
+		add_modifier = { name = hb_ev_ind_down days = short_modifier_time }
+	}
+
+	option = {
+		name = hb_crisis.1.b
+		ai_chance = {
+			base = 20
+		}
+		custom_tooltip = {
+			text = hb_crisis.1.b_tt
+			change_variable = { name = hb_spec add = -1 }
+			clamp_variable = { name = hb_spec min = 0 max = 100 }
+			change_variable = { name = hb_shock_conf add = -3 }
+		}
+	}
+
+	option = {
+		name = hb_crisis.1.c
+		default_option = yes
+		ai_chance = {
+			base = 20
+		}
+		custom_tooltip = {
+			text = hb_crisis.1.c_tt
+			change_variable = { name = hb_moral add = 4 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+			change_variable = { name = hb_shock_heat add = 0.08 }
+			change_variable = { name = hb_shock_conf add = 3 }
+		}
+	}
+}
+
+# 苗头·地
+hb_crisis.2 = {
+	type = country_event
+	placement = ROOT
+
+	title = hb_crisis.2.t
+	desc = hb_crisis.2.desc
+	flavor = hb_crisis.2.flavor
+
+	duration = 3
+
+	event_image = {
+		video = "asia_farmers_market"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+
+	immediate = {
+		set_variable = {
+			name = hb_ev_amt_a
+			value = { value = hb_ev_m1 multiply = 1 max = investment_pool max = hb_sv_room min = 0 }
+		}
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_crisis.2"
+		}
+	}
+
+	option = {
+		name = hb_crisis.2.a
+		ai_chance = {
+			base = 30
+		}
+		custom_tooltip = {
+			text = hb_crisis.2.a_tt
+			change_variable = { name = hb_lheat add = -0.12 }
+			clamp_variable = { name = hb_lheat min = 0.3 max = 4 }
+		}
+		add_treasury = var:hb_ev_amt_a
+		add_investment_pool = { value = var:hb_ev_amt_a multiply = -1 }
+		add_modifier = { name = hb_ev_land_down days = short_modifier_time }
+	}
+
+	option = {
+		name = hb_crisis.2.b
+		ai_chance = {
+			base = 20
+		}
+		custom_tooltip = {
+			text = hb_crisis.2.b_tt
+			change_variable = { name = hb_lheat add = -0.06 }
+			clamp_variable = { name = hb_lheat min = 0.3 max = 4 }
+			change_variable = { name = hb_shock_liq add = -5 }
+		}
+	}
+
+	option = {
+		name = hb_crisis.2.c
+		default_option = yes
+		ai_chance = {
+			base = 20
+		}
+		custom_tooltip = {
+			text = hb_crisis.2.c_tt
+			change_variable = { name = hb_moral add = 4 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+			change_variable = { name = hb_lheat add = 0.08 }
+			clamp_variable = { name = hb_lheat min = 0.3 max = 4 }
+			change_variable = { name = hb_shock_conf add = 2 }
+		}
+	}
+}
+
+# 苗头·钱紧
+hb_crisis.3 = {
+	type = country_event
+	placement = ROOT
+
+	title = hb_crisis.3.t
+	desc = hb_crisis.3.desc
+	flavor = hb_crisis.3.flavor
+
+	duration = 3
+
+	event_image = {
+		trigger = { hb_ev_east_asia = yes }
+		video = "asia_farmers_market"
+	}
+	event_image = {
+		trigger = { hb_ev_east_asia = no }
+		video = "asia_poor_people_moving"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_scales.dds"
+
+	immediate = {
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_crisis.3"
+		}
+	}
+
+	option = {
+		name = hb_crisis.3.a
+		trigger = {
+			hb_ev_can_m2 = yes
+		}
+		ai_chance = {
+			base = 25
+			modifier = {
+				trigger = { scaled_debt > 0.5 }
+				add = -20
+			}
+		}
+		custom_tooltip = {
+			text = hb_crisis.3.a_tt
+			change_variable = { name = hb_shock_liq add = 10 }
+			change_variable = { name = hb_shock_conf add = 4 }
+			change_variable = { name = hb_moral add = 3 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+		}
+		add_treasury = { value = hb_ev_m2 multiply = -1 }
+		add_investment_pool = { value = hb_ev_m2 multiply = 1 }
+	}
+
+	option = {
+		name = hb_crisis.3.b
+		trigger = {
+			var:hb_rate > 2
+		}
+		ai_chance = {
+			base = 30
+		}
+		custom_tooltip = {
+			text = hb_crisis.3.b_tt
+			change_variable = { name = hb_rate add = -1 }
+			clamp_variable = { name = hb_rate min = 1 max = 20 }
+			change_variable = { name = hb_hot add = -1 }
+			clamp_variable = { name = hb_hot min = -20 max = 60 }
+			change_variable = { name = hb_shock_liq add = 5 }
+		}
+	}
+
+	option = {
+		name = hb_crisis.3.c
+		ai_chance = {
+			base = 20
+		}
+		custom_tooltip = {
+			text = hb_crisis.3.c_tt
+			change_variable = { name = hb_top add = -1 }
+			clamp_variable = { name = hb_top min = 0 max = 100 }
+			change_variable = { name = hb_shock_liq add = 6 }
+		}
+		add_modifier = { name = hb_ev_ind_down days = short_modifier_time }
+		add_modifier = { name = hb_ev_works days = very_short_modifier_time }
+	}
+
+	option = {
+		name = hb_crisis.3.d
+		default_option = yes
+		ai_chance = {
+			base = 15
+		}
+		custom_tooltip = {
+			text = hb_crisis.3.d_tt
+			change_variable = { name = hb_shock_conf add = -3 }
+			change_variable = { name = hb_moral add = -3 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+		}
+	}
+}
+
+# 苗头·物价
+hb_crisis.4 = {
+	type = country_event
+	placement = ROOT
+
+	title = hb_crisis.4.t
+	desc = hb_crisis.4.desc
+	flavor = hb_crisis.4.flavor
+
+	duration = 3
+
+	event_image = {
+		video = "asia_farmers_market"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_trade.dds"
+
+	immediate = {
+		set_variable = {
+			name = hb_ev_amt_b
+			value = { value = hb_sv_gran_unit multiply = 1.8 max = investment_pool max = hb_sv_room min = 0 }
+		}
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_crisis.4"
+		}
+	}
+
+	option = {
+		name = hb_crisis.4.a
+		ai_chance = {
+			base = 30
+		}
+		custom_tooltip = {
+			text = hb_crisis.4.a_tt
+			change_variable = { name = hb_rate add = 2 }
+			clamp_variable = { name = hb_rate min = 1 max = 20 }
+			change_variable = { name = hb_shock_infl add = -3 }
+			change_variable = { name = hb_shock_conf add = -3 }
+		}
+		add_modifier = { name = hb_ev_ind_down days = short_modifier_time }
+	}
+
+	option = {
+		name = hb_crisis.4.b
+		trigger = {
+			var:hb_gran >= 2
+		}
+		ai_chance = {
+			base = 35
+		}
+		custom_tooltip = {
+			text = hb_crisis.4.b_tt
+			change_variable = { name = hb_gran add = -2 }
+			clamp_variable = { name = hb_gran min = 0 max = 24 }
+			change_variable = { name = hb_shock_infl add = -2 }
+			change_variable = { name = hb_shock_conf add = 3 }
+		}
+		add_treasury = var:hb_ev_amt_b
+		add_investment_pool = { value = var:hb_ev_amt_b multiply = -1 }
+		add_modifier = { name = hb_m_gran_out multiplier = var:hb_gran_k days = 64 }
+		set_variable = { name = hb_cd_gran value = 1 days = 64 }
+		add_loyalists = { value = small_radicals strata = lower }
+	}
+
+	option = {
+		name = hb_crisis.4.c
+		ai_chance = {
+			base = 15
+		}
+		custom_tooltip = {
+			text = hb_crisis.4.c_tt
+			change_variable = { name = hb_shock_infl add = -3 }
+			change_variable = { name = hb_shock_liq add = -6 }
+		}
+		add_modifier = { name = hb_ev_price_cap days = very_short_modifier_time }
+		add_loyalists = { value = very_small_radicals strata = lower }
+	}
+
+	option = {
+		name = hb_crisis.4.d
+		default_option = yes
+		ai_chance = {
+			base = 10
+		}
+		custom_tooltip = {
+			text = hb_crisis.4.d_tt
+			change_variable = { name = hb_top add = 1 }
+			clamp_variable = { name = hb_top min = 0 max = 100 }
+		}
+		add_radicals = { value = small_radicals strata = lower }
+	}
+}
+
+# 狂热·股
+hb_crisis.5 = {
+	type = country_event
+	placement = ROOT
+
+	title = hb_crisis.5.t
+	desc = hb_crisis.5.desc
+	flavor = hb_crisis.5.flavor
+
+	duration = 3
+
+	event_image = {
+		trigger = { hb_ev_east_asia = yes }
+		video = "asia_farmers_market"
+	}
+	event_image = {
+		trigger = { hb_ev_east_asia = no }
+		video = "europenorthamerica_capitalists_meeting"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+
+	immediate = {
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_crisis.5"
+		}
+	}
+
+	option = {
+		name = hb_crisis.5.a
+		trigger = {
+			hb_has_exchange = yes
+		}
+		ai_chance = {
+			base = 25
+			modifier = {
+				trigger = { var:hb_heat > 2 }
+				add = 20
+			}
+		}
+		custom_tooltip = {
+			text = hb_crisis.5.a_tt
+			change_variable = { name = hb_margin add = 20 }
+			clamp_variable = { name = hb_margin min = 10 max = 100 }
+			change_variable = { name = hb_spec add = -3 }
+			clamp_variable = { name = hb_spec min = 0 max = 100 }
+			change_variable = { name = hb_shock_heat add = -0.35 }
+			change_variable = { name = hb_shock_conf add = -8 }
+		}
+		add_modifier = { name = hb_ev_ind_down days = short_modifier_time }
+	}
+
+	option = {
+		name = hb_crisis.5.b
+		ai_chance = {
+			base = 30
+		}
+		custom_tooltip = {
+			text = hb_crisis.5.b_tt
+			change_variable = { name = hb_rate add = 2 }
+			clamp_variable = { name = hb_rate min = 1 max = 20 }
+			change_variable = { name = hb_shock_heat add = -0.15 }
+			change_variable = { name = hb_shock_conf add = -4 }
+		}
+	}
+
+	option = {
+		name = hb_crisis.5.c
+		trigger = {
+			has_variable = hb_mk_cap
+			hb_ev_gs > 0
+			gold_reserves >= hb_ev_gs
+		}
+		ai_chance = {
+			base = 10
+		}
+		custom_tooltip = hb_crisis.5.c_tt
+		set_local_variable = { name = hb_x value = hb_ev_gs }
+		hb_gs_buy_core = yes
+		add_modifier = { name = hb_ev_scandal days = short_modifier_time }
+	}
+
+	option = {
+		name = hb_crisis.5.d
+		default_option = yes
+		ai_chance = {
+			base = 20
+		}
+		custom_tooltip = {
+			text = hb_crisis.5.d_tt
+			change_variable = { name = hb_moral add = 8 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+			change_variable = { name = hb_shock_heat add = 0.1 }
+			change_variable = { name = hb_shock_conf add = 5 }
+		}
+		add_modifier = { name = hb_ev_ind_up days = short_modifier_time }
+	}
+}
+
+# 狂热·地
+hb_crisis.6 = {
+	type = country_event
+	placement = ROOT
+
+	title = hb_crisis.6.t
+	desc = hb_crisis.6.desc
+	flavor = hb_crisis.6.flavor
+
+	duration = 3
+
+	event_image = {
+		trigger = { hb_ev_east_asia = yes }
+		video = "asia_farmers_market"
+	}
+	event_image = {
+		trigger = { hb_ev_east_asia = no }
+		video = "southamerica_aristocrats"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+
+	immediate = {
+		set_variable = {
+			name = hb_ev_amt_b
+			value = { value = hb_ev_m2 multiply = 1 max = investment_pool max = hb_sv_room min = 0 }
+		}
+		set_variable = {
+			name = hb_ev_amt_c
+			value = { value = hb_ev_m2 multiply = 1 max = investment_pool max = hb_sv_room min = 0 }
+		}
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_crisis.6"
+		}
+	}
+
+	option = {
+		name = hb_crisis.6.a
+		ai_chance = {
+			base = 25
+			modifier = {
+				trigger = { var:hb_lheat > 2 }
+				add = 20
+			}
+		}
+		custom_tooltip = {
+			text = hb_crisis.6.a_tt
+			change_variable = { name = hb_lheat add = -0.3 }
+			clamp_variable = { name = hb_lheat min = 0.3 max = 4 }
+			change_variable = { name = hb_shock_liq add = -8 }
+			change_variable = { name = hb_shock_conf add = -6 }
+		}
+		add_modifier = { name = hb_ev_land_down days = short_modifier_time }
+	}
+
+	option = {
+		name = hb_crisis.6.b
+		ai_chance = {
+			base = 30
+		}
+		custom_tooltip = {
+			text = hb_crisis.6.b_tt
+			change_variable = { name = hb_lheat add = -0.15 }
+			clamp_variable = { name = hb_lheat min = 0.3 max = 4 }
+		}
+		add_treasury = var:hb_ev_amt_b
+		add_investment_pool = { value = var:hb_ev_amt_b multiply = -1 }
+		add_modifier = { name = hb_ev_land_down days = short_modifier_time }
+	}
+
+	option = {
+		name = hb_crisis.6.c
+		ai_chance = {
+			base = 15
+		}
+		custom_tooltip = {
+			text = hb_crisis.6.c_tt
+			change_variable = { name = hb_lheat add = -0.08 }
+			clamp_variable = { name = hb_lheat min = 0.3 max = 4 }
+			change_variable = { name = hb_moral add = 5 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+			change_variable = { name = hb_top add = 1 }
+			clamp_variable = { name = hb_top min = 0 max = 100 }
+		}
+		add_treasury = var:hb_ev_amt_c
+		add_investment_pool = { value = var:hb_ev_amt_c multiply = -1 }
+		add_modifier = { name = hb_ev_land_up days = short_modifier_time }
+	}
+
+	option = {
+		name = hb_crisis.6.d
+		default_option = yes
+		ai_chance = {
+			base = 20
+		}
+		custom_tooltip = {
+			text = hb_crisis.6.d_tt
+			change_variable = { name = hb_moral add = 8 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+			change_variable = { name = hb_lheat add = 0.1 }
+			clamp_variable = { name = hb_lheat min = 0.3 max = 4 }
+			change_variable = { name = hb_shock_conf add = 4 }
+		}
+	}
+}
+
+# 恐慌·股市
+hb_crisis.10 = {
+	type = country_event
+	placement = ROOT
+
+	title = hb_crisis.10.t
+	desc = hb_crisis.10.desc
+	flavor = hb_crisis.10.flavor
+
+	duration = 3
+
+	event_image = {
+		trigger = { hb_ev_east_asia = yes }
+		video = "asia_union_leader"
+	}
+	event_image = {
+		trigger = { hb_ev_east_asia = no }
+		video = "unspecific_vandalized_storefront"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_fire.dds"
+
+	immediate = {
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_crisis.10"
+		}
+	}
+
+	option = {
+		name = hb_crisis.10.a
+		trigger = {
+			hb_ev_can_m3 = yes
+		}
+		ai_chance = {
+			base = 35
+			modifier = {
+				trigger = { scaled_debt > 0.5 }
+				add = -25
+			}
+		}
+		custom_tooltip = {
+			text = hb_crisis.10.a_tt
+			change_variable = { name = hb_shock_conf add = 22 }
+			change_variable = { name = hb_shock_liq add = 16 }
+			change_variable = { name = hb_shock_heat add = 0.1 }
+			change_variable = { name = hb_bad add = -3 }
+			clamp_variable = { name = hb_bad min = 0 max = 60 }
+			change_variable = { name = hb_moral add = 18 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+		}
+		add_treasury = { value = hb_ev_m3 multiply = -1 }
+		add_investment_pool = { value = hb_ev_m3 multiply = 1 }
+		add_modifier = { name = hb_ev_int_down days = short_modifier_time }
+	}
+
+	option = {
+		name = hb_crisis.10.b
+		trigger = {
+			hb_ev_can_m2 = yes
+		}
+		ai_chance = {
+			base = 30
+			modifier = {
+				trigger = { scaled_debt > 0.5 }
+				add = -10
+			}
+		}
+		custom_tooltip = {
+			text = hb_crisis.10.b_tt
+			change_variable = { name = hb_shock_conf add = 10 }
+			change_variable = { name = hb_shock_liq add = 8 }
+			change_variable = { name = hb_moral add = 10 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+			change_variable = { name = hb_top add = 2 }
+			clamp_variable = { name = hb_top min = 0 max = 100 }
+			change_variable = { name = hb_bad add = 2 }
+			clamp_variable = { name = hb_bad min = 0 max = 60 }
+		}
+		add_treasury = { value = hb_ev_m2 multiply = -1 }
+		add_investment_pool = { value = hb_ev_m2 multiply = 1 }
+		add_radicals = { value = small_radicals strata = middle }
+		add_modifier = { name = hb_ev_ind_up days = short_modifier_time }
+	}
+
+	option = {
+		name = hb_crisis.10.c
+		ai_chance = {
+			base = 12
+		}
+		custom_tooltip = {
+			text = hb_crisis.10.c_tt
+			change_variable = { name = hb_shock_heat add = 0.1 }
+			change_variable = { name = hb_shock_conf add = -5 }
+			change_variable = { name = hb_shock_liq add = -6 }
+			change_variable = { name = hb_moral add = 5 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+			change_variable = { name = hb_bad add = 2 }
+			clamp_variable = { name = hb_bad min = 0 max = 60 }
+		}
+		add_modifier = { name = hb_ev_halt days = very_short_modifier_time }
+	}
+
+	option = {
+		name = hb_crisis.10.d
+		default_option = yes
+		ai_chance = {
+			base = 20
+			modifier = {
+				trigger = { scaled_debt > 0.5 }
+				add = 30
+			}
+		}
+		custom_tooltip = {
+			text = hb_crisis.10.d_tt
+			change_variable = { name = hb_shock_conf add = -12 }
+			change_variable = { name = hb_shock_liq add = -8 }
+			change_variable = { name = hb_shock_heat add = -0.2 }
+			change_variable = { name = hb_moral add = -15 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+			change_variable = { name = hb_spec add = -5 }
+			clamp_variable = { name = hb_spec min = 0 max = 100 }
+			change_variable = { name = hb_bad add = 6 }
+			clamp_variable = { name = hb_bad min = 0 max = 60 }
+			change_variable = { name = hb_top add = 2 }
+			clamp_variable = { name = hb_top min = 0 max = 100 }
+		}
+		add_radicals = { value = medium_radicals strata = middle }
+		add_radicals = { value = small_radicals strata = lower }
+		add_modifier = { name = hb_ev_run days = very_short_modifier_time is_decaying = yes }
+	}
+}
+
+# 恐慌·土地
+hb_crisis.11 = {
+	type = country_event
+	placement = ROOT
+
+	title = hb_crisis.11.t
+	desc = hb_crisis.11.desc
+	flavor = hb_crisis.11.flavor
+
+	duration = 3
+
+	event_image = {
+		trigger = { hb_ev_east_asia = yes }
+		video = "asia_dead_cattle_poor_harvest"
+	}
+	event_image = {
+		trigger = { hb_ev_east_asia = no }
+		video = "europenorthamerica_russian_serfs"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+
+	immediate = {
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_crisis.11"
+		}
+	}
+
+	option = {
+		name = hb_crisis.11.a
+		trigger = {
+			hb_ev_can_m3 = yes
+		}
+		ai_chance = {
+			base = 35
+			modifier = {
+				trigger = { scaled_debt > 0.5 }
+				add = -25
+			}
+		}
+		custom_tooltip = {
+			text = hb_crisis.11.a_tt
+			change_variable = { name = hb_shock_conf add = 22 }
+			change_variable = { name = hb_shock_liq add = 16 }
+			change_variable = { name = hb_shock_heat add = 0.1 }
+			change_variable = { name = hb_bad add = -3 }
+			clamp_variable = { name = hb_bad min = 0 max = 60 }
+			change_variable = { name = hb_moral add = 18 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+		}
+		add_treasury = { value = hb_ev_m3 multiply = -1 }
+		add_investment_pool = { value = hb_ev_m3 multiply = 1 }
+		add_modifier = { name = hb_ev_int_down days = short_modifier_time }
+	}
+
+	option = {
+		name = hb_crisis.11.b
+		trigger = {
+			hb_ev_can_m2 = yes
+		}
+		ai_chance = {
+			base = 30
+			modifier = {
+				trigger = { scaled_debt > 0.5 }
+				add = -10
+			}
+		}
+		custom_tooltip = {
+			text = hb_crisis.11.b_tt
+			change_variable = { name = hb_shock_conf add = 10 }
+			change_variable = { name = hb_shock_liq add = 8 }
+			change_variable = { name = hb_moral add = 10 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+			change_variable = { name = hb_top add = 2 }
+			clamp_variable = { name = hb_top min = 0 max = 100 }
+			change_variable = { name = hb_bad add = 2 }
+			clamp_variable = { name = hb_bad min = 0 max = 60 }
+		}
+		add_treasury = { value = hb_ev_m2 multiply = -1 }
+		add_investment_pool = { value = hb_ev_m2 multiply = 1 }
+		add_radicals = { value = small_radicals strata = middle }
+		add_modifier = { name = hb_ev_ind_up days = short_modifier_time }
+	}
+
+	option = {
+		name = hb_crisis.11.c
+		ai_chance = {
+			base = 20
+		}
+		custom_tooltip = {
+			text = hb_crisis.11.c_tt
+			change_variable = { name = hb_shock_conf add = 5 }
+			change_variable = { name = hb_shock_liq add = -8 }
+			change_variable = { name = hb_bad add = 4 }
+			clamp_variable = { name = hb_bad min = 0 max = 60 }
+			change_variable = { name = hb_moral add = 6 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+			change_variable = { name = hb_lheat add = 0.08 }
+			clamp_variable = { name = hb_lheat min = 0.3 max = 4 }
+		}
+		add_loyalists = { value = small_radicals strata = lower }
+		add_modifier = { name = hb_ev_land_up days = short_modifier_time }
+		add_modifier = { name = hb_ev_ind_down days = short_modifier_time }
+	}
+
+	option = {
+		name = hb_crisis.11.d
+		default_option = yes
+		ai_chance = {
+			base = 20
+			modifier = {
+				trigger = { scaled_debt > 0.5 }
+				add = 30
+			}
+		}
+		custom_tooltip = {
+			text = hb_crisis.11.d_tt
+			change_variable = { name = hb_shock_conf add = -12 }
+			change_variable = { name = hb_shock_liq add = -8 }
+			change_variable = { name = hb_shock_heat add = -0.2 }
+			change_variable = { name = hb_moral add = -15 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+			change_variable = { name = hb_spec add = -5 }
+			clamp_variable = { name = hb_spec min = 0 max = 100 }
+			change_variable = { name = hb_bad add = 6 }
+			clamp_variable = { name = hb_bad min = 0 max = 60 }
+			change_variable = { name = hb_top add = 2 }
+			clamp_variable = { name = hb_top min = 0 max = 100 }
+		}
+		add_radicals = { value = medium_radicals strata = middle }
+		add_radicals = { value = small_radicals strata = lower }
+		add_modifier = { name = hb_ev_run days = very_short_modifier_time is_decaying = yes }
+	}
+}
+
+# 恐慌·外国传染
+hb_crisis.12 = {
+	type = country_event
+	placement = ROOT
+
+	title = hb_crisis.12.t
+	desc = hb_crisis.12.desc
+	flavor = hb_crisis.12.flavor
+
+	duration = 3
+
+	event_image = {
+		video = "unspecific_steam_ship"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_trade.dds"
+
+	immediate = {
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_crisis.12"
+		}
+	}
+
+	option = {
+		name = hb_crisis.12.a
+		trigger = {
+			hb_ev_can_m3 = yes
+		}
+		ai_chance = {
+			base = 35
+			modifier = {
+				trigger = { scaled_debt > 0.5 }
+				add = -25
+			}
+		}
+		custom_tooltip = {
+			text = hb_crisis.12.a_tt
+			change_variable = { name = hb_shock_conf add = 22 }
+			change_variable = { name = hb_shock_liq add = 16 }
+			change_variable = { name = hb_shock_heat add = 0.1 }
+			change_variable = { name = hb_bad add = -3 }
+			clamp_variable = { name = hb_bad min = 0 max = 60 }
+			change_variable = { name = hb_moral add = 18 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+		}
+		add_treasury = { value = hb_ev_m3 multiply = -1 }
+		add_investment_pool = { value = hb_ev_m3 multiply = 1 }
+		add_modifier = { name = hb_ev_int_down days = short_modifier_time }
+	}
+
+	option = {
+		name = hb_crisis.12.b
+		trigger = {
+			hb_ev_can_m2 = yes
+		}
+		ai_chance = {
+			base = 30
+			modifier = {
+				trigger = { scaled_debt > 0.5 }
+				add = -10
+			}
+		}
+		custom_tooltip = {
+			text = hb_crisis.12.b_tt
+			change_variable = { name = hb_shock_conf add = 10 }
+			change_variable = { name = hb_shock_liq add = 8 }
+			change_variable = { name = hb_moral add = 10 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+			change_variable = { name = hb_top add = 2 }
+			clamp_variable = { name = hb_top min = 0 max = 100 }
+			change_variable = { name = hb_bad add = 2 }
+			clamp_variable = { name = hb_bad min = 0 max = 60 }
+		}
+		add_treasury = { value = hb_ev_m2 multiply = -1 }
+		add_investment_pool = { value = hb_ev_m2 multiply = 1 }
+		add_radicals = { value = small_radicals strata = middle }
+		add_modifier = { name = hb_ev_ind_up days = short_modifier_time }
+	}
+
+	option = {
+		name = hb_crisis.12.c
+		ai_chance = {
+			base = 20
+		}
+		custom_tooltip = {
+			text = hb_crisis.12.c_tt
+			change_variable = { name = hb_rate add = 3 }
+			clamp_variable = { name = hb_rate min = 1 max = 20 }
+			change_variable = { name = hb_hot add = 4 }
+			clamp_variable = { name = hb_hot min = -20 max = 60 }
+			change_variable = { name = hb_credit add = -3 }
+			clamp_variable = { name = hb_credit min = 0 max = 200 }
+			change_variable = { name = hb_shock_conf add = 4 }
+			change_variable = { name = hb_shock_liq add = -6 }
+			change_variable = { name = hb_shock_heat add = -0.1 }
+		}
+		add_modifier = { name = hb_ev_ind_down days = short_modifier_time }
+	}
+
+	option = {
+		name = hb_crisis.12.d
+		default_option = yes
+		ai_chance = {
+			base = 20
+			modifier = {
+				trigger = { scaled_debt > 0.5 }
+				add = 30
+			}
+		}
+		custom_tooltip = {
+			text = hb_crisis.12.d_tt
+			change_variable = { name = hb_shock_conf add = -12 }
+			change_variable = { name = hb_shock_liq add = -8 }
+			change_variable = { name = hb_shock_heat add = -0.2 }
+			change_variable = { name = hb_moral add = -15 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+			change_variable = { name = hb_spec add = -5 }
+			clamp_variable = { name = hb_spec min = 0 max = 100 }
+			change_variable = { name = hb_bad add = 6 }
+			clamp_variable = { name = hb_bad min = 0 max = 60 }
+			change_variable = { name = hb_top add = 2 }
+			clamp_variable = { name = hb_top min = 0 max = 100 }
+		}
+		add_radicals = { value = medium_radicals strata = middle }
+		add_radicals = { value = small_radicals strata = lower }
+		add_modifier = { name = hb_ev_run days = very_short_modifier_time is_decaying = yes }
+	}
+}
+
+# 恐慌·钱荒
+hb_crisis.13 = {
+	type = country_event
+	placement = ROOT
+
+	title = hb_crisis.13.t
+	desc = hb_crisis.13.desc
+	flavor = hb_crisis.13.flavor
+
+	duration = 3
+
+	event_image = {
+		trigger = { hb_ev_east_asia = yes }
+		video = "asia_union_leader"
+	}
+	event_image = {
+		trigger = { hb_ev_east_asia = no }
+		video = "unspecific_factory_closed"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_scales.dds"
+
+	immediate = {
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_crisis.13"
+		}
+	}
+
+	option = {
+		name = hb_crisis.13.a
+		trigger = {
+			hb_ev_can_m3 = yes
+		}
+		ai_chance = {
+			base = 35
+			modifier = {
+				trigger = { scaled_debt > 0.5 }
+				add = -25
+			}
+		}
+		custom_tooltip = {
+			text = hb_crisis.13.a_tt
+			change_variable = { name = hb_shock_conf add = 22 }
+			change_variable = { name = hb_shock_liq add = 16 }
+			change_variable = { name = hb_shock_heat add = 0.1 }
+			change_variable = { name = hb_bad add = -3 }
+			clamp_variable = { name = hb_bad min = 0 max = 60 }
+			change_variable = { name = hb_moral add = 18 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+		}
+		add_treasury = { value = hb_ev_m3 multiply = -1 }
+		add_investment_pool = { value = hb_ev_m3 multiply = 1 }
+		add_modifier = { name = hb_ev_int_down days = short_modifier_time }
+	}
+
+	option = {
+		name = hb_crisis.13.b
+		trigger = {
+			hb_ev_can_m2 = yes
+		}
+		ai_chance = {
+			base = 30
+			modifier = {
+				trigger = { scaled_debt > 0.5 }
+				add = -10
+			}
+		}
+		custom_tooltip = {
+			text = hb_crisis.13.b_tt
+			change_variable = { name = hb_shock_conf add = 10 }
+			change_variable = { name = hb_shock_liq add = 8 }
+			change_variable = { name = hb_moral add = 10 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+			change_variable = { name = hb_top add = 2 }
+			clamp_variable = { name = hb_top min = 0 max = 100 }
+			change_variable = { name = hb_bad add = 2 }
+			clamp_variable = { name = hb_bad min = 0 max = 60 }
+		}
+		add_treasury = { value = hb_ev_m2 multiply = -1 }
+		add_investment_pool = { value = hb_ev_m2 multiply = 1 }
+		add_radicals = { value = small_radicals strata = middle }
+		add_modifier = { name = hb_ev_ind_up days = short_modifier_time }
+	}
+
+	option = {
+		name = hb_crisis.13.c
+		trigger = {
+			hb_can_print_money = yes
+		}
+		ai_chance = {
+			base = 20
+		}
+		custom_tooltip = {
+			text = hb_crisis.13.c_tt
+			change_variable = { name = hb_shock_liq add = 8 }
+			change_variable = { name = hb_shock_conf add = 3 }
+			change_variable = { name = hb_cred add = -6 }
+			clamp_variable = { name = hb_cred min = 0 max = 100 }
+			change_variable = { name = hb_fx add = -4 }
+			clamp_variable = { name = hb_fx min = 5 max = 300 }
+		}
+		hb_st_print = { PCT = 1 INF = 4 }
+		add_treasury = { value = scope:hb_x multiply = -1 }
+		add_investment_pool = scope:hb_x
+		add_modifier = { name = hb_ev_int_down days = short_modifier_time }
+	}
+
+	option = {
+		name = hb_crisis.13.d
+		default_option = yes
+		ai_chance = {
+			base = 20
+			modifier = {
+				trigger = { scaled_debt > 0.5 }
+				add = 30
+			}
+		}
+		custom_tooltip = {
+			text = hb_crisis.13.d_tt
+			change_variable = { name = hb_shock_conf add = -12 }
+			change_variable = { name = hb_shock_liq add = -8 }
+			change_variable = { name = hb_shock_heat add = -0.2 }
+			change_variable = { name = hb_moral add = -15 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+			change_variable = { name = hb_spec add = -5 }
+			clamp_variable = { name = hb_spec min = 0 max = 100 }
+			change_variable = { name = hb_bad add = 6 }
+			clamp_variable = { name = hb_bad min = 0 max = 60 }
+			change_variable = { name = hb_top add = 2 }
+			clamp_variable = { name = hb_top min = 0 max = 100 }
+		}
+		add_radicals = { value = medium_radicals strata = middle }
+		add_radicals = { value = small_radicals strata = lower }
+		add_modifier = { name = hb_ev_run days = very_short_modifier_time is_decaying = yes }
+	}
+}
+
+# 恐慌·朝廷赖账
+hb_crisis.14 = {
+	type = country_event
+	placement = ROOT
+
+	title = hb_crisis.14.t
+	desc = hb_crisis.14.desc
+	flavor = hb_crisis.14.flavor
+
+	duration = 3
+
+	event_image = {
+		trigger = { hb_ev_east_asia = yes }
+		video = "votp_gunboat_diplomacy"
+	}
+	event_image = {
+		trigger = { hb_ev_east_asia = no }
+		video = "votp_hostile_court"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_portrait.dds"
+
+	immediate = {
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_crisis.14"
+		}
+	}
+
+	option = {
+		name = hb_crisis.14.a
+		trigger = {
+			hb_ev_can_m3 = yes
+		}
+		ai_chance = {
+			base = 35
+			modifier = {
+				trigger = { scaled_debt > 0.5 }
+				add = -25
+			}
+		}
+		custom_tooltip = {
+			text = hb_crisis.14.a_tt
+			change_variable = { name = hb_shock_conf add = 22 }
+			change_variable = { name = hb_shock_liq add = 16 }
+			change_variable = { name = hb_shock_heat add = 0.1 }
+			change_variable = { name = hb_bad add = -3 }
+			clamp_variable = { name = hb_bad min = 0 max = 60 }
+			change_variable = { name = hb_moral add = 18 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+		}
+		add_treasury = { value = hb_ev_m3 multiply = -1 }
+		add_investment_pool = { value = hb_ev_m3 multiply = 1 }
+		add_modifier = { name = hb_ev_int_down days = short_modifier_time }
+	}
+
+	option = {
+		name = hb_crisis.14.b
+		trigger = {
+			hb_ev_can_m2 = yes
+		}
+		ai_chance = {
+			base = 30
+			modifier = {
+				trigger = { scaled_debt > 0.5 }
+				add = -10
+			}
+		}
+		custom_tooltip = {
+			text = hb_crisis.14.b_tt
+			change_variable = { name = hb_shock_conf add = 10 }
+			change_variable = { name = hb_shock_liq add = 8 }
+			change_variable = { name = hb_moral add = 10 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+			change_variable = { name = hb_top add = 2 }
+			clamp_variable = { name = hb_top min = 0 max = 100 }
+			change_variable = { name = hb_bad add = 2 }
+			clamp_variable = { name = hb_bad min = 0 max = 60 }
+		}
+		add_treasury = { value = hb_ev_m2 multiply = -1 }
+		add_investment_pool = { value = hb_ev_m2 multiply = 1 }
+		add_radicals = { value = small_radicals strata = middle }
+		add_modifier = { name = hb_ev_ind_up days = short_modifier_time }
+	}
+
+	option = {
+		name = hb_crisis.14.c
+		trigger = {
+			hb_ev_can_m1 = yes
+		}
+		ai_chance = {
+			base = 25
+		}
+		custom_tooltip = {
+			text = hb_crisis.14.c_tt
+			change_variable = { name = hb_shock_conf add = 8 }
+			change_variable = { name = hb_cred add = 10 }
+			clamp_variable = { name = hb_cred min = 0 max = 100 }
+			change_variable = { name = hb_bad add = -1 }
+			clamp_variable = { name = hb_bad min = 0 max = 60 }
+		}
+		add_treasury = { value = hb_ev_m1 multiply = -1 }
+		add_investment_pool = { value = hb_ev_m1 multiply = 1 }
+		add_modifier = { name = hb_ev_shame days = short_modifier_time }
+	}
+
+	option = {
+		name = hb_crisis.14.d
+		default_option = yes
+		ai_chance = {
+			base = 20
+			modifier = {
+				trigger = { scaled_debt > 0.5 }
+				add = 30
+			}
+		}
+		custom_tooltip = {
+			text = hb_crisis.14.d_tt
+			change_variable = { name = hb_shock_conf add = -12 }
+			change_variable = { name = hb_shock_liq add = -8 }
+			change_variable = { name = hb_shock_heat add = -0.2 }
+			change_variable = { name = hb_moral add = -15 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+			change_variable = { name = hb_spec add = -5 }
+			clamp_variable = { name = hb_spec min = 0 max = 100 }
+			change_variable = { name = hb_bad add = 6 }
+			clamp_variable = { name = hb_bad min = 0 max = 60 }
+			change_variable = { name = hb_top add = 2 }
+			clamp_variable = { name = hb_top min = 0 max = 100 }
+		}
+		add_radicals = { value = medium_radicals strata = middle }
+		add_radicals = { value = small_radicals strata = lower }
+		add_modifier = { name = hb_ev_run days = very_short_modifier_time is_decaying = yes }
+	}
+}
+
+# 恐慌·战败
+hb_crisis.15 = {
+	type = country_event
+	placement = ROOT
+
+	title = hb_crisis.15.t
+	desc = hb_crisis.15.desc
+	flavor = hb_crisis.15.flavor
+
+	duration = 3
+
+	event_image = {
+		trigger = { hb_ev_east_asia = yes }
+		video = "votp_gunboat_diplomacy"
+	}
+	event_image = {
+		trigger = { hb_ev_east_asia = no }
+		video = "unspecific_devastation"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_military.dds"
+
+	immediate = {
+		set_variable = {
+			name = hb_ev_amt_c
+			value = { value = hb_ev_m2 multiply = 0.6 max = investment_pool max = hb_sv_room min = 0 }
+		}
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_crisis.15"
+		}
+	}
+
+	option = {
+		name = hb_crisis.15.a
+		trigger = {
+			hb_ev_can_m3 = yes
+		}
+		ai_chance = {
+			base = 35
+			modifier = {
+				trigger = { scaled_debt > 0.5 }
+				add = -25
+			}
+		}
+		custom_tooltip = {
+			text = hb_crisis.15.a_tt
+			change_variable = { name = hb_shock_conf add = 22 }
+			change_variable = { name = hb_shock_liq add = 16 }
+			change_variable = { name = hb_shock_heat add = 0.1 }
+			change_variable = { name = hb_bad add = -3 }
+			clamp_variable = { name = hb_bad min = 0 max = 60 }
+			change_variable = { name = hb_moral add = 18 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+		}
+		add_treasury = { value = hb_ev_m3 multiply = -1 }
+		add_investment_pool = { value = hb_ev_m3 multiply = 1 }
+		add_modifier = { name = hb_ev_int_down days = short_modifier_time }
+	}
+
+	option = {
+		name = hb_crisis.15.b
+		trigger = {
+			hb_ev_can_m2 = yes
+		}
+		ai_chance = {
+			base = 30
+			modifier = {
+				trigger = { scaled_debt > 0.5 }
+				add = -10
+			}
+		}
+		custom_tooltip = {
+			text = hb_crisis.15.b_tt
+			change_variable = { name = hb_shock_conf add = 10 }
+			change_variable = { name = hb_shock_liq add = 8 }
+			change_variable = { name = hb_moral add = 10 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+			change_variable = { name = hb_top add = 2 }
+			clamp_variable = { name = hb_top min = 0 max = 100 }
+			change_variable = { name = hb_bad add = 2 }
+			clamp_variable = { name = hb_bad min = 0 max = 60 }
+		}
+		add_treasury = { value = hb_ev_m2 multiply = -1 }
+		add_investment_pool = { value = hb_ev_m2 multiply = 1 }
+		add_radicals = { value = small_radicals strata = middle }
+		add_modifier = { name = hb_ev_ind_up days = short_modifier_time }
+	}
+
+	option = {
+		name = hb_crisis.15.c
+		ai_chance = {
+			base = 20
+		}
+		custom_tooltip = {
+			text = hb_crisis.15.c_tt
+			change_variable = { name = hb_shock_liq add = -2 }
+			change_variable = { name = hb_top add = -1 }
+			clamp_variable = { name = hb_top min = 0 max = 100 }
+		}
+		add_treasury = var:hb_ev_amt_c
+		add_investment_pool = { value = var:hb_ev_amt_c multiply = -1 }
+		add_modifier = { name = hb_ev_ind_down days = short_modifier_time }
+		add_modifier = { name = hb_ev_land_down days = short_modifier_time }
+	}
+
+	option = {
+		name = hb_crisis.15.d
+		default_option = yes
+		ai_chance = {
+			base = 20
+			modifier = {
+				trigger = { scaled_debt > 0.5 }
+				add = 30
+			}
+		}
+		custom_tooltip = {
+			text = hb_crisis.15.d_tt
+			change_variable = { name = hb_shock_conf add = -12 }
+			change_variable = { name = hb_shock_liq add = -8 }
+			change_variable = { name = hb_shock_heat add = -0.2 }
+			change_variable = { name = hb_moral add = -15 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+			change_variable = { name = hb_spec add = -5 }
+			clamp_variable = { name = hb_spec min = 0 max = 100 }
+			change_variable = { name = hb_bad add = 6 }
+			clamp_variable = { name = hb_bad min = 0 max = 60 }
+			change_variable = { name = hb_top add = 2 }
+			clamp_variable = { name = hb_top min = 0 max = 100 }
+		}
+		add_radicals = { value = medium_radicals strata = middle }
+		add_radicals = { value = small_radicals strata = lower }
+		add_modifier = { name = hb_ev_run days = very_short_modifier_time is_decaying = yes }
+	}
+}
+
+# 恐慌·第二波
+hb_crisis.16 = {
+	type = country_event
+	placement = ROOT
+
+	title = hb_crisis.16.t
+	desc = hb_crisis.16.desc
+	flavor = hb_crisis.16.flavor
+
+	duration = 3
+
+	event_image = {
+		trigger = { hb_ev_east_asia = yes }
+		video = "asia_farmers_market"
+	}
+	event_image = {
+		trigger = { hb_ev_east_asia = no }
+		video = "middleeast_police_breaking_door"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_fire.dds"
+
+	immediate = {
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_crisis.16"
+		}
+	}
+
+	option = {
+		name = hb_crisis.16.a
+		trigger = {
+			hb_ev_can_m3 = yes
+		}
+		ai_chance = {
+			base = 25
+			modifier = {
+				trigger = { scaled_debt > 0.5 }
+				add = -20
+			}
+		}
+		custom_tooltip = {
+			text = hb_crisis.16.a_tt
+			change_variable = { name = hb_shock_conf add = 15 }
+			change_variable = { name = hb_shock_liq add = 12 }
+			change_variable = { name = hb_moral add = 12 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+			change_variable = { name = hb_bad add = -3 }
+			clamp_variable = { name = hb_bad min = 0 max = 60 }
+		}
+		add_treasury = { value = hb_ev_m3 multiply = -1 }
+		add_investment_pool = { value = hb_ev_m3 multiply = 1 }
+		add_modifier = { name = hb_ev_shame days = short_modifier_time }
+	}
+
+	option = {
+		name = hb_crisis.16.b
+		ai_chance = {
+			base = 30
+		}
+		custom_tooltip = {
+			text = hb_crisis.16.b_tt
+			change_variable = { name = hb_shock_conf add = -6 }
+			change_variable = { name = hb_shock_liq add = -10 }
+			change_variable = { name = hb_bad add = -4 }
+			clamp_variable = { name = hb_bad min = 0 max = 60 }
+		}
+		add_radicals = { value = medium_radicals strata = middle }
+	}
+
+	option = {
+		name = hb_crisis.16.c
+		default_option = yes
+		ai_chance = {
+			base = 20
+		}
+		custom_tooltip = {
+			text = hb_crisis.16.c_tt
+			change_variable = { name = hb_shock_conf add = -8 }
+			change_variable = { name = hb_shock_liq add = -4 }
+			change_variable = { name = hb_moral add = -10 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+		}
+		add_loyalists = { value = small_radicals strata = lower }
+		add_modifier = { name = hb_ev_ind_down days = short_modifier_time }
+		add_modifier = { name = hb_ev_int_up days = short_modifier_time }
+	}
+}
+
+# 清算·低价收购
+hb_crisis.20 = {
+	type = country_event
+	placement = ROOT
+
+	title = hb_crisis.20.t
+	desc = hb_crisis.20.desc
+	flavor = hb_crisis.20.flavor
+
+	duration = 3
+
+	event_image = {
+		trigger = { hb_ev_east_asia = yes }
+		video = "asia_union_leader"
+	}
+	event_image = {
+		trigger = { hb_ev_east_asia = no }
+		video = "europenorthamerica_rich_and_poor"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_industry.dds"
+
+	immediate = {
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_crisis.20"
+		}
+	}
+
+	option = {
+		name = hb_crisis.20.a
+		ai_chance = {
+			base = 35
+		}
+		custom_tooltip = {
+			text = hb_crisis.20.a_tt
+			change_variable = { name = hb_top add = 3 }
+			clamp_variable = { name = hb_top min = 0 max = 100 }
+			change_variable = { name = hb_bad add = -5 }
+			clamp_variable = { name = hb_bad min = 0 max = 60 }
+			change_variable = { name = hb_shock_conf add = 8 }
+		}
+		add_modifier = { name = hb_ev_ind_up days = short_modifier_time }
+		add_modifier = { name = hb_ev_consol days = normal_modifier_time }
+		add_radicals = { value = small_radicals strata = lower }
+	}
+
+	option = {
+		name = hb_crisis.20.b
+		default_option = yes
+		ai_chance = {
+			base = 25
+		}
+		custom_tooltip = {
+			text = hb_crisis.20.b_tt
+			change_variable = { name = hb_top add = 1 }
+			clamp_variable = { name = hb_top min = 0 max = 100 }
+			change_variable = { name = hb_bad add = -2 }
+			clamp_variable = { name = hb_bad min = 0 max = 60 }
+			change_variable = { name = hb_shock_conf add = 2 }
+		}
+		add_modifier = { name = hb_ev_ind_down days = short_modifier_time }
+		add_modifier = { name = hb_ev_int_up days = short_modifier_time }
+	}
+
+	option = {
+		name = hb_crisis.20.c
+		trigger = {
+			hb_ev_can_m2 = yes
+		}
+		ai_chance = {
+			base = 20
+			modifier = {
+				trigger = { scaled_debt > 0.5 }
+				add = -18
+			}
+		}
+		custom_tooltip = {
+			text = hb_crisis.20.c_tt
+			change_variable = { name = hb_top add = -1 }
+			clamp_variable = { name = hb_top min = 0 max = 100 }
+			change_variable = { name = hb_bad add = -4 }
+			clamp_variable = { name = hb_bad min = 0 max = 60 }
+			change_variable = { name = hb_moral add = 5 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+			change_variable = { name = hb_shock_conf add = 4 }
+		}
+		add_treasury = { value = hb_ev_m2 multiply = -1 }
+		add_investment_pool = { value = hb_ev_m2 multiply = 1 }
+		add_modifier = { name = hb_ev_state_mills days = normal_modifier_time }
+		add_modifier = { name = hb_ev_ind_down days = short_modifier_time }
+	}
+}
+
+# 清算·流民
+hb_crisis.21 = {
+	type = country_event
+	placement = ROOT
+
+	title = hb_crisis.21.t
+	desc = hb_crisis.21.desc
+	flavor = hb_crisis.21.flavor
+
+	duration = 3
+
+	event_image = {
+		trigger = { hb_ev_east_asia = yes }
+		video = "asia_dead_cattle_poor_harvest"
+	}
+	event_image = {
+		trigger = { hb_ev_east_asia = no }
+		video = "asia_poor_people_moving"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_protest.dds"
+
+	immediate = {
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_crisis.21"
+		}
+	}
+
+	option = {
+		name = hb_crisis.21.a
+		trigger = {
+			hb_ev_can_m2 = yes
+		}
+		ai_chance = {
+			base = 35
+			modifier = {
+				trigger = { scaled_debt > 0.5 }
+				add = -20
+			}
+		}
+		custom_tooltip = {
+			text = hb_crisis.21.a_tt
+			change_variable = { name = hb_shock_liq add = 6 }
+			change_variable = { name = hb_shock_conf add = 3 }
+		}
+		add_treasury = { value = hb_ev_m2 multiply = -1 }
+		add_investment_pool = { value = hb_ev_m2 multiply = 1 }
+		add_modifier = { name = hb_ev_works days = short_modifier_time }
+		add_loyalists = { value = small_radicals strata = lower }
+	}
+
+	option = {
+		name = hb_crisis.21.b
+		trigger = {
+			var:hb_gran >= 1
+			hb_ev_can_m1 = yes
+		}
+		ai_chance = {
+			base = 30
+		}
+		custom_tooltip = {
+			text = hb_crisis.21.b_tt
+			change_variable = { name = hb_gran add = -1 }
+			clamp_variable = { name = hb_gran min = 0 max = 24 }
+		}
+		add_treasury = { value = hb_ev_m1 multiply = -0.5 }
+		add_investment_pool = { value = hb_ev_m1 multiply = 0.5 }
+		add_modifier = { name = hb_ev_gruel days = very_short_modifier_time }
+	}
+
+	option = {
+		name = hb_crisis.21.c
+		trigger = {
+			hb_ev_can_m1 = yes
+		}
+		ai_chance = {
+			base = 20
+		}
+		custom_tooltip = hb_crisis.21.c_tt
+		add_treasury = { value = hb_ev_m1 multiply = -0.4 }
+		add_investment_pool = { value = hb_ev_m1 multiply = 0.4 }
+		add_radicals = { value = small_radicals strata = lower }
+		add_modifier = { name = hb_ev_land_up days = short_modifier_time }
+	}
+
+	option = {
+		name = hb_crisis.21.d
+		default_option = yes
+		ai_chance = {
+			base = 8
+		}
+		custom_tooltip = {
+			text = hb_crisis.21.d_tt
+			change_variable = { name = hb_shock_conf add = 2 }
+		}
+		add_radicals = { value = large_radicals strata = lower }
+		add_modifier = { name = hb_ev_int_down days = short_modifier_time }
+	}
+}
+
+# 萧条
+hb_crisis.22 = {
+	type = country_event
+	placement = ROOT
+
+	title = hb_crisis.22.t
+	desc = hb_crisis.22.desc
+	flavor = hb_crisis.22.flavor
+
+	duration = 3
+
+	event_image = {
+		trigger = { hb_ev_east_asia = yes }
+		video = "asia_farmers_market"
+	}
+	event_image = {
+		trigger = { hb_ev_east_asia = no }
+		video = "unspecific_factory_closed"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_industry.dds"
+
+	immediate = {
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_crisis.22"
+		}
+	}
+
+	option = {
+		name = hb_crisis.22.a
+		trigger = {
+			hb_ev_can_m3 = yes
+		}
+		ai_chance = {
+			base = 35
+			modifier = {
+				trigger = { scaled_debt > 0.5 }
+				add = -28
+			}
+		}
+		custom_tooltip = {
+			text = hb_crisis.22.a_tt
+			change_variable = { name = hb_shock_liq add = 12 }
+			change_variable = { name = hb_shock_conf add = 8 }
+		}
+		add_treasury = { value = hb_ev_m3 multiply = -1 }
+		add_investment_pool = { value = hb_ev_m3 multiply = 1 }
+		add_modifier = { name = hb_ev_works days = normal_modifier_time }
+	}
+
+	option = {
+		name = hb_crisis.22.b
+		ai_chance = {
+			base = 25
+			modifier = {
+				trigger = { scaled_debt > 0.5 }
+				add = -10
+			}
+		}
+		custom_tooltip = {
+			text = hb_crisis.22.b_tt
+			change_variable = { name = hb_shock_conf add = 6 }
+			change_variable = { name = hb_credit add = 1 }
+			clamp_variable = { name = hb_credit min = 0 max = 200 }
+		}
+		set_variable = { name = hb_ev_relief value = 1 months = 30 }
+		add_modifier = { name = hb_ev_tax_cut days = short_modifier_time }
+		add_modifier = { name = hb_ev_ind_up days = short_modifier_time }
+	}
+
+	option = {
+		name = hb_crisis.22.c
+		trigger = {
+			var:hb_rate > 3
+		}
+		ai_chance = {
+			base = 25
+		}
+		custom_tooltip = {
+			text = hb_crisis.22.c_tt
+			change_variable = { name = hb_rate add = -2 }
+			clamp_variable = { name = hb_rate min = 1 max = 20 }
+			change_variable = { name = hb_hot add = -2 }
+			clamp_variable = { name = hb_hot min = -20 max = 60 }
+			change_variable = { name = hb_shock_liq add = 3 }
+		}
+	}
+
+	option = {
+		name = hb_crisis.22.d
+		default_option = yes
+		ai_chance = {
+			base = 15
+		}
+		custom_tooltip = {
+			text = hb_crisis.22.d_tt
+			change_variable = { name = hb_moral add = -8 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+			change_variable = { name = hb_bad add = -2 }
+			clamp_variable = { name = hb_bad min = 0 max = 60 }
+		}
+		add_radicals = { value = small_radicals strata = lower }
+	}
+}
+
+# 萧条·久不起
+hb_crisis.23 = {
+	type = country_event
+	placement = ROOT
+
+	title = hb_crisis.23.t
+	desc = hb_crisis.23.desc
+	flavor = hb_crisis.23.flavor
+
+	duration = 3
+
+	event_image = {
+		trigger = { hb_ev_east_asia = yes }
+		video = "asia_dead_cattle_poor_harvest"
+	}
+	event_image = {
+		trigger = { hb_ev_east_asia = no }
+		video = "ep1_donghak_rebellion"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_protest.dds"
+
+	immediate = {
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_crisis.23"
+		}
+	}
+
+	option = {
+		name = hb_crisis.23.a
+		ai_chance = {
+			base = 25
+		}
+		custom_tooltip = {
+			text = hb_crisis.23.a_tt
+			change_variable = { name = hb_bad add = 6 }
+			clamp_variable = { name = hb_bad min = 0 max = 60 }
+			change_variable = { name = hb_top add = -2 }
+			clamp_variable = { name = hb_top min = 0 max = 100 }
+			change_variable = { name = hb_shock_conf add = -6 }
+			change_variable = { name = hb_shock_liq add = 8 }
+		}
+		add_loyalists = { value = medium_radicals strata = lower }
+		add_modifier = { name = hb_ev_ind_down days = short_modifier_time }
+		add_modifier = { name = hb_ev_land_down days = short_modifier_time }
+	}
+
+	option = {
+		name = hb_crisis.23.b
+		trigger = {
+			hb_ev_can_m2 = yes
+		}
+		ai_chance = {
+			base = 25
+			modifier = {
+				trigger = { scaled_debt > 0.5 }
+				add = -20
+			}
+		}
+		custom_tooltip = {
+			text = hb_crisis.23.b_tt
+			change_variable = { name = hb_bad add = -5 }
+			clamp_variable = { name = hb_bad min = 0 max = 60 }
+			change_variable = { name = hb_moral add = 6 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+			change_variable = { name = hb_shock_liq add = 6 }
+			change_variable = { name = hb_shock_conf add = 5 }
+		}
+		add_treasury = { value = hb_ev_m2 multiply = -1 }
+		add_investment_pool = { value = hb_ev_m2 multiply = 1 }
+	}
+
+	option = {
+		name = hb_crisis.23.c
+		default_option = yes
+		ai_chance = {
+			base = 20
+		}
+		custom_tooltip = {
+			text = hb_crisis.23.c_tt
+			change_variable = { name = hb_bad add = -3 }
+			clamp_variable = { name = hb_bad min = 0 max = 60 }
+			change_variable = { name = hb_top add = 2 }
+			clamp_variable = { name = hb_top min = 0 max = 100 }
+		}
+		add_radicals = { value = large_radicals strata = lower }
+		add_modifier = { name = hb_ev_land_up days = short_modifier_time }
+		add_modifier = { name = hb_ev_ind_up days = short_modifier_time }
+	}
+}
+
+# 复苏
+hb_crisis.24 = {
+	type = country_event
+	placement = ROOT
+
+	title = hb_crisis.24.t
+	desc = hb_crisis.24.desc
+	flavor = hb_crisis.24.flavor
+
+	duration = 3
+
+	event_image = {
+		trigger = { hb_ev_east_asia = yes }
+		video = "asia_factory_accident"
+	}
+	event_image = {
+		trigger = { hb_ev_east_asia = no }
+		video = "southamerica_factory_opening"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_industry.dds"
+
+	immediate = {
+		if = {
+			limit = { has_global_variable = hb_debug }
+			debug_log = "HBEV|[TimeKeeper.GetCurrentDate.GetString]|hb_crisis.24"
+		}
+	}
+
+	option = {
+		name = hb_crisis.24.a
+		trigger = {
+			hb_has_bank = yes
+		}
+		ai_chance = {
+			base = 35
+		}
+		custom_tooltip = {
+			text = hb_crisis.24.a_tt
+			change_variable = { name = hb_moral add = -15 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+			change_variable = { name = hb_reserve add = 5 }
+			clamp_variable = { name = hb_reserve min = 5 max = 50 }
+			change_variable = { name = hb_shock_conf add = -3 }
+		}
+		add_modifier = { name = hb_ev_int_up days = short_modifier_time }
+	}
+
+	option = {
+		name = hb_crisis.24.b
+		default_option = yes
+		ai_chance = {
+			base = 20
+		}
+		custom_tooltip = {
+			text = hb_crisis.24.b_tt
+			change_variable = { name = hb_moral add = 10 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+			change_variable = { name = hb_credit add = 2 }
+			clamp_variable = { name = hb_credit min = 0 max = 200 }
+			change_variable = { name = hb_shock_conf add = 6 }
+			change_variable = { name = hb_shock_liq add = 5 }
+		}
+		add_modifier = { name = hb_ev_ind_up days = short_modifier_time }
+	}
+
+	option = {
+		name = hb_crisis.24.c
+		trigger = {
+			hb_ev_can_m1 = yes
+		}
+		ai_chance = {
+			base = 25
+		}
+		custom_tooltip = {
+			text = hb_crisis.24.c_tt
+			change_variable = { name = hb_shock_conf add = 4 }
+			change_variable = { name = hb_top add = 1 }
+			clamp_variable = { name = hb_top min = 0 max = 100 }
+			change_variable = { name = hb_moral add = 2 }
+			clamp_variable = { name = hb_moral min = 0 max = 100 }
+		}
+		add_treasury = { value = hb_ev_m1 multiply = -0.2 }
+		add_investment_pool = { value = hb_ev_m1 multiply = 0.2 }
+		add_modifier = { name = hb_ev_praise days = short_modifier_time }
+	}
+}

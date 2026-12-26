@@ -1,0 +1,1220 @@
+﻿# 各省：窗口叠在户部窗口之上，同框同位，更宽；户部收起，它也收起。没有装“户部”时 hb_open 从不出现，什么也不画
+types hubu_prov_types
+{
+	type hb_prov_act = button {
+		using = default_button_action
+		using = tooltip_ne
+		size = { 171 36 }
+	}
+	type hb_prov_chosen = button {
+		using = default_button_map_interaction
+		using = tooltip_ne
+		icon = {
+			size = { 100% 100% }
+			alwaystransparent = yes
+			texture = "gfx/interface/progressbar/progressbar_active_level.dds"
+			spriteType = Corneredstretched
+			spriteborder = { 6 6 }
+			texture_density = 2
+		}
+	}
+	type hb_ledger_line = widget {
+		size = { 248 26 }
+		using = tooltip_ne
+		textbox = {
+			size = { 150 24 }
+			align = left|nobaseline
+			block "name" {}
+		}
+		textbox = {
+			size = { 102 24 }
+			parentanchor = right
+			align = right|nobaseline
+			default_format = "#variable"
+			block "num" {}
+		}
+	}
+}
+
+### 入口：户部窗口标题栏右边的小按钮
+widget = {
+	name = "hb_prov_entry"
+	size = { 613 200 }
+	parentanchor = left|top
+	layer = windows_layer
+	alwaystransparent = yes
+	visible = "[And(And(IsInGame, And(Not(IsPauseMenuShown), GetMetaPlayer.GetPlayedOrObservedCountry.IsValid)), And(GetVariableSystem.Exists('hb_open'), Not(GetVariableSystem.Exists('hb_prov_open'))))]"
+	button = {
+		visible = "[GetPlayer.MakeScope.Var('hb_p_ready').IsSet]"
+		using = default_button
+		using = tooltip_se
+		size = { 80 34 }
+		position = { 425 120 }
+		text = "HB_UP_NAME"
+		tooltip = "HB_UP_ENTRY_TT"
+		onclick = "[GetScriptedGui('hb_ui_prov_open').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+		onclick = "[GetVariableSystem.Set('hb_prov_open', 'yes')]"
+	}
+}
+
+### 窗口
+widget = {
+	name = "hb_prov_window"
+	size = { 923 100% }
+	parentanchor = left|top
+	layer = layer_ingame_menu
+	alwaystransparent = yes
+	visible = "[And(And(IsInGame, And(Not(IsPauseMenuShown), GetMetaPlayer.GetPlayedOrObservedCountry.IsValid)), And(GetVariableSystem.Exists('hb_open'), GetVariableSystem.Exists('hb_prov_open')))]"
+
+	vbox = {
+		margin_top = 85
+		layoutpolicy_horizontal = expanding
+		layoutpolicy_vertical = expanding
+		widget = {
+			layoutpolicy_horizontal = expanding
+			layoutpolicy_vertical = expanding
+			alwaystransparent = no
+			allow_outside = yes
+			using = sidepanel_filler_bg
+			vbox = {
+				using = sidebar_margin
+				layoutpolicy_horizontal = preferred
+				layoutpolicy_vertical = expanding
+				vbox = {
+					using = clickthrough_blocker
+					layoutpolicy_horizontal = preferred
+					layoutpolicy_vertical = expanding
+					background = {
+						using = default_bg
+						margin_top = -84
+					}
+					background = {
+						spriteType = Corneredtiled
+						spriteborder = { 10 0 }
+						margin = { 3 0 }
+						margin_top = -100
+						shaderfile = "gfx/FX/pdxgui_default.shader"
+						texture = "gfx/interface/backgrounds/side_frame.dds"
+						texture_density = 2
+					}
+					widget = {
+						size = { 870 102 }
+						widget = {
+							size = { 880 106 }
+							position = { 0 -4 }
+							parentanchor = hcenter
+							using = sidepanel_top_header
+						}
+						textbox = {
+							parentanchor = center
+							using = header_font_fancy
+							using = header_font_fancy_size
+							autoresize = yes
+							align = hcenter|nobaseline
+							default_format = "#header"
+							text = "HB_UP_TITLE"
+						}
+						back_button_large = {
+							position = { 8 30 }
+							onclick = "[GetVariableSystem.Clear('hb_prov_open')]"
+							tooltip = "HB_UP_BACK_TT"
+						}
+						close_button_large = {
+							position = { -8 30 }
+							parentanchor = right
+							onclick = "[GetVariableSystem.Clear('hb_prov_open')]"
+							onclick = "[GetVariableSystem.Clear('hb_open')]"
+							shortcut = "close_window"
+						}
+					}
+					widget = {
+						size = { 850 58 }
+						using = tooltip_se
+						tooltip = "HB_UP_NATION_TT"
+						textbox = { position = { 0 6 } parentanchor = hcenter size = { 830 26 } align = center|nobaseline text = "[GetPlayer.GetCustom('hb_v_center')]" }
+						textbox = { position = { 0 31 } parentanchor = hcenter size = { 830 24 } align = center|nobaseline alpha = 0.8 text = "HB_UP_NATION" }
+					}
+					tab_buttons = {
+						blockoverride "first_button" { text = "HB_UP_TAB_LIST" }
+						blockoverride "first_button_selected" { text = "HB_UP_TAB_LIST" }
+						blockoverride "first_button_tooltip" { tooltip = "HB_UP_TAB_LIST_TT" }
+						blockoverride "first_button_click" { onclick = "[GetVariableSystem.Set('hb_prov_tab', 'list')]" }
+						blockoverride "first_button_visibility" { visible = "[Not(Or(GetVariableSystem.HasValue('hb_prov_tab', 'law'), GetVariableSystem.HasValue('hb_prov_tab', 'fac')))]" }
+						blockoverride "first_button_visibility_checked" { visible = "[Not(Not(Or(GetVariableSystem.HasValue('hb_prov_tab', 'law'), GetVariableSystem.HasValue('hb_prov_tab', 'fac'))))]" }
+						blockoverride "second_button" { text = "HB_UP_TAB_LAW" }
+						blockoverride "second_button_selected" { text = "HB_UP_TAB_LAW" }
+						blockoverride "second_button_tooltip" { tooltip = "HB_UP_TAB_LAW_TT" }
+						blockoverride "second_button_click" { onclick = "[GetVariableSystem.Set('hb_prov_tab', 'law')]" }
+						blockoverride "second_button_visibility" { visible = "[GetVariableSystem.HasValue('hb_prov_tab', 'law')]" }
+						blockoverride "second_button_visibility_checked" { visible = "[Not(GetVariableSystem.HasValue('hb_prov_tab', 'law'))]" }
+						blockoverride "third_button" { text = "HB_UP_TAB_FAC" }
+						blockoverride "third_button_selected" { text = "HB_UP_TAB_FAC" }
+						blockoverride "third_button_tooltip" { tooltip = "HB_UP_TAB_FAC_TT" }
+						blockoverride "third_button_click" { onclick = "[GetVariableSystem.Set('hb_prov_tab', 'fac')]" }
+						blockoverride "third_button_visibility" { visible = "[GetVariableSystem.HasValue('hb_prov_tab', 'fac')]" }
+						blockoverride "third_button_visibility_checked" { visible = "[Not(GetVariableSystem.HasValue('hb_prov_tab', 'fac'))]" }
+					}
+					widget = { size = { 1 8 } }
+
+					### 各省
+					hbox = {
+						visible = "[Not(Or(GetVariableSystem.HasValue('hb_prov_tab', 'law'), GetVariableSystem.HasValue('hb_prov_tab', 'fac')))]"
+						layoutpolicy_horizontal = expanding
+						layoutpolicy_vertical = expanding
+						scrollarea = {
+							name = "hb_prov_list"
+							layoutpolicy_vertical = expanding
+							layoutpolicy_horizontal = fixed
+							minimumsize = { 280 -1 }
+							maximumsize = { 280 -1 }
+							scrollbarpolicy_horizontal = always_off
+							scrollbar_vertical = { using = vertical_scrollbar }
+							scrollwidget = {
+								flowcontainer = {
+									direction = vertical
+									margin = { 8 0 }
+									margin_bottom = 150	# 让末几省滚得过左下角的沙漏
+									spacing = 3
+									datamodel = "[GetPlayer.MakeScope.GetList('hb_p_list')]"
+									item = {
+										button = {
+											datacontext = "[Scope.GetState]"
+											visible = "[State.MakeScope.Var('hb_p_loy').IsSet]"
+											size = { 256 54 }
+											using = clean_button
+											using = tooltip_ne
+											onclick = "[GetScriptedGui('hb_ui_prov_pick').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+											tooltip = "HB_UP_LIST_TT"
+											icon = {
+												visible = "[ObjectsEqual(State.Self, GetPlayer.MakeScope.Var('hb_ui_prov').GetState.Self)]"
+												size = { 100% 100% }
+												alwaystransparent = yes
+												texture = "gfx/interface/progressbar/progressbar_active_level.dds"
+												spriteType = Corneredstretched
+												spriteborder = { 6 6 }
+												texture_density = 2
+											}
+											textbox = { position = { 12 5 } size = { 150 24 } align = left|nobaseline elide = right default_format = "#variable" text = "[State.GetNameNoFormatting]" }
+											textbox = { position = { -12 5 } parentanchor = right size = { 84 24 } align = right|nobaseline text = "[State.GetCustom('hb_uv_tag')]" }
+											textbox = { position = { 12 28 } size = { 232 20 } align = left|nobaseline using = fontsize_medium alpha = 0.75 text = "HB_UP_LIST_SUB" }
+										}
+									}
+								}
+							}
+						}
+						vertical_divider = { layoutpolicy_vertical = expanding }
+						scrollarea = {
+							name = "hb_prov_pane"
+							layoutpolicy_vertical = expanding
+							layoutpolicy_horizontal = fixed
+							minimumsize = { 580 -1 }
+							maximumsize = { 580 -1 }
+							scrollbarpolicy_horizontal = always_off
+							scrollbar_vertical = { using = vertical_scrollbar }
+							scrollwidget = {
+								flowcontainer = {
+									datacontext = "[GetPlayer.MakeScope.Var('hb_ui_prov').GetState]"
+									visible = "[And(GetPlayer.MakeScope.Var('hb_ui_prov').IsSet, State.MakeScope.Var('hb_p_loy').IsSet)]"
+									direction = vertical
+									parentanchor = hcenter
+									margin_bottom = 130	# 让末几行滚得过底栏的透镜按钮
+									widget = {
+										size = { 540 66 }
+										parentanchor = hcenter
+										textbox = { position = { 8 2 } size = { 400 34 } align = left|nobaseline using = fontsize_xl default_format = "#header" text = "[State.GetNameNoFormatting]" }
+										textbox = { visible = "[Not(State.MakeScope.Var('hb_p_vac').IsSet)]" position = { 8 36 } size = { 440 24 } align = left|nobaseline elide = right alpha = 0.85 text = "[State.GetCustom('hb_v_p_say')]" }
+										textbox = { visible = "[State.MakeScope.Var('hb_p_vac').IsSet]" position = { 8 36 } size = { 440 24 } align = left|nobaseline elide = right alpha = 0.85 text = "HB_UP_SAY_VAC" }
+										button = {
+											using = default_button
+											using = tooltip_ne
+											size = { 90 32 }
+											position = { -6 4 }
+											parentanchor = right
+											text = "HB_UP_GOTO"
+											tooltip = "HB_UP_GOTO_TT"
+											onclick = "[InformationPanelBar.OpenStatePanel(State.AccessSelf)]"
+										}
+									}
+									hb_gauge_row = {
+										tooltip = "HB_UP_G_LIQ_TT"
+										blockoverride "name" { text = "HB_PM_LIQ" }
+										blockoverride "cold" { text = "HB_UP_LIQ_LO" }
+										blockoverride "hot" { text = "HB_UP_LIQ_HI" }
+										blockoverride "value" { value = "[FixedPointToFloat(State.MakeScope.ScriptValue('hb_ui_pg_liq'))]" }
+										blockoverride "number" { raw_text = "[State.MakeScope.Var('hb_pm_liq').GetValue|0]" }
+										blockoverride "verdict" { text = "[State.GetCustom('hb_uv_liq')]" }
+										blockoverride "tint" { hb_gauge_tint = {} }
+									}
+									hb_gauge_row = {
+										tooltip = "HB_UP_G_BIZ_TT"
+										blockoverride "name" { text = "HB_PM_BIZ" }
+										blockoverride "cold" { text = "HB_UP_BIZ_LO" }
+										blockoverride "hot" { text = "HB_UP_BIZ_HI" }
+										blockoverride "value" { value = "[FixedPointToFloat(State.MakeScope.ScriptValue('hb_ui_pg_biz'))]" }
+										blockoverride "number" { raw_text = "[State.MakeScope.Var('hb_pm_biz').GetValue|0]" }
+										blockoverride "verdict" { text = "[State.GetCustom('hb_uv_biz')]" }
+										blockoverride "tint" { hb_gauge_tint = {} }
+									}
+									hb_gauge_row = {
+										tooltip = "HB_UP_G_LAND_TT"
+										blockoverride "name" { text = "HB_PM_LAND" }
+										blockoverride "cold" { text = "HB_UP_LAND_LO" }
+										blockoverride "hot" { text = "HB_UP_LAND_HI" }
+										blockoverride "value" { value = "[FixedPointToFloat(State.MakeScope.ScriptValue('hb_ui_pg_land'))]" }
+										blockoverride "number" { raw_text = "[State.MakeScope.Var('hb_pm_land').GetValue|0]" }
+										blockoverride "verdict" { text = "[State.GetCustom('hb_uv_land')]" }
+										blockoverride "tint" { hb_gauge_tint = {} }
+									}
+									hb_gauge_row = {
+										tooltip = "HB_UP_G_MOOD_TT"
+										blockoverride "name" { text = "HB_PM_MOOD" }
+										blockoverride "cold" { text = "HB_UP_MOOD_LO" }
+										blockoverride "hot" { text = "HB_UP_MOOD_HI" }
+										blockoverride "value" { value = "[FixedPointToFloat(State.MakeScope.ScriptValue('hb_ui_pg_mood'))]" }
+										blockoverride "number" { raw_text = "[State.MakeScope.Var('hb_pm_mood').GetValue|0]" }
+										blockoverride "verdict" { text = "[State.GetCustom('hb_uv_mood')]" }
+
+									}
+									widget = { size = { 10 8 } }
+									default_header = {
+										blockoverride "text" { text = "HB_UP_H_GOV" }
+									}
+									widget = {
+										visible = "[Not(State.MakeScope.Var('hb_p_vac').IsSet)]"
+										size = { 530 92 }
+										parentanchor = hcenter
+										using = tooltip_ne
+										tooltip = "HB_UP_GOV_TT"
+										icon = {
+											visible = "[State.MakeScope.Var('hb_p_ig').IsSet]"
+											size = { 52 52 }
+											position = { 4 18 }
+											texture = "[State.MakeScope.Var('hb_p_ig').GetInterestGroup.GetTexture]"
+										}
+										textbox = { position = { 70 8 } size = { 300 26 } align = left|nobaseline text = "HB_UP_GOV_1" }
+										textbox = { position = { 70 34 } size = { 456 24 } align = left|nobaseline elide = right fontsize_min = 13 text = "HB_UP_GOV_2" }
+										textbox = { position = { 70 60 } size = { 456 24 } align = left|nobaseline elide = right fontsize_min = 13 alpha = 0.8 text = "[State.GetCustom('hb_uv_creed')]" }
+										textbox = { position = { -4 8 } parentanchor = right size = { 150 26 } align = right|nobaseline alpha = 0.7 text = "HB_UP_TERM" }
+										divider_clean = { parentanchor = bottom }
+									}
+									hb_row = {
+										visible = "[Not(State.MakeScope.Var('hb_p_vac').IsSet)]"
+										tooltip = "HB_UP_DID_TT"
+										blockoverride "name" { text = "HB_UP_DID" }
+										blockoverride "right" { textbox = { using = hb_row_value default_format = "" text = "[State.GetCustom('hb_v_p_did')]" } }
+									}
+									flowcontainer = {
+										visible = "[State.MakeScope.Var('hb_p_vac').IsSet]"
+										direction = vertical
+										parentanchor = hcenter
+										textbox = { parentanchor = hcenter size = { 530 30 } align = left|nobaseline alpha = 0.8 text = "HB_UP_VAC" }
+										flowcontainer = {
+											parentanchor = hcenter
+											spacing = 8
+											margin_top = 0
+											widget = {
+												size = { 171 226 }
+												background = { using = entry_bg_simple }
+												icon = {
+													visible = "[State.MakeScope.Var('hb_p_c1_ig').IsSet]"
+													size = { 34 34 }
+													position = { 10 10 }
+													texture = "[State.MakeScope.Var('hb_p_c1_ig').GetInterestGroup.GetTexture]"
+												}
+												textbox = { position = { 52 8 } size = { 112 24 } align = left|nobaseline default_format = "#variable" text = "[State.GetCustom('hb_v_p_c1_name')]" }
+												textbox = { position = { 52 30 } size = { 112 20 } align = left|nobaseline using = fontsize_medium alpha = 0.75 elide = right fontsize_min = 12 text = "[State.MakeScope.Var('hb_p_c1_ig').GetInterestGroup.GetNameNoFormatting]" }
+												textbox = { position = { 10 58 } size = { 151 74 } align = left|top|nobaseline multiline = yes using = fontsize_medium text = "[State.GetCustom('hb_v_p_c1_type')]" }
+												textbox = { position = { 10 134 } size = { 151 42 } align = left|top|nobaseline multiline = yes using = fontsize_medium alpha = 0.75 text = "[State.GetCustom('hb_uv_creed_c1')]" }
+												button = {
+													using = default_button_action
+													using = tooltip_ne
+													size = { 151 34 }
+													position = { 0 -8 }
+													parentanchor = bottom|hcenter
+													text = "HB_UP_PICK"
+													onclick = "[GetScriptedGui('hb_ui_p_pick_1').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+													enabled = "[GetScriptedGui('hb_ui_p_pick_1').IsValid(GuiScope.SetRoot(State.MakeScope).End)]"
+													tooltip = "HB_UI_P_PICK_1_TT"
+												}
+											}
+											widget = {
+												size = { 171 226 }
+												background = { using = entry_bg_simple }
+												icon = {
+													visible = "[State.MakeScope.Var('hb_p_c2_ig').IsSet]"
+													size = { 34 34 }
+													position = { 10 10 }
+													texture = "[State.MakeScope.Var('hb_p_c2_ig').GetInterestGroup.GetTexture]"
+												}
+												textbox = { position = { 52 8 } size = { 112 24 } align = left|nobaseline default_format = "#variable" text = "[State.GetCustom('hb_v_p_c2_name')]" }
+												textbox = { position = { 52 30 } size = { 112 20 } align = left|nobaseline using = fontsize_medium alpha = 0.75 elide = right fontsize_min = 12 text = "[State.MakeScope.Var('hb_p_c2_ig').GetInterestGroup.GetNameNoFormatting]" }
+												textbox = { position = { 10 58 } size = { 151 74 } align = left|top|nobaseline multiline = yes using = fontsize_medium text = "[State.GetCustom('hb_v_p_c2_type')]" }
+												textbox = { position = { 10 134 } size = { 151 42 } align = left|top|nobaseline multiline = yes using = fontsize_medium alpha = 0.75 text = "[State.GetCustom('hb_uv_creed_c2')]" }
+												button = {
+													using = default_button_action
+													using = tooltip_ne
+													size = { 151 34 }
+													position = { 0 -8 }
+													parentanchor = bottom|hcenter
+													text = "HB_UP_PICK"
+													onclick = "[GetScriptedGui('hb_ui_p_pick_2').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+													enabled = "[GetScriptedGui('hb_ui_p_pick_2').IsValid(GuiScope.SetRoot(State.MakeScope).End)]"
+													tooltip = "HB_UI_P_PICK_2_TT"
+												}
+											}
+											widget = {
+												size = { 171 226 }
+												background = { using = entry_bg_simple }
+												icon = {
+													visible = "[State.MakeScope.Var('hb_p_c3_ig').IsSet]"
+													size = { 34 34 }
+													position = { 10 10 }
+													texture = "[State.MakeScope.Var('hb_p_c3_ig').GetInterestGroup.GetTexture]"
+												}
+												textbox = { position = { 52 8 } size = { 112 24 } align = left|nobaseline default_format = "#variable" text = "[State.GetCustom('hb_v_p_c3_name')]" }
+												textbox = { position = { 52 30 } size = { 112 20 } align = left|nobaseline using = fontsize_medium alpha = 0.75 elide = right fontsize_min = 12 text = "[State.MakeScope.Var('hb_p_c3_ig').GetInterestGroup.GetNameNoFormatting]" }
+												textbox = { position = { 10 58 } size = { 151 74 } align = left|top|nobaseline multiline = yes using = fontsize_medium text = "[State.GetCustom('hb_v_p_c3_type')]" }
+												textbox = { position = { 10 134 } size = { 151 42 } align = left|top|nobaseline multiline = yes using = fontsize_medium alpha = 0.75 text = "[State.GetCustom('hb_uv_creed_c3')]" }
+												button = {
+													using = default_button_action
+													using = tooltip_ne
+													size = { 151 34 }
+													position = { 0 -8 }
+													parentanchor = bottom|hcenter
+													text = "HB_UP_PICK"
+													onclick = "[GetScriptedGui('hb_ui_p_pick_3').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+													enabled = "[GetScriptedGui('hb_ui_p_pick_3').IsValid(GuiScope.SetRoot(State.MakeScope).End)]"
+													tooltip = "HB_UI_P_PICK_3_TT"
+												}
+											}
+										}
+									}
+									widget = {
+										visible = "[Or(EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_p_sys').GetValue, '(CFixedPoint)1'), EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_p_sys').GetValue, '(CFixedPoint)2'))]"
+										size = { 530 44 }
+										parentanchor = hcenter
+										button_checkbox_label = {
+											parentanchor = left|vcenter
+											visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_p_sys').GetValue, '(CFixedPoint)1')]"
+											onclick = "[GetScriptedGui('hb_ui_p_auto').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+											enabled = "[GetScriptedGui('hb_ui_p_auto').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+											tooltip = "HB_UI_P_AUTO_TT"
+											blockoverride "checkbox" { checked = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.Var('hb_p_auto').GetValue, '(CFixedPoint)0')]" }
+											blockoverride "text" { text = "HB_P_AUTO" }
+										}
+										hb_prov_act = {
+											parentanchor = left|vcenter
+											visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_p_sys').GetValue, '(CFixedPoint)2')]"
+											text = "HB_P_VETO"
+											onclick = "[GetScriptedGui('hb_ui_p_veto').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+											enabled = "[GetScriptedGui('hb_ui_p_veto').IsValid(GuiScope.SetRoot(State.MakeScope).End)]"
+											tooltip = "HB_UI_P_VETO_TT"
+										}
+									}
+									default_header = {
+										blockoverride "text" { text = "HB_UP_H_ACT" }
+									}
+									flowcontainer = {
+										parentanchor = hcenter
+										spacing = 8
+										margin_top = 8
+										hb_act_button = {
+											visible = "[And(State.MakeScope.Var('hb_pm_run').IsSet, GreaterThan_CFixedPoint(State.MakeScope.Var('hb_pm_run').GetValue, '(CFixedPoint)0'))]"
+											text = "HB_ACT_PM_RESCUE"
+											onclick = "[GetScriptedGui('hb_ui_pm_rescue').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+											enabled = "[GetScriptedGui('hb_ui_pm_rescue').IsValid(GuiScope.SetRoot(State.MakeScope).End)]"
+											tooltip = "HB_UI_PM_RESCUE_TT"
+										}
+									}
+									flowcontainer = {
+										parentanchor = hcenter
+										spacing = 8
+										margin_top = 8
+										hb_prov_act = {
+											text = "HB_P_TRANSFER"
+											onclick = "[GetScriptedGui('hb_ui_p_transfer').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+											enabled = "[GetScriptedGui('hb_ui_p_transfer').IsValid(GuiScope.SetRoot(State.MakeScope).End)]"
+											tooltip = "HB_UI_P_TRANSFER_TT"
+										}
+										hb_prov_act = {
+											text = "HB_P_AUDIT"
+											onclick = "[GetScriptedGui('hb_ui_p_audit').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+											enabled = "[GetScriptedGui('hb_ui_p_audit').IsValid(GuiScope.SetRoot(State.MakeScope).End)]"
+											tooltip = "HB_UI_P_AUDIT_TT"
+										}
+										hb_prov_act = {
+											text = "HB_P_CLEAN"
+											onclick = "[GetScriptedGui('hb_ui_p_clean').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+											enabled = "[GetScriptedGui('hb_ui_p_clean').IsValid(GuiScope.SetRoot(State.MakeScope).End)]"
+											tooltip = "HB_UI_P_CLEAN_TT"
+										}
+									}
+									flowcontainer = {
+										parentanchor = hcenter
+										spacing = 8
+										margin_top = 8
+										hb_prov_act = {
+											text = "HB_P_SUBSIDY"
+											onclick = "[GetScriptedGui('hb_ui_p_subsidy').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+											enabled = "[GetScriptedGui('hb_ui_p_subsidy').IsValid(GuiScope.SetRoot(State.MakeScope).End)]"
+											tooltip = "HB_UI_P_SUBSIDY_TT"
+										}
+										hb_prov_act = {
+											text = "HB_P_BAILOUT"
+											onclick = "[GetScriptedGui('hb_ui_p_bailout').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+											enabled = "[GetScriptedGui('hb_ui_p_bailout').IsValid(GuiScope.SetRoot(State.MakeScope).End)]"
+											tooltip = "HB_UI_P_BAILOUT_TT"
+										}
+										hb_prov_act = {
+											text = "HB_P_SEIZE"
+											onclick = "[GetScriptedGui('hb_ui_p_seize').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+											enabled = "[GetScriptedGui('hb_ui_p_seize').IsValid(GuiScope.SetRoot(State.MakeScope).End)]"
+											tooltip = "HB_UI_P_SEIZE_TT"
+										}
+									}
+									flowcontainer = {
+										parentanchor = hcenter
+										spacing = 8
+										margin_top = 8
+										hb_prov_act = {
+											text = "HB_P_MILITIA"
+											onclick = "[GetScriptedGui('hb_ui_p_militia').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+											enabled = "[GetScriptedGui('hb_ui_p_militia').IsValid(GuiScope.SetRoot(State.MakeScope).End)]"
+											tooltip = "HB_UI_P_MILITIA_TT"
+										}
+										hb_prov_act = {
+											text = "HB_P_DISBAND"
+											onclick = "[GetScriptedGui('hb_ui_p_disband').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+											enabled = "[GetScriptedGui('hb_ui_p_disband').IsValid(GuiScope.SetRoot(State.MakeScope).End)]"
+											tooltip = "HB_UI_P_DISBAND_TT"
+										}
+										hb_prov_act = {
+											text = "HB_ACT_PM_AID_FROM"
+											onclick = "[GetScriptedGui('hb_ui_pm_aid_from').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+											enabled = "[GetScriptedGui('hb_ui_pm_aid_from').IsValid(GuiScope.SetRoot(State.MakeScope).End)]"
+											tooltip = "HB_UI_PM_AID_FROM_TT"
+										}
+									}
+									flowcontainer = {
+										parentanchor = hcenter
+										spacing = 8
+										margin_top = 8
+										hb_prov_act = {
+											visible = "[GetPlayer.MakeScope.Var('hb_pm_pick').IsSet]"
+											datacontext = "[GetPlayer]"
+											text = "HB_ACT_PM_AID_TO"
+											onclick = "[GetScriptedGui('hb_ui_pm_aid_to').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+											enabled = "[GetScriptedGui('hb_ui_pm_aid_to').IsValid(GuiScope.SetRoot(State.MakeScope).End)]"
+											tooltip = "HB_UI_PM_AID_TO_TT"
+										}
+										hb_prov_act = {
+											visible = "[Or(State.MakeScope.Var('hb_pm_to').IsSet, State.MakeScope.Var('hb_pm_from').IsSet)]"
+											text = "HB_ACT_PM_AID_STOP"
+											onclick = "[GetScriptedGui('hb_ui_pm_aid_stop').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+											enabled = "[GetScriptedGui('hb_ui_pm_aid_stop').IsValid(GuiScope.SetRoot(State.MakeScope).End)]"
+											tooltip = "HB_UI_PM_AID_STOP_TT"
+										}
+										hb_prov_act = {
+											visible = "[And(State.MakeScope.Var('hb_pm_lijin').IsSet, GreaterThan_CFixedPoint(State.MakeScope.Var('hb_pm_lijin').GetValue, '(CFixedPoint)0'))]"
+											text = "HB_ACT_PM_LIJIN_CUT"
+											onclick = "[GetScriptedGui('hb_ui_pm_lijin_cut').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+											enabled = "[GetScriptedGui('hb_ui_pm_lijin_cut').IsValid(GuiScope.SetRoot(State.MakeScope).End)]"
+											tooltip = "HB_UI_PM_LIJIN_CUT_TT"
+										}
+									}
+									widget = { size = { 10 12 } }
+									default_header_2texts = {
+										blockoverride "text1" { text = "HB_UP_H_LEDGER" }
+										blockoverride "text2" {
+											text = "HB_UP_PURSE"
+											tooltip = "HB_UP_PURSE_TT"
+										}
+										blockoverride "text2_text_size" { alpha = 0.8 }
+									}
+									flowcontainer = {
+										parentanchor = hcenter
+										spacing = 34
+										margin_top = 6
+										margin_bottom = 10
+										flowcontainer = {
+											direction = vertical
+											minimumsize = { 248 -1 }
+											textbox = { size = { 248 26 } elide = right fontsize_min = 13 align = left|nobaseline text = "HB_UP_IN" alpha = 0.6 }
+											hb_ledger_line = {
+												visible = "[And(State.MakeScope.Var('hb_p_got').IsSet, GreaterThan_CFixedPoint(State.MakeScope.Var('hb_p_got').GetValue, '(CFixedPoint)0'))]"
+												tooltip = "HB_UP_L_GOT_TT"
+												blockoverride "name" { text = "HB_UP_L_GOT" }
+												blockoverride "num" { raw_text = "@money![State.MakeScope.Var('hb_p_got').GetValue|D]" }
+											}
+											hb_ledger_line = {
+												visible = "[And(State.MakeScope.Var('hb_p_sold').IsSet, GreaterThan_CFixedPoint(State.MakeScope.Var('hb_p_sold').GetValue, '(CFixedPoint)0'))]"
+												tooltip = "HB_UP_L_SOLD_TT"
+												blockoverride "name" { text = "HB_UP_L_SOLD" }
+												blockoverride "num" { raw_text = "@money![State.MakeScope.Var('hb_p_sold').GetValue|D]" }
+											}
+											hb_ledger_line = {
+												visible = "[And(State.MakeScope.Var('hb_p_gain').IsSet, GreaterThan_CFixedPoint(State.MakeScope.Var('hb_p_gain').GetValue, '(CFixedPoint)0'))]"
+												tooltip = "HB_UP_L_GAIN_TT"
+												blockoverride "name" { text = "HB_UP_L_GAIN" }
+												blockoverride "num" { raw_text = "@money![State.MakeScope.Var('hb_p_gain').GetValue|D]" }
+											}
+											hb_ledger_line = {
+												visible = "[And(State.MakeScope.Var('hb_pm_lijin_rev').IsSet, GreaterThan_CFixedPoint(State.MakeScope.Var('hb_pm_lijin_rev').GetValue, '(CFixedPoint)0'))]"
+												tooltip = "HB_UP_L_LIJIN_TT"
+												blockoverride "name" { text = "HB_UP_L_LIJIN" }
+												blockoverride "num" { raw_text = "@money![State.MakeScope.Var('hb_pm_lijin_rev').GetValue|D]" }
+											}
+											hb_ledger_line = {
+												visible = "[And(State.MakeScope.Var('hb_pm_aid_in').IsSet, GreaterThan_CFixedPoint(State.MakeScope.Var('hb_pm_aid_in').GetValue, '(CFixedPoint)0'))]"
+												tooltip = "HB_UP_L_AIDIN_TT"
+												blockoverride "name" { text = "HB_UP_L_AIDIN" }
+												blockoverride "num" { raw_text = "@money![State.MakeScope.Var('hb_pm_aid_in').GetValue|D]" }
+											}
+											hb_ledger_line = {
+												visible = "[And(State.MakeScope.Var('hb_pm_comp').IsSet, GreaterThan_CFixedPoint(State.MakeScope.Var('hb_pm_comp').GetValue, '(CFixedPoint)0'))]"
+												tooltip = "HB_UP_L_COMP_TT"
+												blockoverride "name" { text = "HB_UP_L_COMP" }
+												blockoverride "num" { raw_text = "@money![State.MakeScope.Var('hb_pm_comp').GetValue|D]" }
+											}
+											hb_ledger_line = {
+												visible = "[And(State.MakeScope.Var('hb_p_act').IsSet, LessThan_CFixedPoint(State.MakeScope.Var('hb_p_act').GetValue, '(CFixedPoint)0'))]"
+												tooltip = "HB_UP_L_BORROW_TT"
+												blockoverride "name" { text = "HB_UP_L_BORROW" }
+												blockoverride "num" { raw_text = "@money![Negate_CFixedPoint(State.MakeScope.Var('hb_p_act').GetValue)|D]" }
+											}
+										}
+										flowcontainer = {
+											direction = vertical
+											minimumsize = { 248 -1 }
+											textbox = { size = { 248 26 } elide = right fontsize_min = 13 align = left|nobaseline text = "HB_UP_OUT" alpha = 0.6 }
+											hb_ledger_line = {
+												visible = "[And(State.MakeScope.Var('hb_p_out').IsSet, GreaterThan_CFixedPoint(State.MakeScope.Var('hb_p_out').GetValue, '(CFixedPoint)0'))]"
+												tooltip = "HB_UP_L_SPEND_TT"
+												blockoverride "name" { text = "HB_UP_L_SPEND" }
+												blockoverride "num" { raw_text = "@money![State.MakeScope.Var('hb_p_out').GetValue|D]" }
+											}
+											hb_ledger_line = {
+												visible = "[And(State.MakeScope.Var('hb_p_paid').IsSet, GreaterThan_CFixedPoint(State.MakeScope.Var('hb_p_paid').GetValue, '(CFixedPoint)0'))]"
+												tooltip = "HB_UP_L_PAID_TT"
+												blockoverride "name" { text = "HB_UP_L_PAID" }
+												blockoverride "num" { raw_text = "@money![State.MakeScope.Var('hb_p_paid').GetValue|D]" }
+											}
+											hb_ledger_line = {
+												visible = "[And(State.MakeScope.Var('hb_p_act').IsSet, GreaterThan_CFixedPoint(State.MakeScope.Var('hb_p_act').GetValue, '(CFixedPoint)0'))]"
+												tooltip = "HB_UP_L_ACT_TT"
+												blockoverride "name" { text = "HB_UP_L_ACT" }
+												blockoverride "num" { raw_text = "@money![State.MakeScope.Var('hb_p_act').GetValue|D]" }
+											}
+											hb_ledger_line = {
+												visible = "[And(State.MakeScope.Var('hb_p_gain').IsSet, LessThan_CFixedPoint(State.MakeScope.Var('hb_p_gain').GetValue, '(CFixedPoint)0'))]"
+												tooltip = "HB_UP_L_LOSS_TT"
+												blockoverride "name" { text = "HB_UP_L_LOSS" }
+												blockoverride "num" { raw_text = "@money![Negate_CFixedPoint(State.MakeScope.Var('hb_p_gain').GetValue)|D]" }
+											}
+											hb_ledger_line = {
+												visible = "[And(State.MakeScope.Var('hb_pm_aid_out').IsSet, GreaterThan_CFixedPoint(State.MakeScope.Var('hb_pm_aid_out').GetValue, '(CFixedPoint)0'))]"
+												tooltip = "HB_UP_L_AIDOUT_TT"
+												blockoverride "name" { text = "HB_UP_L_AIDOUT" }
+												blockoverride "num" { raw_text = "@money![State.MakeScope.Var('hb_pm_aid_out').GetValue|D]" }
+											}
+											hb_ledger_line = {
+												visible = "[And(State.MakeScope.Var('hb_pm_relief').IsSet, GreaterThan_CFixedPoint(State.MakeScope.Var('hb_pm_relief').GetValue, '(CFixedPoint)0'))]"
+												tooltip = "HB_UP_L_RELIEF_TT"
+												blockoverride "name" { text = "HB_UP_L_RELIEF" }
+												blockoverride "num" { raw_text = "@money![State.MakeScope.Var('hb_pm_relief').GetValue|D]" }
+											}
+											hb_ledger_line = {
+												visible = "[And(State.MakeScope.Var('hb_pm_remit').IsSet, GreaterThan_CFixedPoint(State.MakeScope.Var('hb_pm_remit').GetValue, '(CFixedPoint)0'))]"
+												tooltip = "HB_UP_L_REMIT_TT"
+												blockoverride "name" { text = "HB_UP_L_REMIT" }
+												blockoverride "num" { raw_text = "@money![State.MakeScope.Var('hb_pm_remit').GetValue|D]" }
+											}
+											hb_ledger_line = {
+												visible = "[And(State.MakeScope.Var('hb_pm_save').IsSet, GreaterThan_CFixedPoint(State.MakeScope.Var('hb_pm_save').GetValue, '(CFixedPoint)0'))]"
+												tooltip = "HB_UP_L_SAVE_TT"
+												blockoverride "name" { text = "HB_UP_L_SAVE" }
+												blockoverride "num" { raw_text = "@money![State.MakeScope.Var('hb_pm_save').GetValue|D]" }
+											}
+										}
+									}
+									default_header = {
+										blockoverride "text" { text = "HB_UP_H_OWN" }
+									}
+									flowcontainer = {
+										parentanchor = hcenter
+										spacing = 6
+										margin_top = 2
+										widget = {
+											size = { 128 54 }
+											using = tooltip_ne
+											tooltip = "HB_UP_O_SOE_TT"
+											textbox = { position = { 0 6 } size = { 128 24 } align = center|nobaseline default_format = "#variable" text = "HB_UP_O_SOE_V" }
+											textbox = { position = { 0 29 } size = { 128 20 } align = center|nobaseline using = fontsize_medium alpha = 0.7 text = "HB_UP_O_SOE" }
+										}
+										widget = {
+											size = { 128 54 }
+											using = tooltip_ne
+											tooltip = "HB_UP_O_SHR_TT"
+											textbox = { position = { 0 6 } size = { 128 24 } align = center|nobaseline default_format = "#variable" text = "HB_UP_O_SHR_V" }
+											textbox = { position = { 0 29 } size = { 128 20 } align = center|nobaseline using = fontsize_medium alpha = 0.7 text = "HB_UP_O_SHR" }
+										}
+										widget = {
+											size = { 128 54 }
+											using = tooltip_ne
+											tooltip = "HB_UP_O_WAIT_TT"
+											textbox = { position = { 0 6 } size = { 128 24 } align = center|nobaseline default_format = "#variable" text = "HB_UP_O_WAIT_V" }
+											textbox = { position = { 0 29 } size = { 128 20 } align = center|nobaseline using = fontsize_medium alpha = 0.7 text = "HB_UP_O_WAIT" }
+										}
+										widget = {
+											size = { 128 54 }
+											using = tooltip_ne
+											tooltip = "HB_UP_O_LIEN_TT"
+											textbox = { position = { 0 6 } size = { 128 24 } align = center|nobaseline default_format = "#variable" text = "HB_UP_O_LIEN_V" }
+											textbox = { position = { 0 29 } size = { 128 20 } align = center|nobaseline using = fontsize_medium alpha = 0.7 text = "HB_UP_O_LIEN" }
+										}
+									}
+									widget = { size = { 10 6 } }
+								}
+							}
+						}
+					}
+					### 章程
+					vbox = {
+						visible = "[GetVariableSystem.HasValue('hb_prov_tab', 'law')]"
+						layoutpolicy_horizontal = expanding
+						layoutpolicy_vertical = expanding
+						scrollarea = {
+							name = "hb_prov_law"
+							layoutpolicy_vertical = expanding
+							layoutpolicy_horizontal = fixed
+							minimumsize = { 864 -1 }
+							maximumsize = { 864 -1 }
+							scrollbarpolicy_horizontal = always_off
+							scrollbar_vertical = { using = vertical_scrollbar }
+							scrollwidget = {
+								flowcontainer = {
+									visible = "[GetPlayer.MakeScope.Var('hb_p_ready').IsSet]"
+									parentanchor = hcenter
+									spacing = 14
+									margin_top = 4
+									flowcontainer = {
+										direction = vertical
+										widget = {
+											size = { 416 84 }
+											using = tooltip_ne
+											widget = { position = { 10 4 } size = { 230 30 } button_checkbox_label = { 	onclick = "[GetScriptedGui('hb_ui_del_prov').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" 	enabled = "[GetScriptedGui('hb_ui_del_prov').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" 	tooltip = "HB_UI_DEL_PROV_TT" 	blockoverride "checkbox" { checked = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.Var('hb_del_prov').GetValue, '(CFixedPoint)0')]" } 	blockoverride "text" { text = "HB_DEL_PROV" } } }
+											flowcontainer = {
+												position = { 10 38 }
+												spacing = 5
+												hb_pol_button = {
+													visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_pol_prov').GetValue, '(CFixedPoint)1'))]"
+													size = { 128 34 }
+													text = "HB_UPS_POL_PROV_1"
+													onclick = "[GetScriptedGui('hb_ui_pol_prov_1').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													enabled = "[GetScriptedGui('hb_ui_pol_prov_1').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													tooltip = "HB_UI_POL_PROV_1_TT"
+												}
+												hb_prov_chosen = {
+													visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_pol_prov').GetValue, '(CFixedPoint)1')]"
+													size = { 128 34 }
+													text = "HB_UPS_POL_PROV_1_ON"
+													tooltip = "HB_UI_POL_PROV_1_TT"
+												}
+												hb_pol_button = {
+													visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_pol_prov').GetValue, '(CFixedPoint)2'))]"
+													size = { 128 34 }
+													text = "HB_UPS_POL_PROV_2"
+													onclick = "[GetScriptedGui('hb_ui_pol_prov_2').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													enabled = "[GetScriptedGui('hb_ui_pol_prov_2').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													tooltip = "HB_UI_POL_PROV_2_TT"
+												}
+												hb_prov_chosen = {
+													visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_pol_prov').GetValue, '(CFixedPoint)2')]"
+													size = { 128 34 }
+													text = "HB_UPS_POL_PROV_2_ON"
+													tooltip = "HB_UI_POL_PROV_2_TT"
+												}
+												hb_pol_button = {
+													visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_pol_prov').GetValue, '(CFixedPoint)3'))]"
+													size = { 128 34 }
+													text = "HB_UPS_POL_PROV_3"
+													onclick = "[GetScriptedGui('hb_ui_pol_prov_3').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													enabled = "[GetScriptedGui('hb_ui_pol_prov_3').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													tooltip = "HB_UI_POL_PROV_3_TT"
+												}
+												hb_prov_chosen = {
+													visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_pol_prov').GetValue, '(CFixedPoint)3')]"
+													size = { 128 34 }
+													text = "HB_UPS_POL_PROV_3_ON"
+													tooltip = "HB_UI_POL_PROV_3_TT"
+												}
+											}
+											divider_clean = { parentanchor = bottom }
+										}
+										widget = {
+											size = { 416 84 }
+											using = tooltip_ne
+											textbox = { size = { 230 24 } elide = right fontsize_min = 13 align = left|nobaseline text = "HB_UP_LAW_KEEP" position = { 10 8 }  }
+											textbox = { size = { 180 24 } elide = right fontsize_min = 13 align = right|nobaseline text = "HB_UP_KEEP_NOW" position = { -10 8 } parentanchor = right default_format = "#variable" }
+											flowcontainer = {
+												position = { 10 38 }
+												spacing = 5
+												hb_prov_act = {
+													size = { 195 34 }
+													text = "HB_KEEP_DOWN"
+													onclick = "[GetScriptedGui('hb_ui_keep_down').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													enabled = "[GetScriptedGui('hb_ui_keep_down').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													tooltip = "HB_UI_KEEP_DOWN_TT"
+												}
+												hb_prov_act = {
+													size = { 195 34 }
+													text = "HB_KEEP_UP"
+													onclick = "[GetScriptedGui('hb_ui_keep_up').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													enabled = "[GetScriptedGui('hb_ui_keep_up').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													tooltip = "HB_UI_KEEP_UP_TT"
+												}
+											}
+											divider_clean = { parentanchor = bottom }
+										}
+										widget = {
+											size = { 416 84 }
+											using = tooltip_ne
+											textbox = { size = { 230 24 } elide = right fontsize_min = 13 align = left|nobaseline text = "HB_UP_LAW_GOAL" position = { 10 8 }  }
+											flowcontainer = {
+												position = { 10 38 }
+												spacing = 5
+												hb_pol_button = {
+													visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_p_goal').GetValue, '(CFixedPoint)1'))]"
+													size = { 195 34 }
+													text = "HB_UPS_GOAL_OUT"
+													onclick = "[GetScriptedGui('hb_ui_goal_out').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													enabled = "[GetScriptedGui('hb_ui_goal_out').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													tooltip = "HB_UI_GOAL_OUT_TT"
+												}
+												hb_prov_chosen = {
+													visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_p_goal').GetValue, '(CFixedPoint)1')]"
+													size = { 195 34 }
+													text = "HB_UPS_GOAL_OUT_ON"
+													tooltip = "HB_UI_GOAL_OUT_TT"
+												}
+												hb_pol_button = {
+													visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_p_goal').GetValue, '(CFixedPoint)2'))]"
+													size = { 195 34 }
+													text = "HB_UPS_GOAL_CALM"
+													onclick = "[GetScriptedGui('hb_ui_goal_calm').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													enabled = "[GetScriptedGui('hb_ui_goal_calm').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													tooltip = "HB_UI_GOAL_CALM_TT"
+												}
+												hb_prov_chosen = {
+													visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_p_goal').GetValue, '(CFixedPoint)2')]"
+													size = { 195 34 }
+													text = "HB_UPS_GOAL_CALM_ON"
+													tooltip = "HB_UI_GOAL_CALM_TT"
+												}
+											}
+											divider_clean = { parentanchor = bottom }
+										}
+										widget = {
+											size = { 416 84 }
+											using = tooltip_ne
+											textbox = { size = { 230 24 } elide = right fontsize_min = 13 align = left|nobaseline text = "HB_UP_LAW_CAP" position = { 10 8 }  }
+											flowcontainer = {
+												position = { 10 38 }
+												spacing = 5
+												hb_pol_button = {
+													visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_p_cap').GetValue, '(CFixedPoint)1'))]"
+													size = { 128 34 }
+													text = "HB_UPS_P_CAP_1"
+													onclick = "[GetScriptedGui('hb_ui_p_cap_1').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													enabled = "[GetScriptedGui('hb_ui_p_cap_1').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													tooltip = "HB_UI_P_CAP_1_TT"
+												}
+												hb_prov_chosen = {
+													visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_p_cap').GetValue, '(CFixedPoint)1')]"
+													size = { 128 34 }
+													text = "HB_UPS_P_CAP_1_ON"
+													tooltip = "HB_UI_P_CAP_1_TT"
+												}
+												hb_pol_button = {
+													visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_p_cap').GetValue, '(CFixedPoint)2'))]"
+													size = { 128 34 }
+													text = "HB_UPS_P_CAP_2"
+													onclick = "[GetScriptedGui('hb_ui_p_cap_2').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													enabled = "[GetScriptedGui('hb_ui_p_cap_2').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													tooltip = "HB_UI_P_CAP_2_TT"
+												}
+												hb_prov_chosen = {
+													visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_p_cap').GetValue, '(CFixedPoint)2')]"
+													size = { 128 34 }
+													text = "HB_UPS_P_CAP_2_ON"
+													tooltip = "HB_UI_P_CAP_2_TT"
+												}
+												hb_pol_button = {
+													visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_p_cap').GetValue, '(CFixedPoint)3'))]"
+													size = { 128 34 }
+													text = "HB_UPS_P_CAP_3"
+													onclick = "[GetScriptedGui('hb_ui_p_cap_3').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													enabled = "[GetScriptedGui('hb_ui_p_cap_3').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													tooltip = "HB_UI_P_CAP_3_TT"
+												}
+												hb_prov_chosen = {
+													visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_p_cap').GetValue, '(CFixedPoint)3')]"
+													size = { 128 34 }
+													text = "HB_UPS_P_CAP_3_ON"
+													tooltip = "HB_UI_P_CAP_3_TT"
+												}
+											}
+											divider_clean = { parentanchor = bottom }
+										}
+									}
+									flowcontainer = {
+										direction = vertical
+										widget = {
+											size = { 416 84 }
+											using = tooltip_ne
+											textbox = { size = { 230 24 } elide = right fontsize_min = 13 align = left|nobaseline text = "HB_UP_LAW_SYS" position = { 10 8 }  }
+											textbox = { size = { 180 24 } elide = right fontsize_min = 13 align = right|nobaseline text = "[GetPlayer.GetCustom('hb_v_p_sys')]" position = { -10 8 } parentanchor = right default_format = "#variable" }
+											flowcontainer = {
+												position = { 10 38 }
+												spacing = 5
+												button_checkbox_label = {
+													onclick = "[GetScriptedGui('hb_ui_p_avoid').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													enabled = "[GetScriptedGui('hb_ui_p_avoid').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													tooltip = "HB_UI_P_AVOID_TT"
+													blockoverride "checkbox" { checked = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.Var('hb_p_avoid').GetValue, '(CFixedPoint)0')]" }
+													blockoverride "text" { text = "HB_P_AVOID" }
+												}
+												hb_prov_act = {
+													visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_p_sys').GetValue, '(CFixedPoint)6')]"
+													text = "HB_P_DIET"
+													onclick = "[GetScriptedGui('hb_ui_p_diet').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													enabled = "[GetScriptedGui('hb_ui_p_diet').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													tooltip = "HB_UI_P_DIET_TT"
+												}
+											}
+											divider_clean = { parentanchor = bottom }
+										}
+										widget = {
+											size = { 416 84 }
+											using = tooltip_ne
+											textbox = { size = { 230 24 } elide = right fontsize_min = 13 align = left|nobaseline text = "HB_UP_LAW_WAY" position = { 10 8 }  }
+											flowcontainer = {
+												position = { 10 38 }
+												spacing = 5
+												hb_pol_button = {
+													visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_p_way').GetValue, '(CFixedPoint)0'))]"
+													size = { 95 34 }
+													text = "HB_UPS_P_WAY_0"
+													onclick = "[GetScriptedGui('hb_ui_p_way_0').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													enabled = "[GetScriptedGui('hb_ui_p_way_0').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													tooltip = "HB_UI_P_WAY_0_TT"
+												}
+												hb_prov_chosen = {
+													visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_p_way').GetValue, '(CFixedPoint)0')]"
+													size = { 95 34 }
+													text = "HB_UPS_P_WAY_0_ON"
+													tooltip = "HB_UI_P_WAY_0_TT"
+												}
+												hb_pol_button = {
+													visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_p_way').GetValue, '(CFixedPoint)1'))]"
+													size = { 95 34 }
+													text = "HB_UPS_P_WAY_1"
+													onclick = "[GetScriptedGui('hb_ui_p_way_1').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													enabled = "[GetScriptedGui('hb_ui_p_way_1').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													tooltip = "HB_UI_P_WAY_1_TT"
+												}
+												hb_prov_chosen = {
+													visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_p_way').GetValue, '(CFixedPoint)1')]"
+													size = { 95 34 }
+													text = "HB_UPS_P_WAY_1_ON"
+													tooltip = "HB_UI_P_WAY_1_TT"
+												}
+												hb_pol_button = {
+													visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_p_way').GetValue, '(CFixedPoint)2'))]"
+													size = { 95 34 }
+													text = "HB_UPS_P_WAY_2"
+													onclick = "[GetScriptedGui('hb_ui_p_way_2').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													enabled = "[GetScriptedGui('hb_ui_p_way_2').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													tooltip = "HB_UI_P_WAY_2_TT"
+												}
+												hb_prov_chosen = {
+													visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_p_way').GetValue, '(CFixedPoint)2')]"
+													size = { 95 34 }
+													text = "HB_UPS_P_WAY_2_ON"
+													tooltip = "HB_UI_P_WAY_2_TT"
+												}
+												hb_pol_button = {
+													visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_p_way').GetValue, '(CFixedPoint)3'))]"
+													size = { 95 34 }
+													text = "HB_UPS_P_WAY_3"
+													onclick = "[GetScriptedGui('hb_ui_p_way_3').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													enabled = "[GetScriptedGui('hb_ui_p_way_3').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													tooltip = "HB_UI_P_WAY_3_TT"
+												}
+												hb_prov_chosen = {
+													visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_p_way').GetValue, '(CFixedPoint)3')]"
+													size = { 95 34 }
+													text = "HB_UPS_P_WAY_3_ON"
+													tooltip = "HB_UI_P_WAY_3_TT"
+												}
+											}
+											divider_clean = { parentanchor = bottom }
+										}
+										widget = {
+											visible = "[GetPlayer.MakeScope.Var('hb_pm_ready').IsSet]"
+											size = { 416 84 }
+											using = tooltip_ne
+											textbox = { size = { 230 24 } elide = right fontsize_min = 13 align = left|nobaseline text = "HB_UP_LAW_AID" position = { 10 8 }  }
+											flowcontainer = {
+												position = { 10 38 }
+												spacing = 5
+												hb_pol_button = {
+													visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_pm_aid_pol').GetValue, '(CFixedPoint)0'))]"
+													size = { 128 34 }
+													text = "HB_UPS_PM_AID_POL_0"
+													onclick = "[GetScriptedGui('hb_ui_pm_aid_pol_0').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													enabled = "[GetScriptedGui('hb_ui_pm_aid_pol_0').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													tooltip = "HB_UI_PM_AID_POL_0_TT"
+												}
+												hb_prov_chosen = {
+													visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_pm_aid_pol').GetValue, '(CFixedPoint)0')]"
+													size = { 128 34 }
+													text = "HB_UPS_PM_AID_POL_0_ON"
+													tooltip = "HB_UI_PM_AID_POL_0_TT"
+												}
+												hb_pol_button = {
+													visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_pm_aid_pol').GetValue, '(CFixedPoint)1'))]"
+													size = { 128 34 }
+													text = "HB_UPS_PM_AID_POL_1"
+													onclick = "[GetScriptedGui('hb_ui_pm_aid_pol_1').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													enabled = "[GetScriptedGui('hb_ui_pm_aid_pol_1').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													tooltip = "HB_UI_PM_AID_POL_1_TT"
+												}
+												hb_prov_chosen = {
+													visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_pm_aid_pol').GetValue, '(CFixedPoint)1')]"
+													size = { 128 34 }
+													text = "HB_UPS_PM_AID_POL_1_ON"
+													tooltip = "HB_UI_PM_AID_POL_1_TT"
+												}
+												hb_pol_button = {
+													visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_pm_aid_pol').GetValue, '(CFixedPoint)2'))]"
+													size = { 128 34 }
+													text = "HB_UPS_PM_AID_POL_2"
+													onclick = "[GetScriptedGui('hb_ui_pm_aid_pol_2').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													enabled = "[GetScriptedGui('hb_ui_pm_aid_pol_2').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													tooltip = "HB_UI_PM_AID_POL_2_TT"
+												}
+												hb_prov_chosen = {
+													visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_pm_aid_pol').GetValue, '(CFixedPoint)2')]"
+													size = { 128 34 }
+													text = "HB_UPS_PM_AID_POL_2_ON"
+													tooltip = "HB_UI_PM_AID_POL_2_TT"
+												}
+											}
+											divider_clean = { parentanchor = bottom }
+										}
+										widget = {
+											visible = "[GetPlayer.MakeScope.Var('hb_pm_ready').IsSet]"
+											size = { 416 84 }
+											using = tooltip_ne
+											textbox = { size = { 230 24 } elide = right fontsize_min = 13 align = left|nobaseline text = "HB_UP_LAW_LIJIN" position = { 10 8 }  }
+											widget = { position = { -10 4 } parentanchor = right size = { 130 30 } button_checkbox_label = { parentanchor = right|vcenter 	onclick = "[GetScriptedGui('hb_ui_pm_lijin_comp').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" 	enabled = "[GetScriptedGui('hb_ui_pm_lijin_comp').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" 	tooltip = "HB_UI_PM_LIJIN_COMP_TT" 	blockoverride "checkbox" { checked = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.Var('hb_pm_lj_comp').GetValue, '(CFixedPoint)0')]" } 	blockoverride "text" { text = "HB_ACT_PM_LIJIN_COMP" } } }
+											flowcontainer = {
+												position = { 10 38 }
+												spacing = 5
+												hb_pol_button = {
+													visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_pm_lijin_pol').GetValue, '(CFixedPoint)0'))]"
+													size = { 195 34 }
+													text = "HB_UPS_PM_LIJIN_BAN"
+													onclick = "[GetScriptedGui('hb_ui_pm_lijin_ban').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													enabled = "[GetScriptedGui('hb_ui_pm_lijin_ban').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													tooltip = "HB_UI_PM_LIJIN_BAN_TT"
+												}
+												hb_prov_chosen = {
+													visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_pm_lijin_pol').GetValue, '(CFixedPoint)0')]"
+													size = { 195 34 }
+													text = "HB_UPS_PM_LIJIN_BAN_ON"
+													tooltip = "HB_UI_PM_LIJIN_BAN_TT"
+												}
+												hb_pol_button = {
+													visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_pm_lijin_pol').GetValue, '(CFixedPoint)1'))]"
+													size = { 195 34 }
+													text = "HB_UPS_PM_LIJIN_ALLOW"
+													onclick = "[GetScriptedGui('hb_ui_pm_lijin_allow').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													enabled = "[GetScriptedGui('hb_ui_pm_lijin_allow').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													tooltip = "HB_UI_PM_LIJIN_ALLOW_TT"
+												}
+												hb_prov_chosen = {
+													visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_pm_lijin_pol').GetValue, '(CFixedPoint)1')]"
+													size = { 195 34 }
+													text = "HB_UPS_PM_LIJIN_ALLOW_ON"
+													tooltip = "HB_UI_PM_LIJIN_ALLOW_TT"
+												}
+											}
+											divider_clean = { parentanchor = bottom }
+										}
+									}
+								}
+							}
+						}
+					}
+					### 派系
+					vbox = {
+						visible = "[GetVariableSystem.HasValue('hb_prov_tab', 'fac')]"
+						layoutpolicy_horizontal = expanding
+						layoutpolicy_vertical = expanding
+						scrollarea = {
+							name = "hb_prov_fac"
+							layoutpolicy_vertical = expanding
+							layoutpolicy_horizontal = fixed
+							minimumsize = { 864 -1 }
+							maximumsize = { 864 -1 }
+							scrollbarpolicy_horizontal = always_off
+							scrollbar_vertical = { using = vertical_scrollbar }
+							scrollwidget = {
+								flowcontainer = {
+									direction = vertical
+									parentanchor = hcenter
+									flowcontainer = {
+										parentanchor = hcenter
+										spacing = 12
+										margin_top = 10
+										widget = {
+											visible = "[GetPlayer.MakeScope.Var('hb_f_1_head').IsSet]"
+											size = { 416 150 }
+											background = { using = entry_bg_simple }
+											textbox = { position = { 16 10 } size = { 250 30 } align = left|nobaseline using = fontsize_large default_format = "#header" text = "HB_UP_F_1" }
+											textbox = { position = { 16 42 } size = { 384 24 } align = left|nobaseline elide = right alpha = 0.8 text = "HB_UP_F_1_HEAD" }
+											textbox = { position = { 16 66 } size = { 384 24 } align = left|nobaseline elide = right text = "HB_UP_F_1_NUM" }
+											flowcontainer = {
+												position = { 16 104 }
+												spacing = 8
+												hb_prov_act = {
+													size = { 188 34 }
+													text = "HB_F_USE"
+													onclick = "[GetScriptedGui('hb_ui_f_use_1').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													enabled = "[GetScriptedGui('hb_ui_f_use_1').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													tooltip = "HB_UI_F_USE_1_TT"
+												}
+												hb_prov_act = {
+													size = { 188 34 }
+													text = "HB_F_SPLIT"
+													onclick = "[GetScriptedGui('hb_ui_f_split_1').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													enabled = "[GetScriptedGui('hb_ui_f_split_1').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													tooltip = "HB_UI_F_SPLIT_1_TT"
+												}
+											}
+										}
+										widget = {
+											visible = "[GetPlayer.MakeScope.Var('hb_f_2_head').IsSet]"
+											size = { 416 150 }
+											background = { using = entry_bg_simple }
+											textbox = { position = { 16 10 } size = { 250 30 } align = left|nobaseline using = fontsize_large default_format = "#header" text = "HB_UP_F_2" }
+											textbox = { position = { 16 42 } size = { 384 24 } align = left|nobaseline elide = right alpha = 0.8 text = "HB_UP_F_2_HEAD" }
+											textbox = { position = { 16 66 } size = { 384 24 } align = left|nobaseline elide = right text = "HB_UP_F_2_NUM" }
+											flowcontainer = {
+												position = { 16 104 }
+												spacing = 8
+												hb_prov_act = {
+													size = { 188 34 }
+													text = "HB_F_USE"
+													onclick = "[GetScriptedGui('hb_ui_f_use_2').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													enabled = "[GetScriptedGui('hb_ui_f_use_2').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													tooltip = "HB_UI_F_USE_2_TT"
+												}
+												hb_prov_act = {
+													size = { 188 34 }
+													text = "HB_F_SPLIT"
+													onclick = "[GetScriptedGui('hb_ui_f_split_2').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													enabled = "[GetScriptedGui('hb_ui_f_split_2').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													tooltip = "HB_UI_F_SPLIT_2_TT"
+												}
+											}
+										}
+									}
+									flowcontainer = {
+										parentanchor = hcenter
+										spacing = 12
+										margin_top = 12
+										widget = {
+											visible = "[GetPlayer.MakeScope.Var('hb_f_3_head').IsSet]"
+											size = { 416 150 }
+											background = { using = entry_bg_simple }
+											textbox = { position = { 16 10 } size = { 250 30 } align = left|nobaseline using = fontsize_large default_format = "#header" text = "HB_UP_F_3" }
+											textbox = { position = { 16 42 } size = { 384 24 } align = left|nobaseline elide = right alpha = 0.8 text = "HB_UP_F_3_HEAD" }
+											textbox = { position = { 16 66 } size = { 384 24 } align = left|nobaseline elide = right text = "HB_UP_F_3_NUM" }
+											flowcontainer = {
+												position = { 16 104 }
+												spacing = 8
+												hb_prov_act = {
+													size = { 188 34 }
+													text = "HB_F_USE"
+													onclick = "[GetScriptedGui('hb_ui_f_use_3').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													enabled = "[GetScriptedGui('hb_ui_f_use_3').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													tooltip = "HB_UI_F_USE_3_TT"
+												}
+												hb_prov_act = {
+													size = { 188 34 }
+													text = "HB_F_SPLIT"
+													onclick = "[GetScriptedGui('hb_ui_f_split_3').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													enabled = "[GetScriptedGui('hb_ui_f_split_3').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													tooltip = "HB_UI_F_SPLIT_3_TT"
+												}
+											}
+										}
+										widget = {
+											visible = "[GetPlayer.MakeScope.Var('hb_f_4_head').IsSet]"
+											size = { 416 150 }
+											background = { using = entry_bg_simple }
+											textbox = { position = { 16 10 } size = { 250 30 } align = left|nobaseline using = fontsize_large default_format = "#header" text = "HB_UP_F_4" }
+											textbox = { position = { 16 42 } size = { 384 24 } align = left|nobaseline elide = right alpha = 0.8 text = "HB_UP_F_4_HEAD" }
+											textbox = { position = { 16 66 } size = { 384 24 } align = left|nobaseline elide = right text = "HB_UP_F_4_NUM" }
+											flowcontainer = {
+												position = { 16 104 }
+												spacing = 8
+												hb_prov_act = {
+													size = { 188 34 }
+													text = "HB_F_USE"
+													onclick = "[GetScriptedGui('hb_ui_f_use_4').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													enabled = "[GetScriptedGui('hb_ui_f_use_4').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													tooltip = "HB_UI_F_USE_4_TT"
+												}
+												hb_prov_act = {
+													size = { 188 34 }
+													text = "HB_F_SPLIT"
+													onclick = "[GetScriptedGui('hb_ui_f_split_4').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													enabled = "[GetScriptedGui('hb_ui_f_split_4').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+													tooltip = "HB_UI_F_SPLIT_4_TT"
+												}
+											}
+										}
+									}
+									empty_state = {
+										blockoverride "visible" { visible = "[Not(Or(GetPlayer.MakeScope.Var('hb_f_1_head').IsSet, Or(GetPlayer.MakeScope.Var('hb_f_2_head').IsSet, Or(GetPlayer.MakeScope.Var('hb_f_3_head').IsSet, GetPlayer.MakeScope.Var('hb_f_4_head').IsSet))))]" }
+										blockoverride "fontsize" { using = fontsize_xl }
+										blockoverride "text" { text = "HB_UP_NOFAC" }
+										blockoverride "hint_visibility" {}
+										blockoverride "hint" { text = "HB_UP_NOFAC_HINT" }
+									}
+								}
+							}
+						}
+					}
+					widget = { size = { 10 10 } }
+				}
+			}
+		}
+	}
+}
+
+### 户部一收起，各省的开关跟着复位
+widget = {
+	name = "hb_prov_reset"
+	size = { 1 1 }
+	alwaystransparent = yes
+	state = {
+		name = hb_prov_yield
+		trigger_when = "[Not(GetVariableSystem.Exists('hb_open'))]"
+		on_start = "[GetVariableSystem.Clear('hb_prov_open')]"
+	}
+}

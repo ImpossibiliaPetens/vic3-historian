@@ -1,0 +1,3 @@
+﻿gui/hubu_prov.gui = hb_prov_entry
+gui/hubu_prov.gui = hb_prov_window
+gui/hubu_prov.gui = hb_prov_reset

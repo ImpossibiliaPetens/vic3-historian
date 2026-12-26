@@ -1,0 +1,61 @@
+﻿# 户部·事件里花的钱，随国内产值走（年产值的千分之三、百分之一、百分之二）
+hb_ev_m1 = {
+	value = gdp
+	multiply = 0.003
+	min = 1000
+	round = yes
+}
+hb_ev_m2 = {
+	value = gdp
+	multiply = 0.01
+	min = 3000
+	round = yes
+}
+hb_ev_m3 = {
+	value = gdp
+	multiply = 0.02
+	min = 6000
+	round = yes
+}
+
+# 官银入市的数额：产值百分之一，不超过全部公司市值的一成
+hb_ev_gs = {
+	value = hb_ev_m2
+	max = {
+		value = var:hb_mk_cap
+		multiply = 0.1
+	}
+	min = 0
+}
+# 加赋、减税每月动的银子：周入 × 每月四又三分之一周 × 一成二／百分之六
+hb_ev_levy_amt = {
+	value = income
+	multiply = 0.52
+	max = { value = investment_pool multiply = 0.5 }
+	max = hb_sv_room
+	min = 0
+}
+hb_ev_relief_amt = {
+	value = income
+	multiply = 0.26
+	max = hb_sv_purse
+	min = 0
+}
+# 实情减奏报
+hb_ev_gap_bad = {
+	value = var:hb_bad
+	subtract = var:hb_r_bad
+}
+hb_ev_gap_conf = {
+	value = var:hb_conf
+	subtract = var:hb_r_conf
+}
+# 十年间的变化
+hb_ev_sol_gain = {
+	value = average_sol
+	subtract = var:hb_ev_dec_sol
+}
+hb_ev_top_gain = {
+	value = var:hb_top
+	subtract = var:hb_ev_dec_top
+}

@@ -10,11 +10,12 @@ from .gamedata import GameData
 S = {"type": "string"}
 TOOLS = {
     "current_state": ("查当前局势：国体、法律、经济、外交、意识形态概要", {}),
-    "search_events": ("按关键词、类别（法律/政体/营造/财政/内政/经济/科技/外交/战争/疆域/内乱/民情/国势/誓言）、起止日期（如 1870 或 1870.5.1）查往事",
+    "search_events": ("按关键词、类别（法律/政体/营造/财政/内政/经济/科技/外交/战争/疆域/内乱/民情/国势/财富/誓言）、起止日期（如 1870 或 1870.5.1）查往事",
                       {"keyword": S, "kind": S, "since": S, "until": S, "limit": {"type": "integer"}}),
     "buildings": ("查各州产业。region 为州名（如 山东），building 为建筑名（如 炼钢厂），均可留空", {"region": S, "building": S}),
     "read_chronicle": ("读史册：起居问答、太史公曰、编年史", {"limit": {"type": "integer"}}),
     "national_report": ("国势评分、十项发展指标与名次、发展指数、历年与半年 GDP 增长率、与列强对照", {}),
+    "wealth_report": ("财富分配：最富 1% 所得、三阶层人口与收入、投资池与国库国债、公司与庄园的产业增减、金融刻度", {}),
     "economy_change": ("查 GDP 为何涨跌：两个日期之间各行业、各州、物价的变化。since、until 如 1892 或 1892.7.1，留空则比较最近一年", {"since": S, "until": S}),
     "ideology_report": ("意识形态五轴得分及逐条依据", {}),
     "leviathan_report": ("利维坦画像及依据", {}),
@@ -39,6 +40,8 @@ def call(name: str, a: dict, gd: GameData) -> str:
         return digest.chronicle(g.chronicle(max(1, min(60, int(a.get("limit") or 20)))))
     if name == "national_report":
         return digest.nation(g)
+    if name == "wealth_report":
+        return digest.wealth(g, gd)
     if name == "economy_change":
         return digest.economy(g, gd, a.get("since") or "", a.get("until") or "")
     if name == "ideology_report":

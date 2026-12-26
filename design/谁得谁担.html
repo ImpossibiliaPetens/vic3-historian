@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>户部：谁得好处，谁担代价</title>
+<meta name="claude:search" content="维多利亚 3“户部”模组的逻辑说明：钱从哪里来、到哪里去，每项政令谁先得、谁先担，改革怎样传到百姓，股票的钱有没有进企业。带钱流图、加息传导条形图和一张政令对照表，朱红标出还没接好的地方。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;600&family=Noto+Serif+SC:wght@700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101a1e);--ink:light-dark(#16232a,#e9eff0);--mut:light-dark(#51636b,#a5b6bb);--band:light-dark(#17495a,#123642);--red:light-dark(#c22a17,#ff7a63);--soft:light-dark(#e6f0f2,#1a2b31);--line:light-dark(#b9cdd3,#36505a);--teal:light-dark(#1d6a80,#5fb4ca)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Noto Sans SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+.in{max-width:1080px;margin:auto;padding:0 20px}
+header{background:var(--band);color:#fff;padding:44px 0 36px}
+h1,h2{font-family:"Noto Serif SC","SimSun",serif;line-height:1.25;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:28px;margin:0 0 14px}h3{font-size:18px;margin:22px 0 4px}
+header p{max-width:42em;margin:14px 0 0;font-size:17px}
+section{padding:44px 0 6px}p{max-width:44em;margin:8px 0}
+.scroll{overflow-x:auto}svg{display:block;width:100%;min-width:760px;height:auto}
+figure{margin:18px 0 8px}figcaption{color:var(--mut);font-size:14px;max-width:50em}
+.r{color:var(--red);font-weight:600}
+.steps{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 4px;list-style:none;padding:0}
+.steps li{background:var(--soft);padding:8px 14px}.steps li+li::before{content:"→ ";color:var(--teal);font-weight:600}
+.steps .x{background:none;border:1px dashed var(--mut);color:var(--mut)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 40px}
+.bar{display:grid;grid-template-columns:5.5em 1fr;align-items:center;gap:10px;margin:7px 0}.bar i{display:block;background:var(--teal);height:26px}.bar span{display:flex;align-items:center;gap:8px}
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.6}th{text-align:start;background:var(--band);color:#fff;font-weight:600}th,td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}td:first-child{font-weight:600}
+.gap{border:2px solid var(--red);padding:16px 20px;margin:14px 0}.gap h3{margin-top:0;color:var(--red)}
+footer{color:var(--mut);font-size:14px;padding:30px 0 50px}
+@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}.stack thead{display:none}.stack tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:2px 0}.stack td:first-child{font-size:17px}.stack td:nth-child(n+2)::before{content:attr(data-l) "：";color:var(--teal);font-weight:600}}
+</style></head><body>
+<header><div class="in"><h1>户部：谁得好处，谁担代价</h1>
+<p>对着代码查过一遍：钱的主干道是通的，但有四处没接好。最要紧的一处是，眼下好处和代价由贫富平摊，这不对，正在改。图里朱红的都是没接好的。</p></div></header>
+
+<section><div class="in"><h2>钱绕着这个圈走</h2>
+<figure><div class="scroll"><svg viewBox="0 0 960 520" role="img" aria-label="钱流图：富人的红利进民间投资池，池子出钱盖厂，工厂发工钱给百姓、分红给富人；公司盖的厂没有记回公司名下" font-family="Noto Sans SC,Microsoft YaHei,sans-serif" font-size="15" fill="currentColor">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+<marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--red)"/></marker></defs>
+<g style="fill:var(--soft);stroke:var(--teal)" stroke-width="1.5"><rect x="30" y="40" width="200" height="70"/><rect x="380" y="40" width="200" height="70"/><rect x="730" y="40" width="200" height="70"/><rect x="730" y="240" width="200" height="70"/><rect x="380" y="240" width="200" height="70"/><rect x="30" y="240" width="200" height="70"/><rect x="30" y="425" width="200" height="70"/></g>
+<g text-anchor="middle" font-weight="600" font-size="17"><text x="130" y="70">东家和地主</text><text x="480" y="70">民间投资池</text><text x="830" y="70">公司账上</text><text x="830" y="270">盖新厂</text><text x="480" y="270">工厂和田庄</text><text x="130" y="270">工人和农户</text><text x="130" y="455">朝廷国库</text></g>
+<g text-anchor="middle" font-size="13"><text x="130" y="93">出本钱，拿红利</text><text x="480" y="93">等着投出去的闲钱</text><text x="830" y="93">发新股募来的现钱</text><text x="830" y="293">工料钱从池里逐周付</text><text x="480" y="293">雇人，出货</text><text x="130" y="293">挣工钱，买东西</text><text x="130" y="478">收税，欠债，囤粮</text></g>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a)"><path d="M230 75H378"/><path d="M580 75H728"/><path d="M790 110V238"/><path d="M730 275H582"/><path d="M380 258H232"/><path d="M230 292H378"/><path d="M400 240L215 112"/><path d="M550 110L728 240"/><path d="M95 310V423"/><path d="M165 425V312"/><path d="M230 460H480V312"/></g>
+<path d="M875 240V112" stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<g font-size="14"><text x="304" y="65" text-anchor="middle">红利再投</text><text x="654" y="65" text-anchor="middle">买新股</text><text x="782" y="150" text-anchor="end">下单</text><text x="656" y="298" text-anchor="middle">投产</text><text x="304" y="249" text-anchor="middle">工钱</text><text x="304" y="312" text-anchor="middle">买货的钱</text><text x="322" y="166">红利</text><text x="600" y="203" text-anchor="end">散厂直接盖</text><text x="85" y="372" text-anchor="end">交税</text><text x="175" y="372">平粜、赈济</text><text x="355" y="450" text-anchor="middle">官办工程和采买</text><text x="884" y="165">新厂归</text><text x="884" y="185">公司</text></g>
+</svg></div><figcaption>银号放款也从投资池这一格进出：放出去的实业贷款，四分之一变成池里的盖厂钱；收回贷款时，再从池里抽走。发国债则是把池里的钱借给国库，民间盖厂的钱就少一截。</figcaption></figure></div></section>
+
+<section><div class="in"><h2>买卖股票的钱，进不进企业</h2>
+<div class="two"><div><h3>买新股：进企业</h3><ol class="steps"><li>买家出钱</li><li>公司账上</li><li>盖厂</li></ol>
+<p>实测过：英国的公司一次下单盖厂 194,583 镑，账上从 554,394 降到 359,811，一镑不差。</p></div>
+<div><h3>买卖旧股：不进企业</h3><ol class="steps"><li>买家出钱</li><li>卖家收钱</li><li class="x">公司拿不到</li></ol>
+<p>现实也是如此，你在交易所买股票，钱给了上一个股东。但股价高，公司下一次发新股就能多募钱，这是旧股对企业的真正用处。</p></div></div>
+<h3>公司拿到钱，不一定投</h3>
+<p>四样都满足才盖厂：自家货物在涨价，年利高过利率，市面信心没垮，账上够盖一级。公司看不到全国销量，所以会一起看好、一起盖多，这就是过剩的来路。股市过热时，它还会拿四分之一股款去炒别家的股票，不去盖厂。</p>
+<p>有个前提：1836 年的大清没有挂牌公司，也没有交易所。那时的闲钱八成多去买地，厂子靠投资池直接盖。股市这条路，要等银行、公司、交易所有了才走得起来。</p></div></section>
+
+<section><div class="in"><h2>改革怎样传到百姓</h2>
+<p>你动的是利率、债和粮，百姓碰到的是饭碗、物价、米价和税。中间隔着银号和东家，所以总是慢的。</p>
+<div class="two"><div><h3>饭碗</h3><ol class="steps"><li>降息</li><li>借钱便宜</li><li>盖厂</li><li>招工</li></ol><p>好处先到东家，后到工人。工人能拿多少，还看招工抢不抢得到人。</p></div>
+<div><h3>物价</h3><ol class="steps"><li>加息</li><li>贷款少了</li><li>物价稳</li></ol><p>工钱追不上物价的人得益，代价是工厂少盖、活少。</p></div>
+<div><h3>米价</h3><ol class="steps"><li>开仓放粮</li><li>米价跌</li><li>吃饭省钱</li></ol><p>最快的一条，买粮的人马上受益，卖粮的农户吃亏。</p></div>
+<div><h3>国库</h3><ol class="steps"><li>借债或收税</li><li>办学、修路、赈济</li></ol><p>债要还息，息钱从税里出。纳税的人付，买债的人收。</p></div></div>
+<h3>加一次息，市面要多久才感到</h3><div id="bars"></div>
+<p>这还只是利率传到市面的速度，传到盖厂和招工更晚。奏报本身也会迟到，最多三个月。所以看到狂热才动手，多半已经晚了。</p></div></section>
+
+<section><div class="in"><h2>每道政令，谁先得，谁先担</h2>
+<p>饭碗、红利、粮价、债息、物价和存款的得失，都会分上中下三层落到具体的人头上。</p>
+<table class="stack"><thead><tr><th>政令</th><th>先得好处</th><th>先担代价</th><th>拖久了</th></tr></thead><tbody id="t"></tbody></table></div></section>
+
+<section><div class="in"><h2>先前没接好的四处，现在怎样</h2>
+<div class="gap"><h3>得失分三层</h3><p>户部加减“日子好坏”时，上中下三层分开算：物价乱涨，穷人最吃亏；钱庄倒了，伤的是有存款的中等人家；股价地价涨跌，落在富人身上。</p></div>
+<div class="gap"><h3>财富集中有后果</h3><p>大清自动跑三十年，富人手里的份额指数从 45 升到 67。到那时，穷人的日子比原版差 0.24 级，富人好 0.56 级。</p></div>
+<div class="gap"><h3>公司盖的厂归公司</h3><p>公司出钱，新厂记在它名下，利润照股份分。实测大清一家公司从 7 级长到 8 级。钱躺满一年没处盖厂，就派还给股东。</p></div>
+<div class="gap"><h3>救市的钱有去处</h3><p>国库出多少，钱庄和市面就收多少；经手人贪走的，也写明落在谁手里。</p></div>
+<h3>官股</h3><p>国库可以自己进场：认购新股，钱给企业去盖厂；跌市里买旧股，钱给抛售的人，托住市面。赚了分红归国库，买贵了也归国库亏。</p>
+<h3>故意留着的不严谨</h3><p>常平仓收粮的钱，大半没法直接付给农户，游戏不支持；粮价的涨跌是真的。印钞本来就是凭空来的，代价由物价来收。</p></div></section>
+<footer><div class="in">依据 2026 年 12 月 26 日的代码和实测，第一版，只含大清的老路。</div></footer>
+<script>{
+const pct=n=>Math.round((1-(7/8)**n)*100);
+document.getElementById('bars').innerHTML=[1,3,6,9,12].map(n=>`<div class="bar"><b>${n} 个月</b><span><i style="width:${pct(n)*.8}%"></i>${pct(n)}%</span></div>`).join('');
+const L=['','先得','先担','拖久了'];
+document.getElementById('t').innerHTML=[
+['加息','领工钱的人（物价稳）、放债的人','炒家、想盖厂的东家；朝廷借钱也变贵','盖厂少，活少，物价往下掉'],
+['降息','东家、炒家、朝廷','存钱吃息的人','泡沫变大，物价上涨，最后工人吃亏'],
+['提高炒股保证金','不炒股的人（崩盘时少受连累）','借钱炒股的人','市面冷清；要先有交易所'],
+['发内债','朝廷马上有钱，买债的富人有息','投资池少了钱，民间少盖厂','纳税的人还本付息'],
+['借外债','朝廷有现银，民间投资池不受挤','海关押给洋人，还欠一个人情','息钱流到外国；银子贬值，债更重'],
+['印钞','朝廷，还有欠债的人','拿固定工钱和有存款的人','物价乱涨，信心垮掉'],
+['收粮入仓','卖粮的农户和地主（粮价涨）','国库出钱，买粮的人多花钱','荒年有粮可放'],
+['开仓放粮','买粮的穷人','卖粮的农户，仓里也空了','下次荒年没得放'],
+['恐慌时救市','钱庄、东家、存户','国库','大家觉得朝廷总会兜底，下次赌得更大'],
+['恐慌时不救','国库省钱','钱庄倒闭，存户赔本，工人失业','坏账清得快，胆子小一阵']
+].map(r=>`<tr>${r.map((c,i)=>`<td data-l="${L[i]}">${c}</td>`).join('')}</tr>`).join('');
+}</script></body></html>

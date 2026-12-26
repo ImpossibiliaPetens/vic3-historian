@@ -7,3 +7,5 @@ config/settings.json
 __pycache__/
 *.pyc
 *.log
+# 取自玩家自己的存档，不公开
+design/截图/财富页.png

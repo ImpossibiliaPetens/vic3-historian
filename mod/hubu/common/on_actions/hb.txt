@@ -1,0 +1,25 @@
+﻿# 户部：每月入口
+on_monthly_pulse = {
+	on_actions = { hb_on_world_month }
+}
+
+hb_on_world_month = {
+	effect = { hb_world_month = yes }
+}
+
+on_monthly_pulse_country = {
+	on_actions = { hb_on_month }
+}
+
+hb_on_month = {
+	effect = {
+		if = {
+			limit = { hb_full = yes }
+			hb_month = yes
+		}
+		else_if = {
+			limit = { has_variable = hb_gp }
+			hb_gp_month = yes
+		}
+	}
+}

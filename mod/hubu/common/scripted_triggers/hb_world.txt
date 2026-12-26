@@ -1,0 +1,4 @@
+﻿# 天下
+hb_w_alive = { exists = this is_country_alive = yes gdp > 0 has_variable = hb_conf has_variable = hb_std }
+# 国库拿得出 GDP 的千分之五
+hb_w_can_afford = { gold_reserves > { value = gdp multiply = 0.005 } }

@@ -1,0 +1,63 @@
+﻿# 省市：省级修正，乘多少由 hb_pm_apply 定
+# 省里与全国的差：有银子周转的多开工，底子虚的多担减产。每 1%。各省加权合计近于零，不与全国的 hb_mod_output 重复
+hb_pm_mod_out = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_positive.dds
+	building_throughput_add = 0.01
+}
+# 银根松紧落到下层
+hb_pm_mod_low = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	state_lower_strata_standard_of_living_add = 1
+}
+# 银子与地价落到上层
+hb_pm_mod_up = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	state_upper_strata_standard_of_living_add = 1
+}
+# 每一档厘金：货过一卡慢一天、贵一分
+hb_pm_mod_lijin = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_negative.dds
+	building_throughput_add = -0.006
+	state_infrastructure_mult = -0.03
+	state_trade_quantity_mult = -0.08
+	state_middle_strata_standard_of_living_add = -0.1
+	state_lower_strata_standard_of_living_add = -0.05
+}
+# 邻省平均每一档：绕不开的
+hb_pm_mod_nlj = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_negative.dds
+	building_throughput_add = -0.002
+	state_infrastructure_mult = -0.01
+	state_trade_quantity_mult = -0.03
+}
+# 裁厘的缺口没人补：欠一成钱粮为 1。散勇卡丁沿路为患，货比有卡时还难走
+hb_pm_mod_short = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_negative.dds
+	building_throughput_add = -0.045
+	state_tax_waste_add = 0.03
+	state_construction_mult = -0.05
+	state_conscription_rate_mult = -0.1
+	state_lower_strata_standard_of_living_add = -0.1
+}
+# 出协饷抽走的周转银：轻派抽久了为 1，重派为 2。停了也要一两年才缓过来
+hb_pm_mod_worn = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_negative.dds
+	building_throughput_add = -0.02
+}
+# 本地钱庄挤兑：存款取不出，工程停了款
+hb_pm_mod_run = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_negative.dds
+	state_middle_strata_standard_of_living_add = -0.6
+	state_construction_mult = -0.15
+}
+# 每一分灾：缓征，人心浮动。田里减产引擎已算
+hb_pm_mod_sky = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	state_tax_waste_add = 0.03
+	state_radicals_and_loyalists_from_sol_change_mult = 0.08
+}
+# 常平仓拨来的粮，每周一单位
+hb_pm_mod_grain = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	state_sell_orders_grain_add = 1
+}

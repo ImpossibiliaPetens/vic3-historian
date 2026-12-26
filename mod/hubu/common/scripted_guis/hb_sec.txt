@@ -1,0 +1,50 @@
+﻿# 秘书的手令。由 tools/hubu_sec_gen.py 据 historian/orders.py 译出，勿手改
+# 键入一位数字
+hb_sec_key = {
+	scope = country
+	saved_scopes = { d }
+	is_shown = { is_player = yes }
+	is_valid = { is_player = yes has_variable = hb_sec_buf }
+	effect = { set_variable = { name = hb_sec_buf value = { value = var:hb_sec_buf multiply = 10 add = scope:d max = 1000000000000 } } }
+}
+# 起笔
+hb_sec_open = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { is_player = yes }
+	effect = { set_variable = { name = hb_sec_buf value = 0 } }
+}
+# 落款：把攒下的数交给唯一入口
+hb_sec_close = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { is_player = yes has_variable = hb_sec_buf }
+	effect = {
+		save_scope_value_as = { name = n value = var:hb_sec_buf }
+		remove_variable = hb_sec_buf
+		hb_sec_run = yes
+	}
+}
+# 小窗里点的手令；认得的词才办
+hb_sec_word = {
+	scope = country
+	saved_scopes = { t }
+	is_shown = { is_player = yes }
+	is_valid = { is_player = yes hb_sec_known = yes }
+	effect = { hb_sec_paste = yes }
+}
+# 回执看过了
+hb_sec_seen = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { is_player = yes }
+	effect = { remove_variable = hb_sec_show }
+}
+# 唯一入口，也可直接带数调用
+hb_sec_cmd = {
+	scope = country
+	saved_scopes = { n }
+	is_shown = { is_player = yes }
+	is_valid = { is_player = yes }
+	effect = { hb_sec_run = yes }
+}

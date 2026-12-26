@@ -1,0 +1,2143 @@
+﻿# 秘书的手令。由 tools/hubu_sec_gen.py 据 historian/orders.py 译出，勿手改
+# 唯一入口。scope:n 是十二位数：指令二、参数二、序号六、校验二。校验不符或旧号，一概不理
+hb_sec_run = {
+	if = {
+		limit = { is_player = yes }
+		set_local_variable = { name = hb_c value = { value = scope:n modulo = 100 } }
+		set_local_variable = { name = hb_b value = { value = scope:n subtract = local_var:hb_c divide = 100 } }
+		set_local_variable = { name = hb_t value = { value = local_var:hb_b add = 41 modulo = 97 } }
+		set_local_variable = { name = hb_s value = { value = local_var:hb_b modulo = 1000000 } }
+		set_local_variable = { name = hb_b value = { value = local_var:hb_b subtract = local_var:hb_s divide = 1000000 } }
+		set_local_variable = { name = hb_n value = { value = local_var:hb_b modulo = 100 } }
+		set_local_variable = { name = hb_o value = { value = local_var:hb_b subtract = local_var:hb_n divide = 100 } }
+		set_local_variable = { name = hb_res value = 5 }
+		if = {
+			limit = { NOT = { has_variable = hb_sec_seq } }
+			set_variable = { name = hb_sec_seq value = 0 }
+		}
+		if = {
+			limit = { local_var:hb_c = local_var:hb_t local_var:hb_s > var:hb_sec_seq }
+			set_variable = { name = hb_sec_seq value = local_var:hb_s }
+			hb_sec_do = yes
+			if = {
+				limit = { has_variable = hb_sec_l7 }
+				set_variable = { name = hb_sec_l8 value = var:hb_sec_l7 }
+			}
+			if = {
+				limit = { has_variable = hb_sec_l6 }
+				set_variable = { name = hb_sec_l7 value = var:hb_sec_l6 }
+			}
+			if = {
+				limit = { has_variable = hb_sec_l5 }
+				set_variable = { name = hb_sec_l6 value = var:hb_sec_l5 }
+			}
+			if = {
+				limit = { has_variable = hb_sec_l4 }
+				set_variable = { name = hb_sec_l5 value = var:hb_sec_l4 }
+			}
+			if = {
+				limit = { has_variable = hb_sec_l3 }
+				set_variable = { name = hb_sec_l4 value = var:hb_sec_l3 }
+			}
+			if = {
+				limit = { has_variable = hb_sec_l2 }
+				set_variable = { name = hb_sec_l3 value = var:hb_sec_l2 }
+			}
+			if = {
+				limit = { has_variable = hb_sec_l1 }
+				set_variable = { name = hb_sec_l2 value = var:hb_sec_l1 }
+			}
+			set_variable = { name = hb_sec_l1 value = { value = local_var:hb_s multiply = 1000 add = local_var:hb_res } }
+		}
+	}
+}
+# 小窗里点的手令：scope:t 是 flag。表里没有的字一概不理；同一词两天内不重办
+hb_sec_paste = {
+	if = {
+		limit = { is_player = yes hb_sec_known = yes }
+		if = {
+			limit = { scope:t = flag:rate_up_1 }
+			set_local_variable = { name = hb_o value = 1 }
+			set_local_variable = { name = hb_n value = 1 }
+		}
+		else_if = {
+			limit = { scope:t = flag:rate_up_2 }
+			set_local_variable = { name = hb_o value = 1 }
+			set_local_variable = { name = hb_n value = 2 }
+		}
+		else_if = {
+			limit = { scope:t = flag:rate_up_3 }
+			set_local_variable = { name = hb_o value = 1 }
+			set_local_variable = { name = hb_n value = 3 }
+		}
+		else_if = {
+			limit = { scope:t = flag:rate_up_4 }
+			set_local_variable = { name = hb_o value = 1 }
+			set_local_variable = { name = hb_n value = 4 }
+		}
+		else_if = {
+			limit = { scope:t = flag:rate_up_5 }
+			set_local_variable = { name = hb_o value = 1 }
+			set_local_variable = { name = hb_n value = 5 }
+		}
+		else_if = {
+			limit = { scope:t = flag:rate_down_1 }
+			set_local_variable = { name = hb_o value = 2 }
+			set_local_variable = { name = hb_n value = 1 }
+		}
+		else_if = {
+			limit = { scope:t = flag:rate_down_2 }
+			set_local_variable = { name = hb_o value = 2 }
+			set_local_variable = { name = hb_n value = 2 }
+		}
+		else_if = {
+			limit = { scope:t = flag:rate_down_3 }
+			set_local_variable = { name = hb_o value = 2 }
+			set_local_variable = { name = hb_n value = 3 }
+		}
+		else_if = {
+			limit = { scope:t = flag:rate_down_4 }
+			set_local_variable = { name = hb_o value = 2 }
+			set_local_variable = { name = hb_n value = 4 }
+		}
+		else_if = {
+			limit = { scope:t = flag:rate_down_5 }
+			set_local_variable = { name = hb_o value = 2 }
+			set_local_variable = { name = hb_n value = 5 }
+		}
+		else_if = {
+			limit = { scope:t = flag:rate_to_1 }
+			set_local_variable = { name = hb_o value = 3 }
+			set_local_variable = { name = hb_n value = 1 }
+		}
+		else_if = {
+			limit = { scope:t = flag:rate_to_2 }
+			set_local_variable = { name = hb_o value = 3 }
+			set_local_variable = { name = hb_n value = 2 }
+		}
+		else_if = {
+			limit = { scope:t = flag:rate_to_3 }
+			set_local_variable = { name = hb_o value = 3 }
+			set_local_variable = { name = hb_n value = 3 }
+		}
+		else_if = {
+			limit = { scope:t = flag:rate_to_4 }
+			set_local_variable = { name = hb_o value = 3 }
+			set_local_variable = { name = hb_n value = 4 }
+		}
+		else_if = {
+			limit = { scope:t = flag:rate_to_5 }
+			set_local_variable = { name = hb_o value = 3 }
+			set_local_variable = { name = hb_n value = 5 }
+		}
+		else_if = {
+			limit = { scope:t = flag:rate_to_6 }
+			set_local_variable = { name = hb_o value = 3 }
+			set_local_variable = { name = hb_n value = 6 }
+		}
+		else_if = {
+			limit = { scope:t = flag:rate_to_7 }
+			set_local_variable = { name = hb_o value = 3 }
+			set_local_variable = { name = hb_n value = 7 }
+		}
+		else_if = {
+			limit = { scope:t = flag:rate_to_8 }
+			set_local_variable = { name = hb_o value = 3 }
+			set_local_variable = { name = hb_n value = 8 }
+		}
+		else_if = {
+			limit = { scope:t = flag:rate_to_9 }
+			set_local_variable = { name = hb_o value = 3 }
+			set_local_variable = { name = hb_n value = 9 }
+		}
+		else_if = {
+			limit = { scope:t = flag:rate_to_10 }
+			set_local_variable = { name = hb_o value = 3 }
+			set_local_variable = { name = hb_n value = 10 }
+		}
+		else_if = {
+			limit = { scope:t = flag:rate_to_11 }
+			set_local_variable = { name = hb_o value = 3 }
+			set_local_variable = { name = hb_n value = 11 }
+		}
+		else_if = {
+			limit = { scope:t = flag:rate_to_12 }
+			set_local_variable = { name = hb_o value = 3 }
+			set_local_variable = { name = hb_n value = 12 }
+		}
+		else_if = {
+			limit = { scope:t = flag:rate_to_13 }
+			set_local_variable = { name = hb_o value = 3 }
+			set_local_variable = { name = hb_n value = 13 }
+		}
+		else_if = {
+			limit = { scope:t = flag:rate_to_14 }
+			set_local_variable = { name = hb_o value = 3 }
+			set_local_variable = { name = hb_n value = 14 }
+		}
+		else_if = {
+			limit = { scope:t = flag:rate_to_15 }
+			set_local_variable = { name = hb_o value = 3 }
+			set_local_variable = { name = hb_n value = 15 }
+		}
+		else_if = {
+			limit = { scope:t = flag:rate_to_16 }
+			set_local_variable = { name = hb_o value = 3 }
+			set_local_variable = { name = hb_n value = 16 }
+		}
+		else_if = {
+			limit = { scope:t = flag:rate_to_17 }
+			set_local_variable = { name = hb_o value = 3 }
+			set_local_variable = { name = hb_n value = 17 }
+		}
+		else_if = {
+			limit = { scope:t = flag:rate_to_18 }
+			set_local_variable = { name = hb_o value = 3 }
+			set_local_variable = { name = hb_n value = 18 }
+		}
+		else_if = {
+			limit = { scope:t = flag:rate_to_19 }
+			set_local_variable = { name = hb_o value = 3 }
+			set_local_variable = { name = hb_n value = 19 }
+		}
+		else_if = {
+			limit = { scope:t = flag:rate_to_20 }
+			set_local_variable = { name = hb_o value = 3 }
+			set_local_variable = { name = hb_n value = 20 }
+		}
+		else_if = {
+			limit = { scope:t = flag:reserve_up_1 }
+			set_local_variable = { name = hb_o value = 4 }
+			set_local_variable = { name = hb_n value = 1 }
+		}
+		else_if = {
+			limit = { scope:t = flag:reserve_up_2 }
+			set_local_variable = { name = hb_o value = 4 }
+			set_local_variable = { name = hb_n value = 2 }
+		}
+		else_if = {
+			limit = { scope:t = flag:reserve_up_3 }
+			set_local_variable = { name = hb_o value = 4 }
+			set_local_variable = { name = hb_n value = 3 }
+		}
+		else_if = {
+			limit = { scope:t = flag:reserve_up_4 }
+			set_local_variable = { name = hb_o value = 4 }
+			set_local_variable = { name = hb_n value = 4 }
+		}
+		else_if = {
+			limit = { scope:t = flag:reserve_up_5 }
+			set_local_variable = { name = hb_o value = 4 }
+			set_local_variable = { name = hb_n value = 5 }
+		}
+		else_if = {
+			limit = { scope:t = flag:reserve_down_1 }
+			set_local_variable = { name = hb_o value = 5 }
+			set_local_variable = { name = hb_n value = 1 }
+		}
+		else_if = {
+			limit = { scope:t = flag:reserve_down_2 }
+			set_local_variable = { name = hb_o value = 5 }
+			set_local_variable = { name = hb_n value = 2 }
+		}
+		else_if = {
+			limit = { scope:t = flag:reserve_down_3 }
+			set_local_variable = { name = hb_o value = 5 }
+			set_local_variable = { name = hb_n value = 3 }
+		}
+		else_if = {
+			limit = { scope:t = flag:reserve_down_4 }
+			set_local_variable = { name = hb_o value = 5 }
+			set_local_variable = { name = hb_n value = 4 }
+		}
+		else_if = {
+			limit = { scope:t = flag:reserve_down_5 }
+			set_local_variable = { name = hb_o value = 5 }
+			set_local_variable = { name = hb_n value = 5 }
+		}
+		else_if = {
+			limit = { scope:t = flag:margin_up_1 }
+			set_local_variable = { name = hb_o value = 6 }
+			set_local_variable = { name = hb_n value = 1 }
+		}
+		else_if = {
+			limit = { scope:t = flag:margin_up_2 }
+			set_local_variable = { name = hb_o value = 6 }
+			set_local_variable = { name = hb_n value = 2 }
+		}
+		else_if = {
+			limit = { scope:t = flag:margin_up_3 }
+			set_local_variable = { name = hb_o value = 6 }
+			set_local_variable = { name = hb_n value = 3 }
+		}
+		else_if = {
+			limit = { scope:t = flag:margin_up_4 }
+			set_local_variable = { name = hb_o value = 6 }
+			set_local_variable = { name = hb_n value = 4 }
+		}
+		else_if = {
+			limit = { scope:t = flag:margin_up_5 }
+			set_local_variable = { name = hb_o value = 6 }
+			set_local_variable = { name = hb_n value = 5 }
+		}
+		else_if = {
+			limit = { scope:t = flag:margin_down_1 }
+			set_local_variable = { name = hb_o value = 7 }
+			set_local_variable = { name = hb_n value = 1 }
+		}
+		else_if = {
+			limit = { scope:t = flag:margin_down_2 }
+			set_local_variable = { name = hb_o value = 7 }
+			set_local_variable = { name = hb_n value = 2 }
+		}
+		else_if = {
+			limit = { scope:t = flag:margin_down_3 }
+			set_local_variable = { name = hb_o value = 7 }
+			set_local_variable = { name = hb_n value = 3 }
+		}
+		else_if = {
+			limit = { scope:t = flag:margin_down_4 }
+			set_local_variable = { name = hb_o value = 7 }
+			set_local_variable = { name = hb_n value = 4 }
+		}
+		else_if = {
+			limit = { scope:t = flag:margin_down_5 }
+			set_local_variable = { name = hb_o value = 7 }
+			set_local_variable = { name = hb_n value = 5 }
+		}
+		else_if = {
+			limit = { scope:t = flag:stat_up }
+			set_local_variable = { name = hb_o value = 8 }
+			set_local_variable = { name = hb_n value = 0 }
+		}
+		else_if = {
+			limit = { scope:t = flag:halt }
+			set_local_variable = { name = hb_o value = 9 }
+			set_local_variable = { name = hb_n value = 0 }
+		}
+		else_if = {
+			limit = { scope:t = flag:bond_issue }
+			set_local_variable = { name = hb_o value = 10 }
+			set_local_variable = { name = hb_n value = 0 }
+		}
+		else_if = {
+			limit = { scope:t = flag:bond_repay }
+			set_local_variable = { name = hb_o value = 11 }
+			set_local_variable = { name = hb_n value = 0 }
+		}
+		else_if = {
+			limit = { scope:t = flag:foreign_loan }
+			set_local_variable = { name = hb_o value = 12 }
+			set_local_variable = { name = hb_n value = 0 }
+		}
+		else_if = {
+			limit = { scope:t = flag:foreign_repay }
+			set_local_variable = { name = hb_o value = 13 }
+			set_local_variable = { name = hb_n value = 0 }
+		}
+		else_if = {
+			limit = { scope:t = flag:print_money }
+			set_local_variable = { name = hb_o value = 14 }
+			set_local_variable = { name = hb_n value = 0 }
+		}
+		else_if = {
+			limit = { scope:t = flag:grain_buy }
+			set_local_variable = { name = hb_o value = 15 }
+			set_local_variable = { name = hb_n value = 0 }
+		}
+		else_if = {
+			limit = { scope:t = flag:grain_sell }
+			set_local_variable = { name = hb_o value = 16 }
+			set_local_variable = { name = hb_n value = 0 }
+		}
+		else_if = {
+			limit = { scope:t = flag:stock_new }
+			set_local_variable = { name = hb_o value = 17 }
+			set_local_variable = { name = hb_n value = 0 }
+		}
+		else_if = {
+			limit = { scope:t = flag:stock_buy }
+			set_local_variable = { name = hb_o value = 18 }
+			set_local_variable = { name = hb_n value = 0 }
+		}
+		else_if = {
+			limit = { scope:t = flag:stock_sell }
+			set_local_variable = { name = hb_o value = 19 }
+			set_local_variable = { name = hb_n value = 0 }
+		}
+		else_if = {
+			limit = { scope:t = flag:std_silver }
+			set_local_variable = { name = hb_o value = 20 }
+			set_local_variable = { name = hb_n value = 0 }
+		}
+		else_if = {
+			limit = { scope:t = flag:std_gold }
+			set_local_variable = { name = hb_o value = 21 }
+			set_local_variable = { name = hb_n value = 0 }
+		}
+		else_if = {
+			limit = { scope:t = flag:std_paper }
+			set_local_variable = { name = hb_o value = 22 }
+			set_local_variable = { name = hb_n value = 0 }
+		}
+		else_if = {
+			limit = { scope:t = flag:rollover }
+			set_local_variable = { name = hb_o value = 23 }
+			set_local_variable = { name = hb_n value = 0 }
+		}
+		else_if = {
+			limit = { scope:t = flag:pledge }
+			set_local_variable = { name = hb_o value = 24 }
+			set_local_variable = { name = hb_n value = 0 }
+		}
+		else_if = {
+			limit = { scope:t = flag:suspend }
+			set_local_variable = { name = hb_o value = 25 }
+			set_local_variable = { name = hb_n value = 0 }
+		}
+		else_if = {
+			limit = { scope:t = flag:default }
+			set_local_variable = { name = hb_o value = 26 }
+			set_local_variable = { name = hb_n value = 0 }
+		}
+		else_if = {
+			limit = { scope:t = flag:del_money_0 }
+			set_local_variable = { name = hb_o value = 30 }
+			set_local_variable = { name = hb_n value = 0 }
+		}
+		else_if = {
+			limit = { scope:t = flag:del_money_1 }
+			set_local_variable = { name = hb_o value = 30 }
+			set_local_variable = { name = hb_n value = 1 }
+		}
+		else_if = {
+			limit = { scope:t = flag:del_debt_0 }
+			set_local_variable = { name = hb_o value = 31 }
+			set_local_variable = { name = hb_n value = 0 }
+		}
+		else_if = {
+			limit = { scope:t = flag:del_debt_1 }
+			set_local_variable = { name = hb_o value = 31 }
+			set_local_variable = { name = hb_n value = 1 }
+		}
+		else_if = {
+			limit = { scope:t = flag:del_gran_0 }
+			set_local_variable = { name = hb_o value = 32 }
+			set_local_variable = { name = hb_n value = 0 }
+		}
+		else_if = {
+			limit = { scope:t = flag:del_gran_1 }
+			set_local_variable = { name = hb_o value = 32 }
+			set_local_variable = { name = hb_n value = 1 }
+		}
+		else_if = {
+			limit = { scope:t = flag:pol_money_1 }
+			set_local_variable = { name = hb_o value = 40 }
+			set_local_variable = { name = hb_n value = 1 }
+		}
+		else_if = {
+			limit = { scope:t = flag:pol_money_2 }
+			set_local_variable = { name = hb_o value = 40 }
+			set_local_variable = { name = hb_n value = 2 }
+		}
+		else_if = {
+			limit = { scope:t = flag:pol_money_3 }
+			set_local_variable = { name = hb_o value = 40 }
+			set_local_variable = { name = hb_n value = 3 }
+		}
+		else_if = {
+			limit = { scope:t = flag:pol_debt_1 }
+			set_local_variable = { name = hb_o value = 41 }
+			set_local_variable = { name = hb_n value = 1 }
+		}
+		else_if = {
+			limit = { scope:t = flag:pol_debt_2 }
+			set_local_variable = { name = hb_o value = 41 }
+			set_local_variable = { name = hb_n value = 2 }
+		}
+		else_if = {
+			limit = { scope:t = flag:pol_debt_3 }
+			set_local_variable = { name = hb_o value = 41 }
+			set_local_variable = { name = hb_n value = 3 }
+		}
+		else_if = {
+			limit = { scope:t = flag:del_prov_0 }
+			set_local_variable = { name = hb_o value = 33 }
+			set_local_variable = { name = hb_n value = 0 }
+		}
+		else_if = {
+			limit = { scope:t = flag:del_prov_1 }
+			set_local_variable = { name = hb_o value = 33 }
+			set_local_variable = { name = hb_n value = 1 }
+		}
+		else_if = {
+			limit = { scope:t = flag:pol_prov_1 }
+			set_local_variable = { name = hb_o value = 43 }
+			set_local_variable = { name = hb_n value = 1 }
+		}
+		else_if = {
+			limit = { scope:t = flag:pol_prov_2 }
+			set_local_variable = { name = hb_o value = 43 }
+			set_local_variable = { name = hb_n value = 2 }
+		}
+		else_if = {
+			limit = { scope:t = flag:pol_prov_3 }
+			set_local_variable = { name = hb_o value = 43 }
+			set_local_variable = { name = hb_n value = 3 }
+		}
+		else_if = {
+			limit = { scope:t = flag:keep_up }
+			set_local_variable = { name = hb_o value = 50 }
+			set_local_variable = { name = hb_n value = 0 }
+		}
+		else_if = {
+			limit = { scope:t = flag:keep_down }
+			set_local_variable = { name = hb_o value = 51 }
+			set_local_variable = { name = hb_n value = 0 }
+		}
+		else_if = {
+			limit = { scope:t = flag:goal_out }
+			set_local_variable = { name = hb_o value = 52 }
+			set_local_variable = { name = hb_n value = 0 }
+		}
+		else_if = {
+			limit = { scope:t = flag:goal_calm }
+			set_local_variable = { name = hb_o value = 53 }
+			set_local_variable = { name = hb_n value = 0 }
+		}
+		else_if = {
+			limit = { scope:t = flag:quota_up }
+			set_local_variable = { name = hb_o value = 60 }
+			set_local_variable = { name = hb_n value = 0 }
+		}
+		else_if = {
+			limit = { scope:t = flag:quota_down }
+			set_local_variable = { name = hb_o value = 61 }
+			set_local_variable = { name = hb_n value = 0 }
+		}
+		else_if = {
+			limit = { scope:t = flag:comp_0 }
+			set_local_variable = { name = hb_o value = 62 }
+			set_local_variable = { name = hb_n value = 0 }
+		}
+		else_if = {
+			limit = { scope:t = flag:comp_1 }
+			set_local_variable = { name = hb_o value = 62 }
+			set_local_variable = { name = hb_n value = 1 }
+		}
+		else_if = {
+			limit = { scope:t = flag:repud_0 }
+			set_local_variable = { name = hb_o value = 63 }
+			set_local_variable = { name = hb_n value = 0 }
+		}
+		else_if = {
+			limit = { scope:t = flag:repud_1 }
+			set_local_variable = { name = hb_o value = 63 }
+			set_local_variable = { name = hb_n value = 1 }
+		}
+		else_if = {
+			limit = { scope:t = flag:p_auto_0 }
+			set_local_variable = { name = hb_o value = 54 }
+			set_local_variable = { name = hb_n value = 0 }
+		}
+		else_if = {
+			limit = { scope:t = flag:p_auto_1 }
+			set_local_variable = { name = hb_o value = 54 }
+			set_local_variable = { name = hb_n value = 1 }
+		}
+		else_if = {
+			limit = { scope:t = flag:p_avoid_0 }
+			set_local_variable = { name = hb_o value = 55 }
+			set_local_variable = { name = hb_n value = 0 }
+		}
+		else_if = {
+			limit = { scope:t = flag:p_avoid_1 }
+			set_local_variable = { name = hb_o value = 55 }
+			set_local_variable = { name = hb_n value = 1 }
+		}
+		else_if = {
+			limit = { scope:t = flag:p_way_0 }
+			set_local_variable = { name = hb_o value = 56 }
+			set_local_variable = { name = hb_n value = 0 }
+		}
+		else_if = {
+			limit = { scope:t = flag:p_way_1 }
+			set_local_variable = { name = hb_o value = 56 }
+			set_local_variable = { name = hb_n value = 1 }
+		}
+		else_if = {
+			limit = { scope:t = flag:p_way_2 }
+			set_local_variable = { name = hb_o value = 56 }
+			set_local_variable = { name = hb_n value = 2 }
+		}
+		else_if = {
+			limit = { scope:t = flag:p_way_3 }
+			set_local_variable = { name = hb_o value = 56 }
+			set_local_variable = { name = hb_n value = 3 }
+		}
+		else_if = {
+			limit = { scope:t = flag:p_cap_1 }
+			set_local_variable = { name = hb_o value = 57 }
+			set_local_variable = { name = hb_n value = 1 }
+		}
+		else_if = {
+			limit = { scope:t = flag:p_cap_2 }
+			set_local_variable = { name = hb_o value = 57 }
+			set_local_variable = { name = hb_n value = 2 }
+		}
+		else_if = {
+			limit = { scope:t = flag:p_cap_3 }
+			set_local_variable = { name = hb_o value = 57 }
+			set_local_variable = { name = hb_n value = 3 }
+		}
+		else_if = {
+			limit = { scope:t = flag:p_diet }
+			set_local_variable = { name = hb_o value = 58 }
+			set_local_variable = { name = hb_n value = 0 }
+		}
+		else_if = {
+			limit = { scope:t = flag:pm_aid_pol_0 }
+			set_local_variable = { name = hb_o value = 70 }
+			set_local_variable = { name = hb_n value = 0 }
+		}
+		else_if = {
+			limit = { scope:t = flag:pm_aid_pol_1 }
+			set_local_variable = { name = hb_o value = 70 }
+			set_local_variable = { name = hb_n value = 1 }
+		}
+		else_if = {
+			limit = { scope:t = flag:pm_aid_pol_2 }
+			set_local_variable = { name = hb_o value = 70 }
+			set_local_variable = { name = hb_n value = 2 }
+		}
+		else_if = {
+			limit = { scope:t = flag:lijin_ban }
+			set_local_variable = { name = hb_o value = 71 }
+			set_local_variable = { name = hb_n value = 0 }
+		}
+		else_if = {
+			limit = { scope:t = flag:lijin_allow }
+			set_local_variable = { name = hb_o value = 72 }
+			set_local_variable = { name = hb_n value = 0 }
+		}
+		else_if = {
+			limit = { scope:t = flag:pol_gran_1 }
+			set_local_variable = { name = hb_o value = 42 }
+			set_local_variable = { name = hb_n value = 1 }
+		}
+		else_if = {
+			limit = { scope:t = flag:pol_gran_2 }
+			set_local_variable = { name = hb_o value = 42 }
+			set_local_variable = { name = hb_n value = 2 }
+		}
+		else = {
+			set_local_variable = { name = hb_res value = 5 }
+		}
+		set_local_variable = { name = hb_w value = { value = local_var:hb_o multiply = 100 add = local_var:hb_n } }
+		if = {
+			limit = { has_variable = hb_sec_wlast var:hb_sec_wlast = local_var:hb_w }
+			set_local_variable = { name = hb_res value = 8 }
+			set_variable = { name = hb_sec_op value = local_var:hb_o }
+			set_variable = { name = hb_sec_res value = local_var:hb_res }
+			set_variable = hb_sec_show
+		}
+		else = {
+			hb_sec_do = yes
+			set_variable = { name = hb_sec_wlast value = local_var:hb_w days = 2 }
+			if = {
+				limit = { NOT = { has_variable = hb_sec_wn } }
+				set_variable = { name = hb_sec_wn value = 0 }
+			}
+			change_variable = { name = hb_sec_wn add = 1 }
+			if = {
+				limit = { has_variable = hb_sec_w7 }
+				set_variable = { name = hb_sec_w8 value = var:hb_sec_w7 }
+			}
+			if = {
+				limit = { has_variable = hb_sec_w6 }
+				set_variable = { name = hb_sec_w7 value = var:hb_sec_w6 }
+			}
+			if = {
+				limit = { has_variable = hb_sec_w5 }
+				set_variable = { name = hb_sec_w6 value = var:hb_sec_w5 }
+			}
+			if = {
+				limit = { has_variable = hb_sec_w4 }
+				set_variable = { name = hb_sec_w5 value = var:hb_sec_w4 }
+			}
+			if = {
+				limit = { has_variable = hb_sec_w3 }
+				set_variable = { name = hb_sec_w4 value = var:hb_sec_w3 }
+			}
+			if = {
+				limit = { has_variable = hb_sec_w2 }
+				set_variable = { name = hb_sec_w3 value = var:hb_sec_w2 }
+			}
+			if = {
+				limit = { has_variable = hb_sec_w1 }
+				set_variable = { name = hb_sec_w2 value = var:hb_sec_w1 }
+			}
+			set_variable = { name = hb_sec_w1 value = { value = var:hb_sec_wn multiply = 100 add = local_var:hb_o multiply = 1000 add = local_var:hb_res } }
+		}
+	}
+}
+# 按 hb_o、hb_n 办事，结果放进 hb_res
+hb_sec_do = {
+	if = {
+		limit = { local_var:hb_o = 1 }
+		hb_sec_do_rate_up = yes
+	}
+	else_if = {
+		limit = { local_var:hb_o = 2 }
+		hb_sec_do_rate_down = yes
+	}
+	else_if = {
+		limit = { local_var:hb_o = 3 }
+		hb_sec_do_rate_to = yes
+	}
+	else_if = {
+		limit = { local_var:hb_o = 4 }
+		hb_sec_do_reserve_up = yes
+	}
+	else_if = {
+		limit = { local_var:hb_o = 5 }
+		hb_sec_do_reserve_down = yes
+	}
+	else_if = {
+		limit = { local_var:hb_o = 6 }
+		hb_sec_do_margin_up = yes
+	}
+	else_if = {
+		limit = { local_var:hb_o = 7 }
+		hb_sec_do_margin_down = yes
+	}
+	else_if = {
+		limit = { local_var:hb_o = 8 }
+		hb_sec_do_stat_up = yes
+	}
+	else_if = {
+		limit = { local_var:hb_o = 9 }
+		hb_sec_do_halt = yes
+	}
+	else_if = {
+		limit = { local_var:hb_o = 10 }
+		hb_sec_do_bond_issue = yes
+	}
+	else_if = {
+		limit = { local_var:hb_o = 11 }
+		hb_sec_do_bond_repay = yes
+	}
+	else_if = {
+		limit = { local_var:hb_o = 12 }
+		hb_sec_do_foreign_loan = yes
+	}
+	else_if = {
+		limit = { local_var:hb_o = 13 }
+		hb_sec_do_foreign_repay = yes
+	}
+	else_if = {
+		limit = { local_var:hb_o = 14 }
+		hb_sec_do_print_money = yes
+	}
+	else_if = {
+		limit = { local_var:hb_o = 15 }
+		hb_sec_do_grain_buy = yes
+	}
+	else_if = {
+		limit = { local_var:hb_o = 16 }
+		hb_sec_do_grain_sell = yes
+	}
+	else_if = {
+		limit = { local_var:hb_o = 17 }
+		hb_sec_do_stock_new = yes
+	}
+	else_if = {
+		limit = { local_var:hb_o = 18 }
+		hb_sec_do_stock_buy = yes
+	}
+	else_if = {
+		limit = { local_var:hb_o = 19 }
+		hb_sec_do_stock_sell = yes
+	}
+	else_if = {
+		limit = { local_var:hb_o = 20 }
+		hb_sec_do_std_silver = yes
+	}
+	else_if = {
+		limit = { local_var:hb_o = 21 }
+		hb_sec_do_std_gold = yes
+	}
+	else_if = {
+		limit = { local_var:hb_o = 22 }
+		hb_sec_do_std_paper = yes
+	}
+	else_if = {
+		limit = { local_var:hb_o = 23 }
+		hb_sec_do_rollover = yes
+	}
+	else_if = {
+		limit = { local_var:hb_o = 24 }
+		hb_sec_do_pledge = yes
+	}
+	else_if = {
+		limit = { local_var:hb_o = 25 }
+		hb_sec_do_suspend = yes
+	}
+	else_if = {
+		limit = { local_var:hb_o = 26 }
+		hb_sec_do_default = yes
+	}
+	else_if = {
+		limit = { local_var:hb_o = 30 }
+		hb_sec_do_del_money = yes
+	}
+	else_if = {
+		limit = { local_var:hb_o = 31 }
+		hb_sec_do_del_debt = yes
+	}
+	else_if = {
+		limit = { local_var:hb_o = 32 }
+		hb_sec_do_del_gran = yes
+	}
+	else_if = {
+		limit = { local_var:hb_o = 40 }
+		hb_sec_do_pol_money = yes
+	}
+	else_if = {
+		limit = { local_var:hb_o = 41 }
+		hb_sec_do_pol_debt = yes
+	}
+	else_if = {
+		limit = { local_var:hb_o = 33 }
+		hb_sec_do_del_prov = yes
+	}
+	else_if = {
+		limit = { local_var:hb_o = 43 }
+		hb_sec_do_pol_prov = yes
+	}
+	else_if = {
+		limit = { local_var:hb_o = 50 }
+		hb_sec_do_keep_up = yes
+	}
+	else_if = {
+		limit = { local_var:hb_o = 51 }
+		hb_sec_do_keep_down = yes
+	}
+	else_if = {
+		limit = { local_var:hb_o = 52 }
+		hb_sec_do_goal_out = yes
+	}
+	else_if = {
+		limit = { local_var:hb_o = 53 }
+		hb_sec_do_goal_calm = yes
+	}
+	else_if = {
+		limit = { local_var:hb_o = 60 }
+		hb_sec_do_quota_up = yes
+	}
+	else_if = {
+		limit = { local_var:hb_o = 61 }
+		hb_sec_do_quota_down = yes
+	}
+	else_if = {
+		limit = { local_var:hb_o = 62 }
+		hb_sec_do_comp = yes
+	}
+	else_if = {
+		limit = { local_var:hb_o = 63 }
+		hb_sec_do_repud = yes
+	}
+	else_if = {
+		limit = { local_var:hb_o = 54 }
+		hb_sec_do_p_auto = yes
+	}
+	else_if = {
+		limit = { local_var:hb_o = 55 }
+		hb_sec_do_p_avoid = yes
+	}
+	else_if = {
+		limit = { local_var:hb_o = 56 }
+		hb_sec_do_p_way = yes
+	}
+	else_if = {
+		limit = { local_var:hb_o = 57 }
+		hb_sec_do_p_cap = yes
+	}
+	else_if = {
+		limit = { local_var:hb_o = 58 }
+		hb_sec_do_p_diet = yes
+	}
+	else_if = {
+		limit = { local_var:hb_o = 70 }
+		hb_sec_do_pm_aid_pol = yes
+	}
+	else_if = {
+		limit = { local_var:hb_o = 71 }
+		hb_sec_do_lijin_ban = yes
+	}
+	else_if = {
+		limit = { local_var:hb_o = 72 }
+		hb_sec_do_lijin_allow = yes
+	}
+	else_if = {
+		limit = { local_var:hb_o = 99 }
+		hb_sec_do_ping = yes
+	}
+	else_if = {
+		limit = { local_var:hb_o = 42 }
+		hb_sec_do_pol_gran = yes
+	}
+	else = {
+		set_local_variable = { name = hb_res value = 5 }
+	}
+	set_variable = { name = hb_sec_op value = local_var:hb_o }
+	set_variable = { name = hb_sec_res value = local_var:hb_res }
+	set_variable = hb_sec_show
+}
+# 利率、准备金、保证金一月只动一档，说好几档就逐月办到。玩家中途自己动过手，便作罢
+hb_sec_step_rate = {
+	if = {
+		limit = { var:hb_rate < var:hb_sec_goal_rate hb_can_rate_up = yes }
+		hb_act_rate_up = yes
+	}
+	else_if = {
+		limit = { var:hb_rate > var:hb_sec_goal_rate hb_can_rate_down = yes }
+		hb_act_rate_down = yes
+	}
+	set_variable = { name = hb_sec_last_rate value = var:hb_rate }
+	if = {
+		limit = { var:hb_rate > { value = var:hb_sec_goal_rate subtract = 1 } var:hb_rate < { value = var:hb_sec_goal_rate add = 1 } }
+		hb_sec_stop_rate = yes
+	}
+}
+hb_sec_stop_rate = {
+	if = {
+		limit = { has_variable = hb_sec_goal_rate }
+		remove_variable = hb_sec_goal_rate
+	}
+}
+hb_sec_step_reserve = {
+	if = {
+		limit = { var:hb_reserve < var:hb_sec_goal_reserve hb_can_reserve_up = yes }
+		hb_act_reserve_up = yes
+	}
+	else_if = {
+		limit = { var:hb_reserve > var:hb_sec_goal_reserve hb_can_reserve_down = yes }
+		hb_act_reserve_down = yes
+	}
+	set_variable = { name = hb_sec_last_reserve value = var:hb_reserve }
+	if = {
+		limit = { var:hb_reserve > { value = var:hb_sec_goal_reserve subtract = 5 } var:hb_reserve < { value = var:hb_sec_goal_reserve add = 5 } }
+		hb_sec_stop_reserve = yes
+	}
+}
+hb_sec_stop_reserve = {
+	if = {
+		limit = { has_variable = hb_sec_goal_reserve }
+		remove_variable = hb_sec_goal_reserve
+	}
+}
+hb_sec_step_margin = {
+	if = {
+		limit = { var:hb_margin < var:hb_sec_goal_margin hb_can_margin_up = yes }
+		hb_act_margin_up = yes
+	}
+	else_if = {
+		limit = { var:hb_margin > var:hb_sec_goal_margin hb_can_margin_down = yes }
+		hb_act_margin_down = yes
+	}
+	set_variable = { name = hb_sec_last_margin value = var:hb_margin }
+	if = {
+		limit = { var:hb_margin > { value = var:hb_sec_goal_margin subtract = 10 } var:hb_margin < { value = var:hb_sec_goal_margin add = 10 } }
+		hb_sec_stop_margin = yes
+	}
+}
+hb_sec_stop_margin = {
+	if = {
+		limit = { has_variable = hb_sec_goal_margin }
+		remove_variable = hb_sec_goal_margin
+	}
+}
+hb_sec_halt = {
+	hb_sec_stop_rate = yes
+	hb_sec_stop_reserve = yes
+	hb_sec_stop_margin = yes
+}
+hb_sec_month = {
+	if = {
+		limit = { has_variable = hb_sec_goal_rate }
+		if = {
+			limit = { var:hb_rate = var:hb_sec_last_rate }
+			hb_sec_step_rate = yes
+		}
+		else = { hb_sec_stop_rate = yes }
+	}
+	if = {
+		limit = { has_variable = hb_sec_goal_reserve }
+		if = {
+			limit = { var:hb_reserve = var:hb_sec_last_reserve }
+			hb_sec_step_reserve = yes
+		}
+		else = { hb_sec_stop_reserve = yes }
+	}
+	if = {
+		limit = { has_variable = hb_sec_goal_margin }
+		if = {
+			limit = { var:hb_margin = var:hb_sec_last_margin }
+			hb_sec_step_margin = yes
+		}
+		else = { hb_sec_stop_margin = yes }
+	}
+}
+# 官定利率上调{n}厘
+hb_sec_do_rate_up = {
+	if = {
+		limit = { OR = { local_var:hb_n < 1 local_var:hb_n > 5 } }
+		set_local_variable = { name = hb_res value = 6 }
+	}
+	else = {
+		set_local_variable = { name = hb_goal value = { value = var:hb_rate add = { value = local_var:hb_n multiply = 1 } min = 1 max = 20 } }
+		if = {
+			limit = { NOT = { has_variable = hb_ready } }
+			set_local_variable = { name = hb_res value = 20 }
+		}
+		else_if = {
+			limit = { var:hb_rate = local_var:hb_goal }
+			set_local_variable = { name = hb_res value = 2 }
+			hb_sec_stop_rate = yes
+		}
+		else = {
+			set_variable = { name = hb_sec_goal_rate value = local_var:hb_goal months = 24 }
+			if = {
+				limit = { has_variable = hb_cd_rate }
+				set_local_variable = { name = hb_res value = 3 }
+				set_variable = { name = hb_sec_last_rate value = var:hb_rate }
+			}
+			else = {
+				hb_sec_step_rate = yes
+				if = {
+					limit = { has_variable = hb_sec_goal_rate }
+					set_local_variable = { name = hb_res value = 4 }
+				}
+				else = {
+					set_local_variable = { name = hb_res value = 1 }
+				}
+			}
+		}
+	}
+}
+# 官定利率下调{n}厘
+hb_sec_do_rate_down = {
+	if = {
+		limit = { OR = { local_var:hb_n < 1 local_var:hb_n > 5 } }
+		set_local_variable = { name = hb_res value = 6 }
+	}
+	else = {
+		set_local_variable = { name = hb_goal value = { value = var:hb_rate subtract = { value = local_var:hb_n multiply = 1 } min = 1 max = 20 } }
+		if = {
+			limit = { NOT = { has_variable = hb_ready } }
+			set_local_variable = { name = hb_res value = 20 }
+		}
+		else_if = {
+			limit = { var:hb_rate = local_var:hb_goal }
+			set_local_variable = { name = hb_res value = 2 }
+			hb_sec_stop_rate = yes
+		}
+		else = {
+			set_variable = { name = hb_sec_goal_rate value = local_var:hb_goal months = 24 }
+			if = {
+				limit = { has_variable = hb_cd_rate }
+				set_local_variable = { name = hb_res value = 3 }
+				set_variable = { name = hb_sec_last_rate value = var:hb_rate }
+			}
+			else = {
+				hb_sec_step_rate = yes
+				if = {
+					limit = { has_variable = hb_sec_goal_rate }
+					set_local_variable = { name = hb_res value = 4 }
+				}
+				else = {
+					set_local_variable = { name = hb_res value = 1 }
+				}
+			}
+		}
+	}
+}
+# 官定利率逐月调至{n}厘
+hb_sec_do_rate_to = {
+	if = {
+		limit = { OR = { local_var:hb_n < 1 local_var:hb_n > 20 } }
+		set_local_variable = { name = hb_res value = 6 }
+	}
+	else = {
+		set_local_variable = { name = hb_goal value = { value = local_var:hb_n subtract = 0 min = 1 max = 20 } }
+		if = {
+			limit = { NOT = { has_variable = hb_ready } }
+			set_local_variable = { name = hb_res value = 20 }
+		}
+		else_if = {
+			limit = { var:hb_rate = local_var:hb_goal }
+			set_local_variable = { name = hb_res value = 2 }
+			hb_sec_stop_rate = yes
+		}
+		else = {
+			set_variable = { name = hb_sec_goal_rate value = local_var:hb_goal months = 24 }
+			if = {
+				limit = { has_variable = hb_cd_rate }
+				set_local_variable = { name = hb_res value = 3 }
+				set_variable = { name = hb_sec_last_rate value = var:hb_rate }
+			}
+			else = {
+				hb_sec_step_rate = yes
+				if = {
+					limit = { has_variable = hb_sec_goal_rate }
+					set_local_variable = { name = hb_res value = 4 }
+				}
+				else = {
+					set_local_variable = { name = hb_res value = 1 }
+				}
+			}
+		}
+	}
+}
+# 准备金率提{n}档
+hb_sec_do_reserve_up = {
+	if = {
+		limit = { OR = { local_var:hb_n < 1 local_var:hb_n > 5 } }
+		set_local_variable = { name = hb_res value = 6 }
+	}
+	else = {
+		set_local_variable = { name = hb_goal value = { value = var:hb_reserve add = { value = local_var:hb_n multiply = 5 } min = 5 max = 50 } }
+		if = {
+			limit = { hb_has_bank = no }
+			if = {
+				limit = { hb_has_bank = no }
+				set_local_variable = { name = hb_res value = 21 }
+			}
+			else_if = {
+				limit = { var:hb_reserve >= 50 }
+				set_local_variable = { name = hb_res value = 23 }
+			}
+			else = {
+				set_local_variable = { name = hb_res value = 20 }
+			}
+		}
+		else_if = {
+			limit = { var:hb_reserve = local_var:hb_goal }
+			if = {
+				limit = { hb_has_bank = no }
+				set_local_variable = { name = hb_res value = 21 }
+			}
+			else_if = {
+				limit = { var:hb_reserve >= 50 }
+				set_local_variable = { name = hb_res value = 23 }
+			}
+			else = {
+				set_local_variable = { name = hb_res value = 20 }
+			}
+			hb_sec_stop_reserve = yes
+		}
+		else = {
+			set_variable = { name = hb_sec_goal_reserve value = local_var:hb_goal months = 24 }
+			if = {
+				limit = { has_variable = hb_cd_reserve }
+				set_local_variable = { name = hb_res value = 3 }
+				set_variable = { name = hb_sec_last_reserve value = var:hb_reserve }
+			}
+			else = {
+				hb_sec_step_reserve = yes
+				if = {
+					limit = { has_variable = hb_sec_goal_reserve }
+					set_local_variable = { name = hb_res value = 4 }
+				}
+				else = {
+					set_local_variable = { name = hb_res value = 1 }
+				}
+			}
+		}
+	}
+}
+# 准备金率降{n}档
+hb_sec_do_reserve_down = {
+	if = {
+		limit = { OR = { local_var:hb_n < 1 local_var:hb_n > 5 } }
+		set_local_variable = { name = hb_res value = 6 }
+	}
+	else = {
+		set_local_variable = { name = hb_goal value = { value = var:hb_reserve subtract = { value = local_var:hb_n multiply = 5 } min = 5 max = 50 } }
+		if = {
+			limit = { hb_has_bank = no }
+			if = {
+				limit = { hb_has_bank = no }
+				set_local_variable = { name = hb_res value = 21 }
+			}
+			else_if = {
+				limit = { var:hb_reserve <= 5 }
+				set_local_variable = { name = hb_res value = 24 }
+			}
+			else = {
+				set_local_variable = { name = hb_res value = 20 }
+			}
+		}
+		else_if = {
+			limit = { var:hb_reserve = local_var:hb_goal }
+			if = {
+				limit = { hb_has_bank = no }
+				set_local_variable = { name = hb_res value = 21 }
+			}
+			else_if = {
+				limit = { var:hb_reserve <= 5 }
+				set_local_variable = { name = hb_res value = 24 }
+			}
+			else = {
+				set_local_variable = { name = hb_res value = 20 }
+			}
+			hb_sec_stop_reserve = yes
+		}
+		else = {
+			set_variable = { name = hb_sec_goal_reserve value = local_var:hb_goal months = 24 }
+			if = {
+				limit = { has_variable = hb_cd_reserve }
+				set_local_variable = { name = hb_res value = 3 }
+				set_variable = { name = hb_sec_last_reserve value = var:hb_reserve }
+			}
+			else = {
+				hb_sec_step_reserve = yes
+				if = {
+					limit = { has_variable = hb_sec_goal_reserve }
+					set_local_variable = { name = hb_res value = 4 }
+				}
+				else = {
+					set_local_variable = { name = hb_res value = 1 }
+				}
+			}
+		}
+	}
+}
+# 炒股保证金提{n}档
+hb_sec_do_margin_up = {
+	if = {
+		limit = { OR = { local_var:hb_n < 1 local_var:hb_n > 5 } }
+		set_local_variable = { name = hb_res value = 6 }
+	}
+	else = {
+		set_local_variable = { name = hb_goal value = { value = var:hb_margin add = { value = local_var:hb_n multiply = 10 } min = 10 max = 100 } }
+		if = {
+			limit = { hb_has_exchange = no }
+			if = {
+				limit = { hb_has_exchange = no }
+				set_local_variable = { name = hb_res value = 22 }
+			}
+			else_if = {
+				limit = { var:hb_margin >= 100 }
+				set_local_variable = { name = hb_res value = 25 }
+			}
+			else = {
+				set_local_variable = { name = hb_res value = 20 }
+			}
+		}
+		else_if = {
+			limit = { var:hb_margin = local_var:hb_goal }
+			if = {
+				limit = { hb_has_exchange = no }
+				set_local_variable = { name = hb_res value = 22 }
+			}
+			else_if = {
+				limit = { var:hb_margin >= 100 }
+				set_local_variable = { name = hb_res value = 25 }
+			}
+			else = {
+				set_local_variable = { name = hb_res value = 20 }
+			}
+			hb_sec_stop_margin = yes
+		}
+		else = {
+			set_variable = { name = hb_sec_goal_margin value = local_var:hb_goal months = 24 }
+			if = {
+				limit = { has_variable = hb_cd_margin }
+				set_local_variable = { name = hb_res value = 3 }
+				set_variable = { name = hb_sec_last_margin value = var:hb_margin }
+			}
+			else = {
+				hb_sec_step_margin = yes
+				if = {
+					limit = { has_variable = hb_sec_goal_margin }
+					set_local_variable = { name = hb_res value = 4 }
+				}
+				else = {
+					set_local_variable = { name = hb_res value = 1 }
+				}
+			}
+		}
+	}
+}
+# 炒股保证金降{n}档
+hb_sec_do_margin_down = {
+	if = {
+		limit = { OR = { local_var:hb_n < 1 local_var:hb_n > 5 } }
+		set_local_variable = { name = hb_res value = 6 }
+	}
+	else = {
+		set_local_variable = { name = hb_goal value = { value = var:hb_margin subtract = { value = local_var:hb_n multiply = 10 } min = 10 max = 100 } }
+		if = {
+			limit = { hb_has_exchange = no }
+			if = {
+				limit = { hb_has_exchange = no }
+				set_local_variable = { name = hb_res value = 22 }
+			}
+			else_if = {
+				limit = { var:hb_margin <= 10 }
+				set_local_variable = { name = hb_res value = 26 }
+			}
+			else = {
+				set_local_variable = { name = hb_res value = 20 }
+			}
+		}
+		else_if = {
+			limit = { var:hb_margin = local_var:hb_goal }
+			if = {
+				limit = { hb_has_exchange = no }
+				set_local_variable = { name = hb_res value = 22 }
+			}
+			else_if = {
+				limit = { var:hb_margin <= 10 }
+				set_local_variable = { name = hb_res value = 26 }
+			}
+			else = {
+				set_local_variable = { name = hb_res value = 20 }
+			}
+			hb_sec_stop_margin = yes
+		}
+		else = {
+			set_variable = { name = hb_sec_goal_margin value = local_var:hb_goal months = 24 }
+			if = {
+				limit = { has_variable = hb_cd_margin }
+				set_local_variable = { name = hb_res value = 3 }
+				set_variable = { name = hb_sec_last_margin value = var:hb_margin }
+			}
+			else = {
+				hb_sec_step_margin = yes
+				if = {
+					limit = { has_variable = hb_sec_goal_margin }
+					set_local_variable = { name = hb_res value = 4 }
+				}
+				else = {
+					set_local_variable = { name = hb_res value = 1 }
+				}
+			}
+		}
+	}
+}
+# 扩充统计衙门一级
+hb_sec_do_stat_up = {
+	if = {
+		limit = { hb_can_stat_up = yes }
+		hb_act_stat_up = yes
+		set_local_variable = { name = hb_res value = 1 }
+	}
+	else = {
+		if = {
+			limit = { var:hb_stat >= 3 }
+			set_local_variable = { name = hb_res value = 49 }
+		}
+		else_if = {
+			limit = { NOT = { has_technology_researched = central_archives } }
+			set_local_variable = { name = hb_res value = 50 }
+		}
+		else_if = {
+			limit = { scaled_debt >= 0.5 }
+			set_local_variable = { name = hb_res value = 27 }
+		}
+		else = {
+			set_local_variable = { name = hb_res value = 20 }
+		}
+	}
+}
+# 停办逐月续办的利率、准备金、保证金
+hb_sec_do_halt = {
+	if = {
+		limit = { OR = { has_variable = hb_sec_goal_rate has_variable = hb_sec_goal_reserve has_variable = hb_sec_goal_margin } }
+		hb_sec_halt = yes
+		set_local_variable = { name = hb_res value = 1 }
+	}
+	else = {
+		set_local_variable = { name = hb_res value = 2 }
+	}
+}
+# 发内债一批
+hb_sec_do_bond_issue = {
+	if = {
+		limit = { hb_can_issue_bond = yes }
+		hb_act_issue_bond = yes
+		set_local_variable = { name = hb_res value = 1 }
+	}
+	else = {
+		if = {
+			limit = { has_variable = hb_lockout }
+			set_local_variable = { name = hb_res value = 28 }
+		}
+		else_if = {
+			limit = { has_variable = hb_cd_bond }
+			set_local_variable = { name = hb_res value = 29 }
+		}
+		else_if = {
+			limit = { var:hb_cred < 20 }
+			set_local_variable = { name = hb_res value = 32 }
+		}
+		else_if = {
+			limit = { investment_pool < { value = hb_sv_lot_floor multiply = 2 } }
+			set_local_variable = { name = hb_res value = 51 }
+		}
+		else_if = {
+			limit = { var:hb_bond >= { value = hb_sv_bond_cap subtract = hb_sv_lot_floor } }
+			set_local_variable = { name = hb_res value = 52 }
+		}
+		else = {
+			set_local_variable = { name = hb_res value = 20 }
+		}
+	}
+}
+# 还内债一批
+hb_sec_do_bond_repay = {
+	if = {
+		limit = { hb_can_repay_bond = yes }
+		hb_act_repay_bond = yes
+		set_local_variable = { name = hb_res value = 1 }
+	}
+	else = {
+		if = {
+			limit = { var:hb_bond <= 1 }
+			set_local_variable = { name = hb_res value = 34 }
+		}
+		else_if = {
+			limit = { always = yes }
+			set_local_variable = { name = hb_res value = 36 }
+		}
+		else = {
+			set_local_variable = { name = hb_res value = 20 }
+		}
+	}
+}
+# 向洋行借外债一批
+hb_sec_do_foreign_loan = {
+	if = {
+		limit = { hb_can_foreign_loan = yes }
+		hb_act_foreign_loan = yes
+		set_local_variable = { name = hb_res value = 1 }
+	}
+	else = {
+		if = {
+			limit = { has_variable = hb_lockout }
+			set_local_variable = { name = hb_res value = 28 }
+		}
+		else_if = {
+			limit = { has_variable = hb_cd_floan }
+			set_local_variable = { name = hb_res value = 30 }
+		}
+		else_if = {
+			limit = { hb_has_bank = no }
+			set_local_variable = { name = hb_res value = 21 }
+		}
+		else_if = {
+			limit = { hb_has_lender = no }
+			set_local_variable = { name = hb_res value = 31 }
+		}
+		else_if = {
+			limit = { var:hb_cred < 25 }
+			set_local_variable = { name = hb_res value = 32 }
+		}
+		else_if = {
+			limit = { always = yes }
+			set_local_variable = { name = hb_res value = 53 }
+		}
+		else = {
+			set_local_variable = { name = hb_res value = 20 }
+		}
+	}
+}
+# 还外债一批
+hb_sec_do_foreign_repay = {
+	if = {
+		limit = { hb_can_repay_foreign = yes }
+		hb_act_repay_foreign = yes
+		set_local_variable = { name = hb_res value = 1 }
+	}
+	else = {
+		if = {
+			limit = { var:hb_fdebt <= 1 }
+			set_local_variable = { name = hb_res value = 35 }
+		}
+		else_if = {
+			limit = { always = yes }
+			set_local_variable = { name = hb_res value = 36 }
+		}
+		else = {
+			set_local_variable = { name = hb_res value = 20 }
+		}
+	}
+}
+# 加印钞票一批
+hb_sec_do_print_money = {
+	if = {
+		limit = { hb_can_print_money = yes }
+		hb_act_print_money = yes
+		set_local_variable = { name = hb_res value = 1 }
+	}
+	else = {
+		if = {
+			limit = { var:hb_std = 2 }
+			set_local_variable = { name = hb_res value = 37 }
+		}
+		else_if = {
+			limit = { has_variable = hb_cd_print }
+			set_local_variable = { name = hb_res value = 38 }
+		}
+		else = {
+			set_local_variable = { name = hb_res value = 20 }
+		}
+	}
+}
+# 常平仓收粮一批
+hb_sec_do_grain_buy = {
+	if = {
+		limit = { hb_can_granary_buy = yes }
+		hb_act_granary_buy = yes
+		set_local_variable = { name = hb_res value = 1 }
+	}
+	else = {
+		if = {
+			limit = { has_variable = hb_cd_gran }
+			set_local_variable = { name = hb_res value = 39 }
+		}
+		else_if = {
+			limit = { var:hb_gran > 23 }
+			set_local_variable = { name = hb_res value = 40 }
+		}
+		else_if = {
+			limit = { always = yes }
+			set_local_variable = { name = hb_res value = 36 }
+		}
+		else = {
+			set_local_variable = { name = hb_res value = 20 }
+		}
+	}
+}
+# 常平仓放粮一批
+hb_sec_do_grain_sell = {
+	if = {
+		limit = { hb_can_granary_sell = yes }
+		hb_act_granary_sell = yes
+		set_local_variable = { name = hb_res value = 1 }
+	}
+	else = {
+		if = {
+			limit = { has_variable = hb_cd_gran }
+			set_local_variable = { name = hb_res value = 39 }
+		}
+		else_if = {
+			limit = { var:hb_gran < 1 }
+			set_local_variable = { name = hb_res value = 41 }
+		}
+		else = {
+			set_local_variable = { name = hb_res value = 20 }
+		}
+	}
+}
+# 国库认购新股一批
+hb_sec_do_stock_new = {
+	if = {
+		limit = { hb_can_gs_new = yes }
+		hb_act_gs_new = yes
+		set_local_variable = { name = hb_res value = 1 }
+	}
+	else = {
+		if = {
+			limit = { hb_has_bank = no hb_has_exchange = no }
+			set_local_variable = { name = hb_res value = 60 }
+		}
+		else_if = {
+			limit = { has_variable = hb_cd_gs }
+			set_local_variable = { name = hb_res value = 63 }
+		}
+		else_if = {
+			limit = { gold_reserves < hb_sv_gs_lot }
+			set_local_variable = { name = hb_res value = 36 }
+		}
+		else_if = {
+			limit = { always = yes }
+			set_local_variable = { name = hb_res value = 61 }
+		}
+		else = {
+			set_local_variable = { name = hb_res value = 20 }
+		}
+	}
+}
+# 国库买入旧股一批
+hb_sec_do_stock_buy = {
+	if = {
+		limit = { hb_can_gs_buy = yes }
+		hb_act_gs_buy = yes
+		set_local_variable = { name = hb_res value = 1 }
+	}
+	else = {
+		if = {
+			limit = { hb_has_exchange = no }
+			set_local_variable = { name = hb_res value = 22 }
+		}
+		else_if = {
+			limit = { has_variable = hb_cd_gs }
+			set_local_variable = { name = hb_res value = 63 }
+		}
+		else_if = {
+			limit = { gold_reserves < hb_sv_gs_lot }
+			set_local_variable = { name = hb_res value = 36 }
+		}
+		else_if = {
+			limit = { always = yes }
+			set_local_variable = { name = hb_res value = 62 }
+		}
+		else = {
+			set_local_variable = { name = hb_res value = 20 }
+		}
+	}
+}
+# 出售官股一批
+hb_sec_do_stock_sell = {
+	if = {
+		limit = { hb_can_gs_sell = yes }
+		hb_act_gs_sell = yes
+		set_local_variable = { name = hb_res value = 1 }
+	}
+	else = {
+		if = {
+			limit = { var:hb_gs_val < 1000 }
+			set_local_variable = { name = hb_res value = 64 }
+		}
+		else_if = {
+			limit = { has_variable = hb_cd_gs }
+			set_local_variable = { name = hb_res value = 63 }
+		}
+		else_if = {
+			limit = { always = yes }
+			set_local_variable = { name = hb_res value = 65 }
+		}
+		else = {
+			set_local_variable = { name = hb_res value = 20 }
+		}
+	}
+}
+# 改行银本位
+hb_sec_do_std_silver = {
+	if = {
+		limit = { hb_can_std_silver = yes }
+		hb_act_std_silver = yes
+		set_local_variable = { name = hb_res value = 1 }
+	}
+	else = {
+		if = {
+			limit = { var:hb_std = 1 }
+			set_local_variable = { name = hb_res value = 42 }
+		}
+		else_if = {
+			limit = { has_variable = hb_cd_std }
+			set_local_variable = { name = hb_res value = 43 }
+		}
+		else_if = {
+			limit = { hb_sv_cover < 5 }
+			set_local_variable = { name = hb_res value = 54 }
+		}
+		else_if = {
+			limit = { var:hb_infl >= 10 }
+			set_local_variable = { name = hb_res value = 44 }
+		}
+		else = {
+			set_local_variable = { name = hb_res value = 20 }
+		}
+	}
+}
+# 改行金本位
+hb_sec_do_std_gold = {
+	if = {
+		limit = { hb_can_std_gold = yes }
+		hb_act_std_gold = yes
+		set_local_variable = { name = hb_res value = 1 }
+	}
+	else = {
+		if = {
+			limit = { var:hb_std = 2 }
+			set_local_variable = { name = hb_res value = 42 }
+		}
+		else_if = {
+			limit = { NOT = { has_technology_researched = international_exchange_standards } NOT = { AND = { has_technology_researched = currency_standards has_technology_researched = central_banking } } }
+			set_local_variable = { name = hb_res value = 55 }
+		}
+		else_if = {
+			limit = { has_variable = hb_cd_std }
+			set_local_variable = { name = hb_res value = 43 }
+		}
+		else_if = {
+			limit = { hb_sv_cover < 10 }
+			set_local_variable = { name = hb_res value = 54 }
+		}
+		else_if = {
+			limit = { principal > 0 }
+			set_local_variable = { name = hb_res value = 45 }
+		}
+		else_if = {
+			limit = { var:hb_cred < 50 }
+			set_local_variable = { name = hb_res value = 32 }
+		}
+		else_if = {
+			limit = { var:hb_infl >= 6 }
+			set_local_variable = { name = hb_res value = 44 }
+		}
+		else = {
+			set_local_variable = { name = hb_res value = 20 }
+		}
+	}
+}
+# 改行纸币，停止兑银
+hb_sec_do_std_paper = {
+	if = {
+		limit = { hb_can_std_paper = yes }
+		hb_act_std_paper = yes
+		set_local_variable = { name = hb_res value = 1 }
+	}
+	else = {
+		if = {
+			limit = { var:hb_std = 3 }
+			set_local_variable = { name = hb_res value = 42 }
+		}
+		else_if = {
+			limit = { has_variable = hb_cd_std }
+			set_local_variable = { name = hb_res value = 43 }
+		}
+		else_if = {
+			limit = { var:hb_cred < 20 }
+			set_local_variable = { name = hb_res value = 32 }
+		}
+		else = {
+			set_local_variable = { name = hb_res value = 20 }
+		}
+	}
+}
+# 与债主议展期
+hb_sec_do_rollover = {
+	if = {
+		limit = { hb_cannot_pay = yes hb_can_rollover = yes }
+		hb_do_rollover = yes
+		set_local_variable = { name = hb_res value = 1 }
+	}
+	else = {
+		if = {
+			limit = { hb_cannot_pay = no }
+			set_local_variable = { name = hb_res value = 46 }
+		}
+		else_if = {
+			limit = { has_variable = hb_cd_roll }
+			set_local_variable = { name = hb_res value = 47 }
+		}
+		else_if = {
+			limit = { var:hb_cred < 15 }
+			set_local_variable = { name = hb_res value = 32 }
+		}
+		else = {
+			set_local_variable = { name = hb_res value = 20 }
+		}
+	}
+}
+# 抵押税关，向洋行急借
+hb_sec_do_pledge = {
+	if = {
+		limit = { hb_cannot_pay = yes hb_can_pledge = yes }
+		hb_do_pledge = yes
+		set_local_variable = { name = hb_res value = 1 }
+	}
+	else = {
+		if = {
+			limit = { hb_cannot_pay = no }
+			set_local_variable = { name = hb_res value = 46 }
+		}
+		else_if = {
+			limit = { has_variable = hb_lockout }
+			set_local_variable = { name = hb_res value = 28 }
+		}
+		else_if = {
+			limit = { hb_has_lender = no }
+			set_local_variable = { name = hb_res value = 31 }
+		}
+		else_if = {
+			limit = { has_variable = hb_pledged var:hb_pledged >= 2 }
+			set_local_variable = { name = hb_res value = 48 }
+		}
+		else = {
+			set_local_variable = { name = hb_res value = 20 }
+		}
+	}
+}
+# 停兑，急印钞票
+hb_sec_do_suspend = {
+	if = {
+		limit = { hb_cannot_pay = yes hb_can_print = yes }
+		hb_do_print = yes
+		set_local_variable = { name = hb_res value = 1 }
+	}
+	else = {
+		if = {
+			limit = { hb_cannot_pay = no }
+			set_local_variable = { name = hb_res value = 46 }
+		}
+		else_if = {
+			limit = { has_variable = hb_cd_print }
+			set_local_variable = { name = hb_res value = 38 }
+		}
+		else = {
+			set_local_variable = { name = hb_res value = 20 }
+		}
+	}
+}
+# 赖账
+hb_sec_do_default = {
+	if = {
+		limit = { hb_cannot_pay = yes }
+		hb_do_default = yes
+		set_local_variable = { name = hb_res value = 1 }
+	}
+	else = {
+		if = {
+			limit = { hb_cannot_pay = no }
+			set_local_variable = { name = hb_res value = 46 }
+		}
+		else = {
+			set_local_variable = { name = hb_res value = 20 }
+		}
+	}
+}
+# 钱法
+hb_sec_do_del_money = {
+	if = {
+		limit = { OR = { local_var:hb_n < 0 local_var:hb_n > 1 } }
+		set_local_variable = { name = hb_res value = 6 }
+	}
+	else = {
+		if = {
+			limit = { hb_can_del_money = no }
+			set_local_variable = { name = hb_res value = 20 }
+		}
+		else_if = {
+			limit = { var:hb_del_money = local_var:hb_n }
+			set_local_variable = { name = hb_res value = 2 }
+		}
+		else = {
+			hb_act_del_money = yes
+			hb_sec_halt = yes
+			set_local_variable = { name = hb_res value = 1 }
+		}
+	}
+}
+# 国债
+hb_sec_do_del_debt = {
+	if = {
+		limit = { OR = { local_var:hb_n < 0 local_var:hb_n > 1 } }
+		set_local_variable = { name = hb_res value = 6 }
+	}
+	else = {
+		if = {
+			limit = { hb_can_del_debt = no }
+			set_local_variable = { name = hb_res value = 20 }
+		}
+		else_if = {
+			limit = { var:hb_del_debt = local_var:hb_n }
+			set_local_variable = { name = hb_res value = 2 }
+		}
+		else = {
+			hb_act_del_debt = yes
+			set_local_variable = { name = hb_res value = 1 }
+		}
+	}
+}
+# 仓储
+hb_sec_do_del_gran = {
+	if = {
+		limit = { OR = { local_var:hb_n < 0 local_var:hb_n > 1 } }
+		set_local_variable = { name = hb_res value = 6 }
+	}
+	else = {
+		if = {
+			limit = { hb_can_del_gran = no }
+			set_local_variable = { name = hb_res value = 20 }
+		}
+		else_if = {
+			limit = { var:hb_del_gran = local_var:hb_n }
+			set_local_variable = { name = hb_res value = 2 }
+		}
+		else = {
+			hb_act_del_gran = yes
+			set_local_variable = { name = hb_res value = 1 }
+		}
+	}
+}
+# 钱法
+hb_sec_do_pol_money = {
+	if = {
+		limit = { OR = { local_var:hb_n < 1 local_var:hb_n > 3 } }
+		set_local_variable = { name = hb_res value = 6 }
+	}
+	else = {
+		if = {
+			limit = { local_var:hb_n = 1 }
+			if = {
+				limit = { NOT = { has_variable = hb_pol_money } }
+				set_local_variable = { name = hb_res value = 20 }
+			}
+			else_if = {
+				limit = { var:hb_pol_money = 1 }
+				set_local_variable = { name = hb_res value = 2 }
+			}
+			else_if = {
+				limit = { hb_can_pol_money_1 = yes }
+				hb_act_pol_money_1 = yes
+				set_local_variable = { name = hb_res value = 1 }
+			}
+			else = {
+				set_local_variable = { name = hb_res value = 20 }
+			}
+		}
+		else_if = {
+			limit = { local_var:hb_n = 2 }
+			if = {
+				limit = { NOT = { has_variable = hb_pol_money } }
+				set_local_variable = { name = hb_res value = 20 }
+			}
+			else_if = {
+				limit = { var:hb_pol_money = 2 }
+				set_local_variable = { name = hb_res value = 2 }
+			}
+			else_if = {
+				limit = { hb_can_pol_money_2 = yes }
+				hb_act_pol_money_2 = yes
+				set_local_variable = { name = hb_res value = 1 }
+			}
+			else = {
+				set_local_variable = { name = hb_res value = 20 }
+			}
+		}
+		else_if = {
+			limit = { local_var:hb_n = 3 }
+			if = {
+				limit = { NOT = { has_variable = hb_pol_money } }
+				set_local_variable = { name = hb_res value = 20 }
+			}
+			else_if = {
+				limit = { var:hb_pol_money = 3 }
+				set_local_variable = { name = hb_res value = 2 }
+			}
+			else_if = {
+				limit = { hb_can_pol_money_3 = yes }
+				hb_act_pol_money_3 = yes
+				set_local_variable = { name = hb_res value = 1 }
+			}
+			else = {
+				set_local_variable = { name = hb_res value = 20 }
+			}
+		}
+		else = {
+			set_local_variable = { name = hb_res value = 6 }
+		}
+	}
+}
+# 国债
+hb_sec_do_pol_debt = {
+	if = {
+		limit = { OR = { local_var:hb_n < 1 local_var:hb_n > 3 } }
+		set_local_variable = { name = hb_res value = 6 }
+	}
+	else = {
+		if = {
+			limit = { local_var:hb_n = 1 }
+			if = {
+				limit = { NOT = { has_variable = hb_pol_debt } }
+				set_local_variable = { name = hb_res value = 20 }
+			}
+			else_if = {
+				limit = { var:hb_pol_debt = 1 }
+				set_local_variable = { name = hb_res value = 2 }
+			}
+			else_if = {
+				limit = { hb_can_pol_debt_1 = yes }
+				hb_act_pol_debt_1 = yes
+				set_local_variable = { name = hb_res value = 1 }
+			}
+			else = {
+				set_local_variable = { name = hb_res value = 20 }
+			}
+		}
+		else_if = {
+			limit = { local_var:hb_n = 2 }
+			if = {
+				limit = { NOT = { has_variable = hb_pol_debt } }
+				set_local_variable = { name = hb_res value = 20 }
+			}
+			else_if = {
+				limit = { var:hb_pol_debt = 2 }
+				set_local_variable = { name = hb_res value = 2 }
+			}
+			else_if = {
+				limit = { hb_can_pol_debt_2 = yes }
+				hb_act_pol_debt_2 = yes
+				set_local_variable = { name = hb_res value = 1 }
+			}
+			else = {
+				set_local_variable = { name = hb_res value = 20 }
+			}
+		}
+		else_if = {
+			limit = { local_var:hb_n = 3 }
+			if = {
+				limit = { NOT = { has_variable = hb_pol_debt } }
+				set_local_variable = { name = hb_res value = 20 }
+			}
+			else_if = {
+				limit = { var:hb_pol_debt = 3 }
+				set_local_variable = { name = hb_res value = 2 }
+			}
+			else_if = {
+				limit = { hb_can_pol_debt_3 = yes }
+				hb_act_pol_debt_3 = yes
+				set_local_variable = { name = hb_res value = 1 }
+			}
+			else = {
+				set_local_variable = { name = hb_res value = 20 }
+			}
+		}
+		else = {
+			set_local_variable = { name = hb_res value = 6 }
+		}
+	}
+}
+# 各省
+hb_sec_do_del_prov = {
+	set_local_variable = { name = hb_res value = 7 }
+}
+# 各省
+hb_sec_do_pol_prov = {
+	set_local_variable = { name = hb_res value = 7 }
+}
+# 加各省留成一档
+hb_sec_do_keep_up = {
+	set_local_variable = { name = hb_res value = 7 }
+}
+# 减各省留成一档
+hb_sec_do_keep_down = {
+	set_local_variable = { name = hb_res value = 7 }
+}
+# 督抚考成改重产出
+hb_sec_do_goal_out = {
+	set_local_variable = { name = hb_res value = 7 }
+}
+# 督抚考成改重安定
+hb_sec_do_goal_calm = {
+	set_local_variable = { name = hb_res value = 7 }
+}
+# 加投资定额一成
+hb_sec_do_quota_up = {
+	set_local_variable = { name = hb_res value = 7 }
+}
+# 减投资定额一成
+hb_sec_do_quota_down = {
+	set_local_variable = { name = hb_res value = 7 }
+}
+# 停市前的旧股
+hb_sec_do_comp = {
+	set_local_variable = { name = hb_res value = 7 }
+}
+# 公社立后的外债
+hb_sec_do_repud = {
+	set_local_variable = { name = hb_res value = 7 }
+}
+# 督抚出缺
+hb_sec_do_p_auto = {
+	set_local_variable = { name = hb_res value = 7 }
+}
+# 督抚回避本籍
+hb_sec_do_p_avoid = {
+	set_local_variable = { name = hb_res value = 7 }
+}
+# 各省办厂
+hb_sec_do_p_way = {
+	set_local_variable = { name = hb_res value = 7 }
+}
+# 各省借债
+hb_sec_do_p_cap = {
+	set_local_variable = { name = hb_res value = 7 }
+}
+# 请领地议会点头
+hb_sec_do_p_diet = {
+	set_local_variable = { name = hb_res value = 7 }
+}
+# 各省协饷
+hb_sec_do_pm_aid_pol = {
+	set_local_variable = { name = hb_res value = 7 }
+}
+# 全国裁撤厘金
+hb_sec_do_lijin_ban = {
+	set_local_variable = { name = hb_res value = 7 }
+}
+# 准各省抽厘金
+hb_sec_do_lijin_allow = {
+	set_local_variable = { name = hb_res value = 7 }
+}
+# 试令
+hb_sec_do_ping = {
+	set_local_variable = { name = hb_res value = 1 }
+}
+# 仓储
+hb_sec_do_pol_gran = {
+	if = {
+		limit = { OR = { local_var:hb_n < 1 local_var:hb_n > 2 } }
+		set_local_variable = { name = hb_res value = 6 }
+	}
+	else = {
+		if = {
+			limit = { local_var:hb_n = 1 }
+			if = {
+				limit = { NOT = { has_variable = hb_pol_gran } }
+				set_local_variable = { name = hb_res value = 20 }
+			}
+			else_if = {
+				limit = { var:hb_pol_gran = 1 }
+				set_local_variable = { name = hb_res value = 2 }
+			}
+			else_if = {
+				limit = { hb_can_pol_gran_1 = yes }
+				hb_act_pol_gran_1 = yes
+				set_local_variable = { name = hb_res value = 1 }
+			}
+			else = {
+				set_local_variable = { name = hb_res value = 20 }
+			}
+		}
+		else_if = {
+			limit = { local_var:hb_n = 2 }
+			if = {
+				limit = { NOT = { has_variable = hb_pol_gran } }
+				set_local_variable = { name = hb_res value = 20 }
+			}
+			else_if = {
+				limit = { var:hb_pol_gran = 2 }
+				set_local_variable = { name = hb_res value = 2 }
+			}
+			else_if = {
+				limit = { hb_can_pol_gran_2 = yes }
+				hb_act_pol_gran_2 = yes
+				set_local_variable = { name = hb_res value = 1 }
+			}
+			else = {
+				set_local_variable = { name = hb_res value = 20 }
+			}
+		}
+		else = {
+			set_local_variable = { name = hb_res value = 6 }
+		}
+	}
+}

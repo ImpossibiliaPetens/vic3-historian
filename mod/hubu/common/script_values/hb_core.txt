@@ -1,0 +1,7 @@
+﻿# 统计衙门开办费（镑）：产值的千分之一起，一级比一级贵
+hb_stat_cost = {
+	value = gdp
+	multiply = 0.001
+	multiply = { value = 1 add = var:hb_stat }
+	round = yes
+}
