@@ -363,7 +363,7 @@ widget = {
 	parentanchor = left|top
 	layer = windows_layer
 	alwaystransparent = yes
-	visible = "[And(And(IsInGame, And(Not(IsPauseMenuShown), Not(IsGameOverScreenShown))), And(GetMetaPlayer.GetPlayedOrObservedCountry.IsValid, Not(GetMetaPlayer.IsObserver)))]"
+	visible = "[And(GetPlayer.MakeScope.Var('hb_ready').IsSet, And(And(IsInGame, And(Not(IsPauseMenuShown), Not(IsGameOverScreenShown))), And(GetMetaPlayer.GetPlayedOrObservedCountry.IsValid, Not(GetMetaPlayer.IsObserver))))]"
 
 	# 开了别的面板，户部便收起
 	widget = {
@@ -420,7 +420,7 @@ widget = {
 	parentanchor = left|top
 	layer = layer_ingame_menu
 	alwaystransparent = yes
-	visible = "[And(GetVariableSystem.Exists('hb_open'), And(And(IsInGame, And(Not(IsPauseMenuShown), Not(IsGameOverScreenShown))), And(GetMetaPlayer.GetPlayedOrObservedCountry.IsValid, Not(GetMetaPlayer.IsObserver))))]"
+	visible = "[And(GetVariableSystem.Exists('hb_open'), And(GetPlayer.MakeScope.Var('hb_ready').IsSet, And(And(IsInGame, And(Not(IsPauseMenuShown), Not(IsGameOverScreenShown))), And(GetMetaPlayer.GetPlayedOrObservedCountry.IsValid, Not(GetMetaPlayer.IsObserver)))))]"
 
 	vbox = {
 		margin_top = 85

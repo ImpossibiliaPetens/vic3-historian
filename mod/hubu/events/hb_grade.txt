@@ -5,6 +5,7 @@ namespace = hb_grade
 # 十年考成
 hb_grade.1 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = ROOT
 
 	title = {

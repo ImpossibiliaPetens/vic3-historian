@@ -5,6 +5,7 @@ namespace = hb_abroad
 # 别国崩盘
 hb_abroad.1 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = ROOT
 
 	title = hb_abroad.1.t
@@ -98,6 +99,7 @@ hb_abroad.1 = {
 # 还人情
 hb_abroad.2 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = ROOT
 
 	title = hb_abroad.2.t
@@ -172,6 +174,7 @@ hb_abroad.2 = {
 # 洋银涌入
 hb_abroad.3 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = ROOT
 
 	title = hb_abroad.3.t

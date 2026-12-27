@@ -1,0 +1,201 @@
+﻿# 由 tools/hubu_build_gen.py 生成，勿手改。嵌在原版建造面板里
+types hubu_build_types
+{
+	type hb_cq_top = flowcontainer {
+		visible = "[And(Country.IsLocalPlayer, GetPlayer.MakeScope.Var('hb_cq_c1').IsSet)]"
+		direction = vertical
+		parentanchor = hcenter
+		widget = {
+			size = { 540 200 }
+			widget = {
+				position = { 14 10 }
+				size = { 176 176 }
+				icon = { position = { 0 0 } size = { 176 176 } texture = "gfx/interface/icons/hb_cq/none.dds" }
+				progresspie = { size = { 176 176 } alwaystransparent = yes texture = "gfx/interface/icons/hb_cq/p_pie.dds" framesize = { 256 256 } frame = 2 min = 0 max = 1 value = 1 }
+				progresspie = { size = { 176 176 } alwaystransparent = yes texture = "gfx/interface/icons/hb_cq/l_pie.dds" framesize = { 256 256 } frame = 2 min = 0 max = 1 value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_cq_c2').GetValue)]" }
+				progresspie = { size = { 176 176 } alwaystransparent = yes texture = "gfx/interface/icons/hb_cq/g_pie.dds" framesize = { 256 256 } frame = 2 min = 0 max = 1 value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_cq_c1').GetValue)]" }
+			}
+			widget = {
+				position = { 204 14 }
+				size = { 332 52 }
+				widget = { position = { 0 0 } size = { 332 52 } alwaystransparent = yes background = { using = entry_bg_simple } }
+				widget = { position = { 0 0 } size = { 332 52 } visible = "[And(ConstructionPanel.IsShowingGovernmentConstructions, Not(GetVariableSystem.Exists('hb_cq_loc')))]" alwaystransparent = yes icon = { using = highlighted_square_selection alwaystransparent = yes } }
+				icon = { position = { 12 17 } size = { 18 18 } texture = "gfx/interface/icons/hb_cq/g.dds" }
+				textbox = { position = { 40 0 } size = { 60 52 } align = left|vcenter|nobaseline text = "HB_CQ_N_g" fontsize = 18 }
+				button = { size = { 104 52 } texture = "gfx/interface/hb_kit/clear.dds" effectname = "NoHighlight" onclick = "[GetVariableSystem.Clear('hb_cq_loc')]" onclick = "[ConstructionPanel.ShowGovernmentConstructions]" }
+				button_icon_minus_action = { position = { 111 11 } size = { 30 30 } using = tooltip_ne tooltip = "HB_CQ_TT_g" enabled = "[GetScriptedGui('hb_ui_cq_g').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)-5')).End)]" onclick = "[GetScriptedGui('hb_ui_cq_g').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)-5')).End)]" }
+				button_icon_plus_action = { position = { 207 11 } size = { 30 30 } using = tooltip_ne tooltip = "HB_CQ_TT_g" enabled = "[GetScriptedGui('hb_ui_cq_g').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)5')).End)]" onclick = "[GetScriptedGui('hb_ui_cq_g').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)5')).End)]" }
+				textbox = { position = { 146 0 } size = { 56 52 } align = hcenter|vcenter|nobaseline raw_text = "[GetPlayer.MakeScope.Var('hb_cq_g').GetValue|0]%" default_format = "#b" fontsize = 20 }
+				textbox = { position = { 246 0 } size = { 76 52 } align = right|vcenter|nobaseline raw_text = "[GetPlayer.MakeScope.Var('hb_cq_gv').GetValue|1] 点" default_format = "#variable" fontsize_min = 11 }
+			}
+			widget = {
+				position = { 204 72 }
+				size = { 332 52 }
+				widget = { position = { 0 0 } size = { 332 52 } alwaystransparent = yes background = { using = entry_bg_simple } }
+				widget = { position = { 0 0 } size = { 332 52 } visible = "[GetVariableSystem.Exists('hb_cq_loc')]" alwaystransparent = yes icon = { using = highlighted_square_selection alwaystransparent = yes } }
+				icon = { position = { 12 17 } size = { 18 18 } texture = "gfx/interface/icons/hb_cq/l.dds" }
+				textbox = { position = { 40 0 } size = { 60 52 } align = left|vcenter|nobaseline text = "HB_CQ_N_l" fontsize = 18 }
+				button = { size = { 104 52 } texture = "gfx/interface/hb_kit/clear.dds" effectname = "NoHighlight" onclick = "[GetVariableSystem.Set('hb_cq_loc', 'yes')]" }
+				button_icon_minus_action = { position = { 111 11 } size = { 30 30 } using = tooltip_ne tooltip = "HB_CQ_TT_l" enabled = "[GetScriptedGui('hb_ui_cq_l').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)-5')).End)]" onclick = "[GetScriptedGui('hb_ui_cq_l').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)-5')).End)]" }
+				button_icon_plus_action = { position = { 207 11 } size = { 30 30 } using = tooltip_ne tooltip = "HB_CQ_TT_l" enabled = "[GetScriptedGui('hb_ui_cq_l').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)5')).End)]" onclick = "[GetScriptedGui('hb_ui_cq_l').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)5')).End)]" }
+				textbox = { position = { 146 0 } size = { 56 52 } align = hcenter|vcenter|nobaseline raw_text = "[GetPlayer.MakeScope.Var('hb_cq_l').GetValue|0]%" default_format = "#b" fontsize = 20 }
+				textbox = { position = { 246 0 } size = { 76 52 } align = right|vcenter|nobaseline raw_text = "[GetPlayer.MakeScope.Var('hb_cq_loc').GetValue|1] 点" default_format = "#variable" fontsize_min = 11 }
+			}
+			widget = {
+				position = { 204 130 }
+				size = { 332 52 }
+				widget = { position = { 0 0 } size = { 332 52 } alwaystransparent = yes background = { using = entry_bg_simple } }
+				widget = { position = { 0 0 } size = { 332 52 } visible = "[And(ConstructionPanel.IsShowingPrivateConstructions, Not(GetVariableSystem.Exists('hb_cq_loc')))]" alwaystransparent = yes icon = { using = highlighted_square_selection alwaystransparent = yes } }
+				icon = { position = { 12 17 } size = { 18 18 } texture = "gfx/interface/icons/hb_cq/p.dds" }
+				textbox = { position = { 40 0 } size = { 60 52 } align = left|vcenter|nobaseline text = "HB_CQ_N_p" fontsize = 18 }
+				button = { size = { 104 52 } texture = "gfx/interface/hb_kit/clear.dds" effectname = "NoHighlight" onclick = "[GetVariableSystem.Clear('hb_cq_loc')]" onclick = "[ConstructionPanel.ShowPrivateConstructions]" }
+				button_icon_minus_action = { position = { 111 11 } size = { 30 30 } using = tooltip_ne tooltip = "HB_CQ_TT_p" enabled = "[GetScriptedGui('hb_ui_cq_p').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)-5')).End)]" onclick = "[GetScriptedGui('hb_ui_cq_p').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)-5')).End)]" }
+				button_icon_plus_action = { position = { 207 11 } size = { 30 30 } using = tooltip_ne tooltip = "HB_CQ_TT_p" enabled = "[GetScriptedGui('hb_ui_cq_p').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)5')).End)]" onclick = "[GetScriptedGui('hb_ui_cq_p').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)5')).End)]" }
+				textbox = { position = { 146 0 } size = { 56 52 } align = hcenter|vcenter|nobaseline raw_text = "[GetPlayer.MakeScope.Var('hb_cq_p').GetValue|0]%" default_format = "#b" fontsize = 20 }
+				textbox = { position = { 246 0 } size = { 76 52 } align = right|vcenter|nobaseline raw_text = "[GetPlayer.MakeScope.Var('hb_cq_pv').GetValue|1] 点" default_format = "#variable" fontsize_min = 11 }
+			}
+		}
+		widget = {
+			size = { 540 26 }
+			visible = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.Var('hb_cq_less5').GetValue, '(CFixedPoint)0')]"
+			textbox = { position = { 18 0 } size = { 330 26 } align = left|vcenter|nobaseline text = "HB_CQ_FX_LESS" alpha = 0.75 }
+			textbox = { position = { 330 0 } size = { 192 26 } align = right|vcenter|nobaseline text = "HB_CQ_FV_LESS" }
+		}
+		widget = {
+			size = { 540 26 }
+			visible = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.Var('hb_cq_more5').GetValue, '(CFixedPoint)0')]"
+			textbox = { position = { 18 0 } size = { 330 26 } align = left|vcenter|nobaseline text = "HB_CQ_FX_MORE" alpha = 0.75 }
+			textbox = { position = { 330 0 } size = { 192 26 } align = right|vcenter|nobaseline text = "HB_CQ_FV_MORE" }
+		}
+		widget = {
+			size = { 540 26 }
+			visible = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.Var('hb_cq_lup').GetValue, '(CFixedPoint)0')]"
+			textbox = { position = { 18 0 } size = { 330 26 } align = left|vcenter|nobaseline text = "HB_CQ_FX_LUP" alpha = 0.75 }
+			textbox = { position = { 330 0 } size = { 192 26 } align = right|vcenter|nobaseline text = "HB_CQ_FV_LUP" }
+		}
+		widget = {
+			size = { 540 26 }
+			visible = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.Var('hb_cq_ldn').GetValue, '(CFixedPoint)0')]"
+			textbox = { position = { 18 0 } size = { 330 26 } align = left|vcenter|nobaseline text = "HB_CQ_FX_LDN" alpha = 0.75 }
+			textbox = { position = { 330 0 } size = { 192 26 } align = right|vcenter|nobaseline text = "HB_CQ_FV_LDN" }
+		}
+		widget = { size = { 540 8 } }
+	}
+	type hb_cq_rows = flowcontainer {
+		visible = "[And(Country.IsLocalPlayer, GetPlayer.MakeScope.Var('hb_cq_c1').IsSet)]"
+		direction = vertical
+		parentanchor = hcenter
+		flowcontainer = {
+			visible = "[GetVariableSystem.Exists('hb_cq_loc')]"
+			direction = vertical
+			parentanchor = hcenter
+			datamodel = "[GetPlayer.MakeScope.GetList('hb_cq_list')]"
+			item = {
+				widget = {
+					size = { 540 42 }
+					datacontext = "[Scope.GetState]"
+					background = { using = fade_right_entry_header_colored color = { 0.62 0.43 0.14 1 } }
+					icon = { position = { 4 4 } size = { 34 34 } texture = "gfx/interface/icons/building_icons/tea_plantation.dds" visible = "[EqualTo_CFixedPoint(State.MakeScope.Var('hb_ym_job').GetValue, '(CFixedPoint)1')]" }
+					icon = { position = { 4 4 } size = { 34 34 } texture = "gfx/interface/icons/building_icons/silk_plantation.dds" visible = "[EqualTo_CFixedPoint(State.MakeScope.Var('hb_ym_job').GetValue, '(CFixedPoint)2')]" }
+					icon = { position = { 4 4 } size = { 34 34 } texture = "gfx/interface/icons/building_icons/cotton_plantation.dds" visible = "[EqualTo_CFixedPoint(State.MakeScope.Var('hb_ym_job').GetValue, '(CFixedPoint)3')]" }
+					icon = { position = { 4 4 } size = { 34 34 } texture = "gfx/interface/icons/building_icons/logging_camp.dds" visible = "[EqualTo_CFixedPoint(State.MakeScope.Var('hb_ym_job').GetValue, '(CFixedPoint)4')]" }
+					icon = { position = { 4 4 } size = { 34 34 } texture = "gfx/interface/icons/building_icons/cattle_ranch.dds" visible = "[EqualTo_CFixedPoint(State.MakeScope.Var('hb_ym_job').GetValue, '(CFixedPoint)5')]" }
+					icon = { position = { 4 4 } size = { 34 34 } texture = "gfx/interface/icons/building_icons/textile_industry.dds" visible = "[EqualTo_CFixedPoint(State.MakeScope.Var('hb_ym_job').GetValue, '(CFixedPoint)6')]" }
+					icon = { position = { 4 4 } size = { 34 34 } texture = "gfx/interface/icons/building_icons/tooling_workshops.dds" visible = "[EqualTo_CFixedPoint(State.MakeScope.Var('hb_ym_job').GetValue, '(CFixedPoint)7')]" }
+					icon = { position = { 4 4 } size = { 34 34 } texture = "gfx/interface/icons/building_icons/furniture_manufacturies.dds" visible = "[EqualTo_CFixedPoint(State.MakeScope.Var('hb_ym_job').GetValue, '(CFixedPoint)8')]" }
+					icon = { position = { 4 4 } size = { 34 34 } texture = "gfx/interface/icons/building_icons/steel_mills.dds" visible = "[EqualTo_CFixedPoint(State.MakeScope.Var('hb_ym_job').GetValue, '(CFixedPoint)9')]" }
+					icon = { position = { 4 4 } size = { 34 34 } texture = "gfx/interface/icons/building_icons/glassworks.dds" visible = "[EqualTo_CFixedPoint(State.MakeScope.Var('hb_ym_job').GetValue, '(CFixedPoint)10')]" }
+					icon = { position = { 4 4 } size = { 34 34 } texture = "gfx/interface/icons/building_icons/iron_mine.dds" visible = "[EqualTo_CFixedPoint(State.MakeScope.Var('hb_ym_job').GetValue, '(CFixedPoint)11')]" }
+					icon = { position = { 4 4 } size = { 34 34 } texture = "gfx/interface/icons/building_icons/coal_mine.dds" visible = "[EqualTo_CFixedPoint(State.MakeScope.Var('hb_ym_job').GetValue, '(CFixedPoint)12')]" }
+					icon = { position = { 4 4 } size = { 34 34 } texture = "gfx/interface/icons/building_icons/building_railway.dds" visible = "[EqualTo_CFixedPoint(State.MakeScope.Var('hb_ym_job').GetValue, '(CFixedPoint)13')]" }
+					icon = { position = { 4 4 } size = { 34 34 } texture = "gfx/interface/icons/building_icons/arms_industry.dds" visible = "[EqualTo_CFixedPoint(State.MakeScope.Var('hb_ym_job').GetValue, '(CFixedPoint)14')]" }
+					icon = { position = { 4 4 } size = { 34 34 } texture = "gfx/interface/icons/building_icons/munition_plants.dds" visible = "[EqualTo_CFixedPoint(State.MakeScope.Var('hb_ym_job').GetValue, '(CFixedPoint)15')]" }
+					icon = { position = { 4 4 } size = { 34 34 } texture = "gfx/interface/icons/building_icons/artillery_foundry.dds" visible = "[EqualTo_CFixedPoint(State.MakeScope.Var('hb_ym_job').GetValue, '(CFixedPoint)16')]" }
+					icon = { position = { 4 4 } size = { 34 34 } texture = "gfx/interface/icons/building_icons/shipyards.dds" visible = "[EqualTo_CFixedPoint(State.MakeScope.Var('hb_ym_job').GetValue, '(CFixedPoint)17')]" }
+					icon = { position = { 4 4 } size = { 34 34 } texture = "gfx/interface/icons/building_icons/building_university.dds" visible = "[EqualTo_CFixedPoint(State.MakeScope.Var('hb_ym_job').GetValue, '(CFixedPoint)18')]" }
+					icon = { position = { 4 4 } size = { 34 34 } texture = "gfx/interface/icons/building_icons/paper_mills.dds" visible = "[EqualTo_CFixedPoint(State.MakeScope.Var('hb_ym_job').GetValue, '(CFixedPoint)19')]" }
+					icon = { position = { 4 4 } size = { 34 34 } texture = "gfx/interface/icons/building_icons/food_industry.dds" visible = "[EqualTo_CFixedPoint(State.MakeScope.Var('hb_ym_job').GetValue, '(CFixedPoint)20')]" }
+					icon = { position = { 4 4 } size = { 34 34 } texture = "gfx/interface/icons/building_icons/fishing_wharf.dds" visible = "[EqualTo_CFixedPoint(State.MakeScope.Var('hb_ym_job').GetValue, '(CFixedPoint)21')]" }
+					default_progressbar_horizontal = { position = { 44 8 } size = { 488 26 } alwaystransparent = yes blockoverride "values" { min = 0 max = 1 value = "[FixedPointToFloat(State.MakeScope.Var('hb_cq_prog').GetValue)]" } }
+					textbox = { position = { 54 7 } size = { 230 28 } align = left|vcenter|nobaseline text = "HB_CQ_ROW" }
+					textbox = { position = { 290 7 } size = { 100 28 } align = right|vcenter|nobaseline raw_text = "[State.MakeScope.Var('hb_cq_pts').GetValue|1]" default_format = "#variable" visible = "[GreaterThan_CFixedPoint(State.MakeScope.Var('hb_cq_pts').GetValue, '(CFixedPoint)0')]" }
+					textbox = { position = { 396 7 } size = { 126 28 } align = right|vcenter|nobaseline text = "[State.GetCustom('hb_cq_left')]" }
+					widget = { position = { 0 0 } size = { 540 42 } visible = "[And(GetPlayer.MakeScope.Var('hb_cq_sel').IsSet, ObjectsEqual(GetPlayer.MakeScope.Var('hb_cq_sel').GetState.Self, State.Self))]" alwaystransparent = yes icon = { using = highlighted_square_selection alwaystransparent = yes } }
+					button = { size = { 100% 100% } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" using = tooltip_ne tooltip = "HB_CQ_ROW_TT" onclick = "[GetScriptedGui('hb_ui_cq_sel').Execute(GuiScope.SetRoot(State.MakeScope).End)]" onrightclick = "[InformationPanelBar.OpenStatePanelTab(State.AccessSelf, 'hubu')]" }
+				}
+			}
+		}
+		textbox = { visible = "[And(GetVariableSystem.Exists('hb_cq_loc'), EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_cq_n').GetValue, '(CFixedPoint)0'))]" size = { 540 60 } align = center|nobaseline text = "HB_CQ_NONE" }
+	}
+	type hb_cq_card = widget {
+		size = { 1 1 }
+		visible = "[GetPlayer.MakeScope.Var('hb_cq_c1').IsSet]"
+		widget = {
+			position = { 622 90 }
+			size = { 360 396 }
+			visible = "[And(And(InformationPanel.IsTabSelected('default'), GetVariableSystem.Exists('hb_cq_loc')), And(GetPlayer.MakeScope.Var('hb_cq_sel').IsSet, Not(GetVariableSystem.Exists('hb_cq_shut'))))]"
+			widget = {
+				datacontext = "[GetPlayer.MakeScope.Var('hb_cq_sel').GetState]"
+				size = { 360 396 }
+				background = { using = default_background }
+				widget = { position = { 0 0 } size = { 360 56 } alwaystransparent = yes background = { using = default_header_bg } }
+				textbox = { position = { 16 0 } size = { 180 56 } align = left|vcenter|nobaseline text = "[State.GetNameNoFormatting]" default_format = "#b" fontsize = 24 }
+				textbox = { position = { 140 0 } size = { 168 56 } align = right|vcenter|nobaseline text = "HB_CQ_MAN" fontsize_min = 11 }
+				close_button = { position = { 314 10 } size = { 36 36 } onclick = "[GetVariableSystem.Set('hb_cq_shut', 'yes')]" }
+				textbox = { position = { 16 64 } size = { 190 28 } align = left|vcenter|nobaseline text = "HB_CQ_SEC" default_format = "#b" fontsize = 17 }
+				textbox = { position = { 150 64 } size = { 194 28 } align = right|vcenter|nobaseline raw_text = "[State.MakeScope.Var('hb_cq_lv').GetValue|0] / [GetPlayer.MakeScope.Var('hb_cq_max').GetValue|0] 级" default_format = "#variable" fontsize = 17 fontsize_min = 11 }
+				widget = { position = { 16 96 } size = { 328 18 } alwaystransparent = yes background = { using = entry_bg_simple } }
+				progressbar = { position = { 17 98 } size = { 326 14 } direction = horizontal min = 0 max = 1 value = "[FixedPointToFloat(State.MakeScope.Var('hb_cq_mxf').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/bronze.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				gold_progressbar_horizontal = { position = { 16 96 } size = { 328 18 } alwaystransparent = yes blockoverride "values" { min = 0 max = 1 value = "[FixedPointToFloat(State.MakeScope.Var('hb_cq_lvf').GetValue)]" } blockoverride "background" {} }
+				icon = { position = { 44 98 } size = { 1 14 } texture = "gfx/interface/hb_kit/pit_flat.dds" }
+				icon = { position = { 71 98 } size = { 1 14 } texture = "gfx/interface/hb_kit/pit_flat.dds" }
+				icon = { position = { 99 98 } size = { 1 14 } texture = "gfx/interface/hb_kit/pit_flat.dds" }
+				icon = { position = { 126 98 } size = { 1 14 } texture = "gfx/interface/hb_kit/pit_flat.dds" }
+				icon = { position = { 153 98 } size = { 1 14 } texture = "gfx/interface/hb_kit/pit_flat.dds" }
+				icon = { position = { 180 98 } size = { 1 14 } texture = "gfx/interface/hb_kit/pit_flat.dds" }
+				icon = { position = { 207 98 } size = { 1 14 } texture = "gfx/interface/hb_kit/pit_flat.dds" }
+				icon = { position = { 234 98 } size = { 1 14 } texture = "gfx/interface/hb_kit/pit_flat.dds" }
+				icon = { position = { 261 98 } size = { 1 14 } texture = "gfx/interface/hb_kit/pit_flat.dds" }
+				icon = { position = { 289 98 } size = { 1 14 } texture = "gfx/interface/hb_kit/pit_flat.dds" }
+				icon = { position = { 316 98 } size = { 1 14 } texture = "gfx/interface/hb_kit/pit_flat.dds" }
+				textbox = { position = { 16 118 } size = { 230 24 } align = left|vcenter|nobaseline text = "HB_CQ_OUT" alpha = 0.75 }
+				textbox = { position = { 190 118 } size = { 154 24 } align = right|vcenter|nobaseline raw_text = "[State.MakeScope.Var('hb_cq_out').GetValue|1] 点" fontsize_min = 11 }
+				icon = { position = { 0 148 } size = { 360 1 } texture = "gfx/interface/hb_kit/rule.dds" }
+				widget = {
+					position = { 0 154 }
+					size = { 360 116 }
+					visible = "[State.MakeScope.Var('hb_ym_job').IsSet]"
+					textbox = { position = { 16 0 } size = { 190 28 } align = left|vcenter|nobaseline text = "HB_CQ_NOW" default_format = "#b" fontsize = 17 }
+					textbox = { position = { 150 0 } size = { 194 28 } align = right|vcenter|nobaseline text = "[State.GetCustom('hb_cq_left')]" default_format = "#variable" fontsize = 17 fontsize_min = 11 }
+					textbox = { position = { 16 32 } size = { 230 24 } align = left|vcenter|nobaseline text = "HB_CQ_OWN" alpha = 0.75 }
+					textbox = { position = { 190 32 } size = { 154 24 } align = right|vcenter|nobaseline raw_text = "[State.MakeScope.Var('hb_cq_own').GetValue|1] 点" fontsize_min = 11 }
+					textbox = { position = { 16 56 } size = { 230 24 } align = left|vcenter|nobaseline text = "HB_CQ_HIRE" alpha = 0.75 }
+					textbox = { position = { 190 56 } size = { 154 24 } align = right|vcenter|nobaseline raw_text = "[State.MakeScope.Var('hb_cq_hire').GetValue|1] 点" fontsize_min = 11 }
+					icon = { position = { 16 82 } size = { 328 1 } texture = "gfx/interface/hb_kit/rule.dds" }
+					textbox = { position = { 16 86 } size = { 230 24 } align = left|vcenter|nobaseline text = "HB_CQ_SUM" alpha = 0.75 }
+					textbox = { position = { 190 86 } size = { 154 24 } align = right|vcenter|nobaseline raw_text = "[State.MakeScope.Var('hb_cq_pts').GetValue|1] 点" default_format = "#b" fontsize_min = 11 }
+				}
+				widget = {
+					position = { 0 154 }
+					size = { 360 116 }
+					visible = "[Not(State.MakeScope.Var('hb_ym_job').IsSet)]"
+					textbox = { position = { 16 0 } size = { 328 28 } align = left|vcenter|nobaseline text = "HB_CQ_IDLE" alpha = 0.75 }
+				}
+				icon = { position = { 0 274 } size = { 360 1 } texture = "gfx/interface/hb_kit/rule.dds" }
+				textbox = { position = { 16 280 } size = { 190 28 } align = left|vcenter|nobaseline text = "HB_CQ_PURSE" default_format = "#b" fontsize = 17 }
+				textbox = { position = { 150 280 } size = { 194 28 } align = right|vcenter|nobaseline raw_text = "@money![State.MakeScope.Var('hb_p_purse').GetValue|D]" default_format = "#variable" fontsize = 17 fontsize_min = 11 }
+				textbox = { position = { 16 312 } size = { 230 24 } align = left|vcenter|nobaseline text = "HB_CQ_DEBT" alpha = 0.75 }
+				textbox = { position = { 190 312 } size = { 154 24 } align = right|vcenter|nobaseline raw_text = "@money![State.MakeScope.Var('hb_p_debt').GetValue|D]" fontsize_min = 11 }
+				widget = {
+					position = { 0 336 }
+					size = { 360 26 }
+					visible = "[State.MakeScope.Var('hb_ym_job').IsSet]"
+					textbox = { position = { 16 0 } size = { 230 24 } align = left|vcenter|nobaseline text = "HB_CQ_COST" alpha = 0.75 }
+					textbox = { position = { 190 0 } size = { 154 24 } align = right|vcenter|nobaseline raw_text = "@money!-[State.MakeScope.Var('hb_cq_cost').GetValue|D]" default_format = "#n" fontsize_min = 11 }
+				}
+				textbox = { position = { 16 360 } size = { 230 24 } align = left|vcenter|nobaseline text = "HB_CQ_TO" alpha = 0.75 }
+				textbox = { position = { 190 360 } size = { 154 24 } align = right|vcenter|nobaseline text = "HB_CQ_TO_V" fontsize_min = 11 }
+			}
+		}
+	}
+}

@@ -1,0 +1,79 @@
+﻿# 到任告示的名目与下场
+hb_v_vw1 = {
+	type = state
+	text = { trigger = { has_variable = hb_vw1_k var:hb_vw1_k = 1 } localization_key = HB_VW_K1 }
+	text = { trigger = { has_variable = hb_vw1_k var:hb_vw1_k = 2 } localization_key = HB_VW_K2 }
+	text = { trigger = { has_variable = hb_vw1_k var:hb_vw1_k = 3 } localization_key = HB_VW_K3 }
+	text = { trigger = { has_variable = hb_vw1_k var:hb_vw1_k = 4 } localization_key = HB_VW_K4 }
+	text = { trigger = { has_variable = hb_vw1_k var:hb_vw1_k = 5 } localization_key = HB_VW_K5 }
+	text = { trigger = { has_variable = hb_vw1_k var:hb_vw1_k = 6 } localization_key = HB_VW_K6 }
+	text = { localization_key = HB_VW_K0 fallback = yes }
+}
+hb_v_vwt1 = {
+	type = state
+	text = { trigger = { has_variable = hb_vw1_k var:hb_vw1_k = 1 } localization_key = HB_VW_W1 }
+	text = { trigger = { has_variable = hb_vw1_k var:hb_vw1_k = 2 } localization_key = HB_VW_W2 }
+	text = { trigger = { has_variable = hb_vw1_k var:hb_vw1_k = 3 } localization_key = HB_VW_W3 }
+	text = { trigger = { has_variable = hb_vw1_k var:hb_vw1_k = 4 } localization_key = HB_VW_W4 }
+	text = { trigger = { has_variable = hb_vw1_k var:hb_vw1_k = 5 } localization_key = HB_VW_W5 }
+	text = { trigger = { has_variable = hb_vw1_k var:hb_vw1_k = 6 } localization_key = HB_VW_W6 }
+	text = { localization_key = HB_VW_K0 fallback = yes }
+}
+hb_v_vw2 = {
+	type = state
+	text = { trigger = { has_variable = hb_vw2_k var:hb_vw2_k = 1 } localization_key = HB_VW_K1 }
+	text = { trigger = { has_variable = hb_vw2_k var:hb_vw2_k = 2 } localization_key = HB_VW_K2 }
+	text = { trigger = { has_variable = hb_vw2_k var:hb_vw2_k = 3 } localization_key = HB_VW_K3 }
+	text = { trigger = { has_variable = hb_vw2_k var:hb_vw2_k = 4 } localization_key = HB_VW_K4 }
+	text = { trigger = { has_variable = hb_vw2_k var:hb_vw2_k = 5 } localization_key = HB_VW_K5 }
+	text = { trigger = { has_variable = hb_vw2_k var:hb_vw2_k = 6 } localization_key = HB_VW_K6 }
+	text = { localization_key = HB_VW_K0 fallback = yes }
+}
+hb_v_vwt2 = {
+	type = state
+	text = { trigger = { has_variable = hb_vw2_k var:hb_vw2_k = 1 } localization_key = HB_VW_W1 }
+	text = { trigger = { has_variable = hb_vw2_k var:hb_vw2_k = 2 } localization_key = HB_VW_W2 }
+	text = { trigger = { has_variable = hb_vw2_k var:hb_vw2_k = 3 } localization_key = HB_VW_W3 }
+	text = { trigger = { has_variable = hb_vw2_k var:hb_vw2_k = 4 } localization_key = HB_VW_W4 }
+	text = { trigger = { has_variable = hb_vw2_k var:hb_vw2_k = 5 } localization_key = HB_VW_W5 }
+	text = { trigger = { has_variable = hb_vw2_k var:hb_vw2_k = 6 } localization_key = HB_VW_W6 }
+	text = { localization_key = HB_VW_K0 fallback = yes }
+}
+hb_v_vwd1 = {	# 许给谁、要办到哪
+	type = state
+	text = { trigger = { has_variable = hb_vw1_k var:hb_vw1_k = 1 } localization_key = HB_VW_D1_1 }
+	text = { trigger = { has_variable = hb_vw1_k var:hb_vw1_k = 2 } localization_key = HB_VW_D2_1 }
+	text = { trigger = { has_variable = hb_vw1_k var:hb_vw1_k = 3 } localization_key = HB_VW_D3_1 }
+	text = { trigger = { has_variable = hb_vw1_k var:hb_vw1_k = 4 } localization_key = HB_VW_D4_1 }
+	text = { trigger = { has_variable = hb_vw1_k var:hb_vw1_k = 5 } localization_key = HB_VW_D5_1 }
+	text = { trigger = { has_variable = hb_vw1_k var:hb_vw1_k = 6 } localization_key = HB_VW_D6_1 }
+	text = { localization_key = HB_VW_K0 fallback = yes }
+}
+hb_v_vww1 = {	# 办得成办不成：办到几成跟期限走到几成比
+	type = state
+	text = { trigger = { has_variable = hb_vw1_st var:hb_vw1_st = 1 } localization_key = HB_VW_E1 }
+	text = { trigger = { has_variable = hb_vw1_st var:hb_vw1_st = 2 } localization_key = HB_VW_E2 }
+	text = { trigger = { has_variable = hb_vw1_st var:hb_vw1_st = 3 } localization_key = HB_VW_E3 }
+	text = { trigger = { has_variable = hb_vw1_q var:hb_vw1_p >= { value = var:hb_vw1_q multiply = 100 } } localization_key = HB_VW_E4 }
+	text = { trigger = { has_variable = hb_vw1_q var:hb_vw1_p >= { value = var:hb_vw1_q multiply = 60 } } localization_key = HB_VW_E5 }
+	text = { localization_key = HB_VW_E6 fallback = yes }
+}
+hb_v_vwd2 = {	# 许给谁、要办到哪
+	type = state
+	text = { trigger = { has_variable = hb_vw2_k var:hb_vw2_k = 1 } localization_key = HB_VW_D1_2 }
+	text = { trigger = { has_variable = hb_vw2_k var:hb_vw2_k = 2 } localization_key = HB_VW_D2_2 }
+	text = { trigger = { has_variable = hb_vw2_k var:hb_vw2_k = 3 } localization_key = HB_VW_D3_2 }
+	text = { trigger = { has_variable = hb_vw2_k var:hb_vw2_k = 4 } localization_key = HB_VW_D4_2 }
+	text = { trigger = { has_variable = hb_vw2_k var:hb_vw2_k = 5 } localization_key = HB_VW_D5_2 }
+	text = { trigger = { has_variable = hb_vw2_k var:hb_vw2_k = 6 } localization_key = HB_VW_D6_2 }
+	text = { localization_key = HB_VW_K0 fallback = yes }
+}
+hb_v_vww2 = {	# 办得成办不成：办到几成跟期限走到几成比
+	type = state
+	text = { trigger = { has_variable = hb_vw2_st var:hb_vw2_st = 1 } localization_key = HB_VW_E1 }
+	text = { trigger = { has_variable = hb_vw2_st var:hb_vw2_st = 2 } localization_key = HB_VW_E2 }
+	text = { trigger = { has_variable = hb_vw2_st var:hb_vw2_st = 3 } localization_key = HB_VW_E3 }
+	text = { trigger = { has_variable = hb_vw2_q var:hb_vw2_p >= { value = var:hb_vw2_q multiply = 100 } } localization_key = HB_VW_E4 }
+	text = { trigger = { has_variable = hb_vw2_q var:hb_vw2_p >= { value = var:hb_vw2_q multiply = 60 } } localization_key = HB_VW_E5 }
+	text = { localization_key = HB_VW_E6 fallback = yes }
+}

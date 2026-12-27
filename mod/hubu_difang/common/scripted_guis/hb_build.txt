@@ -1,0 +1,31 @@
+﻿# 由 tools/hubu_build_gen.py 生成
+hb_ui_cq_g = {
+	scope = country
+	saved_scopes = { v }
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_cq_g = yes }
+	effect = { hb_act_cq_g = yes }
+}
+hb_ui_cq_l = {
+	scope = country
+	saved_scopes = { v }
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_cq_l = yes }
+	effect = { hb_act_cq_l = yes }
+}
+hb_ui_cq_p = {
+	scope = country
+	saved_scopes = { v }
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_cq_p = yes }
+	effect = { hb_act_cq_p = yes }
+}
+hb_ui_cq_sel = {
+	scope = state
+	is_shown = { owner = { is_player = yes } }
+	is_valid = { has_variable = hb_cq_lv }
+	effect = {
+		save_temporary_scope_as = hb_cqs
+		owner = { set_variable = { name = hb_cq_sel value = scope:hb_cqs } }
+	}
+}

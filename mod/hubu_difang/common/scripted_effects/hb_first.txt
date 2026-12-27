@@ -1,0 +1,36 @@
+﻿# 央地每月那几样，次序不能乱：税在省之前，省政的账在最后
+hb_month_prov = {
+	if = {
+		limit = { any_scope_state = { always = yes } }
+		hb_cq_cap = yes
+	}
+	if = {
+		limit = { hb_full = yes has_variable = hb_ready }
+		hb_tx_month = yes
+		hb_prov = yes
+		hb_ym_seed = yes
+		hb_rv_size = yes
+		hb_rv_seed = yes
+		hb_cq_month = yes
+		hb_ym_out = yes
+		hb_rv_month = yes
+		hb_gv_month = yes
+	}
+}
+# 玩家一进游戏先结一回账，不必等到下月初才有数。每国只此一回，由看不见的界面 hb_first_run 叫起；电脑管的国家照旧等月初
+hb_first = {
+	if = {
+		limit = { NOT = { has_variable = hb_first } }
+		set_variable = hb_first
+		if = {
+			limit = { NOT = { has_global_variable = hb_silver } }
+			hb_world_month = yes
+		}
+		hb_month = yes
+		hb_month_prov = yes
+		if = {	# 新局的头一回不算进当年十二个月，免得年账提前一月结
+			limit = { has_variable = hb_gv_m var:hb_gv_m = 1 }
+			set_variable = { name = hb_gv_m value = 0 }
+		}
+	}
+}

@@ -1,0 +1,610 @@
+﻿# 税：由 tools/hubu_tax_gen.py 生成，勿手改。每月入口 hb_tx_month（country scope），在 hb_prov 之前，省里的份子当月入库
+# hb_tx_l_* 轻重 0–3  hb_tx_p_* 归省百分之几  hb_tx_b_* 有没有东西可收 0–1  hb_tx_m_* 眼下的税率倍数  hb_tx_u_* 三种税各自税率一收多少（一周）  hb_tx_r_* 眼下合计税率  hb_tx_e_* 一周实收
+# hb_tx_g_* 引擎一周收的人头、所得、红利、消费、关税，脚本读不到，由界面递进来（hb_tx_feed）；没有界面的国家是零，只算新税
+# hb_tx_x_* 应收  hb_tx_a_* b_ c_ 分段条：国库、加省、加贪墨各累计到几成，余下是没收上来的
+# 钱怎么走：百姓 → 国库（引擎的税）→ 各省省库、官吏工资（贪墨七成）、投资池（督抚私产，贪墨三成）
+hb_tx_month = {
+	if = {
+		limit = { NOT = { has_variable = hb_tx_ready } }
+		hb_tx_init = yes
+	}
+	set_variable = { name = hb_tx_want value = 1 }
+	hb_tx_strata = yes
+	hb_tx_clear = yes
+	hb_tx_base = yes
+	hb_tx_putall = yes
+	# 量哪一样：刚改过的先量，不然挨个轮
+	change_variable = { name = hb_tx_rot add = 1 }
+	if = {
+		limit = { var:hb_tx_rot > 12 }
+		set_variable = { name = hb_tx_rot value = 1 }
+	}
+	# 停收要少收一周的钱，所以改过的当月量，没改的一年各量一回
+	set_variable = { name = hb_tx_cur value = 0 }
+	if = {
+		limit = { var:hb_tx_rot = 3 }
+		set_variable = { name = hb_tx_cur value = 1 }
+	}
+	if = {
+		limit = { var:hb_tx_rot = 6 }
+		set_variable = { name = hb_tx_cur value = 2 }
+	}
+	if = {
+		limit = { var:hb_tx_rot = 9 }
+		set_variable = { name = hb_tx_cur value = 3 }
+	}
+	if = {
+		limit = { var:hb_tx_rot = 12 }
+		set_variable = { name = hb_tx_cur value = 4 }
+	}
+	if = {
+		limit = { var:hb_tx_q_poll = 1 }
+		set_variable = { name = hb_tx_cur value = 1 }
+	}
+	if = {
+		limit = { var:hb_tx_q_inc = 1 }
+		set_variable = { name = hb_tx_cur value = 2 }
+	}
+	if = {
+		limit = { var:hb_tx_q_div = 1 }
+		set_variable = { name = hb_tx_cur value = 3 }
+	}
+	if = {
+		limit = { var:hb_tx_q_land = 1 }
+		set_variable = { name = hb_tx_cur value = 4 }
+	}
+	set_variable = { name = hb_tx_lj value = { value = 0 every_scope_state = { limit = { has_variable = hb_pm_lijin_rev } add = var:hb_pm_lijin_rev } divide = 4.35 } }
+	if = {
+		limit = { var:hb_tx_cur > 0 }
+		set_variable = { name = hb_tx_spin value = 1 days = 20 }
+		trigger_event = { id = hb_tax.1 days = 8 }
+	}
+	hb_tx_money = yes
+	hb_tx_pay = yes
+}
+hb_tx_init = {
+	set_variable = hb_tx_ready
+	set_variable = { name = hb_tx_l_yan value = 0 }
+	set_variable = { name = hb_tx_p_yan value = 0 }
+	set_variable = { name = hb_tx_m_yan value = 0 }
+	set_variable = { name = hb_tx_e_yan value = 0 }
+	set_variable = { name = hb_tx_b_yan value = 0 }
+	set_variable = { name = hb_tx_n_yan value = 0 }
+	set_variable = { name = hb_tx_x_yan value = 0 }
+	set_variable = { name = hb_tx_l_suode value = 0 }
+	set_variable = { name = hb_tx_p_suode value = 0 }
+	set_variable = { name = hb_tx_m_suode value = 0 }
+	set_variable = { name = hb_tx_e_suode value = 0 }
+	set_variable = { name = hb_tx_b_suode value = 0 }
+	set_variable = { name = hb_tx_n_suode value = 0 }
+	set_variable = { name = hb_tx_x_suode value = 0 }
+	set_variable = { name = hb_tx_l_yingye value = 0 }
+	set_variable = { name = hb_tx_p_yingye value = 0 }
+	set_variable = { name = hb_tx_m_yingye value = 0 }
+	set_variable = { name = hb_tx_e_yingye value = 0 }
+	set_variable = { name = hb_tx_b_yingye value = 0 }
+	set_variable = { name = hb_tx_n_yingye value = 0 }
+	set_variable = { name = hb_tx_x_yingye value = 0 }
+	set_variable = { name = hb_tx_l_chuang value = 0 }
+	set_variable = { name = hb_tx_p_chuang value = 0 }
+	set_variable = { name = hb_tx_m_chuang value = 0 }
+	set_variable = { name = hb_tx_e_chuang value = 0 }
+	set_variable = { name = hb_tx_b_chuang value = 0 }
+	set_variable = { name = hb_tx_n_chuang value = 0 }
+	set_variable = { name = hb_tx_x_chuang value = 0 }
+	set_variable = { name = hb_tx_l_yinhua value = 0 }
+	set_variable = { name = hb_tx_p_yinhua value = 0 }
+	set_variable = { name = hb_tx_m_yinhua value = 0 }
+	set_variable = { name = hb_tx_e_yinhua value = 0 }
+	set_variable = { name = hb_tx_b_yinhua value = 0 }
+	set_variable = { name = hb_tx_n_yinhua value = 0 }
+	set_variable = { name = hb_tx_x_yinhua value = 0 }
+	set_variable = { name = hb_tx_l_yichan value = 0 }
+	set_variable = { name = hb_tx_p_yichan value = 0 }
+	set_variable = { name = hb_tx_m_yichan value = 0 }
+	set_variable = { name = hb_tx_e_yichan value = 0 }
+	set_variable = { name = hb_tx_b_yichan value = 0 }
+	set_variable = { name = hb_tx_n_yichan value = 0 }
+	set_variable = { name = hb_tx_x_yichan value = 0 }
+	set_variable = { name = hb_tx_l_qi value = 0 }
+	set_variable = { name = hb_tx_p_qi value = 0 }
+	set_variable = { name = hb_tx_m_qi value = 0 }
+	set_variable = { name = hb_tx_e_qi value = 0 }
+	set_variable = { name = hb_tx_b_qi value = 0 }
+	set_variable = { name = hb_tx_n_qi value = 0 }
+	set_variable = { name = hb_tx_x_qi value = 0 }
+	set_variable = { name = hb_tx_l_dang value = 0 }
+	set_variable = { name = hb_tx_p_dang value = 0 }
+	set_variable = { name = hb_tx_m_dang value = 0 }
+	set_variable = { name = hb_tx_e_dang value = 0 }
+	set_variable = { name = hb_tx_b_dang value = 0 }
+	set_variable = { name = hb_tx_n_dang value = 0 }
+	set_variable = { name = hb_tx_x_dang value = 0 }
+	set_variable = { name = hb_tx_l_cao value = 0 }
+	set_variable = { name = hb_tx_p_cao value = 0 }
+	set_variable = { name = hb_tx_m_cao value = 0 }
+	set_variable = { name = hb_tx_e_cao value = 0 }
+	set_variable = { name = hb_tx_b_cao value = 0 }
+	set_variable = { name = hb_tx_n_cao value = 0 }
+	set_variable = { name = hb_tx_x_cao value = 0 }
+	set_variable = { name = hb_tx_l_zy value = 0 }
+	set_variable = { name = hb_tx_p_zy value = 0 }
+	set_variable = { name = hb_tx_m_zy value = 0 }
+	set_variable = { name = hb_tx_e_zy value = 0 }
+	set_variable = { name = hb_tx_b_zy value = 0 }
+	set_variable = { name = hb_tx_n_zy value = 0 }
+	set_variable = { name = hb_tx_x_zy value = 0 }
+	set_variable = { name = hb_tx_l_zj value = 0 }
+	set_variable = { name = hb_tx_p_zj value = 0 }
+	set_variable = { name = hb_tx_m_zj value = 0 }
+	set_variable = { name = hb_tx_e_zj value = 0 }
+	set_variable = { name = hb_tx_b_zj value = 0 }
+	set_variable = { name = hb_tx_n_zj value = 0 }
+	set_variable = { name = hb_tx_x_zj value = 0 }
+	set_variable = { name = hb_tx_l_tt value = 0 }
+	set_variable = { name = hb_tx_p_tt value = 0 }
+	set_variable = { name = hb_tx_m_tt value = 0 }
+	set_variable = { name = hb_tx_e_tt value = 0 }
+	set_variable = { name = hb_tx_b_tt value = 0 }
+	set_variable = { name = hb_tx_n_tt value = 0 }
+	set_variable = { name = hb_tx_x_tt value = 0 }
+	set_variable = { name = hb_tx_u_poll value = 0 }
+	set_variable = { name = hb_tx_q_poll value = 0 }
+	set_variable = { name = hb_tx_r_poll value = 0 }
+	set_variable = { name = hb_tx_u_inc value = 0 }
+	set_variable = { name = hb_tx_q_inc value = 0 }
+	set_variable = { name = hb_tx_r_inc value = 0 }
+	set_variable = { name = hb_tx_u_div value = 0 }
+	set_variable = { name = hb_tx_q_div value = 0 }
+	set_variable = { name = hb_tx_r_div value = 0 }
+	set_variable = { name = hb_tx_u_land value = 0 }
+	set_variable = { name = hb_tx_q_land value = 0 }
+	set_variable = { name = hb_tx_r_land value = 0 }
+	set_variable = { name = hb_tx_p_qi value = 100 }
+	set_variable = { name = hb_tx_p_dang value = 100 }
+	set_variable = { name = hb_tx_p_guan value = 0 }
+	set_variable = { name = hb_tx_p_xf value = 0 }
+	set_variable = { name = hb_tx_insp value = 0 }
+	set_variable = { name = hb_tx_g_poll value = 0 }
+	set_variable = { name = hb_tx_g_inc value = 0 }
+	set_variable = { name = hb_tx_g_div value = 0 }
+	set_variable = { name = hb_tx_g_cons value = 0 }
+	set_variable = { name = hb_tx_g_tar value = 0 }
+	if = {
+		limit = { exists = c:CHI this = c:CHI }
+		set_variable = { name = hb_tx_l_yan value = 1 }
+		set_variable = { name = hb_tx_l_cao value = 1 }
+		set_variable = { name = hb_tx_l_qi value = 1 }
+		set_variable = { name = hb_tx_l_dang value = 1 }
+	}
+	set_variable = { name = hb_tx_all value = 0 }
+	set_variable = { name = hb_tx_gov value = 0 }
+	set_variable = { name = hb_tx_prov value = 0 }
+	set_variable = { name = hb_tx_graft value = 0 }
+	set_variable = { name = hb_tx_rot value = 0 }
+	set_variable = { name = hb_tx_cur value = 0 }
+	set_variable = { name = hb_tx_t0 value = 0 }
+}
+# 查得清几成：官员够不够 30，税收能力 30，识字 25，银行账目 15，查税官每员 6
+hb_tx_clear = {
+	set_variable = { name = hb_tx_c1 value = { value = 30 if = { limit = { bureaucracy < 0 } add = { value = bureaucracy divide = 20 } } min = 0 } }
+	set_variable = { name = hb_tx_c2 value = { value = tax_waste multiply = -60 divide = { value = tax_income min = 1 } add = 30 min = 0 } }
+	set_variable = { name = hb_tx_c3 value = { value = literacy_rate multiply = 25 } }
+	set_variable = { name = hb_tx_c4 value = { value = 0 if = { limit = { hb_has_bank = yes } add = 15 } } }
+	set_variable = { name = hb_tx_c value = { value = var:hb_tx_c1 add = var:hb_tx_c2 add = var:hb_tx_c3 add = var:hb_tx_c4 add = { value = var:hb_tx_insp multiply = 6 } min = 10 max = 100 } }
+	set_local_variable = { name = hb_v value = var:hb_tx_insp }
+	hb_tx_mod = { M = hb_tx_mod_insp }
+}
+hb_tx_base = {
+	set_local_variable = { name = hb_txb_suode value = 0 }
+	set_local_variable = { name = hb_txb_yingye value = 0 }
+	set_local_variable = { name = hb_txb_chuang value = 0 }
+	set_local_variable = { name = hb_txb_yinhua value = 0 }
+	set_local_variable = { name = hb_txb_dang value = 0 }
+	set_local_variable = { name = hb_txb_cao value = 0 }
+	set_local_variable = { name = hb_txb_zy value = 0 }
+	set_local_variable = { name = hb_txb_zj value = 0 }
+	set_local_variable = { name = hb_txb_tt value = 0 }
+	every_scope_state = {
+		every_scope_building = {
+			if = {
+				limit = { is_building_type = building_financial_district }
+				change_local_variable = { name = hb_txb_suode add = { value = level multiply = occupancy } }
+			}
+			else_if = {
+				limit = { is_building_type = building_urban_center }
+				change_local_variable = { name = hb_txb_yingye add = { value = level multiply = occupancy } }
+				change_local_variable = { name = hb_txb_dang add = { value = level multiply = occupancy } }
+			}
+			else_if = {
+				limit = { is_building_type = building_glassworks }
+				change_local_variable = { name = hb_txb_chuang add = { value = level multiply = occupancy } }
+			}
+			else_if = {
+				limit = { is_building_type = building_paper_mill }
+				change_local_variable = { name = hb_txb_yinhua add = { value = level multiply = occupancy } }
+			}
+			else_if = {
+				limit = { is_building_type = building_port }
+				change_local_variable = { name = hb_txb_cao add = { value = level multiply = occupancy } }
+			}
+			else_if = {
+				limit = { is_building_type = building_tobacco_plantation }
+				change_local_variable = { name = hb_txb_zy add = { value = level multiply = occupancy } }
+			}
+			else_if = {
+				limit = { is_building_type = building_food_industry }
+				change_local_variable = { name = hb_txb_zj add = { value = level multiply = occupancy } }
+			}
+			else_if = {
+				limit = { is_building_type = building_sugar_plantation }
+				change_local_variable = { name = hb_txb_tt add = { value = level multiply = occupancy } }
+			}
+		}
+	}
+	set_variable = { name = hb_tx_b_yan value = 1 }
+	set_variable = { name = hb_tx_b_suode value = { value = local_var:hb_txb_suode divide = 20 max = 1 } }
+	set_variable = { name = hb_tx_b_yingye value = { value = local_var:hb_txb_yingye divide = 60 max = 1 } }
+	set_variable = { name = hb_tx_b_chuang value = { value = local_var:hb_txb_chuang divide = 15 max = 1 } }
+	set_variable = { name = hb_tx_b_yinhua value = { value = local_var:hb_txb_yinhua divide = 15 max = 1 } }
+	set_variable = { name = hb_tx_b_yichan value = 1 }
+	set_variable = { name = hb_tx_b_qi value = 1 }
+	set_variable = { name = hb_tx_b_dang value = { value = local_var:hb_txb_dang divide = 60 max = 1 } }
+	set_variable = { name = hb_tx_b_cao value = { value = local_var:hb_txb_cao divide = 20 max = 1 } }
+	set_variable = { name = hb_tx_b_zy value = { value = local_var:hb_txb_zy divide = 10 max = 1 } }
+	set_variable = { name = hb_tx_b_zj value = { value = local_var:hb_txb_zj divide = 10 max = 1 } }
+	set_variable = { name = hb_tx_b_tt value = { value = local_var:hb_txb_tt divide = 10 max = 1 } }
+	set_variable = { name = hb_tx_n_suode value = local_var:hb_txb_suode }
+	set_variable = { name = hb_tx_n_yingye value = local_var:hb_txb_yingye }
+	set_variable = { name = hb_tx_n_chuang value = local_var:hb_txb_chuang }
+	set_variable = { name = hb_tx_n_yinhua value = local_var:hb_txb_yinhua }
+	set_variable = { name = hb_tx_n_dang value = local_var:hb_txb_dang }
+	set_variable = { name = hb_tx_n_cao value = local_var:hb_txb_cao }
+	set_variable = { name = hb_tx_n_zy value = local_var:hb_txb_zy }
+	set_variable = { name = hb_tx_n_zj value = local_var:hb_txb_zj }
+	set_variable = { name = hb_tx_n_tt value = local_var:hb_txb_tt }
+}
+hb_tx_putall = {
+	hb_tx_put = { X = yan }
+	hb_tx_put = { X = suode }
+	hb_tx_put = { X = yingye }
+	hb_tx_put = { X = chuang }
+	hb_tx_put = { X = yinhua }
+	hb_tx_put = { X = yichan }
+	hb_tx_put = { X = qi }
+	hb_tx_put = { X = dang }
+	hb_tx_put = { X = cao }
+	hb_tx_put = { X = zy }
+	hb_tx_put = { X = zj }
+	hb_tx_put = { X = tt }
+	set_local_variable = { name = hb_v value = { value = 0 if = { limit = { var:hb_tx_l_suode > 0 } add = 1 } if = { limit = { var:hb_tx_l_yingye > 0 } add = 1 } if = { limit = { var:hb_tx_l_chuang > 0 } add = 1 } if = { limit = { var:hb_tx_l_yinhua > 0 } add = 1 } if = { limit = { var:hb_tx_l_yichan > 0 } add = 1 } if = { limit = { var:hb_tx_l_zy > 0 } add = 1 } if = { limit = { var:hb_tx_l_zj > 0 } add = 1 } if = { limit = { var:hb_tx_l_tt > 0 } add = 1 } } }
+	hb_tx_mod = { M = hb_tx_mod_men }
+	set_variable = { name = hb_tx_r_poll value = { value = 0 add = { value = var:hb_tx_m_yan multiply = 0.2 } add = { value = var:hb_tx_m_chuang multiply = 0.06 } add = { value = var:hb_tx_m_dang multiply = 0.01 } add = { value = var:hb_tx_m_zy multiply = 0.05 } add = { value = var:hb_tx_m_zj multiply = 0.05 } add = { value = var:hb_tx_m_tt multiply = 0.03 } } }
+	set_variable = { name = hb_tx_r_inc value = { value = 0 add = { value = var:hb_tx_m_suode multiply = 0.08 } } }
+	set_variable = { name = hb_tx_r_div value = { value = 0 add = { value = var:hb_tx_m_yingye multiply = 0.1 } add = { value = var:hb_tx_m_yinhua multiply = 0.04 } add = { value = var:hb_tx_m_yichan multiply = 0.06 } add = { value = var:hb_tx_m_qi multiply = 0.015 } } }
+	set_variable = { name = hb_tx_r_land value = { value = 0 add = { value = var:hb_tx_m_cao multiply = 0.06 } } }
+}
+hb_tx_put = {
+	set_local_variable = { name = hb_v value = { value = var:hb_tx_l_$X$ divide = 3 multiply = var:hb_tx_b_$X$ multiply = var:hb_tx_c divide = 100 } }
+	set_variable = { name = hb_tx_m_$X$ value = local_var:hb_v }
+	hb_tx_mod = { M = hb_tx_mod_$X$ }
+}
+hb_tx_mod = {
+	if = {
+		limit = { has_modifier = $M$ }
+		remove_modifier = $M$
+	}
+	if = {
+		limit = { local_var:hb_v > 0 }
+		add_modifier = { name = $M$ multiplier = local_var:hb_v }
+	}
+}
+# 改一样税：当时就换税率，排到下月头一个量
+hb_tx_set = {
+	set_variable = { name = hb_tx_l_$X$ value = scope:v }
+	if = {	# 正量着别的，作罢，免得混在一起
+		limit = { has_variable = hb_tx_spin }
+		remove_variable = hb_tx_spin
+	}
+	set_variable = { name = hb_tx_q_$K$ value = 1 }
+	hb_tx_putall = yes
+	hb_tx_money = yes
+}
+hb_tx_split = {
+	set_variable = { name = hb_tx_p_$X$ value = { value = 100 subtract = scope:v min = 0 max = 100 } }
+	hb_tx_money = yes
+}
+# 每月轮一种：停收一周，看少收多少，再照旧
+hb_tx_stop = {
+	if = {
+		limit = { has_variable = hb_tx_spin }
+		set_variable = { name = hb_tx_t0 value = tax_income }
+		if = {
+			limit = { var:hb_tx_cur = 1 }
+			hb_tx_off = { X = yan }
+			hb_tx_off = { X = chuang }
+			hb_tx_off = { X = dang }
+			hb_tx_off = { X = zy }
+			hb_tx_off = { X = zj }
+			hb_tx_off = { X = tt }
+		}
+		if = {
+			limit = { var:hb_tx_cur = 2 }
+			hb_tx_off = { X = suode }
+		}
+		if = {
+			limit = { var:hb_tx_cur = 3 }
+			hb_tx_off = { X = yingye }
+			hb_tx_off = { X = yinhua }
+			hb_tx_off = { X = yichan }
+			hb_tx_off = { X = qi }
+		}
+		if = {
+			limit = { var:hb_tx_cur = 4 }
+			hb_tx_off = { X = cao }
+		}
+		trigger_event = { id = hb_tax.2 days = 7 }
+	}
+}
+hb_tx_resume = {
+	if = {
+		limit = { has_variable = hb_tx_spin }
+		if = {
+			limit = { var:hb_tx_cur = 1 }
+			hb_tx_read = { K = poll }
+			hb_tx_put = { X = yan }
+			hb_tx_put = { X = chuang }
+			hb_tx_put = { X = dang }
+			hb_tx_put = { X = zy }
+			hb_tx_put = { X = zj }
+			hb_tx_put = { X = tt }
+		}
+		if = {
+			limit = { var:hb_tx_cur = 2 }
+			hb_tx_read = { K = inc }
+			hb_tx_put = { X = suode }
+		}
+		if = {
+			limit = { var:hb_tx_cur = 3 }
+			hb_tx_read = { K = div }
+			hb_tx_put = { X = yingye }
+			hb_tx_put = { X = yinhua }
+			hb_tx_put = { X = yichan }
+			hb_tx_put = { X = qi }
+		}
+		if = {
+			limit = { var:hb_tx_cur = 4 }
+			hb_tx_read = { K = land }
+			hb_tx_put = { X = cao }
+		}
+		remove_variable = hb_tx_spin
+	}
+}
+hb_tx_off = {
+	if = {
+		limit = { has_modifier = hb_tx_mod_$X$ }
+		remove_modifier = hb_tx_mod_$X$
+	}
+}
+hb_tx_read = {	# 头一回照抄，往后新旧各半，免得跟着杂音跳
+	if = {
+		limit = { var:hb_tx_r_$K$ > 0.001 }
+		set_local_variable = { name = hb_v value = { value = var:hb_tx_t0 subtract = tax_income divide = var:hb_tx_r_$K$ min = 0 } }
+		if = {
+			limit = { var:hb_tx_u_$K$ > 0 }
+			set_local_variable = { name = hb_v value = { value = local_var:hb_v add = var:hb_tx_u_$K$ divide = 2 } }
+		}
+		set_variable = { name = hb_tx_u_$K$ value = local_var:hb_v }
+	}
+	set_variable = { name = hb_tx_q_$K$ value = 0 }
+}
+hb_tx_count = {
+	set_variable = { name = hb_tx_e_$X$ value = { value = var:hb_tx_u_$K$ multiply = var:hb_tx_m_$X$ multiply = $V$ } }
+	set_variable = { name = hb_tx_o_$X$ value = { value = var:hb_tx_u_$K$ multiply = var:hb_tx_b_$X$ multiply = var:hb_tx_c divide = 300 multiply = $V$ } }	# 没开的按轻的估
+	change_variable = { name = hb_tx_all add = var:hb_tx_e_$X$ }
+}
+# 一样税的账：local hb_z 收上来的 hb_n 没收上来的 hb_g 贪墨百分之几 hb_s 归省百分之几
+hb_tx_row = {
+	set_local_variable = { name = hb_z value = var:hb_tx_e_$X$ }
+	set_local_variable = { name = hb_n value = { value = 100 subtract = var:hb_tx_c divide = var:hb_tx_c multiply = var:hb_tx_e_$X$ } }
+	set_local_variable = { name = hb_g value = var:hb_tx_gr }
+	set_local_variable = { name = hb_s value = var:hb_tx_p_$X$ }
+	hb_tx_book = { X = $X$ }
+}
+hb_tx_book = {
+	set_variable = { name = hb_tx_z_$X$ value = local_var:hb_z }
+	set_variable = { name = hb_tx_w_$X$ value = local_var:hb_n }
+	set_variable = { name = hb_tx_x_$X$ value = { value = local_var:hb_z add = local_var:hb_n } }
+	set_variable = { name = hb_tx_t_$X$ value = { value = local_var:hb_z multiply = local_var:hb_g divide = 100 } }
+	set_variable = { name = hb_tx_s_$X$ value = { value = local_var:hb_z subtract = var:hb_tx_t_$X$ } }
+	set_variable = { name = hb_tx_v_$X$ value = { value = var:hb_tx_s_$X$ multiply = local_var:hb_s divide = 100 } }
+	set_variable = { name = hb_tx_k_$X$ value = { value = var:hb_tx_s_$X$ subtract = var:hb_tx_v_$X$ } }
+	set_local_variable = { name = hb_d value = { value = var:hb_tx_x_$X$ min = 0.01 } }
+	set_variable = { name = hb_tx_a_$X$ value = { value = var:hb_tx_k_$X$ divide = local_var:hb_d } }
+	set_variable = { name = hb_tx_i_$X$ value = { value = var:hb_tx_s_$X$ divide = local_var:hb_d } }
+	set_variable = { name = hb_tx_c_$X$ value = { value = local_var:hb_z divide = local_var:hb_d } }
+	set_variable = { name = hb_tx_y_$X$ value = { value = 100 subtract = local_var:hb_s divide = 100 } }
+	change_variable = { name = hb_tx_gov add = var:hb_tx_k_$X$ }
+	change_variable = { name = hb_tx_prov add = var:hb_tx_v_$X$ }
+	change_variable = { name = hb_tx_graft add = var:hb_tx_t_$X$ }
+	change_variable = { name = hb_tx_lost add = local_var:hb_n }
+}
+hb_tx_money = {
+	set_variable = { name = hb_tx_all value = 0 }
+	set_local_variable = { name = hb_v value = 0 }
+	hb_tx_count = { X = yan K = poll V = 0.2 }
+	hb_tx_count = { X = suode K = inc V = 0.08 }
+	hb_tx_count = { X = yingye K = div V = 0.1 }
+	hb_tx_count = { X = chuang K = poll V = 0.06 }
+	hb_tx_count = { X = yinhua K = div V = 0.04 }
+	hb_tx_count = { X = yichan K = div V = 0.06 }
+	hb_tx_count = { X = qi K = div V = 0.015 }
+	hb_tx_count = { X = dang K = poll V = 0.01 }
+	hb_tx_count = { X = cao K = land V = 0.06 }
+	hb_tx_count = { X = zy K = poll V = 0.05 }
+	hb_tx_count = { X = zj K = poll V = 0.05 }
+	hb_tx_count = { X = tt K = poll V = 0.03 }
+	# 贪墨：账越查不清贪得越多，新税一成到三成；田赋、烟酒茶税有旧册子管着，打四折；海关有洋账房，打两折
+	set_variable = { name = hb_tx_gr value = { value = 100 subtract = var:hb_tx_c multiply = 0.22 add = 8 } }
+	set_variable = { name = hb_tx_gov value = 0 }
+	set_variable = { name = hb_tx_prov value = 0 }
+	set_variable = { name = hb_tx_graft value = 0 }
+	set_variable = { name = hb_tx_lost value = 0 }
+	hb_tx_row = { X = yan }
+	hb_tx_row = { X = suode }
+	hb_tx_row = { X = yingye }
+	hb_tx_row = { X = chuang }
+	hb_tx_row = { X = yinhua }
+	hb_tx_row = { X = yichan }
+	hb_tx_row = { X = qi }
+	hb_tx_row = { X = dang }
+	hb_tx_row = { X = cao }
+	hb_tx_row = { X = zy }
+	hb_tx_row = { X = zj }
+	hb_tx_row = { X = tt }
+	# 省里、官吏、走私的分别要拨多少：只拨新税和关税消费税的，田赋留成由 hb_prov 拨过了
+	set_local_variable = { name = hb_z value = { value = var:hb_tx_g_tar min = 0 } }
+	set_local_variable = { name = hb_n value = { value = 100 subtract = var:hb_tx_c multiply = 0.001 multiply = local_var:hb_z } }
+	set_local_variable = { name = hb_free value = local_var:hb_n }
+	set_local_variable = { name = hb_z value = { value = local_var:hb_z subtract = local_var:hb_n } }
+	set_local_variable = { name = hb_g value = { value = var:hb_tx_gr multiply = 0.2 } }
+	set_local_variable = { name = hb_s value = var:hb_tx_p_guan }
+	hb_tx_book = { X = guan }
+	set_local_variable = { name = hb_z value = { value = var:hb_tx_g_cons min = 0 } }
+	set_local_variable = { name = hb_n value = { value = 100 subtract = var:hb_tx_c multiply = 0.0025 multiply = local_var:hb_z } }
+	change_local_variable = { name = hb_free add = local_var:hb_n }
+	set_local_variable = { name = hb_z value = { value = local_var:hb_z subtract = local_var:hb_n } }
+	set_local_variable = { name = hb_g value = { value = var:hb_tx_gr multiply = 0.4 } }
+	set_local_variable = { name = hb_s value = var:hb_tx_p_xf }
+	hb_tx_book = { X = xf }
+	set_local_variable = { name = hb_give value = var:hb_tx_prov }
+	set_local_variable = { name = hb_z value = { value = var:hb_tx_g_poll add = var:hb_tx_g_inc add = var:hb_tx_g_div subtract = var:hb_tx_all min = 0 } }
+	set_local_variable = { name = hb_n value = 0 }
+	if = {
+		limit = { local_var:hb_z > 0 }
+		set_local_variable = { name = hb_n value = { value = tax_waste min = 0 } }
+	}
+	set_local_variable = { name = hb_g value = { value = var:hb_tx_gr multiply = 0.4 } }
+	set_local_variable = { name = hb_s value = 25 }
+	if = {
+		limit = { has_variable = hb_keep }
+		set_local_variable = { name = hb_s value = var:hb_keep }
+	}
+	hb_tx_book = { X = tian }
+	set_local_variable = { name = hb_z value = var:hb_tx_lj }
+	set_local_variable = { name = hb_n value = 0 }
+	set_local_variable = { name = hb_g value = 0 }
+	set_local_variable = { name = hb_s value = 100 }
+	hb_tx_book = { X = lijin }
+	hb_tx_who = yes
+	# 总条：国库、省、贪墨、没收上来
+	set_local_variable = { name = hb_d value = { value = var:hb_tx_gov add = var:hb_tx_prov add = var:hb_tx_graft add = var:hb_tx_lost min = 1 } }
+	set_variable = { name = hb_tx_a_all value = { value = var:hb_tx_gov divide = local_var:hb_d } }
+	set_variable = { name = hb_tx_i_all value = { value = var:hb_tx_gov add = var:hb_tx_prov divide = local_var:hb_d } }
+	set_variable = { name = hb_tx_c_all value = { value = 1 subtract = { value = var:hb_tx_lost divide = local_var:hb_d } } }
+	set_variable = { name = hb_tx_pc_gov value = { value = var:hb_tx_gov multiply = 100 divide = local_var:hb_d } }
+	set_variable = { name = hb_tx_pc_prov value = { value = var:hb_tx_prov multiply = 100 divide = local_var:hb_d } }
+	set_variable = { name = hb_tx_pc_graft value = { value = var:hb_tx_graft multiply = 100 divide = local_var:hb_d } }
+	set_variable = { name = hb_tx_pc_lost value = { value = var:hb_tx_lost multiply = 100 divide = local_var:hb_d } }
+	# 官吏拿七成，走官署工资：工资总数约合固定开支的一成七（实测）
+	set_local_variable = { name = hb_v value = { value = var:hb_tx_graft multiply = 0.7 divide = { value = fixed_expenses multiply = 0.17 min = 100 } multiply = 100 max = 50 } }
+	hb_tx_mod = { M = hb_tx_mod_graft }
+}
+# 一个月拨一回银子：督抚三成贪墨和走私的进投资池，省里的份子进省库
+hb_tx_pay = {
+	if = {
+		limit = { var:hb_tx_gov > 0 }
+		set_local_variable = { name = hb_txg value = { value = var:hb_tx_graft multiply = 0.3 add = { value = var:hb_tx_w_guan add = var:hb_tx_w_xf } multiply = 4.35 } }
+		set_local_variable = { name = hb_txs value = { value = var:hb_tx_prov subtract = var:hb_tx_v_tian subtract = var:hb_tx_v_lijin min = 0 multiply = 4.35 } }
+		add_investment_pool = local_var:hb_txg
+		add_treasury = { value = local_var:hb_txg add = local_var:hb_txs multiply = -1 }
+		if = {
+			limit = { local_var:hb_txs > 0 has_variable = hb_p_taxsum var:hb_p_taxsum > 0 }
+			every_scope_state = {
+				limit = { is_incorporated = yes has_variable = hb_p_tax }
+				set_local_variable = { name = hb_txv value = { value = local_var:hb_txs multiply = var:hb_p_tax divide = owner.var:hb_p_taxsum } }
+				hb_pm_purse = { V = local_var:hb_txv }
+			}
+		}
+	}
+}
+# 三等人各有多少，一年数一回，只给玩家数
+hb_tx_strata = {
+	if = {
+		limit = {
+			OR = { is_ai = no has_global_variable = hb_debug }
+			OR = { var:hb_tx_rot = 0 var:hb_tx_rot = 6 NOT = { has_variable = hb_tx_h1 } }
+		}
+		set_variable = { name = hb_tx_h1 value = { value = 0 every_scope_pop = { limit = { strata = lower } add = total_size } divide = 1000 } }
+		set_variable = { name = hb_tx_h2 value = { value = 0 every_scope_pop = { limit = { strata = middle } add = total_size } divide = 1000 } }
+		set_variable = { name = hb_tx_h3 value = { value = 0 every_scope_pop = { limit = { strata = upper } add = total_size } divide = 1000 } }
+	}
+}
+# 谁出钱：人头税按人数摊；所得税算在下、中两等，按人数乘生活水平摊；红利和土地税算在上等；关税、烟酒茶税三等按人数乘生活水平摊
+hb_tx_who = {
+	if = {
+		limit = { has_variable = hb_tx_h1 has_variable = hb_tx_sol1 }
+		set_local_variable = { name = hb_n value = { value = var:hb_tx_h1 add = var:hb_tx_h2 add = var:hb_tx_h3 min = 1 } }
+		set_local_variable = { name = hb_q1 value = { value = var:hb_tx_h1 multiply = var:hb_tx_sol1 } }
+		set_local_variable = { name = hb_q2 value = { value = var:hb_tx_h2 multiply = var:hb_tx_sol2 } }
+		set_local_variable = { name = hb_q3 value = { value = var:hb_tx_h3 multiply = var:hb_tx_sol3 } }
+		set_local_variable = { name = hb_q value = { value = local_var:hb_q1 add = local_var:hb_q2 min = 1 } }
+		set_local_variable = { name = hb_qq value = { value = local_var:hb_q add = local_var:hb_q3 } }
+		set_local_variable = { name = hb_x value = { value = var:hb_tx_g_cons add = var:hb_tx_g_tar } }
+		set_variable = { name = hb_tx_who1 value = { value = var:hb_tx_g_poll multiply = var:hb_tx_h1 divide = local_var:hb_n add = { value = var:hb_tx_g_inc multiply = local_var:hb_q1 divide = local_var:hb_q } add = { value = local_var:hb_x multiply = local_var:hb_q1 divide = local_var:hb_qq } } }
+		set_variable = { name = hb_tx_who2 value = { value = var:hb_tx_g_poll multiply = var:hb_tx_h2 divide = local_var:hb_n add = { value = var:hb_tx_g_inc multiply = local_var:hb_q2 divide = local_var:hb_q } add = { value = local_var:hb_x multiply = local_var:hb_q2 divide = local_var:hb_qq } } }
+		set_variable = { name = hb_tx_who3 value = { value = var:hb_tx_g_poll multiply = var:hb_tx_h3 divide = local_var:hb_n add = var:hb_tx_g_div add = { value = local_var:hb_x multiply = local_var:hb_q3 divide = local_var:hb_qq } } }
+		set_local_variable = { name = hb_q value = { value = var:hb_tx_who1 add = var:hb_tx_who2 add = var:hb_tx_who3 min = 1 } }
+		set_variable = { name = hb_tx_whos1 value = { value = var:hb_tx_who1 divide = local_var:hb_q } }
+		set_variable = { name = hb_tx_whos2 value = { value = var:hb_tx_who2 divide = local_var:hb_q } }
+		set_variable = { name = hb_tx_whos3 value = { value = var:hb_tx_who3 divide = local_var:hb_q } }
+	}
+}
+# 界面把引擎的五样税收和三等人的生活水平递进来，每月一回
+hb_tx_feed = {
+	remove_variable = hb_tx_want
+	set_variable = { name = hb_tx_g_poll value = scope:poll }
+	set_variable = { name = hb_tx_g_inc value = scope:inc }
+	set_variable = { name = hb_tx_g_div value = scope:div }
+	set_variable = { name = hb_tx_g_cons value = scope:cons }
+	set_variable = { name = hb_tx_g_tar value = scope:tar }
+	set_variable = { name = hb_tx_sol1 value = scope:sol1 }
+	set_variable = { name = hb_tx_sol2 value = scope:sol2 }
+	set_variable = { name = hb_tx_sol3 value = scope:sol3 }
+	hb_tx_money = yes
+}
+hb_act_tx_set_yan = { if = { limit = { hb_can_tx_set_yan = yes } hb_tx_set = { X = yan K = poll } } }
+hb_act_tx_set_suode = { if = { limit = { hb_can_tx_set_suode = yes } hb_tx_set = { X = suode K = inc } } }
+hb_act_tx_set_yingye = { if = { limit = { hb_can_tx_set_yingye = yes } hb_tx_set = { X = yingye K = div } } }
+hb_act_tx_set_chuang = { if = { limit = { hb_can_tx_set_chuang = yes } hb_tx_set = { X = chuang K = poll } } }
+hb_act_tx_set_yinhua = { if = { limit = { hb_can_tx_set_yinhua = yes } hb_tx_set = { X = yinhua K = div } } }
+hb_act_tx_set_yichan = { if = { limit = { hb_can_tx_set_yichan = yes } hb_tx_set = { X = yichan K = div } } }
+hb_act_tx_set_qi = { if = { limit = { hb_can_tx_set_qi = yes } hb_tx_set = { X = qi K = div } } }
+hb_act_tx_set_dang = { if = { limit = { hb_can_tx_set_dang = yes } hb_tx_set = { X = dang K = poll } } }
+hb_act_tx_set_cao = { if = { limit = { hb_can_tx_set_cao = yes } hb_tx_set = { X = cao K = land } } }
+hb_act_tx_set_zy = { if = { limit = { hb_can_tx_set_zy = yes } hb_tx_set = { X = zy K = poll } } }
+hb_act_tx_set_zj = { if = { limit = { hb_can_tx_set_zj = yes } hb_tx_set = { X = zj K = poll } } }
+hb_act_tx_set_tt = { if = { limit = { hb_can_tx_set_tt = yes } hb_tx_set = { X = tt K = poll } } }
+hb_act_tx_share_yan = { hb_tx_split = { X = yan } }
+hb_act_tx_share_suode = { hb_tx_split = { X = suode } }
+hb_act_tx_share_yingye = { hb_tx_split = { X = yingye } }
+hb_act_tx_share_chuang = { hb_tx_split = { X = chuang } }
+hb_act_tx_share_yinhua = { hb_tx_split = { X = yinhua } }
+hb_act_tx_share_yichan = { hb_tx_split = { X = yichan } }
+hb_act_tx_share_qi = { hb_tx_split = { X = qi } }
+hb_act_tx_share_dang = { hb_tx_split = { X = dang } }
+hb_act_tx_share_cao = { hb_tx_split = { X = cao } }
+hb_act_tx_share_zy = { hb_tx_split = { X = zy } }
+hb_act_tx_share_zj = { hb_tx_split = { X = zj } }
+hb_act_tx_share_tt = { hb_tx_split = { X = tt } }
+hb_act_tx_share_guan = { hb_tx_split = { X = guan } }
+hb_act_tx_share_xf = { hb_tx_split = { X = xf } }
+hb_act_tx_insp = {
+	if = {
+		limit = { hb_can_tx_insp = yes }
+		change_variable = { name = hb_tx_insp add = scope:v }
+		hb_tx_clear = yes
+		hb_tx_putall = yes
+		hb_tx_money = yes
+	}
+}

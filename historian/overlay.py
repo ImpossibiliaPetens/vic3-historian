@@ -480,7 +480,6 @@ class Overlay:
         m.add_cascade(label="不透明度", menu=om)
         auto = autostart.enabled()
         m.add_command(label=f"随游戏启动：{'开' if auto else '关'}", command=lambda: self.set_autostart(not auto))
-        m.add_command(label="直接传令：开（改回自己点）" if self.cfg.get("direct_orders") else "试一试直接传令", command=self.try_direct)
         m.add_command(label="位置复位", command=self.reset_place)
         m.add_separator()
         m.add_command(label="修史（写一章编年史）", command=lambda: self.write("chapter"))
@@ -744,7 +743,7 @@ class Overlay:
         if not self.game_hwnd:
             return self.record("秘书", "游戏未在运行，手令无处可递。待开了局，请再吩咐一次。", g=g)
         led = self.ledger
-        if not self.cfg.get("direct_orders"):
+        if True:  # 直接投键传令已停用：模组不能带按键配置，会顶掉原版的
             self.slips += led.issue(ds, g.date, self.hb, by_hand=True)
             self.say("史馆", "请到游戏里打开户部，点窗口右侧的“手令”：" + "；".join(orders_mod.where(d) for d in ds) + "。下次存档后回奏。")
             return self._show_awaiting()

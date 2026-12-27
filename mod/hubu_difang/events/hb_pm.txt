@@ -5,6 +5,7 @@ namespace = hb_pm
 # 柜台前排了三条街
 hb_pm.1 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = scope:hb_pm_st
 
 	title = hb_pm.1.t
@@ -88,6 +89,7 @@ hb_pm.1 = {
 # 一省接一省
 hb_pm.2 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 
 	title = hb_pm.2.t
 	desc = hb_pm.2.d
@@ -171,6 +173,7 @@ hb_pm.2 = {
 # 我省的银子，他省的城墙
 hb_pm.3 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = scope:hb_pm_st
 
 	title = hb_pm.3.t
@@ -257,6 +260,7 @@ hb_pm.3 = {
 # 一船布，过了十一道关
 hb_pm.4 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = scope:hb_pm_st
 
 	title = hb_pm.4.t
@@ -332,6 +336,7 @@ hb_pm.4 = {
 # 折子上的水
 hb_pm.5 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = scope:hb_pm_st
 
 	title = hb_pm.5.t
@@ -419,6 +424,7 @@ hb_pm.5 = {
 # 城里找不出十两现银
 hb_pm.6 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = scope:hb_pm_st
 
 	title = hb_pm.6.t
@@ -494,6 +500,7 @@ hb_pm.6 = {
 # 粮满仓，钱袋空
 hb_pm.7 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = scope:hb_pm_st
 
 	title = hb_pm.7.t
@@ -576,6 +583,7 @@ hb_pm.7 = {
 # 仓门上的封条
 hb_pm.8 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = scope:hb_pm_st
 
 	title = hb_pm.8.t

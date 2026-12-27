@@ -1,0 +1,17 @@
+﻿# 由 tools/hubu_build_gen.py 生成
+hb_cq_mod_priv = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_positive.dds
+	country_private_construction_allocation_mult = 0.01
+}
+hb_cq_mod_ind = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_negative.dds
+	interest_group_ig_industrialists_approval_add = -1
+}
+hb_cq_mod_rur = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_negative.dds
+	interest_group_ig_rural_folk_approval_add = -1
+}
+hb_cq_mod_cap = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_positive.dds
+	state_building_construction_sector_max_level_add = 1
+}

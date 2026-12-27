@@ -1,0 +1,17 @@
+﻿pmg_hb_ym_way = {	# 文书办法，与原版四种一一对应
+	texture = "gfx/interface/icons/generic_icons/mixed_icon_base.dds"
+	ai_selection = most_productive
+	production_methods = { pm_hb_ym_1 pm_hb_ym_2 pm_hb_ym_3 pm_hb_ym_4 }
+}
+pmg_hb_yamen = {
+	texture = "gfx/interface/icons/generic_icons/mixed_icon_ownership.dds"
+	production_methods = { pm_hb_yamen }
+}
+pmg_hb_river_way = {	# 修法
+	texture = "gfx/interface/icons/generic_icons/mixed_icon_base.dds"
+	production_methods = { pm_hb_river_reed pm_hb_river_stone pm_hb_river_machine }
+}
+pmg_hb_river_fund = {	# 岁修拨多少
+	texture = "gfx/interface/icons/generic_icons/mixed_icon_base.dds"
+	production_methods = { pm_hb_river_full pm_hb_river_half pm_hb_river_none pm_hb_river_double }
+}

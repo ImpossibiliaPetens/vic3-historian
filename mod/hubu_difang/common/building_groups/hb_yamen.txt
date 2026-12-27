@@ -1,0 +1,20 @@
+﻿# 藩库：省里的业主。关掉引擎的自动增减，好让没有产业的省也有一座
+bg_hb_yamen = {
+	parent_group = bg_owner_buildings
+	default_building = building_hb_yamen
+	auto_place_buildings = no
+	infrastructure_usage_per_level = 0.1
+}
+# 督抚衙门：和原版政府行政机构同一类，官府出钱，归在“开发”
+bg_hb_admin = {
+	parent_group = bg_bureaucracy
+	default_building = building_hb_admin
+	auto_place_buildings = no
+}
+# 河工局：官府出钱的工程
+bg_hb_river = {
+	parent_group = bg_government
+	economy_of_scale = no
+	default_building = building_hb_river
+	urbanization = 2
+}

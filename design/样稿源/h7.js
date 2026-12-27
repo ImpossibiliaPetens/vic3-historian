@@ -1,0 +1,6 @@
+const fs=require('fs');const el=()=>({textContent:'',innerHTML:'',addEventListener(){}});const E0={};global.document={getElementById:i=>E0[i]??=el(),addEventListener(){},querySelector:el,querySelectorAll:()=>[],body:el()};global.addEventListener=()=>{};
+let s=fs.readFileSync('x7.js','utf8').trim().slice(0,-1)+`
+let bad=[],n=0,mn=1e9,mx=0,lo=1e9,hi=0;const num=x=>parseFloat(x.replace(/<[^>]+>/g,'').replace(/[,£% ]/g,''));
+for(let i=0;i<4000;i++){const r=R();if(r<.7)month();else if(r<.75)pay=R()*2|0;else if(r<.8)kp=R()*3|0;else if(r<.85&&!aud)act('aud');else if(r<.9&&!cd)act('mov');else act(R()<.5?'aid':'hg');draw();if(/NaN|undefined|Infinity/.test($('L').innerHTML))bad.push('html');mn=Math.min(mn,purse);mx=Math.max(mx,purse);lo=Math.min(lo,loy);hi=Math.max(hi,loy);
+for(const k in B){const h=B[k](k=='as'?R()*7|0:k=='pay'||k=='job'?R()*2|0:k=='kp'?R()*3|0:0);n++;if(/NaN|undefined|Infinity/.test(h))bad.push([k,h]);if(['bal','div','loy','pow','lj'].includes(k)){const j=h.indexOf('<div class="eq">'),t=[...h.slice(0,j).matchAll(/<span class="[^"]*">(.*?)<\\/span><\\/div>/g)].reduce((a,m)=>a+num(m[1]),0),e=num(h.slice(j).match(/<\\/span><span>(.*?)<\\/span>/)[1]);if(Math.abs(t-e)>.35)bad.push([k,t,e])}}}
+console.log(n,'坏',bad.length,JSON.stringify(bad.slice(0,3)),'省库',mn|0,mx|0,'向心',lo|0,hi|0);`;(0,eval)(s+'}');

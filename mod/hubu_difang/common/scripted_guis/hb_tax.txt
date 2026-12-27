@@ -1,0 +1,187 @@
+﻿# 由 tools/hubu_tax_gen.py 生成
+hb_ui_tx_set_yan = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_tx_set_yan = yes }
+	effect = { hb_act_tx_set_yan = yes }
+}
+hb_ui_tx_set_suode = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_tx_set_suode = yes }
+	effect = { hb_act_tx_set_suode = yes }
+}
+hb_ui_tx_set_yingye = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_tx_set_yingye = yes }
+	effect = { hb_act_tx_set_yingye = yes }
+}
+hb_ui_tx_set_chuang = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_tx_set_chuang = yes }
+	effect = { hb_act_tx_set_chuang = yes }
+}
+hb_ui_tx_set_yinhua = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_tx_set_yinhua = yes }
+	effect = { hb_act_tx_set_yinhua = yes }
+}
+hb_ui_tx_set_yichan = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_tx_set_yichan = yes }
+	effect = { hb_act_tx_set_yichan = yes }
+}
+hb_ui_tx_set_qi = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_tx_set_qi = yes }
+	effect = { hb_act_tx_set_qi = yes }
+}
+hb_ui_tx_set_dang = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_tx_set_dang = yes }
+	effect = { hb_act_tx_set_dang = yes }
+}
+hb_ui_tx_set_cao = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_tx_set_cao = yes }
+	effect = { hb_act_tx_set_cao = yes }
+}
+hb_ui_tx_set_zy = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_tx_set_zy = yes }
+	effect = { hb_act_tx_set_zy = yes }
+}
+hb_ui_tx_set_zj = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_tx_set_zj = yes }
+	effect = { hb_act_tx_set_zj = yes }
+}
+hb_ui_tx_set_tt = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_tx_set_tt = yes }
+	effect = { hb_act_tx_set_tt = yes }
+}
+hb_ui_tx_share_yan = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { has_variable = hb_tx_ready }
+	effect = { hb_act_tx_share_yan = yes }
+}
+hb_ui_tx_share_suode = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { has_variable = hb_tx_ready }
+	effect = { hb_act_tx_share_suode = yes }
+}
+hb_ui_tx_share_yingye = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { has_variable = hb_tx_ready }
+	effect = { hb_act_tx_share_yingye = yes }
+}
+hb_ui_tx_share_chuang = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { has_variable = hb_tx_ready }
+	effect = { hb_act_tx_share_chuang = yes }
+}
+hb_ui_tx_share_yinhua = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { has_variable = hb_tx_ready }
+	effect = { hb_act_tx_share_yinhua = yes }
+}
+hb_ui_tx_share_yichan = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { has_variable = hb_tx_ready }
+	effect = { hb_act_tx_share_yichan = yes }
+}
+hb_ui_tx_share_qi = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { has_variable = hb_tx_ready }
+	effect = { hb_act_tx_share_qi = yes }
+}
+hb_ui_tx_share_dang = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { has_variable = hb_tx_ready }
+	effect = { hb_act_tx_share_dang = yes }
+}
+hb_ui_tx_share_cao = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { has_variable = hb_tx_ready }
+	effect = { hb_act_tx_share_cao = yes }
+}
+hb_ui_tx_share_zy = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { has_variable = hb_tx_ready }
+	effect = { hb_act_tx_share_zy = yes }
+}
+hb_ui_tx_share_zj = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { has_variable = hb_tx_ready }
+	effect = { hb_act_tx_share_zj = yes }
+}
+hb_ui_tx_share_tt = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { has_variable = hb_tx_ready }
+	effect = { hb_act_tx_share_tt = yes }
+}
+hb_ui_tx_share_guan = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { has_variable = hb_tx_ready }
+	effect = { hb_act_tx_share_guan = yes }
+}
+hb_ui_tx_share_xf = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { has_variable = hb_tx_ready }
+	effect = { hb_act_tx_share_xf = yes }
+}
+hb_ui_tx_insp = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_tx_insp = yes }
+	effect = { hb_act_tx_insp = yes }
+}
+hb_ui_tx_feed = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { has_variable = hb_tx_want }
+	effect = { hb_tx_feed = yes }
+}
+hb_ui_tx_keep = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = {
+		OR = {
+			AND = { scope:v < { value = 100 subtract = var:hb_keep } hb_can_keep_up = yes }
+			AND = { scope:v > { value = 100 subtract = var:hb_keep } hb_can_keep_down = yes }
+		}
+	}
+	effect = {
+		if = {
+			limit = { scope:v < { value = 100 subtract = var:hb_keep } }
+			hb_act_keep_up = yes
+		}
+		else = { hb_act_keep_down = yes }
+		hb_tx_money = yes
+	}
+}

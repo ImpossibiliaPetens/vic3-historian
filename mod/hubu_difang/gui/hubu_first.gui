@@ -1,0 +1,11 @@
+﻿# 看不见的：玩家的国家还没结过账，就立刻结一回（hb_first）
+widget = {
+	name = "hb_first_run"
+	size = { 1 1 }
+	alwaystransparent = yes
+	visible = "[And(IsInGame, GetMetaPlayer.GetPlayedOrObservedCountry.IsValid)]"
+	widget = {
+		size = { 1 1 }
+		state = { name = go trigger_when = "[Not(GetPlayer.MakeScope.Var('hb_first').IsSet)]" on_start = "[GetScriptedGui('hb_ui_first').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+	}
+}

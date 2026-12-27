@@ -29,6 +29,10 @@ hb_prov = {
 	hb_p_weight = yes
 	hb_p_input = yes
 	hb_p_faczero = yes
+	every_scope_state = {	# 先登记新省，省市那一套当月就有它
+		limit = { is_incorporated = yes }
+		hb_p_reg = yes
+	}
 	hb_pm_month = yes
 	every_scope_state = {
 		limit = { is_incorporated = yes }
@@ -88,6 +92,7 @@ hb_p_init = {
 hb_p_new = {	# 新入版图或头一回登记的省
 	set_variable = { name = hb_p_loy value = { fixed_range = { min = 50 max = 66 } } }
 	set_variable = { name = hb_p_pow value = { fixed_range = { min = 20 max = 32 } } }
+	set_variable = { name = hb_p_tur value = turmoil }
 	set_variable = { name = hb_p_hide value = 25 }
 	set_variable = { name = hb_p_work value = 50 }
 	set_variable = { name = hb_p_debt value = 0 }
@@ -204,7 +209,7 @@ hb_p_input = {	# 当月给各省方程的输入
 }
 
 # ———— 一省一月 ————
-hb_p_month = {
+hb_p_reg = {	# 本月钱粮；没登记过或刚换了主的省，立官立账
 	set_variable = { name = hb_p_tax value = { value = hb_p_sv_cap multiply = scope:hb_pc.var:hb_p_unit min = 100 } }
 	if = {
 		limit = {
@@ -215,6 +220,9 @@ hb_p_month = {
 		}
 		hb_p_new = yes
 	}
+}
+
+hb_p_month = {
 	set_variable = { name = hb_p_tur value = turmoil }
 	set_local_variable = { name = hb_q_old value = var:hb_p_stage }
 	# 本省地价热几分，就卖得出几分官地（省市模块给本省的热度；没有它就看全国的）
@@ -233,6 +241,7 @@ hb_p_month = {
 	}
 	hb_p_offs = yes
 	hb_p_profit = yes
+	hb_ym_month = yes
 	# 省库里有多少是真银子（国库、投资池、别省拿来的），多少是旧例耗羡（百姓的钱，原版里本就落在地方）。
 	# 上月记账之后多出来的都是真的，少掉的两样同减
 	set_local_variable = { name = hb_v value = { value = var:hb_p_purse subtract = var:hb_p_seen } }
@@ -290,6 +299,7 @@ hb_p_month = {
 	set_variable = { name = hb_p_act value = var:hb_p_purse }
 	change_variable = { name = hb_p_shr multiply = 0.9975 }
 	hb_p_tenure = yes
+	hb_vw_month = yes
 	# 督抚的主意：一季一件，各省错开
 	set_local_variable = { name = hb_v value = { value = scope:hb_pc.var:hb_p_tick add = var:hb_p_slot modulo = 3 } }
 	if = {
@@ -676,12 +686,15 @@ hb_p_project = {
 		scope:hb_pc = { change_variable = { name = hb_p_built add = 1 } }
 		if = {
 			limit = { local_var:hb_q_way = 1 }
-			change_variable = { name = hb_p_purse subtract = { value = local_var:hb_q_cost multiply = 0.3 } }
-			change_variable = { name = hb_p_debt add = { value = local_var:hb_q_cost multiply = 0.7 } }
-			change_local_variable = { name = hb_a_pool subtract = { value = local_var:hb_q_cost multiply = 0.7 } }
-			change_local_variable = { name = hb_a_tre add = local_var:hb_q_cost }
+			if = {	# 挂在衙门名下的，盖多少付多少（hb_cq_work）；其余一次付清
+				limit = { OR = { local_var:hb_q_pick = 18 hb_ym_here = no } }
+				change_variable = { name = hb_p_purse subtract = { value = local_var:hb_q_cost multiply = 0.3 } }
+				change_variable = { name = hb_p_debt add = { value = local_var:hb_q_cost multiply = 0.7 } }
+				change_local_variable = { name = hb_a_pool subtract = { value = local_var:hb_q_cost multiply = 0.7 } }
+				change_local_variable = { name = hb_a_tre add = local_var:hb_q_cost }
+			}
 			if = {
-				limit = { NOT = { local_var:hb_q_pick = 18 } }
+				limit = { NOT = { local_var:hb_q_pick = 18 } hb_ym_here = no }
 				change_variable = { name = hb_p_wait add = 1 }
 			}
 		}
@@ -705,16 +718,22 @@ hb_p_try = {
 		limit = {
 			local_var:hb_q_pick = $N$
 			can_construct_building = building_$T$
+			hb_ym_tech_$T$ = yes
 		}
 		set_local_variable = { name = hb_q_cost value = { value = bt:building_$T$.required_construction multiply = { value = scope:hb_pc.var:hb_mk_cpp min = 200 max = 3000 } } }
 		if = {	# 官办：省库、借得到债、国库装得下
 			limit = {
 				local_var:hb_q_way = 1
+				NOT = { has_variable = hb_ym_job }
 				var:hb_p_purse >= { value = local_var:hb_q_cost multiply = 0.3 }
 				hb_p_sv_debtcap >= { value = local_var:hb_q_cost multiply = 0.7 add = var:hb_p_debt }
 				scope:hb_pc = { hb_sv_room >= local_var:hb_q_cost investment_pool >= local_var:hb_q_cost }
 			}
-			start_building_construction = building_$T$
+			if = {	# 大清各州：挂在督抚衙门名下，一省一回只盖一座
+				limit = { hb_ym_here = yes NOT = { local_var:hb_q_pick = 18 } }
+				hb_ym_start = { T = $T$ }
+			}
+			else = { start_building_construction = building_$T$ }
 			set_local_variable = { name = hb_q_ok value = 1 }
 		}
 		else_if = {	# 官督商办、商办：商人口袋里得有钱
@@ -1280,6 +1299,11 @@ hb_p_ousted = {
 }
 # 派员查账：抄出四成省库充公，瞒报大减，督抚记仇
 hb_do_p_audit = {
+	if = {	# 顺带查河堤
+		limit = { has_variable = hb_rv_real }
+		set_variable = { name = hb_rv_known value = 1 months = 12 }
+		set_variable = { name = hb_rv_rep value = var:hb_rv_real }
+	}
 	set_variable = { name = hb_p_cd_audit value = 1 months = 24 }
 	set_local_variable = { name = hb_v value = hb_p_sv_seize }
 	change_variable = { name = hb_p_purse subtract = local_var:hb_v }

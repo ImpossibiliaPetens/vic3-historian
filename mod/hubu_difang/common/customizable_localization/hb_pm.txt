@@ -1,0 +1,8 @@
+﻿# 关卡多少，和税的轻中重一个写法
+hb_v_pm_ka = {
+	type = state
+	text = { trigger = { has_variable = hb_pm_lijin var:hb_pm_lijin = 1 } localization_key = HB_PM_KA1 }
+	text = { trigger = { has_variable = hb_pm_lijin var:hb_pm_lijin = 2 } localization_key = HB_PM_KA2 }
+	text = { trigger = { has_variable = hb_pm_lijin var:hb_pm_lijin = 3 } localization_key = HB_PM_KA3 }
+	text = { localization_key = HB_PM_KA0 fallback = yes }
+}

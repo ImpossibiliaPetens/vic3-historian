@@ -1,4 +1,4 @@
-def w(p,s): open(p,"w",encoding="utf-8-sig",newline="\n").write(s.strip("\n")+"\n")
+def w(p,s): open(p,"w",encoding="utf-8-sig",newline="\n").write((tidy(s) if p.endswith(".yml") else s).strip("\n")+"\n")
 ST="[SCOPE.sState('hb_p_st').GetName]"
 def st(*l): return ["scope:hb_p_st ?= {"]+["\t"+x for x in l]+["}"]
 fav=lambda n:f"hb_p_favor = {{ N = {n} }}"

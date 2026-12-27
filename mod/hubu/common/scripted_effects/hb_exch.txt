@@ -1,0 +1,2187 @@
+﻿# 交易所：由 tools/hubu_exch_gen.py 生成，勿手改。每月入口 hb_ix_month，在 hb_market 之后（country scope）
+# 每行：hb_ix_lv_ 级数  hb_ix_pp_ 每级周利润（慢慢变）  hb_ix_base_ 挂牌时的合理价  hb_ix_px_ 指数  hb_ix_fv_ 该值的价  hb_ix_age_ 挂了几月
+#       hb_ix_d1_ d2_ d3_ d4_ 本月涨跌里利润、利率、市面冷热、官家买卖各占多少点，相加等于涨跌  hb_ix_g_ 官家买卖把价抬了百分之几，每月退一成半
+#       hb_ix_u_ 朝廷持有几份（一份一点一镑）  hb_ix_cost_ 本钱  hb_ix_ai_ 每月自动买第几档  mk ＝大盘，按市值合起来
+# 选中的那一行抄进 hb_ix_s_*，下单的预算在 hb_ix_o_*
+# 钱：买 国库 → 投资池（卖股的人）；卖 投资池 → 国库；分红 投资池 → 国库
+hb_ix_month = {
+	if = {
+		limit = { NOT = { has_variable = hb_ix_ready } }
+		set_variable = hb_ix_ready
+		set_variable = { name = hb_ix_r0 value = { value = var:hb_felt add = 7 min = 3 } }
+		set_variable = { name = hb_ix_h0 value = var:hb_heat }
+	}
+	if = {
+		limit = { NOT = { has_variable = hb_ix_v2 } }
+		hb_ix_init = yes
+	}
+	set_local_variable = { name = hb_ixl_grain value = 0 }
+	set_local_variable = { name = hb_ixp_grain value = 0 }
+	set_local_variable = { name = hb_ixl_cotton value = 0 }
+	set_local_variable = { name = hb_ixp_cotton value = 0 }
+	set_local_variable = { name = hb_ixl_silk value = 0 }
+	set_local_variable = { name = hb_ixp_silk value = 0 }
+	set_local_variable = { name = hb_ixl_tea value = 0 }
+	set_local_variable = { name = hb_ixp_tea value = 0 }
+	set_local_variable = { name = hb_ixl_sugar value = 0 }
+	set_local_variable = { name = hb_ixp_sugar value = 0 }
+	set_local_variable = { name = hb_ixl_tobacco value = 0 }
+	set_local_variable = { name = hb_ixp_tobacco value = 0 }
+	set_local_variable = { name = hb_ixl_dye value = 0 }
+	set_local_variable = { name = hb_ixp_dye value = 0 }
+	set_local_variable = { name = hb_ixl_ranch value = 0 }
+	set_local_variable = { name = hb_ixp_ranch value = 0 }
+	set_local_variable = { name = hb_ixl_coal value = 0 }
+	set_local_variable = { name = hb_ixp_coal value = 0 }
+	set_local_variable = { name = hb_ixl_iron value = 0 }
+	set_local_variable = { name = hb_ixp_iron value = 0 }
+	set_local_variable = { name = hb_ixl_lead value = 0 }
+	set_local_variable = { name = hb_ixp_lead value = 0 }
+	set_local_variable = { name = hb_ixl_sulfur value = 0 }
+	set_local_variable = { name = hb_ixp_sulfur value = 0 }
+	set_local_variable = { name = hb_ixl_gold value = 0 }
+	set_local_variable = { name = hb_ixp_gold value = 0 }
+	set_local_variable = { name = hb_ixl_oil value = 0 }
+	set_local_variable = { name = hb_ixp_oil value = 0 }
+	set_local_variable = { name = hb_ixl_rubber value = 0 }
+	set_local_variable = { name = hb_ixp_rubber value = 0 }
+	set_local_variable = { name = hb_ixl_wood value = 0 }
+	set_local_variable = { name = hb_ixp_wood value = 0 }
+	set_local_variable = { name = hb_ixl_textile value = 0 }
+	set_local_variable = { name = hb_ixp_textile value = 0 }
+	set_local_variable = { name = hb_ixl_furniture value = 0 }
+	set_local_variable = { name = hb_ixp_furniture value = 0 }
+	set_local_variable = { name = hb_ixl_glass value = 0 }
+	set_local_variable = { name = hb_ixp_glass value = 0 }
+	set_local_variable = { name = hb_ixl_paper value = 0 }
+	set_local_variable = { name = hb_ixp_paper value = 0 }
+	set_local_variable = { name = hb_ixl_food value = 0 }
+	set_local_variable = { name = hb_ixp_food value = 0 }
+	set_local_variable = { name = hb_ixl_steel value = 0 }
+	set_local_variable = { name = hb_ixp_steel value = 0 }
+	set_local_variable = { name = hb_ixl_tools value = 0 }
+	set_local_variable = { name = hb_ixp_tools value = 0 }
+	set_local_variable = { name = hb_ixl_motor value = 0 }
+	set_local_variable = { name = hb_ixp_motor value = 0 }
+	set_local_variable = { name = hb_ixl_auto value = 0 }
+	set_local_variable = { name = hb_ixp_auto value = 0 }
+	set_local_variable = { name = hb_ixl_chem value = 0 }
+	set_local_variable = { name = hb_ixp_chem value = 0 }
+	set_local_variable = { name = hb_ixl_electric value = 0 }
+	set_local_variable = { name = hb_ixp_electric value = 0 }
+	set_local_variable = { name = hb_ixl_power value = 0 }
+	set_local_variable = { name = hb_ixp_power value = 0 }
+	set_local_variable = { name = hb_ixl_explosive value = 0 }
+	set_local_variable = { name = hb_ixp_explosive value = 0 }
+	set_local_variable = { name = hb_ixl_arms value = 0 }
+	set_local_variable = { name = hb_ixp_arms value = 0 }
+	set_local_variable = { name = hb_ixl_gun value = 0 }
+	set_local_variable = { name = hb_ixp_gun value = 0 }
+	set_local_variable = { name = hb_ixl_ammo value = 0 }
+	set_local_variable = { name = hb_ixp_ammo value = 0 }
+	set_local_variable = { name = hb_ixl_rail value = 0 }
+	set_local_variable = { name = hb_ixp_rail value = 0 }
+	set_local_variable = { name = hb_ixl_ship value = 0 }
+	set_local_variable = { name = hb_ixp_ship value = 0 }
+	set_local_variable = { name = hb_ixl_port value = 0 }
+	set_local_variable = { name = hb_ixp_port value = 0 }
+	every_scope_building = {
+		limit = { is_buildable = yes is_government_funded = no is_subsistence_building = no }
+		if = {
+			limit = { OR = { is_building_type = building_rye_farm is_building_type = building_wheat_farm is_building_type = building_rice_farm is_building_type = building_maize_farm is_building_type = building_millet_farm } }
+			change_local_variable = { name = hb_ixl_grain add = level }
+			change_local_variable = { name = hb_ixp_grain add = weekly_profit }
+		}
+		else_if = {
+			limit = { is_building_type = building_cotton_plantation }
+			change_local_variable = { name = hb_ixl_cotton add = level }
+			change_local_variable = { name = hb_ixp_cotton add = weekly_profit }
+		}
+		else_if = {
+			limit = { is_building_type = building_silk_plantation }
+			change_local_variable = { name = hb_ixl_silk add = level }
+			change_local_variable = { name = hb_ixp_silk add = weekly_profit }
+		}
+		else_if = {
+			limit = { is_building_type = building_tea_plantation }
+			change_local_variable = { name = hb_ixl_tea add = level }
+			change_local_variable = { name = hb_ixp_tea add = weekly_profit }
+		}
+		else_if = {
+			limit = { is_building_type = building_sugar_plantation }
+			change_local_variable = { name = hb_ixl_sugar add = level }
+			change_local_variable = { name = hb_ixp_sugar add = weekly_profit }
+		}
+		else_if = {
+			limit = { is_building_type = building_tobacco_plantation }
+			change_local_variable = { name = hb_ixl_tobacco add = level }
+			change_local_variable = { name = hb_ixp_tobacco add = weekly_profit }
+		}
+		else_if = {
+			limit = { is_building_type = building_dye_plantation }
+			change_local_variable = { name = hb_ixl_dye add = level }
+			change_local_variable = { name = hb_ixp_dye add = weekly_profit }
+		}
+		else_if = {
+			limit = { is_building_type = building_livestock_ranch }
+			change_local_variable = { name = hb_ixl_ranch add = level }
+			change_local_variable = { name = hb_ixp_ranch add = weekly_profit }
+		}
+		else_if = {
+			limit = { is_building_type = building_coal_mine }
+			change_local_variable = { name = hb_ixl_coal add = level }
+			change_local_variable = { name = hb_ixp_coal add = weekly_profit }
+		}
+		else_if = {
+			limit = { is_building_type = building_iron_mine }
+			change_local_variable = { name = hb_ixl_iron add = level }
+			change_local_variable = { name = hb_ixp_iron add = weekly_profit }
+		}
+		else_if = {
+			limit = { is_building_type = building_lead_mine }
+			change_local_variable = { name = hb_ixl_lead add = level }
+			change_local_variable = { name = hb_ixp_lead add = weekly_profit }
+		}
+		else_if = {
+			limit = { is_building_type = building_sulfur_mine }
+			change_local_variable = { name = hb_ixl_sulfur add = level }
+			change_local_variable = { name = hb_ixp_sulfur add = weekly_profit }
+		}
+		else_if = {
+			limit = { is_building_type = building_gold_mine }
+			change_local_variable = { name = hb_ixl_gold add = level }
+			change_local_variable = { name = hb_ixp_gold add = weekly_profit }
+		}
+		else_if = {
+			limit = { is_building_type = building_oil_rig }
+			change_local_variable = { name = hb_ixl_oil add = level }
+			change_local_variable = { name = hb_ixp_oil add = weekly_profit }
+		}
+		else_if = {
+			limit = { is_building_type = building_rubber_plantation }
+			change_local_variable = { name = hb_ixl_rubber add = level }
+			change_local_variable = { name = hb_ixp_rubber add = weekly_profit }
+		}
+		else_if = {
+			limit = { is_building_type = building_logging_camp }
+			change_local_variable = { name = hb_ixl_wood add = level }
+			change_local_variable = { name = hb_ixp_wood add = weekly_profit }
+		}
+		else_if = {
+			limit = { is_building_type = building_textile_mill }
+			change_local_variable = { name = hb_ixl_textile add = level }
+			change_local_variable = { name = hb_ixp_textile add = weekly_profit }
+		}
+		else_if = {
+			limit = { is_building_type = building_furniture_manufactory }
+			change_local_variable = { name = hb_ixl_furniture add = level }
+			change_local_variable = { name = hb_ixp_furniture add = weekly_profit }
+		}
+		else_if = {
+			limit = { is_building_type = building_glassworks }
+			change_local_variable = { name = hb_ixl_glass add = level }
+			change_local_variable = { name = hb_ixp_glass add = weekly_profit }
+		}
+		else_if = {
+			limit = { is_building_type = building_paper_mill }
+			change_local_variable = { name = hb_ixl_paper add = level }
+			change_local_variable = { name = hb_ixp_paper add = weekly_profit }
+		}
+		else_if = {
+			limit = { is_building_type = building_food_industry }
+			change_local_variable = { name = hb_ixl_food add = level }
+			change_local_variable = { name = hb_ixp_food add = weekly_profit }
+		}
+		else_if = {
+			limit = { is_building_type = building_steel_mill }
+			change_local_variable = { name = hb_ixl_steel add = level }
+			change_local_variable = { name = hb_ixp_steel add = weekly_profit }
+		}
+		else_if = {
+			limit = { is_building_type = building_tooling_workshop }
+			change_local_variable = { name = hb_ixl_tools add = level }
+			change_local_variable = { name = hb_ixp_tools add = weekly_profit }
+		}
+		else_if = {
+			limit = { is_building_type = building_motor_industry }
+			change_local_variable = { name = hb_ixl_motor add = level }
+			change_local_variable = { name = hb_ixp_motor add = weekly_profit }
+		}
+		else_if = {
+			limit = { is_building_type = building_automotive_industry }
+			change_local_variable = { name = hb_ixl_auto add = level }
+			change_local_variable = { name = hb_ixp_auto add = weekly_profit }
+		}
+		else_if = {
+			limit = { is_building_type = building_chemical_plant }
+			change_local_variable = { name = hb_ixl_chem add = level }
+			change_local_variable = { name = hb_ixp_chem add = weekly_profit }
+		}
+		else_if = {
+			limit = { is_building_type = building_electrics_industry }
+			change_local_variable = { name = hb_ixl_electric add = level }
+			change_local_variable = { name = hb_ixp_electric add = weekly_profit }
+		}
+		else_if = {
+			limit = { is_building_type = building_power_plant }
+			change_local_variable = { name = hb_ixl_power add = level }
+			change_local_variable = { name = hb_ixp_power add = weekly_profit }
+		}
+		else_if = {
+			limit = { is_building_type = building_explosives_factory }
+			change_local_variable = { name = hb_ixl_explosive add = level }
+			change_local_variable = { name = hb_ixp_explosive add = weekly_profit }
+		}
+		else_if = {
+			limit = { is_building_type = building_arms_industry }
+			change_local_variable = { name = hb_ixl_arms add = level }
+			change_local_variable = { name = hb_ixp_arms add = weekly_profit }
+		}
+		else_if = {
+			limit = { is_building_type = building_artillery_foundry }
+			change_local_variable = { name = hb_ixl_gun add = level }
+			change_local_variable = { name = hb_ixp_gun add = weekly_profit }
+		}
+		else_if = {
+			limit = { is_building_type = building_munition_plant }
+			change_local_variable = { name = hb_ixl_ammo add = level }
+			change_local_variable = { name = hb_ixp_ammo add = weekly_profit }
+		}
+		else_if = {
+			limit = { is_building_type = building_railway }
+			change_local_variable = { name = hb_ixl_rail add = level }
+			change_local_variable = { name = hb_ixp_rail add = weekly_profit }
+		}
+		else_if = {
+			limit = { is_building_type = building_shipyard }
+			change_local_variable = { name = hb_ixl_ship add = level }
+			change_local_variable = { name = hb_ixp_ship add = weekly_profit }
+		}
+		else_if = {
+			limit = { is_building_type = building_port }
+			change_local_variable = { name = hb_ixl_port add = level }
+			change_local_variable = { name = hb_ixp_port add = weekly_profit }
+		}
+	}
+	set_local_variable = { name = hb_ixr value = { value = var:hb_felt add = 7 min = 3 } }
+	set_variable = { name = hb_ix_div value = 0 }
+	set_variable = { name = hb_ix_val value = 0 }
+	set_variable = { name = hb_ix_costs value = 0 }
+	if = {	# 头一回：原来就有的行业当场挂牌；日后新起的行业仍先量三个月
+		limit = { has_variable = hb_ix_open1 }
+		remove_variable = hb_ix_open1
+		hb_ix_all = yes
+		hb_ix_all = yes
+		set_variable = { name = hb_ix_div value = 0 }
+	}
+	hb_ix_all = yes
+	if = {
+		limit = { var:hb_ix_div > 0 }
+		set_variable = { name = hb_ix_div value = { value = var:hb_ix_div max = { value = investment_pool min = 0 multiply = 0.05 } } }
+		add_investment_pool = { value = var:hb_ix_div multiply = -1 }
+		add_treasury = var:hb_ix_div
+	}
+	set_variable = { name = hb_ix_r0 value = local_var:hb_ixr }
+	set_variable = { name = hb_ix_h0 value = var:hb_heat }
+	hb_ix_market = yes
+	if = {	# 走势只给玩家记
+		limit = { OR = { is_ai = no has_global_variable = hb_debug } }
+		if = {
+			limit = { var:hb_ix_age_grain >= 3 }
+			hb_ix_hist = { K = grain }
+		}
+		if = {
+			limit = { var:hb_ix_age_cotton >= 3 }
+			hb_ix_hist = { K = cotton }
+		}
+		if = {
+			limit = { var:hb_ix_age_silk >= 3 }
+			hb_ix_hist = { K = silk }
+		}
+		if = {
+			limit = { var:hb_ix_age_tea >= 3 }
+			hb_ix_hist = { K = tea }
+		}
+		if = {
+			limit = { var:hb_ix_age_sugar >= 3 }
+			hb_ix_hist = { K = sugar }
+		}
+		if = {
+			limit = { var:hb_ix_age_tobacco >= 3 }
+			hb_ix_hist = { K = tobacco }
+		}
+		if = {
+			limit = { var:hb_ix_age_dye >= 3 }
+			hb_ix_hist = { K = dye }
+		}
+		if = {
+			limit = { var:hb_ix_age_ranch >= 3 }
+			hb_ix_hist = { K = ranch }
+		}
+		if = {
+			limit = { var:hb_ix_age_coal >= 3 }
+			hb_ix_hist = { K = coal }
+		}
+		if = {
+			limit = { var:hb_ix_age_iron >= 3 }
+			hb_ix_hist = { K = iron }
+		}
+		if = {
+			limit = { var:hb_ix_age_lead >= 3 }
+			hb_ix_hist = { K = lead }
+		}
+		if = {
+			limit = { var:hb_ix_age_sulfur >= 3 }
+			hb_ix_hist = { K = sulfur }
+		}
+		if = {
+			limit = { var:hb_ix_age_gold >= 3 }
+			hb_ix_hist = { K = gold }
+		}
+		if = {
+			limit = { var:hb_ix_age_oil >= 3 }
+			hb_ix_hist = { K = oil }
+		}
+		if = {
+			limit = { var:hb_ix_age_rubber >= 3 }
+			hb_ix_hist = { K = rubber }
+		}
+		if = {
+			limit = { var:hb_ix_age_wood >= 3 }
+			hb_ix_hist = { K = wood }
+		}
+		if = {
+			limit = { var:hb_ix_age_textile >= 3 }
+			hb_ix_hist = { K = textile }
+		}
+		if = {
+			limit = { var:hb_ix_age_furniture >= 3 }
+			hb_ix_hist = { K = furniture }
+		}
+		if = {
+			limit = { var:hb_ix_age_glass >= 3 }
+			hb_ix_hist = { K = glass }
+		}
+		if = {
+			limit = { var:hb_ix_age_paper >= 3 }
+			hb_ix_hist = { K = paper }
+		}
+		if = {
+			limit = { var:hb_ix_age_food >= 3 }
+			hb_ix_hist = { K = food }
+		}
+		if = {
+			limit = { var:hb_ix_age_steel >= 3 }
+			hb_ix_hist = { K = steel }
+		}
+		if = {
+			limit = { var:hb_ix_age_tools >= 3 }
+			hb_ix_hist = { K = tools }
+		}
+		if = {
+			limit = { var:hb_ix_age_motor >= 3 }
+			hb_ix_hist = { K = motor }
+		}
+		if = {
+			limit = { var:hb_ix_age_auto >= 3 }
+			hb_ix_hist = { K = auto }
+		}
+		if = {
+			limit = { var:hb_ix_age_chem >= 3 }
+			hb_ix_hist = { K = chem }
+		}
+		if = {
+			limit = { var:hb_ix_age_electric >= 3 }
+			hb_ix_hist = { K = electric }
+		}
+		if = {
+			limit = { var:hb_ix_age_power >= 3 }
+			hb_ix_hist = { K = power }
+		}
+		if = {
+			limit = { var:hb_ix_age_explosive >= 3 }
+			hb_ix_hist = { K = explosive }
+		}
+		if = {
+			limit = { var:hb_ix_age_arms >= 3 }
+			hb_ix_hist = { K = arms }
+		}
+		if = {
+			limit = { var:hb_ix_age_gun >= 3 }
+			hb_ix_hist = { K = gun }
+		}
+		if = {
+			limit = { var:hb_ix_age_ammo >= 3 }
+			hb_ix_hist = { K = ammo }
+		}
+		if = {
+			limit = { var:hb_ix_age_rail >= 3 }
+			hb_ix_hist = { K = rail }
+		}
+		if = {
+			limit = { var:hb_ix_age_ship >= 3 }
+			hb_ix_hist = { K = ship }
+		}
+		if = {
+			limit = { var:hb_ix_age_port >= 3 }
+			hb_ix_hist = { K = port }
+		}
+		if = {
+			limit = { var:hb_ix_age_mk >= 3 }
+			hb_ix_hist = { K = mk }
+			hb_ix_line = { K = mk C = m }
+		}
+		hb_ix_auto = yes
+		hb_ix_show = yes
+	}
+	if = {
+		limit = { has_global_variable = hb_debug }
+		debug_log = "HBE|[TimeKeeper.GetCurrentDate.GetString]|sel=[THIS.GetCountry.MakeScope.Var('hb_ix_sel').GetValue|0]|px=[THIS.GetCountry.MakeScope.Var('hb_ix_s_px').GetValue|3]|d1=[THIS.GetCountry.MakeScope.Var('hb_ix_s_d1').GetValue|3]|d2=[THIS.GetCountry.MakeScope.Var('hb_ix_s_d2').GetValue|3]|d3=[THIS.GetCountry.MakeScope.Var('hb_ix_s_d3').GetValue|3]|d4=[THIS.GetCountry.MakeScope.Var('hb_ix_s_d4').GetValue|3]|chg=[THIS.GetCountry.MakeScope.Var('hb_ix_s_chg').GetValue|3]|lv=[THIS.GetCountry.MakeScope.Var('hb_ix_s_lv').GetValue|1]|cap=[THIS.GetCountry.MakeScope.Var('hb_ix_s_cap').GetValue|0]|val=[THIS.GetCountry.MakeScope.Var('hb_ix_s_val').GetValue|0]|div=[THIS.GetCountry.MakeScope.Var('hb_ix_div').GetValue|0]|mk=[THIS.GetCountry.MakeScope.Var('hb_ix_px_mk').GetValue|2]"
+	}
+}
+hb_ix_all = {
+	hb_ix_one = { K = grain Q = 6118 }
+	hb_ix_one = { K = cotton Q = 6118 }
+	hb_ix_one = { K = silk Q = 6118 }
+	hb_ix_one = { K = tea Q = 6118 }
+	hb_ix_one = { K = sugar Q = 6118 }
+	hb_ix_one = { K = tobacco Q = 6118 }
+	hb_ix_one = { K = dye Q = 6118 }
+	hb_ix_one = { K = ranch Q = 6118 }
+	hb_ix_one = { K = coal Q = 4160 }
+	hb_ix_one = { K = iron Q = 4160 }
+	hb_ix_one = { K = lead Q = 4160 }
+	hb_ix_one = { K = sulfur Q = 4160 }
+	hb_ix_one = { K = gold Q = 4160 }
+	hb_ix_one = { K = oil Q = 4160 }
+	hb_ix_one = { K = rubber Q = 4160 }
+	hb_ix_one = { K = wood Q = 4160 }
+	hb_ix_one = { K = textile Q = 5200 }
+	hb_ix_one = { K = furniture Q = 5200 }
+	hb_ix_one = { K = glass Q = 5200 }
+	hb_ix_one = { K = paper Q = 5200 }
+	hb_ix_one = { K = food Q = 5200 }
+	hb_ix_one = { K = steel Q = 4643 }
+	hb_ix_one = { K = tools Q = 4643 }
+	hb_ix_one = { K = motor Q = 4643 }
+	hb_ix_one = { K = auto Q = 4643 }
+	hb_ix_one = { K = chem Q = 4643 }
+	hb_ix_one = { K = electric Q = 4643 }
+	hb_ix_one = { K = power Q = 4643 }
+	hb_ix_one = { K = explosive Q = 4643 }
+	hb_ix_one = { K = arms Q = 4333 }
+	hb_ix_one = { K = gun Q = 4333 }
+	hb_ix_one = { K = ammo Q = 4333 }
+	hb_ix_one = { K = rail Q = 5652 }
+	hb_ix_one = { K = ship Q = 5652 }
+	hb_ix_one = { K = port Q = 5652 }
+}
+hb_ix_init = {
+	set_variable = hb_ix_v2
+	set_variable = hb_ix_open1
+	set_variable = { name = hb_ix_sel value = 99 }
+	set_variable = { name = hb_ix_amt value = 0 }
+	set_variable = { name = hb_ix_side value = 1 }
+	hb_ix_new = { K = grain }
+	hb_ix_new = { K = cotton }
+	hb_ix_new = { K = silk }
+	hb_ix_new = { K = tea }
+	hb_ix_new = { K = sugar }
+	hb_ix_new = { K = tobacco }
+	hb_ix_new = { K = dye }
+	hb_ix_new = { K = ranch }
+	hb_ix_new = { K = coal }
+	hb_ix_new = { K = iron }
+	hb_ix_new = { K = lead }
+	hb_ix_new = { K = sulfur }
+	hb_ix_new = { K = gold }
+	hb_ix_new = { K = oil }
+	hb_ix_new = { K = rubber }
+	hb_ix_new = { K = wood }
+	hb_ix_new = { K = textile }
+	hb_ix_new = { K = furniture }
+	hb_ix_new = { K = glass }
+	hb_ix_new = { K = paper }
+	hb_ix_new = { K = food }
+	hb_ix_new = { K = steel }
+	hb_ix_new = { K = tools }
+	hb_ix_new = { K = motor }
+	hb_ix_new = { K = auto }
+	hb_ix_new = { K = chem }
+	hb_ix_new = { K = electric }
+	hb_ix_new = { K = power }
+	hb_ix_new = { K = explosive }
+	hb_ix_new = { K = arms }
+	hb_ix_new = { K = gun }
+	hb_ix_new = { K = ammo }
+	hb_ix_new = { K = rail }
+	hb_ix_new = { K = ship }
+	hb_ix_new = { K = port }
+	hb_ix_new = { K = mk }
+}
+hb_ix_new = {
+	if = {
+		limit = { NOT = { has_variable = hb_ix_px_$K$ } }
+		set_variable = { name = hb_ix_lv_$K$ value = 0 }
+		set_variable = { name = hb_ix_pp_$K$ value = 0 }
+		set_variable = { name = hb_ix_base_$K$ value = 3000 }
+		set_variable = { name = hb_ix_px_$K$ value = 100 }
+		set_variable = { name = hb_ix_chg_$K$ value = 0 }
+		set_variable = { name = hb_ix_age_$K$ value = 0 }
+		set_variable = { name = hb_ix_d1_$K$ value = 0 }
+		set_variable = { name = hb_ix_d2_$K$ value = 0 }
+		set_variable = { name = hb_ix_d3_$K$ value = 0 }
+		set_variable = { name = hb_ix_u_$K$ value = 0 }
+		set_variable = { name = hb_ix_cost_$K$ value = 0 }
+	}
+	set_variable = { name = hb_ix_d4_$K$ value = 0 }
+	set_variable = { name = hb_ix_g_$K$ value = 0 }
+	set_variable = { name = hb_ix_fv_$K$ value = 100 }
+	set_variable = { name = hb_ix_ai_$K$ value = 0 }
+	set_variable = { name = hb_ix_val_$K$ value = 0 }
+	set_variable = { name = hb_ix_cap_$K$ value = 0 }
+	set_variable = { name = hb_ix_y_$K$ value = 0 }
+	set_variable = { name = hb_ix_pc_$K$ value = 0 }
+	set_variable = { name = hb_ix_al_$K$ value = 0.2 }
+}
+# 合理价＝每级一年利润 ÷（利率＋7%）÷ 这一行的风险；底价三千镑，是厂房拆了卖的钱。成交价再乘市面冷热和官家抬的价
+hb_ix_one = {
+	set_variable = { name = hb_ix_lv_$K$ value = local_var:hb_ixl_$K$ }
+	if = {
+		limit = { local_var:hb_ixl_$K$ >= 1 }
+		set_local_variable = { name = hb_x value = { value = local_var:hb_ixp_$K$ divide = local_var:hb_ixl_$K$ } }
+		set_local_variable = { name = hb_v value = var:hb_ix_pp_$K$ }
+		if = {	# 头三月不挂牌，只量底子
+			limit = { var:hb_ix_age_$K$ < 3 }
+			set_variable = { name = hb_ix_pp_$K$ value = { value = local_var:hb_v multiply = var:hb_ix_age_$K$ add = local_var:hb_x divide = { value = var:hb_ix_age_$K$ add = 1 } } }
+			if = {	# 利润撑不起底价的，等赚钱了再挂牌
+				limit = { OR = { var:hb_ix_age_$K$ < 2 var:hb_ix_pp_$K$ >= 100 } }
+				change_variable = { name = hb_ix_age_$K$ add = 1 }
+			}
+			set_variable = { name = hb_ix_base_$K$ value = { value = var:hb_ix_pp_$K$ multiply = $Q$ divide = local_var:hb_ixr min = 3000 multiply = var:hb_heat } }
+		}
+		else = {
+			set_variable = { name = hb_ix_pp_$K$ value = { value = local_var:hb_v multiply = 0.85 add = { value = local_var:hb_x multiply = 0.15 } } }
+			set_local_variable = { name = hb_y value = var:hb_ix_px_$K$ }
+			# 四步依次换上新数，每步差多少就是这一项的账；上月剩下的零头并进市面冷热
+			set_local_variable = { name = hb_gq value = { value = var:hb_ix_g_$K$ divide = 100 add = 1 multiply = 100 } }	# 引擎只留五位小数，先乘后除
+			set_local_variable = { name = hb_p0 value = { value = local_var:hb_v multiply = $Q$ divide = var:hb_ix_r0 min = 3000 multiply = var:hb_ix_h0 multiply = local_var:hb_gq divide = var:hb_ix_base_$K$ } }
+			set_local_variable = { name = hb_p1 value = { value = var:hb_ix_pp_$K$ multiply = $Q$ divide = var:hb_ix_r0 min = 3000 multiply = var:hb_ix_h0 multiply = local_var:hb_gq divide = var:hb_ix_base_$K$ } }
+			set_local_variable = { name = hb_p2 value = { value = var:hb_ix_pp_$K$ multiply = $Q$ divide = local_var:hb_ixr min = 3000 multiply = var:hb_ix_h0 multiply = local_var:hb_gq divide = var:hb_ix_base_$K$ } }
+			set_local_variable = { name = hb_p3 value = { value = var:hb_ix_pp_$K$ multiply = $Q$ divide = local_var:hb_ixr min = 3000 multiply = var:hb_heat multiply = local_var:hb_gq divide = var:hb_ix_base_$K$ } }
+			change_variable = { name = hb_ix_g_$K$ multiply = 0.85 }
+			set_variable = { name = hb_ix_fv_$K$ value = { value = var:hb_ix_pp_$K$ multiply = $Q$ divide = local_var:hb_ixr min = 3000 multiply = 100 divide = var:hb_ix_base_$K$ } }
+			set_variable = { name = hb_ix_px_$K$ value = { value = var:hb_ix_fv_$K$ multiply = var:hb_heat multiply = { value = var:hb_ix_g_$K$ divide = 100 add = 1 } min = 1 } }
+			set_variable = { name = hb_ix_chg_$K$ value = { value = var:hb_ix_px_$K$ subtract = local_var:hb_y } }
+			set_variable = { name = hb_ix_d1_$K$ value = { value = local_var:hb_p1 subtract = local_var:hb_p0 } }
+			set_variable = { name = hb_ix_d2_$K$ value = { value = local_var:hb_p2 subtract = local_var:hb_p1 } }
+			set_variable = { name = hb_ix_d4_$K$ value = { value = var:hb_ix_px_$K$ subtract = local_var:hb_p3 } }
+			set_variable = { name = hb_ix_d3_$K$ value = { value = var:hb_ix_chg_$K$ subtract = var:hb_ix_d1_$K$ subtract = var:hb_ix_d2_$K$ subtract = var:hb_ix_d4_$K$ } }
+		}
+	}
+	if = {
+		limit = { var:hb_ix_u_$K$ > 0 }
+		# 分红：利润一半派给股东。每份占全行的 px÷总市值
+		change_variable = { name = hb_ix_div add = { value = var:hb_ix_pp_$K$ min = 0 multiply = 217.5 divide = var:hb_ix_base_$K$ multiply = var:hb_ix_u_$K$ } }
+	}
+	hb_ix_sum = { K = $K$ }
+}
+# 市值、官股、年息、涨跌几成：价一动就重算
+hb_ix_sum = {
+	set_variable = { name = hb_ix_cap_$K$ value = { value = var:hb_ix_px_$K$ multiply = var:hb_ix_base_$K$ divide = 100 multiply = var:hb_ix_lv_$K$ } }
+	set_variable = { name = hb_ix_val_$K$ value = { value = var:hb_ix_u_$K$ multiply = var:hb_ix_px_$K$ } }
+	set_variable = { name = hb_ix_y_$K$ value = { value = var:hb_ix_pp_$K$ min = 0 multiply = 261000 divide = var:hb_ix_base_$K$ divide = var:hb_ix_px_$K$ } }
+	set_variable = { name = hb_ix_pc_$K$ value = { value = var:hb_ix_px_$K$ subtract = var:hb_ix_chg_$K$ min = 1 } }
+	set_variable = { name = hb_ix_pc_$K$ value = { value = var:hb_ix_chg_$K$ multiply = 100 divide = var:hb_ix_pc_$K$ } }
+	set_variable = { name = hb_ix_al_$K$ value = { value = var:hb_ix_pc_$K$ if = { limit = { var:hb_ix_pc_$K$ < 0 } multiply = -1 } divide = 6 add = 0.18 max = 1 } }
+}
+hb_ix_add = {	# 并进大盘，按底价市值摊
+	if = {
+		limit = { var:hb_ix_age_$K$ >= 3 var:hb_ix_lv_$K$ >= 1 }
+		set_local_variable = { name = hb_w value = { value = var:hb_ix_base_$K$ multiply = var:hb_ix_lv_$K$ divide = 1000000 } }
+		change_local_variable = { name = hb_mw add = local_var:hb_w }
+		change_local_variable = { name = hb_m_px add = { value = var:hb_ix_px_$K$ multiply = local_var:hb_w } }
+		change_local_variable = { name = hb_m_fv add = { value = var:hb_ix_fv_$K$ multiply = local_var:hb_w } }
+		change_local_variable = { name = hb_m_chg add = { value = var:hb_ix_chg_$K$ multiply = local_var:hb_w } }
+		change_local_variable = { name = hb_m_d1 add = { value = var:hb_ix_d1_$K$ multiply = local_var:hb_w } }
+		change_local_variable = { name = hb_m_d2 add = { value = var:hb_ix_d2_$K$ multiply = local_var:hb_w } }
+		change_local_variable = { name = hb_m_d3 add = { value = var:hb_ix_d3_$K$ multiply = local_var:hb_w } }
+		change_local_variable = { name = hb_m_d4 add = { value = var:hb_ix_d4_$K$ multiply = local_var:hb_w } }
+		change_local_variable = { name = hb_m_cap add = var:hb_ix_cap_$K$ }
+		change_local_variable = { name = hb_m_lv add = var:hb_ix_lv_$K$ }
+		change_local_variable = { name = hb_m_y add = { value = var:hb_ix_y_$K$ multiply = var:hb_ix_cap_$K$ divide = 1000000 } }
+	}
+	change_variable = { name = hb_ix_val add = var:hb_ix_val_$K$ }
+	change_variable = { name = hb_ix_costs add = var:hb_ix_cost_$K$ }
+}
+hb_ix_market = {
+	set_variable = { name = hb_ix_val value = 0 }
+	set_variable = { name = hb_ix_costs value = 0 }
+	set_local_variable = { name = hb_mw value = 0 }
+	set_local_variable = { name = hb_m_px value = 0 }
+	set_local_variable = { name = hb_m_fv value = 0 }
+	set_local_variable = { name = hb_m_chg value = 0 }
+	set_local_variable = { name = hb_m_d1 value = 0 }
+	set_local_variable = { name = hb_m_d2 value = 0 }
+	set_local_variable = { name = hb_m_d3 value = 0 }
+	set_local_variable = { name = hb_m_d4 value = 0 }
+	set_local_variable = { name = hb_m_cap value = 0 }
+	set_local_variable = { name = hb_m_lv value = 0 }
+	set_local_variable = { name = hb_m_y value = 0 }
+	hb_ix_add = { K = grain }
+	hb_ix_add = { K = cotton }
+	hb_ix_add = { K = silk }
+	hb_ix_add = { K = tea }
+	hb_ix_add = { K = sugar }
+	hb_ix_add = { K = tobacco }
+	hb_ix_add = { K = dye }
+	hb_ix_add = { K = ranch }
+	hb_ix_add = { K = coal }
+	hb_ix_add = { K = iron }
+	hb_ix_add = { K = lead }
+	hb_ix_add = { K = sulfur }
+	hb_ix_add = { K = gold }
+	hb_ix_add = { K = oil }
+	hb_ix_add = { K = rubber }
+	hb_ix_add = { K = wood }
+	hb_ix_add = { K = textile }
+	hb_ix_add = { K = furniture }
+	hb_ix_add = { K = glass }
+	hb_ix_add = { K = paper }
+	hb_ix_add = { K = food }
+	hb_ix_add = { K = steel }
+	hb_ix_add = { K = tools }
+	hb_ix_add = { K = motor }
+	hb_ix_add = { K = auto }
+	hb_ix_add = { K = chem }
+	hb_ix_add = { K = electric }
+	hb_ix_add = { K = power }
+	hb_ix_add = { K = explosive }
+	hb_ix_add = { K = arms }
+	hb_ix_add = { K = gun }
+	hb_ix_add = { K = ammo }
+	hb_ix_add = { K = rail }
+	hb_ix_add = { K = ship }
+	hb_ix_add = { K = port }
+	if = {
+		limit = { local_var:hb_mw > 0 }
+		set_variable = { name = hb_ix_px_mk value = { value = local_var:hb_m_px divide = local_var:hb_mw } }
+		set_variable = { name = hb_ix_fv_mk value = { value = local_var:hb_m_fv divide = local_var:hb_mw } }
+		set_variable = { name = hb_ix_chg_mk value = { value = local_var:hb_m_chg divide = local_var:hb_mw } }
+		set_variable = { name = hb_ix_d1_mk value = { value = local_var:hb_m_d1 divide = local_var:hb_mw } }
+		set_variable = { name = hb_ix_d2_mk value = { value = local_var:hb_m_d2 divide = local_var:hb_mw } }
+		set_variable = { name = hb_ix_d3_mk value = { value = local_var:hb_m_d3 divide = local_var:hb_mw } }
+		set_variable = { name = hb_ix_d4_mk value = { value = local_var:hb_m_d4 divide = local_var:hb_mw } }
+		set_variable = { name = hb_ix_cap_mk value = local_var:hb_m_cap }
+		set_variable = { name = hb_ix_lv_mk value = local_var:hb_m_lv }
+		set_variable = { name = hb_ix_y_mk value = { value = local_var:hb_m_y multiply = 1000000 divide = { value = local_var:hb_m_cap min = 1 } } }
+		set_variable = { name = hb_ix_pc_mk value = { value = var:hb_ix_px_mk subtract = var:hb_ix_chg_mk min = 1 } }
+		set_variable = { name = hb_ix_pc_mk value = { value = var:hb_ix_chg_mk multiply = 100 divide = var:hb_ix_pc_mk } }
+		set_variable = { name = hb_ix_age_mk value = 3 }
+	}
+	set_variable = { name = hb_ix_val_mk value = var:hb_ix_val }
+	set_variable = { name = hb_ix_cost_mk value = var:hb_ix_costs }
+}
+hb_ix_hist = {	# 走势：往后挪一格
+	if = {
+		limit = { has_variable = hb_ix_h23_$K$ }
+		set_variable = { name = hb_ix_h24_$K$ value = var:hb_ix_h23_$K$ }
+	}
+	if = {
+		limit = { has_variable = hb_ix_h22_$K$ }
+		set_variable = { name = hb_ix_h23_$K$ value = var:hb_ix_h22_$K$ }
+	}
+	if = {
+		limit = { has_variable = hb_ix_h21_$K$ }
+		set_variable = { name = hb_ix_h22_$K$ value = var:hb_ix_h21_$K$ }
+	}
+	if = {
+		limit = { has_variable = hb_ix_h20_$K$ }
+		set_variable = { name = hb_ix_h21_$K$ value = var:hb_ix_h20_$K$ }
+	}
+	if = {
+		limit = { has_variable = hb_ix_h19_$K$ }
+		set_variable = { name = hb_ix_h20_$K$ value = var:hb_ix_h19_$K$ }
+	}
+	if = {
+		limit = { has_variable = hb_ix_h18_$K$ }
+		set_variable = { name = hb_ix_h19_$K$ value = var:hb_ix_h18_$K$ }
+	}
+	if = {
+		limit = { has_variable = hb_ix_h17_$K$ }
+		set_variable = { name = hb_ix_h18_$K$ value = var:hb_ix_h17_$K$ }
+	}
+	if = {
+		limit = { has_variable = hb_ix_h16_$K$ }
+		set_variable = { name = hb_ix_h17_$K$ value = var:hb_ix_h16_$K$ }
+	}
+	if = {
+		limit = { has_variable = hb_ix_h15_$K$ }
+		set_variable = { name = hb_ix_h16_$K$ value = var:hb_ix_h15_$K$ }
+	}
+	if = {
+		limit = { has_variable = hb_ix_h14_$K$ }
+		set_variable = { name = hb_ix_h15_$K$ value = var:hb_ix_h14_$K$ }
+	}
+	if = {
+		limit = { has_variable = hb_ix_h13_$K$ }
+		set_variable = { name = hb_ix_h14_$K$ value = var:hb_ix_h13_$K$ }
+	}
+	if = {
+		limit = { has_variable = hb_ix_h12_$K$ }
+		set_variable = { name = hb_ix_h13_$K$ value = var:hb_ix_h12_$K$ }
+	}
+	if = {
+		limit = { has_variable = hb_ix_h11_$K$ }
+		set_variable = { name = hb_ix_h12_$K$ value = var:hb_ix_h11_$K$ }
+	}
+	if = {
+		limit = { has_variable = hb_ix_h10_$K$ }
+		set_variable = { name = hb_ix_h11_$K$ value = var:hb_ix_h10_$K$ }
+	}
+	if = {
+		limit = { has_variable = hb_ix_h9_$K$ }
+		set_variable = { name = hb_ix_h10_$K$ value = var:hb_ix_h9_$K$ }
+	}
+	if = {
+		limit = { has_variable = hb_ix_h8_$K$ }
+		set_variable = { name = hb_ix_h9_$K$ value = var:hb_ix_h8_$K$ }
+	}
+	if = {
+		limit = { has_variable = hb_ix_h7_$K$ }
+		set_variable = { name = hb_ix_h8_$K$ value = var:hb_ix_h7_$K$ }
+	}
+	if = {
+		limit = { has_variable = hb_ix_h6_$K$ }
+		set_variable = { name = hb_ix_h7_$K$ value = var:hb_ix_h6_$K$ }
+	}
+	if = {
+		limit = { has_variable = hb_ix_h5_$K$ }
+		set_variable = { name = hb_ix_h6_$K$ value = var:hb_ix_h5_$K$ }
+	}
+	if = {
+		limit = { has_variable = hb_ix_h4_$K$ }
+		set_variable = { name = hb_ix_h5_$K$ value = var:hb_ix_h4_$K$ }
+	}
+	if = {
+		limit = { has_variable = hb_ix_h3_$K$ }
+		set_variable = { name = hb_ix_h4_$K$ value = var:hb_ix_h3_$K$ }
+	}
+	if = {
+		limit = { has_variable = hb_ix_h2_$K$ }
+		set_variable = { name = hb_ix_h3_$K$ value = var:hb_ix_h2_$K$ }
+	}
+	if = {
+		limit = { has_variable = hb_ix_h1_$K$ }
+		set_variable = { name = hb_ix_h2_$K$ value = var:hb_ix_h1_$K$ }
+	}
+	if = {
+		limit = { has_variable = hb_ix_f23_$K$ }
+		set_variable = { name = hb_ix_f24_$K$ value = var:hb_ix_f23_$K$ }
+	}
+	if = {
+		limit = { has_variable = hb_ix_f22_$K$ }
+		set_variable = { name = hb_ix_f23_$K$ value = var:hb_ix_f22_$K$ }
+	}
+	if = {
+		limit = { has_variable = hb_ix_f21_$K$ }
+		set_variable = { name = hb_ix_f22_$K$ value = var:hb_ix_f21_$K$ }
+	}
+	if = {
+		limit = { has_variable = hb_ix_f20_$K$ }
+		set_variable = { name = hb_ix_f21_$K$ value = var:hb_ix_f20_$K$ }
+	}
+	if = {
+		limit = { has_variable = hb_ix_f19_$K$ }
+		set_variable = { name = hb_ix_f20_$K$ value = var:hb_ix_f19_$K$ }
+	}
+	if = {
+		limit = { has_variable = hb_ix_f18_$K$ }
+		set_variable = { name = hb_ix_f19_$K$ value = var:hb_ix_f18_$K$ }
+	}
+	if = {
+		limit = { has_variable = hb_ix_f17_$K$ }
+		set_variable = { name = hb_ix_f18_$K$ value = var:hb_ix_f17_$K$ }
+	}
+	if = {
+		limit = { has_variable = hb_ix_f16_$K$ }
+		set_variable = { name = hb_ix_f17_$K$ value = var:hb_ix_f16_$K$ }
+	}
+	if = {
+		limit = { has_variable = hb_ix_f15_$K$ }
+		set_variable = { name = hb_ix_f16_$K$ value = var:hb_ix_f15_$K$ }
+	}
+	if = {
+		limit = { has_variable = hb_ix_f14_$K$ }
+		set_variable = { name = hb_ix_f15_$K$ value = var:hb_ix_f14_$K$ }
+	}
+	if = {
+		limit = { has_variable = hb_ix_f13_$K$ }
+		set_variable = { name = hb_ix_f14_$K$ value = var:hb_ix_f13_$K$ }
+	}
+	if = {
+		limit = { has_variable = hb_ix_f12_$K$ }
+		set_variable = { name = hb_ix_f13_$K$ value = var:hb_ix_f12_$K$ }
+	}
+	if = {
+		limit = { has_variable = hb_ix_f11_$K$ }
+		set_variable = { name = hb_ix_f12_$K$ value = var:hb_ix_f11_$K$ }
+	}
+	if = {
+		limit = { has_variable = hb_ix_f10_$K$ }
+		set_variable = { name = hb_ix_f11_$K$ value = var:hb_ix_f10_$K$ }
+	}
+	if = {
+		limit = { has_variable = hb_ix_f9_$K$ }
+		set_variable = { name = hb_ix_f10_$K$ value = var:hb_ix_f9_$K$ }
+	}
+	if = {
+		limit = { has_variable = hb_ix_f8_$K$ }
+		set_variable = { name = hb_ix_f9_$K$ value = var:hb_ix_f8_$K$ }
+	}
+	if = {
+		limit = { has_variable = hb_ix_f7_$K$ }
+		set_variable = { name = hb_ix_f8_$K$ value = var:hb_ix_f7_$K$ }
+	}
+	if = {
+		limit = { has_variable = hb_ix_f6_$K$ }
+		set_variable = { name = hb_ix_f7_$K$ value = var:hb_ix_f6_$K$ }
+	}
+	if = {
+		limit = { has_variable = hb_ix_f5_$K$ }
+		set_variable = { name = hb_ix_f6_$K$ value = var:hb_ix_f5_$K$ }
+	}
+	if = {
+		limit = { has_variable = hb_ix_f4_$K$ }
+		set_variable = { name = hb_ix_f5_$K$ value = var:hb_ix_f4_$K$ }
+	}
+	if = {
+		limit = { has_variable = hb_ix_f3_$K$ }
+		set_variable = { name = hb_ix_f4_$K$ value = var:hb_ix_f3_$K$ }
+	}
+	if = {
+		limit = { has_variable = hb_ix_f2_$K$ }
+		set_variable = { name = hb_ix_f3_$K$ value = var:hb_ix_f2_$K$ }
+	}
+	if = {
+		limit = { has_variable = hb_ix_f1_$K$ }
+		set_variable = { name = hb_ix_f2_$K$ value = var:hb_ix_f1_$K$ }
+	}
+	set_variable = { name = hb_ix_h1_$K$ value = var:hb_ix_px_$K$ }
+	set_variable = { name = hb_ix_f1_$K$ value = var:hb_ix_fv_$K$ }
+}
+hb_ix_line = {	# 算折线：$C$ 是图的代号，m 大盘 s 选中的
+	set_local_variable = { name = hb_hi value = { value = var:hb_ix_px_$K$ min = var:hb_ix_fv_$K$ } }
+	set_local_variable = { name = hb_lo value = { value = var:hb_ix_px_$K$ max = var:hb_ix_fv_$K$ } }
+	if = {
+		limit = { has_variable = hb_ix_h1_$K$ }
+		set_local_variable = { name = hb_hi value = { value = local_var:hb_hi min = var:hb_ix_h1_$K$ min = var:hb_ix_f1_$K$ } }
+		set_local_variable = { name = hb_lo value = { value = local_var:hb_lo max = var:hb_ix_h1_$K$ max = var:hb_ix_f1_$K$ } }
+	}
+	if = {
+		limit = { has_variable = hb_ix_h2_$K$ }
+		set_local_variable = { name = hb_hi value = { value = local_var:hb_hi min = var:hb_ix_h2_$K$ min = var:hb_ix_f2_$K$ } }
+		set_local_variable = { name = hb_lo value = { value = local_var:hb_lo max = var:hb_ix_h2_$K$ max = var:hb_ix_f2_$K$ } }
+	}
+	if = {
+		limit = { has_variable = hb_ix_h3_$K$ }
+		set_local_variable = { name = hb_hi value = { value = local_var:hb_hi min = var:hb_ix_h3_$K$ min = var:hb_ix_f3_$K$ } }
+		set_local_variable = { name = hb_lo value = { value = local_var:hb_lo max = var:hb_ix_h3_$K$ max = var:hb_ix_f3_$K$ } }
+	}
+	if = {
+		limit = { has_variable = hb_ix_h4_$K$ }
+		set_local_variable = { name = hb_hi value = { value = local_var:hb_hi min = var:hb_ix_h4_$K$ min = var:hb_ix_f4_$K$ } }
+		set_local_variable = { name = hb_lo value = { value = local_var:hb_lo max = var:hb_ix_h4_$K$ max = var:hb_ix_f4_$K$ } }
+	}
+	if = {
+		limit = { has_variable = hb_ix_h5_$K$ }
+		set_local_variable = { name = hb_hi value = { value = local_var:hb_hi min = var:hb_ix_h5_$K$ min = var:hb_ix_f5_$K$ } }
+		set_local_variable = { name = hb_lo value = { value = local_var:hb_lo max = var:hb_ix_h5_$K$ max = var:hb_ix_f5_$K$ } }
+	}
+	if = {
+		limit = { has_variable = hb_ix_h6_$K$ }
+		set_local_variable = { name = hb_hi value = { value = local_var:hb_hi min = var:hb_ix_h6_$K$ min = var:hb_ix_f6_$K$ } }
+		set_local_variable = { name = hb_lo value = { value = local_var:hb_lo max = var:hb_ix_h6_$K$ max = var:hb_ix_f6_$K$ } }
+	}
+	if = {
+		limit = { has_variable = hb_ix_h7_$K$ }
+		set_local_variable = { name = hb_hi value = { value = local_var:hb_hi min = var:hb_ix_h7_$K$ min = var:hb_ix_f7_$K$ } }
+		set_local_variable = { name = hb_lo value = { value = local_var:hb_lo max = var:hb_ix_h7_$K$ max = var:hb_ix_f7_$K$ } }
+	}
+	if = {
+		limit = { has_variable = hb_ix_h8_$K$ }
+		set_local_variable = { name = hb_hi value = { value = local_var:hb_hi min = var:hb_ix_h8_$K$ min = var:hb_ix_f8_$K$ } }
+		set_local_variable = { name = hb_lo value = { value = local_var:hb_lo max = var:hb_ix_h8_$K$ max = var:hb_ix_f8_$K$ } }
+	}
+	if = {
+		limit = { has_variable = hb_ix_h9_$K$ }
+		set_local_variable = { name = hb_hi value = { value = local_var:hb_hi min = var:hb_ix_h9_$K$ min = var:hb_ix_f9_$K$ } }
+		set_local_variable = { name = hb_lo value = { value = local_var:hb_lo max = var:hb_ix_h9_$K$ max = var:hb_ix_f9_$K$ } }
+	}
+	if = {
+		limit = { has_variable = hb_ix_h10_$K$ }
+		set_local_variable = { name = hb_hi value = { value = local_var:hb_hi min = var:hb_ix_h10_$K$ min = var:hb_ix_f10_$K$ } }
+		set_local_variable = { name = hb_lo value = { value = local_var:hb_lo max = var:hb_ix_h10_$K$ max = var:hb_ix_f10_$K$ } }
+	}
+	if = {
+		limit = { has_variable = hb_ix_h11_$K$ }
+		set_local_variable = { name = hb_hi value = { value = local_var:hb_hi min = var:hb_ix_h11_$K$ min = var:hb_ix_f11_$K$ } }
+		set_local_variable = { name = hb_lo value = { value = local_var:hb_lo max = var:hb_ix_h11_$K$ max = var:hb_ix_f11_$K$ } }
+	}
+	if = {
+		limit = { has_variable = hb_ix_h12_$K$ }
+		set_local_variable = { name = hb_hi value = { value = local_var:hb_hi min = var:hb_ix_h12_$K$ min = var:hb_ix_f12_$K$ } }
+		set_local_variable = { name = hb_lo value = { value = local_var:hb_lo max = var:hb_ix_h12_$K$ max = var:hb_ix_f12_$K$ } }
+	}
+	if = {
+		limit = { has_variable = hb_ix_h13_$K$ }
+		set_local_variable = { name = hb_hi value = { value = local_var:hb_hi min = var:hb_ix_h13_$K$ min = var:hb_ix_f13_$K$ } }
+		set_local_variable = { name = hb_lo value = { value = local_var:hb_lo max = var:hb_ix_h13_$K$ max = var:hb_ix_f13_$K$ } }
+	}
+	if = {
+		limit = { has_variable = hb_ix_h14_$K$ }
+		set_local_variable = { name = hb_hi value = { value = local_var:hb_hi min = var:hb_ix_h14_$K$ min = var:hb_ix_f14_$K$ } }
+		set_local_variable = { name = hb_lo value = { value = local_var:hb_lo max = var:hb_ix_h14_$K$ max = var:hb_ix_f14_$K$ } }
+	}
+	if = {
+		limit = { has_variable = hb_ix_h15_$K$ }
+		set_local_variable = { name = hb_hi value = { value = local_var:hb_hi min = var:hb_ix_h15_$K$ min = var:hb_ix_f15_$K$ } }
+		set_local_variable = { name = hb_lo value = { value = local_var:hb_lo max = var:hb_ix_h15_$K$ max = var:hb_ix_f15_$K$ } }
+	}
+	if = {
+		limit = { has_variable = hb_ix_h16_$K$ }
+		set_local_variable = { name = hb_hi value = { value = local_var:hb_hi min = var:hb_ix_h16_$K$ min = var:hb_ix_f16_$K$ } }
+		set_local_variable = { name = hb_lo value = { value = local_var:hb_lo max = var:hb_ix_h16_$K$ max = var:hb_ix_f16_$K$ } }
+	}
+	if = {
+		limit = { has_variable = hb_ix_h17_$K$ }
+		set_local_variable = { name = hb_hi value = { value = local_var:hb_hi min = var:hb_ix_h17_$K$ min = var:hb_ix_f17_$K$ } }
+		set_local_variable = { name = hb_lo value = { value = local_var:hb_lo max = var:hb_ix_h17_$K$ max = var:hb_ix_f17_$K$ } }
+	}
+	if = {
+		limit = { has_variable = hb_ix_h18_$K$ }
+		set_local_variable = { name = hb_hi value = { value = local_var:hb_hi min = var:hb_ix_h18_$K$ min = var:hb_ix_f18_$K$ } }
+		set_local_variable = { name = hb_lo value = { value = local_var:hb_lo max = var:hb_ix_h18_$K$ max = var:hb_ix_f18_$K$ } }
+	}
+	if = {
+		limit = { has_variable = hb_ix_h19_$K$ }
+		set_local_variable = { name = hb_hi value = { value = local_var:hb_hi min = var:hb_ix_h19_$K$ min = var:hb_ix_f19_$K$ } }
+		set_local_variable = { name = hb_lo value = { value = local_var:hb_lo max = var:hb_ix_h19_$K$ max = var:hb_ix_f19_$K$ } }
+	}
+	if = {
+		limit = { has_variable = hb_ix_h20_$K$ }
+		set_local_variable = { name = hb_hi value = { value = local_var:hb_hi min = var:hb_ix_h20_$K$ min = var:hb_ix_f20_$K$ } }
+		set_local_variable = { name = hb_lo value = { value = local_var:hb_lo max = var:hb_ix_h20_$K$ max = var:hb_ix_f20_$K$ } }
+	}
+	if = {
+		limit = { has_variable = hb_ix_h21_$K$ }
+		set_local_variable = { name = hb_hi value = { value = local_var:hb_hi min = var:hb_ix_h21_$K$ min = var:hb_ix_f21_$K$ } }
+		set_local_variable = { name = hb_lo value = { value = local_var:hb_lo max = var:hb_ix_h21_$K$ max = var:hb_ix_f21_$K$ } }
+	}
+	if = {
+		limit = { has_variable = hb_ix_h22_$K$ }
+		set_local_variable = { name = hb_hi value = { value = local_var:hb_hi min = var:hb_ix_h22_$K$ min = var:hb_ix_f22_$K$ } }
+		set_local_variable = { name = hb_lo value = { value = local_var:hb_lo max = var:hb_ix_h22_$K$ max = var:hb_ix_f22_$K$ } }
+	}
+	if = {
+		limit = { has_variable = hb_ix_h23_$K$ }
+		set_local_variable = { name = hb_hi value = { value = local_var:hb_hi min = var:hb_ix_h23_$K$ min = var:hb_ix_f23_$K$ } }
+		set_local_variable = { name = hb_lo value = { value = local_var:hb_lo max = var:hb_ix_h23_$K$ max = var:hb_ix_f23_$K$ } }
+	}
+	if = {
+		limit = { has_variable = hb_ix_h24_$K$ }
+		set_local_variable = { name = hb_hi value = { value = local_var:hb_hi min = var:hb_ix_h24_$K$ min = var:hb_ix_f24_$K$ } }
+		set_local_variable = { name = hb_lo value = { value = local_var:hb_lo max = var:hb_ix_h24_$K$ max = var:hb_ix_f24_$K$ } }
+	}
+	set_local_variable = { name = hb_hi value = { value = local_var:hb_hi multiply = 1.02 } }
+	set_local_variable = { name = hb_lo value = { value = local_var:hb_lo multiply = 0.98 } }
+	set_local_variable = { name = hb_rg value = { value = local_var:hb_hi subtract = local_var:hb_lo min = 1 } }
+	set_variable = { name = hb_ix_$C$hi value = local_var:hb_hi }
+	set_variable = { name = hb_ix_$C$lo value = local_var:hb_lo }
+	set_variable = { name = hb_ix_$C$md value = { value = local_var:hb_hi add = local_var:hb_lo divide = 2 } }
+	set_variable = { name = hb_ix_$C$dot value = { value = var:hb_ix_px_$K$ subtract = local_var:hb_lo divide = local_var:hb_rg } }
+	set_variable = { name = hb_ix_$C$up value = 0 }
+	if = {
+		limit = { has_variable = hb_ix_h24_$K$ var:hb_ix_px_$K$ >= var:hb_ix_h24_$K$ }
+		set_variable = { name = hb_ix_$C$up value = 1 }
+	}
+	else_if = {
+		limit = { NOT = { has_variable = hb_ix_h24_$K$ } var:hb_ix_px_$K$ >= 100 }
+		set_variable = { name = hb_ix_$C$up value = 1 }
+	}
+	set_variable = { name = hb_ix_$C$s1 value = 0 }
+	set_variable = { name = hb_ix_$C$t1 value = 0 }
+	set_variable = { name = hb_ix_$C$c1 value = 0 }
+	set_variable = { name = hb_ix_$C$g1 value = 0 }
+	if = {
+		limit = { has_variable = hb_ix_h2_$K$ }
+		set_variable = { name = hb_ix_$C$c1 value = { value = var:hb_ix_h1_$K$ add = var:hb_ix_h2_$K$ divide = 2 subtract = local_var:hb_lo divide = local_var:hb_rg } }
+		set_variable = { name = hb_ix_$C$s1 value = { value = var:hb_ix_h1_$K$ subtract = var:hb_ix_h2_$K$ divide = local_var:hb_rg multiply = 48 add = 49 round = yes min = 1 max = 97 } }
+		set_variable = { name = hb_ix_$C$g1 value = { value = var:hb_ix_f1_$K$ add = var:hb_ix_f2_$K$ divide = 2 subtract = local_var:hb_lo divide = local_var:hb_rg } }
+		set_variable = { name = hb_ix_$C$t1 value = { value = var:hb_ix_f1_$K$ subtract = var:hb_ix_f2_$K$ divide = local_var:hb_rg multiply = 48 add = 49 round = yes min = 1 max = 97 } }
+	}
+	set_variable = { name = hb_ix_$C$s2 value = 0 }
+	set_variable = { name = hb_ix_$C$t2 value = 0 }
+	set_variable = { name = hb_ix_$C$c2 value = 0 }
+	set_variable = { name = hb_ix_$C$g2 value = 0 }
+	if = {
+		limit = { has_variable = hb_ix_h3_$K$ }
+		set_variable = { name = hb_ix_$C$c2 value = { value = var:hb_ix_h2_$K$ add = var:hb_ix_h3_$K$ divide = 2 subtract = local_var:hb_lo divide = local_var:hb_rg } }
+		set_variable = { name = hb_ix_$C$s2 value = { value = var:hb_ix_h2_$K$ subtract = var:hb_ix_h3_$K$ divide = local_var:hb_rg multiply = 48 add = 49 round = yes min = 1 max = 97 } }
+		set_variable = { name = hb_ix_$C$g2 value = { value = var:hb_ix_f2_$K$ add = var:hb_ix_f3_$K$ divide = 2 subtract = local_var:hb_lo divide = local_var:hb_rg } }
+		set_variable = { name = hb_ix_$C$t2 value = { value = var:hb_ix_f2_$K$ subtract = var:hb_ix_f3_$K$ divide = local_var:hb_rg multiply = 48 add = 49 round = yes min = 1 max = 97 } }
+	}
+	set_variable = { name = hb_ix_$C$s3 value = 0 }
+	set_variable = { name = hb_ix_$C$t3 value = 0 }
+	set_variable = { name = hb_ix_$C$c3 value = 0 }
+	set_variable = { name = hb_ix_$C$g3 value = 0 }
+	if = {
+		limit = { has_variable = hb_ix_h4_$K$ }
+		set_variable = { name = hb_ix_$C$c3 value = { value = var:hb_ix_h3_$K$ add = var:hb_ix_h4_$K$ divide = 2 subtract = local_var:hb_lo divide = local_var:hb_rg } }
+		set_variable = { name = hb_ix_$C$s3 value = { value = var:hb_ix_h3_$K$ subtract = var:hb_ix_h4_$K$ divide = local_var:hb_rg multiply = 48 add = 49 round = yes min = 1 max = 97 } }
+		set_variable = { name = hb_ix_$C$g3 value = { value = var:hb_ix_f3_$K$ add = var:hb_ix_f4_$K$ divide = 2 subtract = local_var:hb_lo divide = local_var:hb_rg } }
+		set_variable = { name = hb_ix_$C$t3 value = { value = var:hb_ix_f3_$K$ subtract = var:hb_ix_f4_$K$ divide = local_var:hb_rg multiply = 48 add = 49 round = yes min = 1 max = 97 } }
+	}
+	set_variable = { name = hb_ix_$C$s4 value = 0 }
+	set_variable = { name = hb_ix_$C$t4 value = 0 }
+	set_variable = { name = hb_ix_$C$c4 value = 0 }
+	set_variable = { name = hb_ix_$C$g4 value = 0 }
+	if = {
+		limit = { has_variable = hb_ix_h5_$K$ }
+		set_variable = { name = hb_ix_$C$c4 value = { value = var:hb_ix_h4_$K$ add = var:hb_ix_h5_$K$ divide = 2 subtract = local_var:hb_lo divide = local_var:hb_rg } }
+		set_variable = { name = hb_ix_$C$s4 value = { value = var:hb_ix_h4_$K$ subtract = var:hb_ix_h5_$K$ divide = local_var:hb_rg multiply = 48 add = 49 round = yes min = 1 max = 97 } }
+		set_variable = { name = hb_ix_$C$g4 value = { value = var:hb_ix_f4_$K$ add = var:hb_ix_f5_$K$ divide = 2 subtract = local_var:hb_lo divide = local_var:hb_rg } }
+		set_variable = { name = hb_ix_$C$t4 value = { value = var:hb_ix_f4_$K$ subtract = var:hb_ix_f5_$K$ divide = local_var:hb_rg multiply = 48 add = 49 round = yes min = 1 max = 97 } }
+	}
+	set_variable = { name = hb_ix_$C$s5 value = 0 }
+	set_variable = { name = hb_ix_$C$t5 value = 0 }
+	set_variable = { name = hb_ix_$C$c5 value = 0 }
+	set_variable = { name = hb_ix_$C$g5 value = 0 }
+	if = {
+		limit = { has_variable = hb_ix_h6_$K$ }
+		set_variable = { name = hb_ix_$C$c5 value = { value = var:hb_ix_h5_$K$ add = var:hb_ix_h6_$K$ divide = 2 subtract = local_var:hb_lo divide = local_var:hb_rg } }
+		set_variable = { name = hb_ix_$C$s5 value = { value = var:hb_ix_h5_$K$ subtract = var:hb_ix_h6_$K$ divide = local_var:hb_rg multiply = 48 add = 49 round = yes min = 1 max = 97 } }
+		set_variable = { name = hb_ix_$C$g5 value = { value = var:hb_ix_f5_$K$ add = var:hb_ix_f6_$K$ divide = 2 subtract = local_var:hb_lo divide = local_var:hb_rg } }
+		set_variable = { name = hb_ix_$C$t5 value = { value = var:hb_ix_f5_$K$ subtract = var:hb_ix_f6_$K$ divide = local_var:hb_rg multiply = 48 add = 49 round = yes min = 1 max = 97 } }
+	}
+	set_variable = { name = hb_ix_$C$s6 value = 0 }
+	set_variable = { name = hb_ix_$C$t6 value = 0 }
+	set_variable = { name = hb_ix_$C$c6 value = 0 }
+	set_variable = { name = hb_ix_$C$g6 value = 0 }
+	if = {
+		limit = { has_variable = hb_ix_h7_$K$ }
+		set_variable = { name = hb_ix_$C$c6 value = { value = var:hb_ix_h6_$K$ add = var:hb_ix_h7_$K$ divide = 2 subtract = local_var:hb_lo divide = local_var:hb_rg } }
+		set_variable = { name = hb_ix_$C$s6 value = { value = var:hb_ix_h6_$K$ subtract = var:hb_ix_h7_$K$ divide = local_var:hb_rg multiply = 48 add = 49 round = yes min = 1 max = 97 } }
+		set_variable = { name = hb_ix_$C$g6 value = { value = var:hb_ix_f6_$K$ add = var:hb_ix_f7_$K$ divide = 2 subtract = local_var:hb_lo divide = local_var:hb_rg } }
+		set_variable = { name = hb_ix_$C$t6 value = { value = var:hb_ix_f6_$K$ subtract = var:hb_ix_f7_$K$ divide = local_var:hb_rg multiply = 48 add = 49 round = yes min = 1 max = 97 } }
+	}
+	set_variable = { name = hb_ix_$C$s7 value = 0 }
+	set_variable = { name = hb_ix_$C$t7 value = 0 }
+	set_variable = { name = hb_ix_$C$c7 value = 0 }
+	set_variable = { name = hb_ix_$C$g7 value = 0 }
+	if = {
+		limit = { has_variable = hb_ix_h8_$K$ }
+		set_variable = { name = hb_ix_$C$c7 value = { value = var:hb_ix_h7_$K$ add = var:hb_ix_h8_$K$ divide = 2 subtract = local_var:hb_lo divide = local_var:hb_rg } }
+		set_variable = { name = hb_ix_$C$s7 value = { value = var:hb_ix_h7_$K$ subtract = var:hb_ix_h8_$K$ divide = local_var:hb_rg multiply = 48 add = 49 round = yes min = 1 max = 97 } }
+		set_variable = { name = hb_ix_$C$g7 value = { value = var:hb_ix_f7_$K$ add = var:hb_ix_f8_$K$ divide = 2 subtract = local_var:hb_lo divide = local_var:hb_rg } }
+		set_variable = { name = hb_ix_$C$t7 value = { value = var:hb_ix_f7_$K$ subtract = var:hb_ix_f8_$K$ divide = local_var:hb_rg multiply = 48 add = 49 round = yes min = 1 max = 97 } }
+	}
+	set_variable = { name = hb_ix_$C$s8 value = 0 }
+	set_variable = { name = hb_ix_$C$t8 value = 0 }
+	set_variable = { name = hb_ix_$C$c8 value = 0 }
+	set_variable = { name = hb_ix_$C$g8 value = 0 }
+	if = {
+		limit = { has_variable = hb_ix_h9_$K$ }
+		set_variable = { name = hb_ix_$C$c8 value = { value = var:hb_ix_h8_$K$ add = var:hb_ix_h9_$K$ divide = 2 subtract = local_var:hb_lo divide = local_var:hb_rg } }
+		set_variable = { name = hb_ix_$C$s8 value = { value = var:hb_ix_h8_$K$ subtract = var:hb_ix_h9_$K$ divide = local_var:hb_rg multiply = 48 add = 49 round = yes min = 1 max = 97 } }
+		set_variable = { name = hb_ix_$C$g8 value = { value = var:hb_ix_f8_$K$ add = var:hb_ix_f9_$K$ divide = 2 subtract = local_var:hb_lo divide = local_var:hb_rg } }
+		set_variable = { name = hb_ix_$C$t8 value = { value = var:hb_ix_f8_$K$ subtract = var:hb_ix_f9_$K$ divide = local_var:hb_rg multiply = 48 add = 49 round = yes min = 1 max = 97 } }
+	}
+	set_variable = { name = hb_ix_$C$s9 value = 0 }
+	set_variable = { name = hb_ix_$C$t9 value = 0 }
+	set_variable = { name = hb_ix_$C$c9 value = 0 }
+	set_variable = { name = hb_ix_$C$g9 value = 0 }
+	if = {
+		limit = { has_variable = hb_ix_h10_$K$ }
+		set_variable = { name = hb_ix_$C$c9 value = { value = var:hb_ix_h9_$K$ add = var:hb_ix_h10_$K$ divide = 2 subtract = local_var:hb_lo divide = local_var:hb_rg } }
+		set_variable = { name = hb_ix_$C$s9 value = { value = var:hb_ix_h9_$K$ subtract = var:hb_ix_h10_$K$ divide = local_var:hb_rg multiply = 48 add = 49 round = yes min = 1 max = 97 } }
+		set_variable = { name = hb_ix_$C$g9 value = { value = var:hb_ix_f9_$K$ add = var:hb_ix_f10_$K$ divide = 2 subtract = local_var:hb_lo divide = local_var:hb_rg } }
+		set_variable = { name = hb_ix_$C$t9 value = { value = var:hb_ix_f9_$K$ subtract = var:hb_ix_f10_$K$ divide = local_var:hb_rg multiply = 48 add = 49 round = yes min = 1 max = 97 } }
+	}
+	set_variable = { name = hb_ix_$C$s10 value = 0 }
+	set_variable = { name = hb_ix_$C$t10 value = 0 }
+	set_variable = { name = hb_ix_$C$c10 value = 0 }
+	set_variable = { name = hb_ix_$C$g10 value = 0 }
+	if = {
+		limit = { has_variable = hb_ix_h11_$K$ }
+		set_variable = { name = hb_ix_$C$c10 value = { value = var:hb_ix_h10_$K$ add = var:hb_ix_h11_$K$ divide = 2 subtract = local_var:hb_lo divide = local_var:hb_rg } }
+		set_variable = { name = hb_ix_$C$s10 value = { value = var:hb_ix_h10_$K$ subtract = var:hb_ix_h11_$K$ divide = local_var:hb_rg multiply = 48 add = 49 round = yes min = 1 max = 97 } }
+		set_variable = { name = hb_ix_$C$g10 value = { value = var:hb_ix_f10_$K$ add = var:hb_ix_f11_$K$ divide = 2 subtract = local_var:hb_lo divide = local_var:hb_rg } }
+		set_variable = { name = hb_ix_$C$t10 value = { value = var:hb_ix_f10_$K$ subtract = var:hb_ix_f11_$K$ divide = local_var:hb_rg multiply = 48 add = 49 round = yes min = 1 max = 97 } }
+	}
+	set_variable = { name = hb_ix_$C$s11 value = 0 }
+	set_variable = { name = hb_ix_$C$t11 value = 0 }
+	set_variable = { name = hb_ix_$C$c11 value = 0 }
+	set_variable = { name = hb_ix_$C$g11 value = 0 }
+	if = {
+		limit = { has_variable = hb_ix_h12_$K$ }
+		set_variable = { name = hb_ix_$C$c11 value = { value = var:hb_ix_h11_$K$ add = var:hb_ix_h12_$K$ divide = 2 subtract = local_var:hb_lo divide = local_var:hb_rg } }
+		set_variable = { name = hb_ix_$C$s11 value = { value = var:hb_ix_h11_$K$ subtract = var:hb_ix_h12_$K$ divide = local_var:hb_rg multiply = 48 add = 49 round = yes min = 1 max = 97 } }
+		set_variable = { name = hb_ix_$C$g11 value = { value = var:hb_ix_f11_$K$ add = var:hb_ix_f12_$K$ divide = 2 subtract = local_var:hb_lo divide = local_var:hb_rg } }
+		set_variable = { name = hb_ix_$C$t11 value = { value = var:hb_ix_f11_$K$ subtract = var:hb_ix_f12_$K$ divide = local_var:hb_rg multiply = 48 add = 49 round = yes min = 1 max = 97 } }
+	}
+	set_variable = { name = hb_ix_$C$s12 value = 0 }
+	set_variable = { name = hb_ix_$C$t12 value = 0 }
+	set_variable = { name = hb_ix_$C$c12 value = 0 }
+	set_variable = { name = hb_ix_$C$g12 value = 0 }
+	if = {
+		limit = { has_variable = hb_ix_h13_$K$ }
+		set_variable = { name = hb_ix_$C$c12 value = { value = var:hb_ix_h12_$K$ add = var:hb_ix_h13_$K$ divide = 2 subtract = local_var:hb_lo divide = local_var:hb_rg } }
+		set_variable = { name = hb_ix_$C$s12 value = { value = var:hb_ix_h12_$K$ subtract = var:hb_ix_h13_$K$ divide = local_var:hb_rg multiply = 48 add = 49 round = yes min = 1 max = 97 } }
+		set_variable = { name = hb_ix_$C$g12 value = { value = var:hb_ix_f12_$K$ add = var:hb_ix_f13_$K$ divide = 2 subtract = local_var:hb_lo divide = local_var:hb_rg } }
+		set_variable = { name = hb_ix_$C$t12 value = { value = var:hb_ix_f12_$K$ subtract = var:hb_ix_f13_$K$ divide = local_var:hb_rg multiply = 48 add = 49 round = yes min = 1 max = 97 } }
+	}
+	set_variable = { name = hb_ix_$C$s13 value = 0 }
+	set_variable = { name = hb_ix_$C$t13 value = 0 }
+	set_variable = { name = hb_ix_$C$c13 value = 0 }
+	set_variable = { name = hb_ix_$C$g13 value = 0 }
+	if = {
+		limit = { has_variable = hb_ix_h14_$K$ }
+		set_variable = { name = hb_ix_$C$c13 value = { value = var:hb_ix_h13_$K$ add = var:hb_ix_h14_$K$ divide = 2 subtract = local_var:hb_lo divide = local_var:hb_rg } }
+		set_variable = { name = hb_ix_$C$s13 value = { value = var:hb_ix_h13_$K$ subtract = var:hb_ix_h14_$K$ divide = local_var:hb_rg multiply = 48 add = 49 round = yes min = 1 max = 97 } }
+		set_variable = { name = hb_ix_$C$g13 value = { value = var:hb_ix_f13_$K$ add = var:hb_ix_f14_$K$ divide = 2 subtract = local_var:hb_lo divide = local_var:hb_rg } }
+		set_variable = { name = hb_ix_$C$t13 value = { value = var:hb_ix_f13_$K$ subtract = var:hb_ix_f14_$K$ divide = local_var:hb_rg multiply = 48 add = 49 round = yes min = 1 max = 97 } }
+	}
+	set_variable = { name = hb_ix_$C$s14 value = 0 }
+	set_variable = { name = hb_ix_$C$t14 value = 0 }
+	set_variable = { name = hb_ix_$C$c14 value = 0 }
+	set_variable = { name = hb_ix_$C$g14 value = 0 }
+	if = {
+		limit = { has_variable = hb_ix_h15_$K$ }
+		set_variable = { name = hb_ix_$C$c14 value = { value = var:hb_ix_h14_$K$ add = var:hb_ix_h15_$K$ divide = 2 subtract = local_var:hb_lo divide = local_var:hb_rg } }
+		set_variable = { name = hb_ix_$C$s14 value = { value = var:hb_ix_h14_$K$ subtract = var:hb_ix_h15_$K$ divide = local_var:hb_rg multiply = 48 add = 49 round = yes min = 1 max = 97 } }
+		set_variable = { name = hb_ix_$C$g14 value = { value = var:hb_ix_f14_$K$ add = var:hb_ix_f15_$K$ divide = 2 subtract = local_var:hb_lo divide = local_var:hb_rg } }
+		set_variable = { name = hb_ix_$C$t14 value = { value = var:hb_ix_f14_$K$ subtract = var:hb_ix_f15_$K$ divide = local_var:hb_rg multiply = 48 add = 49 round = yes min = 1 max = 97 } }
+	}
+	set_variable = { name = hb_ix_$C$s15 value = 0 }
+	set_variable = { name = hb_ix_$C$t15 value = 0 }
+	set_variable = { name = hb_ix_$C$c15 value = 0 }
+	set_variable = { name = hb_ix_$C$g15 value = 0 }
+	if = {
+		limit = { has_variable = hb_ix_h16_$K$ }
+		set_variable = { name = hb_ix_$C$c15 value = { value = var:hb_ix_h15_$K$ add = var:hb_ix_h16_$K$ divide = 2 subtract = local_var:hb_lo divide = local_var:hb_rg } }
+		set_variable = { name = hb_ix_$C$s15 value = { value = var:hb_ix_h15_$K$ subtract = var:hb_ix_h16_$K$ divide = local_var:hb_rg multiply = 48 add = 49 round = yes min = 1 max = 97 } }
+		set_variable = { name = hb_ix_$C$g15 value = { value = var:hb_ix_f15_$K$ add = var:hb_ix_f16_$K$ divide = 2 subtract = local_var:hb_lo divide = local_var:hb_rg } }
+		set_variable = { name = hb_ix_$C$t15 value = { value = var:hb_ix_f15_$K$ subtract = var:hb_ix_f16_$K$ divide = local_var:hb_rg multiply = 48 add = 49 round = yes min = 1 max = 97 } }
+	}
+	set_variable = { name = hb_ix_$C$s16 value = 0 }
+	set_variable = { name = hb_ix_$C$t16 value = 0 }
+	set_variable = { name = hb_ix_$C$c16 value = 0 }
+	set_variable = { name = hb_ix_$C$g16 value = 0 }
+	if = {
+		limit = { has_variable = hb_ix_h17_$K$ }
+		set_variable = { name = hb_ix_$C$c16 value = { value = var:hb_ix_h16_$K$ add = var:hb_ix_h17_$K$ divide = 2 subtract = local_var:hb_lo divide = local_var:hb_rg } }
+		set_variable = { name = hb_ix_$C$s16 value = { value = var:hb_ix_h16_$K$ subtract = var:hb_ix_h17_$K$ divide = local_var:hb_rg multiply = 48 add = 49 round = yes min = 1 max = 97 } }
+		set_variable = { name = hb_ix_$C$g16 value = { value = var:hb_ix_f16_$K$ add = var:hb_ix_f17_$K$ divide = 2 subtract = local_var:hb_lo divide = local_var:hb_rg } }
+		set_variable = { name = hb_ix_$C$t16 value = { value = var:hb_ix_f16_$K$ subtract = var:hb_ix_f17_$K$ divide = local_var:hb_rg multiply = 48 add = 49 round = yes min = 1 max = 97 } }
+	}
+	set_variable = { name = hb_ix_$C$s17 value = 0 }
+	set_variable = { name = hb_ix_$C$t17 value = 0 }
+	set_variable = { name = hb_ix_$C$c17 value = 0 }
+	set_variable = { name = hb_ix_$C$g17 value = 0 }
+	if = {
+		limit = { has_variable = hb_ix_h18_$K$ }
+		set_variable = { name = hb_ix_$C$c17 value = { value = var:hb_ix_h17_$K$ add = var:hb_ix_h18_$K$ divide = 2 subtract = local_var:hb_lo divide = local_var:hb_rg } }
+		set_variable = { name = hb_ix_$C$s17 value = { value = var:hb_ix_h17_$K$ subtract = var:hb_ix_h18_$K$ divide = local_var:hb_rg multiply = 48 add = 49 round = yes min = 1 max = 97 } }
+		set_variable = { name = hb_ix_$C$g17 value = { value = var:hb_ix_f17_$K$ add = var:hb_ix_f18_$K$ divide = 2 subtract = local_var:hb_lo divide = local_var:hb_rg } }
+		set_variable = { name = hb_ix_$C$t17 value = { value = var:hb_ix_f17_$K$ subtract = var:hb_ix_f18_$K$ divide = local_var:hb_rg multiply = 48 add = 49 round = yes min = 1 max = 97 } }
+	}
+	set_variable = { name = hb_ix_$C$s18 value = 0 }
+	set_variable = { name = hb_ix_$C$t18 value = 0 }
+	set_variable = { name = hb_ix_$C$c18 value = 0 }
+	set_variable = { name = hb_ix_$C$g18 value = 0 }
+	if = {
+		limit = { has_variable = hb_ix_h19_$K$ }
+		set_variable = { name = hb_ix_$C$c18 value = { value = var:hb_ix_h18_$K$ add = var:hb_ix_h19_$K$ divide = 2 subtract = local_var:hb_lo divide = local_var:hb_rg } }
+		set_variable = { name = hb_ix_$C$s18 value = { value = var:hb_ix_h18_$K$ subtract = var:hb_ix_h19_$K$ divide = local_var:hb_rg multiply = 48 add = 49 round = yes min = 1 max = 97 } }
+		set_variable = { name = hb_ix_$C$g18 value = { value = var:hb_ix_f18_$K$ add = var:hb_ix_f19_$K$ divide = 2 subtract = local_var:hb_lo divide = local_var:hb_rg } }
+		set_variable = { name = hb_ix_$C$t18 value = { value = var:hb_ix_f18_$K$ subtract = var:hb_ix_f19_$K$ divide = local_var:hb_rg multiply = 48 add = 49 round = yes min = 1 max = 97 } }
+	}
+	set_variable = { name = hb_ix_$C$s19 value = 0 }
+	set_variable = { name = hb_ix_$C$t19 value = 0 }
+	set_variable = { name = hb_ix_$C$c19 value = 0 }
+	set_variable = { name = hb_ix_$C$g19 value = 0 }
+	if = {
+		limit = { has_variable = hb_ix_h20_$K$ }
+		set_variable = { name = hb_ix_$C$c19 value = { value = var:hb_ix_h19_$K$ add = var:hb_ix_h20_$K$ divide = 2 subtract = local_var:hb_lo divide = local_var:hb_rg } }
+		set_variable = { name = hb_ix_$C$s19 value = { value = var:hb_ix_h19_$K$ subtract = var:hb_ix_h20_$K$ divide = local_var:hb_rg multiply = 48 add = 49 round = yes min = 1 max = 97 } }
+		set_variable = { name = hb_ix_$C$g19 value = { value = var:hb_ix_f19_$K$ add = var:hb_ix_f20_$K$ divide = 2 subtract = local_var:hb_lo divide = local_var:hb_rg } }
+		set_variable = { name = hb_ix_$C$t19 value = { value = var:hb_ix_f19_$K$ subtract = var:hb_ix_f20_$K$ divide = local_var:hb_rg multiply = 48 add = 49 round = yes min = 1 max = 97 } }
+	}
+	set_variable = { name = hb_ix_$C$s20 value = 0 }
+	set_variable = { name = hb_ix_$C$t20 value = 0 }
+	set_variable = { name = hb_ix_$C$c20 value = 0 }
+	set_variable = { name = hb_ix_$C$g20 value = 0 }
+	if = {
+		limit = { has_variable = hb_ix_h21_$K$ }
+		set_variable = { name = hb_ix_$C$c20 value = { value = var:hb_ix_h20_$K$ add = var:hb_ix_h21_$K$ divide = 2 subtract = local_var:hb_lo divide = local_var:hb_rg } }
+		set_variable = { name = hb_ix_$C$s20 value = { value = var:hb_ix_h20_$K$ subtract = var:hb_ix_h21_$K$ divide = local_var:hb_rg multiply = 48 add = 49 round = yes min = 1 max = 97 } }
+		set_variable = { name = hb_ix_$C$g20 value = { value = var:hb_ix_f20_$K$ add = var:hb_ix_f21_$K$ divide = 2 subtract = local_var:hb_lo divide = local_var:hb_rg } }
+		set_variable = { name = hb_ix_$C$t20 value = { value = var:hb_ix_f20_$K$ subtract = var:hb_ix_f21_$K$ divide = local_var:hb_rg multiply = 48 add = 49 round = yes min = 1 max = 97 } }
+	}
+	set_variable = { name = hb_ix_$C$s21 value = 0 }
+	set_variable = { name = hb_ix_$C$t21 value = 0 }
+	set_variable = { name = hb_ix_$C$c21 value = 0 }
+	set_variable = { name = hb_ix_$C$g21 value = 0 }
+	if = {
+		limit = { has_variable = hb_ix_h22_$K$ }
+		set_variable = { name = hb_ix_$C$c21 value = { value = var:hb_ix_h21_$K$ add = var:hb_ix_h22_$K$ divide = 2 subtract = local_var:hb_lo divide = local_var:hb_rg } }
+		set_variable = { name = hb_ix_$C$s21 value = { value = var:hb_ix_h21_$K$ subtract = var:hb_ix_h22_$K$ divide = local_var:hb_rg multiply = 48 add = 49 round = yes min = 1 max = 97 } }
+		set_variable = { name = hb_ix_$C$g21 value = { value = var:hb_ix_f21_$K$ add = var:hb_ix_f22_$K$ divide = 2 subtract = local_var:hb_lo divide = local_var:hb_rg } }
+		set_variable = { name = hb_ix_$C$t21 value = { value = var:hb_ix_f21_$K$ subtract = var:hb_ix_f22_$K$ divide = local_var:hb_rg multiply = 48 add = 49 round = yes min = 1 max = 97 } }
+	}
+	set_variable = { name = hb_ix_$C$s22 value = 0 }
+	set_variable = { name = hb_ix_$C$t22 value = 0 }
+	set_variable = { name = hb_ix_$C$c22 value = 0 }
+	set_variable = { name = hb_ix_$C$g22 value = 0 }
+	if = {
+		limit = { has_variable = hb_ix_h23_$K$ }
+		set_variable = { name = hb_ix_$C$c22 value = { value = var:hb_ix_h22_$K$ add = var:hb_ix_h23_$K$ divide = 2 subtract = local_var:hb_lo divide = local_var:hb_rg } }
+		set_variable = { name = hb_ix_$C$s22 value = { value = var:hb_ix_h22_$K$ subtract = var:hb_ix_h23_$K$ divide = local_var:hb_rg multiply = 48 add = 49 round = yes min = 1 max = 97 } }
+		set_variable = { name = hb_ix_$C$g22 value = { value = var:hb_ix_f22_$K$ add = var:hb_ix_f23_$K$ divide = 2 subtract = local_var:hb_lo divide = local_var:hb_rg } }
+		set_variable = { name = hb_ix_$C$t22 value = { value = var:hb_ix_f22_$K$ subtract = var:hb_ix_f23_$K$ divide = local_var:hb_rg multiply = 48 add = 49 round = yes min = 1 max = 97 } }
+	}
+	set_variable = { name = hb_ix_$C$s23 value = 0 }
+	set_variable = { name = hb_ix_$C$t23 value = 0 }
+	set_variable = { name = hb_ix_$C$c23 value = 0 }
+	set_variable = { name = hb_ix_$C$g23 value = 0 }
+	if = {
+		limit = { has_variable = hb_ix_h24_$K$ }
+		set_variable = { name = hb_ix_$C$c23 value = { value = var:hb_ix_h23_$K$ add = var:hb_ix_h24_$K$ divide = 2 subtract = local_var:hb_lo divide = local_var:hb_rg } }
+		set_variable = { name = hb_ix_$C$s23 value = { value = var:hb_ix_h23_$K$ subtract = var:hb_ix_h24_$K$ divide = local_var:hb_rg multiply = 48 add = 49 round = yes min = 1 max = 97 } }
+		set_variable = { name = hb_ix_$C$g23 value = { value = var:hb_ix_f23_$K$ add = var:hb_ix_f24_$K$ divide = 2 subtract = local_var:hb_lo divide = local_var:hb_rg } }
+		set_variable = { name = hb_ix_$C$t23 value = { value = var:hb_ix_f23_$K$ subtract = var:hb_ix_f24_$K$ divide = local_var:hb_rg multiply = 48 add = 49 round = yes min = 1 max = 97 } }
+	}
+}
+hb_ix_copy = {
+	hb_ix_line = { K = $K$ C = s }
+	set_variable = { name = hb_ix_s_px value = var:hb_ix_px_$K$ }
+	set_variable = { name = hb_ix_s_fv value = var:hb_ix_fv_$K$ }
+	set_variable = { name = hb_ix_s_chg value = var:hb_ix_chg_$K$ }
+	set_variable = { name = hb_ix_s_pc value = var:hb_ix_pc_$K$ }
+	set_variable = { name = hb_ix_s_d1 value = var:hb_ix_d1_$K$ }
+	set_variable = { name = hb_ix_s_d2 value = var:hb_ix_d2_$K$ }
+	set_variable = { name = hb_ix_s_d3 value = var:hb_ix_d3_$K$ }
+	set_variable = { name = hb_ix_s_d4 value = var:hb_ix_d4_$K$ }
+	set_variable = { name = hb_ix_s_lv value = var:hb_ix_lv_$K$ }
+	set_variable = { name = hb_ix_s_age value = var:hb_ix_age_$K$ }
+	set_variable = { name = hb_ix_s_cost value = var:hb_ix_cost_$K$ }
+	set_variable = { name = hb_ix_s_val value = var:hb_ix_val_$K$ }
+	set_variable = { name = hb_ix_s_cap value = var:hb_ix_cap_$K$ }
+	set_variable = { name = hb_ix_s_y value = var:hb_ix_y_$K$ }
+	set_variable = { name = hb_ix_s_ai value = var:hb_ix_ai_$K$ }
+	set_variable = { name = hb_ix_s_g value = var:hb_ix_g_$K$ }
+	set_variable = { name = hb_ix_s_old value = { value = var:hb_ix_px_$K$ subtract = var:hb_ix_chg_$K$ } }
+	set_variable = { name = hb_ix_s_ex value = { value = var:hb_ix_px_$K$ divide = { value = var:hb_ix_fv_$K$ min = 1 } subtract = 1 multiply = 100 } }
+}
+hb_ix_show = {
+	if = {
+		limit = { var:hb_ix_sel = 99 }
+		hb_ix_copy = { K = mk }
+	}
+	else = {
+		if = {
+			limit = { var:hb_ix_sel = 1 }
+			hb_ix_copy = { K = grain }
+		}
+		else_if = {
+			limit = { var:hb_ix_sel = 2 }
+			hb_ix_copy = { K = cotton }
+		}
+		else_if = {
+			limit = { var:hb_ix_sel = 3 }
+			hb_ix_copy = { K = silk }
+		}
+		else_if = {
+			limit = { var:hb_ix_sel = 4 }
+			hb_ix_copy = { K = tea }
+		}
+		else_if = {
+			limit = { var:hb_ix_sel = 5 }
+			hb_ix_copy = { K = sugar }
+		}
+		else_if = {
+			limit = { var:hb_ix_sel = 6 }
+			hb_ix_copy = { K = tobacco }
+		}
+		else_if = {
+			limit = { var:hb_ix_sel = 7 }
+			hb_ix_copy = { K = dye }
+		}
+		else_if = {
+			limit = { var:hb_ix_sel = 8 }
+			hb_ix_copy = { K = ranch }
+		}
+		else_if = {
+			limit = { var:hb_ix_sel = 9 }
+			hb_ix_copy = { K = coal }
+		}
+		else_if = {
+			limit = { var:hb_ix_sel = 10 }
+			hb_ix_copy = { K = iron }
+		}
+		else_if = {
+			limit = { var:hb_ix_sel = 11 }
+			hb_ix_copy = { K = lead }
+		}
+		else_if = {
+			limit = { var:hb_ix_sel = 12 }
+			hb_ix_copy = { K = sulfur }
+		}
+		else_if = {
+			limit = { var:hb_ix_sel = 13 }
+			hb_ix_copy = { K = gold }
+		}
+		else_if = {
+			limit = { var:hb_ix_sel = 14 }
+			hb_ix_copy = { K = oil }
+		}
+		else_if = {
+			limit = { var:hb_ix_sel = 15 }
+			hb_ix_copy = { K = rubber }
+		}
+		else_if = {
+			limit = { var:hb_ix_sel = 16 }
+			hb_ix_copy = { K = wood }
+		}
+		else_if = {
+			limit = { var:hb_ix_sel = 17 }
+			hb_ix_copy = { K = textile }
+		}
+		else_if = {
+			limit = { var:hb_ix_sel = 18 }
+			hb_ix_copy = { K = furniture }
+		}
+		else_if = {
+			limit = { var:hb_ix_sel = 19 }
+			hb_ix_copy = { K = glass }
+		}
+		else_if = {
+			limit = { var:hb_ix_sel = 20 }
+			hb_ix_copy = { K = paper }
+		}
+		else_if = {
+			limit = { var:hb_ix_sel = 21 }
+			hb_ix_copy = { K = food }
+		}
+		else_if = {
+			limit = { var:hb_ix_sel = 22 }
+			hb_ix_copy = { K = steel }
+		}
+		else_if = {
+			limit = { var:hb_ix_sel = 23 }
+			hb_ix_copy = { K = tools }
+		}
+		else_if = {
+			limit = { var:hb_ix_sel = 24 }
+			hb_ix_copy = { K = motor }
+		}
+		else_if = {
+			limit = { var:hb_ix_sel = 25 }
+			hb_ix_copy = { K = auto }
+		}
+		else_if = {
+			limit = { var:hb_ix_sel = 26 }
+			hb_ix_copy = { K = chem }
+		}
+		else_if = {
+			limit = { var:hb_ix_sel = 27 }
+			hb_ix_copy = { K = electric }
+		}
+		else_if = {
+			limit = { var:hb_ix_sel = 28 }
+			hb_ix_copy = { K = power }
+		}
+		else_if = {
+			limit = { var:hb_ix_sel = 29 }
+			hb_ix_copy = { K = explosive }
+		}
+		else_if = {
+			limit = { var:hb_ix_sel = 30 }
+			hb_ix_copy = { K = arms }
+		}
+		else_if = {
+			limit = { var:hb_ix_sel = 31 }
+			hb_ix_copy = { K = gun }
+		}
+		else_if = {
+			limit = { var:hb_ix_sel = 32 }
+			hb_ix_copy = { K = ammo }
+		}
+		else_if = {
+			limit = { var:hb_ix_sel = 33 }
+			hb_ix_copy = { K = rail }
+		}
+		else_if = {
+			limit = { var:hb_ix_sel = 34 }
+			hb_ix_copy = { K = ship }
+		}
+		else_if = {
+			limit = { var:hb_ix_sel = 35 }
+			hb_ix_copy = { K = port }
+		}
+	}
+	set_variable = { name = hb_ix_s_au value = 0 }
+	if = {
+		limit = { var:hb_ix_s_ai = 1 }
+		set_variable = { name = hb_ix_s_au value = 10000 }
+	}
+	if = {
+		limit = { var:hb_ix_s_ai = 2 }
+		set_variable = { name = hb_ix_s_au value = 20000 }
+	}
+	if = {
+		limit = { var:hb_ix_s_ai = 3 }
+		set_variable = { name = hb_ix_s_au value = 50000 }
+	}
+	if = {
+		limit = { var:hb_ix_s_ai = 4 }
+		set_variable = { name = hb_ix_s_au value = 100000 }
+	}
+	if = {
+		limit = { var:hb_ix_s_ai = 5 }
+		set_variable = { name = hb_ix_s_au value = 200000 }
+	}
+	if = {
+		limit = { var:hb_ix_s_ai = 6 }
+		set_variable = { name = hb_ix_s_au value = 500000 }
+	}
+	# 四条缘由的长短：占最大一条的几成，最少按 4% 算
+	set_local_variable = { name = hb_w value = 4 }
+	set_variable = { name = hb_ix_s_q1 value = { value = var:hb_ix_s_d1 multiply = 100 divide = { value = var:hb_ix_s_old min = 1 } } }
+	set_local_variable = { name = hb_w value = { value = local_var:hb_w min = var:hb_ix_s_q1 min = { value = var:hb_ix_s_q1 multiply = -1 } } }
+	set_variable = { name = hb_ix_s_q2 value = { value = var:hb_ix_s_d2 multiply = 100 divide = { value = var:hb_ix_s_old min = 1 } } }
+	set_local_variable = { name = hb_w value = { value = local_var:hb_w min = var:hb_ix_s_q2 min = { value = var:hb_ix_s_q2 multiply = -1 } } }
+	set_variable = { name = hb_ix_s_q3 value = { value = var:hb_ix_s_d3 multiply = 100 divide = { value = var:hb_ix_s_old min = 1 } } }
+	set_local_variable = { name = hb_w value = { value = local_var:hb_w min = var:hb_ix_s_q3 min = { value = var:hb_ix_s_q3 multiply = -1 } } }
+	set_variable = { name = hb_ix_s_q4 value = { value = var:hb_ix_s_d4 multiply = 100 divide = { value = var:hb_ix_s_old min = 1 } } }
+	set_local_variable = { name = hb_w value = { value = local_var:hb_w min = var:hb_ix_s_q4 min = { value = var:hb_ix_s_q4 multiply = -1 } } }
+	set_variable = { name = hb_ix_s_bp1 value = { value = var:hb_ix_s_q1 divide = local_var:hb_w min = 0 } }
+	set_variable = { name = hb_ix_s_bn1 value = { value = var:hb_ix_s_q1 divide = local_var:hb_w max = 0 add = 1 } }
+	set_variable = { name = hb_ix_s_bp2 value = { value = var:hb_ix_s_q2 divide = local_var:hb_w min = 0 } }
+	set_variable = { name = hb_ix_s_bn2 value = { value = var:hb_ix_s_q2 divide = local_var:hb_w max = 0 add = 1 } }
+	set_variable = { name = hb_ix_s_bp3 value = { value = var:hb_ix_s_q3 divide = local_var:hb_w min = 0 } }
+	set_variable = { name = hb_ix_s_bn3 value = { value = var:hb_ix_s_q3 divide = local_var:hb_w max = 0 add = 1 } }
+	set_variable = { name = hb_ix_s_bp4 value = { value = var:hb_ix_s_q4 divide = local_var:hb_w min = 0 } }
+	set_variable = { name = hb_ix_s_bn4 value = { value = var:hb_ix_s_q4 divide = local_var:hb_w max = 0 add = 1 } }
+	hb_ix_calc = yes
+}
+# 下单的预算：最多能下多少、抬多少价、多花多少、之后占几成
+hb_ix_calc = {
+	set_variable = { name = hb_ix_cash value = gold_reserves }
+	set_variable = { name = hb_ix_o_max value = { value = gold_reserves multiply = 0.93 max = { value = var:hb_ix_s_cap multiply = 0.2 subtract = var:hb_ix_s_val } min = 0 } }
+	if = {
+		limit = { var:hb_ix_side < 0 }
+		set_variable = { name = hb_ix_o_max value = { value = investment_pool max = var:hb_ix_s_val min = 0 } }
+	}
+	if = {	# 没挂牌的不能买卖
+		limit = { var:hb_ix_s_age < 3 }
+		set_variable = { name = hb_ix_o_max value = 0 }
+	}
+	set_variable = { name = hb_ix_amt value = { value = var:hb_ix_amt max = var:hb_ix_o_max min = 0 } }
+	set_variable = { name = hb_ix_o_pct value = { value = var:hb_ix_amt divide = { value = var:hb_ix_o_max min = 1 } } }
+	set_variable = { name = hb_ix_o_imp value = { value = var:hb_ix_amt multiply = 60 divide = { value = var:hb_ix_s_cap min = 1 } max = 40 } }
+	set_variable = { name = hb_ix_o_slip value = { value = var:hb_ix_amt multiply = var:hb_ix_o_imp divide = 200 } }
+	set_variable = { name = hb_ix_o_fee value = { value = var:hb_ix_amt multiply = 0.01 } }
+	set_variable = { name = hb_ix_o_div value = { value = var:hb_ix_amt multiply = var:hb_ix_s_y divide = 1200 } }
+	set_variable = { name = hb_ix_o_left value = { value = gold_reserves add = { value = var:hb_ix_amt multiply = var:hb_ix_side multiply = -1 } subtract = var:hb_ix_o_slip subtract = var:hb_ix_o_fee } }
+	set_variable = { name = hb_ix_o_sh value = { value = var:hb_ix_amt multiply = var:hb_ix_side add = var:hb_ix_s_val multiply = 100 divide = { value = var:hb_ix_s_cap min = 1 } } }
+}
+# 一行成交：local hb_x 数目 hb_im 抬压百分之几 hb_ex 外加的钱（抬价多花＋经纪）
+hb_ix_buy_k = {
+	change_variable = { name = hb_ix_u_$K$ add = { value = local_var:hb_xk divide = var:hb_ix_px_$K$ } }
+	change_variable = { name = hb_ix_cost_$K$ add = { value = local_var:hb_ex multiply = local_var:hb_xk divide = local_var:hb_x add = local_var:hb_xk } }
+	hb_ix_push_k = { K = $K$ }
+}
+hb_ix_sell_k = {	# 本钱照卖掉的份数减
+	change_variable = { name = hb_ix_cost_$K$ multiply = { value = 1 subtract = { value = local_var:hb_xk divide = { value = var:hb_ix_val_$K$ min = 1 } max = 1 } } }
+	change_variable = { name = hb_ix_u_$K$ subtract = { value = local_var:hb_xk divide = var:hb_ix_px_$K$ } }
+	clamp_variable = { name = hb_ix_u_$K$ min = 0 max = 1000000000 }
+	hb_ix_push_k = { K = $K$ }
+}
+hb_ix_push_k = {	# 官家买卖当场动价
+	set_local_variable = { name = hb_y value = { value = var:hb_ix_px_$K$ multiply = local_var:hb_im divide = 100 } }
+	change_variable = { name = hb_ix_g_$K$ add = { value = var:hb_ix_g_$K$ divide = 100 add = 1 multiply = local_var:hb_im } }
+	change_variable = { name = hb_ix_px_$K$ add = local_var:hb_y }
+	change_variable = { name = hb_ix_chg_$K$ add = local_var:hb_y }
+	change_variable = { name = hb_ix_d4_$K$ add = local_var:hb_y }
+	if = {
+		limit = { has_variable = hb_ix_h1_$K$ }
+		set_variable = { name = hb_ix_h1_$K$ value = var:hb_ix_px_$K$ }
+	}
+	hb_ix_sum = { K = $K$ }
+}
+hb_ix_mk_buy = {	# 买大盘：按市值摊到各行
+	if = {
+		limit = { var:hb_ix_age_$K$ >= 3 var:hb_ix_lv_$K$ >= 1 }
+		set_local_variable = { name = hb_xk value = { value = var:hb_ix_cap_$K$ divide = local_var:hb_capm multiply = local_var:hb_x } }
+		hb_ix_buy_k = { K = $K$ }
+	}
+}
+hb_ix_mk_sell = {
+	if = {
+		limit = { var:hb_ix_val_$K$ > 0 }
+		set_local_variable = { name = hb_xk value = { value = var:hb_ix_val_$K$ divide = local_var:hb_capm multiply = local_var:hb_x } }
+		hb_ix_sell_k = { K = $K$ }
+	}
+}
+hb_ix_one_buy = {
+	set_local_variable = { name = hb_xk value = local_var:hb_x }
+	hb_ix_buy_k = { K = $K$ }
+}
+hb_ix_one_sell = {
+	set_local_variable = { name = hb_xk value = local_var:hb_x }
+	hb_ix_sell_k = { K = $K$ }
+}
+hb_ix_push = {
+	change_variable = { name = hb_shock_heat add = { value = local_var:hb_x divide = { value = var:hb_mk_cap min = 100000 } min = -0.2 max = 0.2 } }
+}
+hb_act_ix_do = {
+	if = {
+		limit = { hb_can_ix_do = yes }
+		set_local_variable = { name = hb_x value = var:hb_ix_amt }
+		set_local_variable = { name = hb_ex value = { value = var:hb_ix_o_slip add = var:hb_ix_o_fee } }
+		set_local_variable = { name = hb_im value = { value = var:hb_ix_o_imp multiply = var:hb_ix_side } }
+		if = {
+			limit = { var:hb_ix_side > 0 }
+			add_treasury = { value = local_var:hb_x add = local_var:hb_ex multiply = -1 }
+			add_investment_pool = { value = local_var:hb_x add = local_var:hb_ex }
+			if = {
+				limit = { var:hb_ix_sel = 99 }
+				set_local_variable = { name = hb_capm value = { value = var:hb_ix_cap_mk min = 1 } }
+				hb_ix_mk_buy = { K = grain }
+				hb_ix_mk_buy = { K = cotton }
+				hb_ix_mk_buy = { K = silk }
+				hb_ix_mk_buy = { K = tea }
+				hb_ix_mk_buy = { K = sugar }
+				hb_ix_mk_buy = { K = tobacco }
+				hb_ix_mk_buy = { K = dye }
+				hb_ix_mk_buy = { K = ranch }
+				hb_ix_mk_buy = { K = coal }
+				hb_ix_mk_buy = { K = iron }
+				hb_ix_mk_buy = { K = lead }
+				hb_ix_mk_buy = { K = sulfur }
+				hb_ix_mk_buy = { K = gold }
+				hb_ix_mk_buy = { K = oil }
+				hb_ix_mk_buy = { K = rubber }
+				hb_ix_mk_buy = { K = wood }
+				hb_ix_mk_buy = { K = textile }
+				hb_ix_mk_buy = { K = furniture }
+				hb_ix_mk_buy = { K = glass }
+				hb_ix_mk_buy = { K = paper }
+				hb_ix_mk_buy = { K = food }
+				hb_ix_mk_buy = { K = steel }
+				hb_ix_mk_buy = { K = tools }
+				hb_ix_mk_buy = { K = motor }
+				hb_ix_mk_buy = { K = auto }
+				hb_ix_mk_buy = { K = chem }
+				hb_ix_mk_buy = { K = electric }
+				hb_ix_mk_buy = { K = power }
+				hb_ix_mk_buy = { K = explosive }
+				hb_ix_mk_buy = { K = arms }
+				hb_ix_mk_buy = { K = gun }
+				hb_ix_mk_buy = { K = ammo }
+				hb_ix_mk_buy = { K = rail }
+				hb_ix_mk_buy = { K = ship }
+				hb_ix_mk_buy = { K = port }
+			}
+			else = {
+				if = {
+					limit = { var:hb_ix_sel = 1 }
+					hb_ix_one_buy = { K = grain }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 2 }
+					hb_ix_one_buy = { K = cotton }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 3 }
+					hb_ix_one_buy = { K = silk }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 4 }
+					hb_ix_one_buy = { K = tea }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 5 }
+					hb_ix_one_buy = { K = sugar }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 6 }
+					hb_ix_one_buy = { K = tobacco }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 7 }
+					hb_ix_one_buy = { K = dye }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 8 }
+					hb_ix_one_buy = { K = ranch }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 9 }
+					hb_ix_one_buy = { K = coal }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 10 }
+					hb_ix_one_buy = { K = iron }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 11 }
+					hb_ix_one_buy = { K = lead }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 12 }
+					hb_ix_one_buy = { K = sulfur }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 13 }
+					hb_ix_one_buy = { K = gold }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 14 }
+					hb_ix_one_buy = { K = oil }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 15 }
+					hb_ix_one_buy = { K = rubber }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 16 }
+					hb_ix_one_buy = { K = wood }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 17 }
+					hb_ix_one_buy = { K = textile }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 18 }
+					hb_ix_one_buy = { K = furniture }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 19 }
+					hb_ix_one_buy = { K = glass }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 20 }
+					hb_ix_one_buy = { K = paper }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 21 }
+					hb_ix_one_buy = { K = food }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 22 }
+					hb_ix_one_buy = { K = steel }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 23 }
+					hb_ix_one_buy = { K = tools }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 24 }
+					hb_ix_one_buy = { K = motor }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 25 }
+					hb_ix_one_buy = { K = auto }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 26 }
+					hb_ix_one_buy = { K = chem }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 27 }
+					hb_ix_one_buy = { K = electric }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 28 }
+					hb_ix_one_buy = { K = power }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 29 }
+					hb_ix_one_buy = { K = explosive }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 30 }
+					hb_ix_one_buy = { K = arms }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 31 }
+					hb_ix_one_buy = { K = gun }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 32 }
+					hb_ix_one_buy = { K = ammo }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 33 }
+					hb_ix_one_buy = { K = rail }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 34 }
+					hb_ix_one_buy = { K = ship }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 35 }
+					hb_ix_one_buy = { K = port }
+				}
+			}
+		}
+		else = {
+			add_treasury = { value = local_var:hb_x subtract = local_var:hb_ex }
+			add_investment_pool = { value = local_var:hb_ex subtract = local_var:hb_x }
+			if = {
+				limit = { var:hb_ix_sel = 99 }
+				set_local_variable = { name = hb_capm value = { value = var:hb_ix_val min = 1 } }
+				hb_ix_mk_sell = { K = grain }
+				hb_ix_mk_sell = { K = cotton }
+				hb_ix_mk_sell = { K = silk }
+				hb_ix_mk_sell = { K = tea }
+				hb_ix_mk_sell = { K = sugar }
+				hb_ix_mk_sell = { K = tobacco }
+				hb_ix_mk_sell = { K = dye }
+				hb_ix_mk_sell = { K = ranch }
+				hb_ix_mk_sell = { K = coal }
+				hb_ix_mk_sell = { K = iron }
+				hb_ix_mk_sell = { K = lead }
+				hb_ix_mk_sell = { K = sulfur }
+				hb_ix_mk_sell = { K = gold }
+				hb_ix_mk_sell = { K = oil }
+				hb_ix_mk_sell = { K = rubber }
+				hb_ix_mk_sell = { K = wood }
+				hb_ix_mk_sell = { K = textile }
+				hb_ix_mk_sell = { K = furniture }
+				hb_ix_mk_sell = { K = glass }
+				hb_ix_mk_sell = { K = paper }
+				hb_ix_mk_sell = { K = food }
+				hb_ix_mk_sell = { K = steel }
+				hb_ix_mk_sell = { K = tools }
+				hb_ix_mk_sell = { K = motor }
+				hb_ix_mk_sell = { K = auto }
+				hb_ix_mk_sell = { K = chem }
+				hb_ix_mk_sell = { K = electric }
+				hb_ix_mk_sell = { K = power }
+				hb_ix_mk_sell = { K = explosive }
+				hb_ix_mk_sell = { K = arms }
+				hb_ix_mk_sell = { K = gun }
+				hb_ix_mk_sell = { K = ammo }
+				hb_ix_mk_sell = { K = rail }
+				hb_ix_mk_sell = { K = ship }
+				hb_ix_mk_sell = { K = port }
+			}
+			else = {
+				if = {
+					limit = { var:hb_ix_sel = 1 }
+					hb_ix_one_sell = { K = grain }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 2 }
+					hb_ix_one_sell = { K = cotton }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 3 }
+					hb_ix_one_sell = { K = silk }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 4 }
+					hb_ix_one_sell = { K = tea }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 5 }
+					hb_ix_one_sell = { K = sugar }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 6 }
+					hb_ix_one_sell = { K = tobacco }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 7 }
+					hb_ix_one_sell = { K = dye }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 8 }
+					hb_ix_one_sell = { K = ranch }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 9 }
+					hb_ix_one_sell = { K = coal }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 10 }
+					hb_ix_one_sell = { K = iron }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 11 }
+					hb_ix_one_sell = { K = lead }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 12 }
+					hb_ix_one_sell = { K = sulfur }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 13 }
+					hb_ix_one_sell = { K = gold }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 14 }
+					hb_ix_one_sell = { K = oil }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 15 }
+					hb_ix_one_sell = { K = rubber }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 16 }
+					hb_ix_one_sell = { K = wood }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 17 }
+					hb_ix_one_sell = { K = textile }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 18 }
+					hb_ix_one_sell = { K = furniture }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 19 }
+					hb_ix_one_sell = { K = glass }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 20 }
+					hb_ix_one_sell = { K = paper }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 21 }
+					hb_ix_one_sell = { K = food }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 22 }
+					hb_ix_one_sell = { K = steel }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 23 }
+					hb_ix_one_sell = { K = tools }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 24 }
+					hb_ix_one_sell = { K = motor }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 25 }
+					hb_ix_one_sell = { K = auto }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 26 }
+					hb_ix_one_sell = { K = chem }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 27 }
+					hb_ix_one_sell = { K = electric }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 28 }
+					hb_ix_one_sell = { K = power }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 29 }
+					hb_ix_one_sell = { K = explosive }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 30 }
+					hb_ix_one_sell = { K = arms }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 31 }
+					hb_ix_one_sell = { K = gun }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 32 }
+					hb_ix_one_sell = { K = ammo }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 33 }
+					hb_ix_one_sell = { K = rail }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 34 }
+					hb_ix_one_sell = { K = ship }
+				}
+				else_if = {
+					limit = { var:hb_ix_sel = 35 }
+					hb_ix_one_sell = { K = port }
+				}
+			}
+			set_local_variable = { name = hb_x value = { value = local_var:hb_x multiply = -1 } }
+		}
+		hb_ix_push = yes
+		set_variable = { name = hb_ix_amt value = 0 }
+		hb_ix_market = yes
+		if = {
+			limit = { has_variable = hb_ix_h1_mk }
+			set_variable = { name = hb_ix_h1_mk value = var:hb_ix_px_mk }
+			hb_ix_line = { K = mk C = m }
+		}
+		hb_ix_show = yes
+	}
+}
+# 每月自动买：国库留得住两成才买，不过市值两成
+hb_ix_auto = {
+	hb_ix_auto_k = { K = grain }
+	hb_ix_auto_k = { K = cotton }
+	hb_ix_auto_k = { K = silk }
+	hb_ix_auto_k = { K = tea }
+	hb_ix_auto_k = { K = sugar }
+	hb_ix_auto_k = { K = tobacco }
+	hb_ix_auto_k = { K = dye }
+	hb_ix_auto_k = { K = ranch }
+	hb_ix_auto_k = { K = coal }
+	hb_ix_auto_k = { K = iron }
+	hb_ix_auto_k = { K = lead }
+	hb_ix_auto_k = { K = sulfur }
+	hb_ix_auto_k = { K = gold }
+	hb_ix_auto_k = { K = oil }
+	hb_ix_auto_k = { K = rubber }
+	hb_ix_auto_k = { K = wood }
+	hb_ix_auto_k = { K = textile }
+	hb_ix_auto_k = { K = furniture }
+	hb_ix_auto_k = { K = glass }
+	hb_ix_auto_k = { K = paper }
+	hb_ix_auto_k = { K = food }
+	hb_ix_auto_k = { K = steel }
+	hb_ix_auto_k = { K = tools }
+	hb_ix_auto_k = { K = motor }
+	hb_ix_auto_k = { K = auto }
+	hb_ix_auto_k = { K = chem }
+	hb_ix_auto_k = { K = electric }
+	hb_ix_auto_k = { K = power }
+	hb_ix_auto_k = { K = explosive }
+	hb_ix_auto_k = { K = arms }
+	hb_ix_auto_k = { K = gun }
+	hb_ix_auto_k = { K = ammo }
+	hb_ix_auto_k = { K = rail }
+	hb_ix_auto_k = { K = ship }
+	hb_ix_auto_k = { K = port }
+	if = {
+		limit = { has_local_variable = hb_auto }
+		hb_ix_market = yes
+	}
+}
+hb_ix_auto_k = {
+	if = {
+		limit = { var:hb_ix_ai_$K$ > 0 var:hb_ix_age_$K$ >= 3 hb_has_exchange = yes }
+		set_local_variable = { name = hb_x value = 0 }
+		if = {
+			limit = { var:hb_ix_ai_$K$ = 1 }
+			set_local_variable = { name = hb_x value = 10000 }
+		}
+		if = {
+			limit = { var:hb_ix_ai_$K$ = 2 }
+			set_local_variable = { name = hb_x value = 20000 }
+		}
+		if = {
+			limit = { var:hb_ix_ai_$K$ = 3 }
+			set_local_variable = { name = hb_x value = 50000 }
+		}
+		if = {
+			limit = { var:hb_ix_ai_$K$ = 4 }
+			set_local_variable = { name = hb_x value = 100000 }
+		}
+		if = {
+			limit = { var:hb_ix_ai_$K$ = 5 }
+			set_local_variable = { name = hb_x value = 200000 }
+		}
+		if = {
+			limit = { var:hb_ix_ai_$K$ = 6 }
+			set_local_variable = { name = hb_x value = 500000 }
+		}
+		if = {
+			limit = {
+				gold_reserves >= { value = local_var:hb_x multiply = 5 }
+				var:hb_ix_cap_$K$ >= { value = var:hb_ix_val_$K$ add = local_var:hb_x multiply = 5 }
+			}
+			set_local_variable = hb_auto
+			set_local_variable = { name = hb_im value = { value = local_var:hb_x multiply = 60 divide = { value = var:hb_ix_cap_$K$ min = 1 } max = 40 } }
+			set_local_variable = { name = hb_ex value = { value = local_var:hb_im divide = 200 add = 0.01 multiply = local_var:hb_x } }
+			add_treasury = { value = local_var:hb_x add = local_var:hb_ex multiply = -1 }
+			add_investment_pool = { value = local_var:hb_x add = local_var:hb_ex }
+			hb_ix_one_buy = { K = $K$ }
+		}
+	}
+}
+# 界面上点的
+hb_ix_ui_pick = {
+	set_variable = { name = hb_ix_sel value = scope:v }
+	set_variable = { name = hb_ix_amt value = 0 }
+	set_variable = { name = hb_ix_side value = 1 }
+	hb_ix_show = yes
+}
+hb_ix_ui_side = {
+	set_variable = { name = hb_ix_side value = scope:v }
+	set_variable = { name = hb_ix_amt value = 0 }
+	hb_ix_calc = yes
+}
+hb_ix_ui_pct = {
+	set_variable = { name = hb_ix_amt value = { value = var:hb_ix_o_max multiply = scope:v divide = 100 } }
+	hb_ix_calc = yes
+}
+hb_ix_ui_add = {
+	change_variable = { name = hb_ix_amt add = scope:v }
+	hb_ix_calc = yes
+}
+hb_act_ix_auto = {
+	change_variable = { name = hb_ix_s_ai add = scope:v }
+	clamp_variable = { name = hb_ix_s_ai min = 0 max = 6 }
+	if = {
+		limit = { var:hb_ix_sel = 1 }
+		hb_ix_ai_k = { K = grain }
+	}
+	else_if = {
+		limit = { var:hb_ix_sel = 2 }
+		hb_ix_ai_k = { K = cotton }
+	}
+	else_if = {
+		limit = { var:hb_ix_sel = 3 }
+		hb_ix_ai_k = { K = silk }
+	}
+	else_if = {
+		limit = { var:hb_ix_sel = 4 }
+		hb_ix_ai_k = { K = tea }
+	}
+	else_if = {
+		limit = { var:hb_ix_sel = 5 }
+		hb_ix_ai_k = { K = sugar }
+	}
+	else_if = {
+		limit = { var:hb_ix_sel = 6 }
+		hb_ix_ai_k = { K = tobacco }
+	}
+	else_if = {
+		limit = { var:hb_ix_sel = 7 }
+		hb_ix_ai_k = { K = dye }
+	}
+	else_if = {
+		limit = { var:hb_ix_sel = 8 }
+		hb_ix_ai_k = { K = ranch }
+	}
+	else_if = {
+		limit = { var:hb_ix_sel = 9 }
+		hb_ix_ai_k = { K = coal }
+	}
+	else_if = {
+		limit = { var:hb_ix_sel = 10 }
+		hb_ix_ai_k = { K = iron }
+	}
+	else_if = {
+		limit = { var:hb_ix_sel = 11 }
+		hb_ix_ai_k = { K = lead }
+	}
+	else_if = {
+		limit = { var:hb_ix_sel = 12 }
+		hb_ix_ai_k = { K = sulfur }
+	}
+	else_if = {
+		limit = { var:hb_ix_sel = 13 }
+		hb_ix_ai_k = { K = gold }
+	}
+	else_if = {
+		limit = { var:hb_ix_sel = 14 }
+		hb_ix_ai_k = { K = oil }
+	}
+	else_if = {
+		limit = { var:hb_ix_sel = 15 }
+		hb_ix_ai_k = { K = rubber }
+	}
+	else_if = {
+		limit = { var:hb_ix_sel = 16 }
+		hb_ix_ai_k = { K = wood }
+	}
+	else_if = {
+		limit = { var:hb_ix_sel = 17 }
+		hb_ix_ai_k = { K = textile }
+	}
+	else_if = {
+		limit = { var:hb_ix_sel = 18 }
+		hb_ix_ai_k = { K = furniture }
+	}
+	else_if = {
+		limit = { var:hb_ix_sel = 19 }
+		hb_ix_ai_k = { K = glass }
+	}
+	else_if = {
+		limit = { var:hb_ix_sel = 20 }
+		hb_ix_ai_k = { K = paper }
+	}
+	else_if = {
+		limit = { var:hb_ix_sel = 21 }
+		hb_ix_ai_k = { K = food }
+	}
+	else_if = {
+		limit = { var:hb_ix_sel = 22 }
+		hb_ix_ai_k = { K = steel }
+	}
+	else_if = {
+		limit = { var:hb_ix_sel = 23 }
+		hb_ix_ai_k = { K = tools }
+	}
+	else_if = {
+		limit = { var:hb_ix_sel = 24 }
+		hb_ix_ai_k = { K = motor }
+	}
+	else_if = {
+		limit = { var:hb_ix_sel = 25 }
+		hb_ix_ai_k = { K = auto }
+	}
+	else_if = {
+		limit = { var:hb_ix_sel = 26 }
+		hb_ix_ai_k = { K = chem }
+	}
+	else_if = {
+		limit = { var:hb_ix_sel = 27 }
+		hb_ix_ai_k = { K = electric }
+	}
+	else_if = {
+		limit = { var:hb_ix_sel = 28 }
+		hb_ix_ai_k = { K = power }
+	}
+	else_if = {
+		limit = { var:hb_ix_sel = 29 }
+		hb_ix_ai_k = { K = explosive }
+	}
+	else_if = {
+		limit = { var:hb_ix_sel = 30 }
+		hb_ix_ai_k = { K = arms }
+	}
+	else_if = {
+		limit = { var:hb_ix_sel = 31 }
+		hb_ix_ai_k = { K = gun }
+	}
+	else_if = {
+		limit = { var:hb_ix_sel = 32 }
+		hb_ix_ai_k = { K = ammo }
+	}
+	else_if = {
+		limit = { var:hb_ix_sel = 33 }
+		hb_ix_ai_k = { K = rail }
+	}
+	else_if = {
+		limit = { var:hb_ix_sel = 34 }
+		hb_ix_ai_k = { K = ship }
+	}
+	else_if = {
+		limit = { var:hb_ix_sel = 35 }
+		hb_ix_ai_k = { K = port }
+	}
+	hb_ix_show = yes
+}
+hb_ix_ai_k = { set_variable = { name = hb_ix_ai_$K$ value = var:hb_ix_s_ai } }

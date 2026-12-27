@@ -1,0 +1,56 @@
+﻿# 由 tools/hubu_exch_gen.py 生成
+hb_v_ix = {
+	type = country
+	text = { trigger = { has_variable = hb_ix_sel var:hb_ix_sel = 1 } localization_key = HB_IX_N_grain }
+	text = { trigger = { has_variable = hb_ix_sel var:hb_ix_sel = 2 } localization_key = HB_IX_N_cotton }
+	text = { trigger = { has_variable = hb_ix_sel var:hb_ix_sel = 3 } localization_key = HB_IX_N_silk }
+	text = { trigger = { has_variable = hb_ix_sel var:hb_ix_sel = 4 } localization_key = HB_IX_N_tea }
+	text = { trigger = { has_variable = hb_ix_sel var:hb_ix_sel = 5 } localization_key = HB_IX_N_sugar }
+	text = { trigger = { has_variable = hb_ix_sel var:hb_ix_sel = 6 } localization_key = HB_IX_N_tobacco }
+	text = { trigger = { has_variable = hb_ix_sel var:hb_ix_sel = 7 } localization_key = HB_IX_N_dye }
+	text = { trigger = { has_variable = hb_ix_sel var:hb_ix_sel = 8 } localization_key = HB_IX_N_ranch }
+	text = { trigger = { has_variable = hb_ix_sel var:hb_ix_sel = 9 } localization_key = HB_IX_N_coal }
+	text = { trigger = { has_variable = hb_ix_sel var:hb_ix_sel = 10 } localization_key = HB_IX_N_iron }
+	text = { trigger = { has_variable = hb_ix_sel var:hb_ix_sel = 11 } localization_key = HB_IX_N_lead }
+	text = { trigger = { has_variable = hb_ix_sel var:hb_ix_sel = 12 } localization_key = HB_IX_N_sulfur }
+	text = { trigger = { has_variable = hb_ix_sel var:hb_ix_sel = 13 } localization_key = HB_IX_N_gold }
+	text = { trigger = { has_variable = hb_ix_sel var:hb_ix_sel = 14 } localization_key = HB_IX_N_oil }
+	text = { trigger = { has_variable = hb_ix_sel var:hb_ix_sel = 15 } localization_key = HB_IX_N_rubber }
+	text = { trigger = { has_variable = hb_ix_sel var:hb_ix_sel = 16 } localization_key = HB_IX_N_wood }
+	text = { trigger = { has_variable = hb_ix_sel var:hb_ix_sel = 17 } localization_key = HB_IX_N_textile }
+	text = { trigger = { has_variable = hb_ix_sel var:hb_ix_sel = 18 } localization_key = HB_IX_N_furniture }
+	text = { trigger = { has_variable = hb_ix_sel var:hb_ix_sel = 19 } localization_key = HB_IX_N_glass }
+	text = { trigger = { has_variable = hb_ix_sel var:hb_ix_sel = 20 } localization_key = HB_IX_N_paper }
+	text = { trigger = { has_variable = hb_ix_sel var:hb_ix_sel = 21 } localization_key = HB_IX_N_food }
+	text = { trigger = { has_variable = hb_ix_sel var:hb_ix_sel = 22 } localization_key = HB_IX_N_steel }
+	text = { trigger = { has_variable = hb_ix_sel var:hb_ix_sel = 23 } localization_key = HB_IX_N_tools }
+	text = { trigger = { has_variable = hb_ix_sel var:hb_ix_sel = 24 } localization_key = HB_IX_N_motor }
+	text = { trigger = { has_variable = hb_ix_sel var:hb_ix_sel = 25 } localization_key = HB_IX_N_auto }
+	text = { trigger = { has_variable = hb_ix_sel var:hb_ix_sel = 26 } localization_key = HB_IX_N_chem }
+	text = { trigger = { has_variable = hb_ix_sel var:hb_ix_sel = 27 } localization_key = HB_IX_N_electric }
+	text = { trigger = { has_variable = hb_ix_sel var:hb_ix_sel = 28 } localization_key = HB_IX_N_power }
+	text = { trigger = { has_variable = hb_ix_sel var:hb_ix_sel = 29 } localization_key = HB_IX_N_explosive }
+	text = { trigger = { has_variable = hb_ix_sel var:hb_ix_sel = 30 } localization_key = HB_IX_N_arms }
+	text = { trigger = { has_variable = hb_ix_sel var:hb_ix_sel = 31 } localization_key = HB_IX_N_gun }
+	text = { trigger = { has_variable = hb_ix_sel var:hb_ix_sel = 32 } localization_key = HB_IX_N_ammo }
+	text = { trigger = { has_variable = hb_ix_sel var:hb_ix_sel = 33 } localization_key = HB_IX_N_rail }
+	text = { trigger = { has_variable = hb_ix_sel var:hb_ix_sel = 34 } localization_key = HB_IX_N_ship }
+	text = { trigger = { has_variable = hb_ix_sel var:hb_ix_sel = 35 } localization_key = HB_IX_N_port }
+	text = { localization_key = HB_IX_MK fallback = yes }
+}
+hb_v_ix_g = {
+	type = country
+	text = { trigger = { has_variable = hb_ix_sel var:hb_ix_sel >= 1 var:hb_ix_sel <= 8 } localization_key = HB_IX_G_0 }
+	text = { trigger = { has_variable = hb_ix_sel var:hb_ix_sel >= 9 var:hb_ix_sel <= 16 } localization_key = HB_IX_G_1 }
+	text = { trigger = { has_variable = hb_ix_sel var:hb_ix_sel >= 17 var:hb_ix_sel <= 21 } localization_key = HB_IX_G_2 }
+	text = { trigger = { has_variable = hb_ix_sel var:hb_ix_sel >= 22 var:hb_ix_sel <= 29 } localization_key = HB_IX_G_3 }
+	text = { trigger = { has_variable = hb_ix_sel var:hb_ix_sel >= 30 var:hb_ix_sel <= 32 } localization_key = HB_IX_G_4 }
+	text = { trigger = { has_variable = hb_ix_sel var:hb_ix_sel >= 33 var:hb_ix_sel <= 35 } localization_key = HB_IX_G_5 }
+	text = { localization_key = HB_IX_ALL fallback = yes }
+}
+hb_v_ix_ex = {
+	type = country
+	text = { trigger = { has_variable = hb_ix_s_ex var:hb_ix_s_ex >= 3 } localization_key = HB_IX_EX_UP }
+	text = { trigger = { has_variable = hb_ix_s_ex var:hb_ix_s_ex <= -3 } localization_key = HB_IX_EX_DN }
+	text = { localization_key = HB_IX_EX_0 fallback = yes }
+}

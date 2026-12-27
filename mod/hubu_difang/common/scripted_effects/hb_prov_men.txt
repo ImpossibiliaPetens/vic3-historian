@@ -373,6 +373,7 @@ hb_p_igw = {
 }
 # 抽一家：结果在 local_var:hb_q_ig
 hb_p_pickig = {
+	owner = { save_temporary_scope_as = hb_pc }	# 事件里叫到时没有现成的
 	save_temporary_scope_as = hb_q_s
 	set_local_variable = { name = hb_q_sum value = 0 }
 	scope:hb_pc = {
@@ -438,6 +439,7 @@ hb_p_pickig = {
 }
 # 出缺补人（state）。玩家关了自动任命，就先摆三名候选，旧官署理
 hb_p_governor = {
+	owner = { save_temporary_scope_as = hb_pc }	# 事件里叫到时没有现成的
 	if = {
 		limit = { scope:hb_pc = { OR = { is_ai = no has_variable = hb_p_asplayer } var:hb_p_sys = 1 var:hb_p_auto = 0 var:hb_del_prov = 0 } has_variable = hb_p_ig }
 		hb_p_cands = yes
@@ -453,6 +455,7 @@ hb_p_governor = {
 	}
 }
 hb_p_cands = {
+	owner = { save_temporary_scope_as = hb_pc }	# 事件里叫到时没有现成的
 	set_local_variable = { name = hb_q_mode value = 1 }
 	hb_p_pickig = yes
 	set_variable = { name = hb_p_c1_ig value = local_var:hb_q_ig }
@@ -473,6 +476,7 @@ hb_p_cands = {
 }
 # 到任：hb_q_ig 哪一家，hb_q_k 性情，hb_q_nm 姓名
 hb_p_seat = {
+	owner = { save_temporary_scope_as = hb_pc }	# 事件里叫到时没有现成的
 	set_variable = { name = hb_p_ig value = local_var:hb_q_ig }
 	set_variable = { name = hb_p_type value = local_var:hb_q_k }
 	set_variable = { name = hb_p_name value = local_var:hb_q_nm }
@@ -511,6 +515,7 @@ hb_p_seat = {
 		limit = { scope:hb_pc = { var:hb_p_sys = 3 } var:hb_p_arm < 10 }
 		set_variable = { name = hb_p_arm value = 10 }
 	}
+	hb_vw_seat = yes
 }
 # 与本地合不合：他那一家在本省的占比，对本省最大一家
 hb_p_fitness = {

@@ -1,0 +1,310 @@
+﻿# 到任告示：督抚到任许一桩（选举、公社许两桩），真花省里的钱去办，到期结算（state scope）
+# hb_vwN_k 哪一桩 1 修河堤 2 减关卡 3 禁胥吏多收 4 开厂 5 还省债 6 练团勇  _s 起点 _t 要到多少 _left 还剩几月 _p 办了百分之几
+# _st 0 在办 1 办成 2 食言 3 收回  hb_vw_ok hb_vw_no 这一任办成、食言几桩
+hb_vw_seat = {
+	if = {	# 开局头一回，省里的账还没齐，等 hb_vw_month 补
+		limit = { has_variable = hb_ym_built has_variable = hb_p_graft has_variable = hb_p_debt }
+		hb_vw_void = { N = 1 }
+		hb_vw_void = { N = 2 }
+		set_variable = { name = hb_vw_ok value = 0 }
+		set_variable = { name = hb_vw_no value = 0 }
+		hb_p_creed_load = yes
+		hb_vw_pick = { N = 1 O = 2 }
+		if = {
+			limit = { scope:hb_pc = { OR = { var:hb_p_sys = 2 var:hb_p_sys = 5 } } }
+			hb_vw_pick = { N = 2 O = 1 }
+		}
+	}
+}
+hb_vw_void = {	# 前任没办完的，作废，百姓记着
+	if = {
+		limit = { has_variable = hb_vw$N$_k var:hb_vw$N$_k > 0 var:hb_vw$N$_st = 0 }
+		hb_pm_mood_add = { N = -3 }
+	}
+	set_variable = { name = hb_vw$N$_k value = 0 }
+	set_variable = { name = hb_vw$N$_st value = 0 }
+	set_variable = { name = hb_vw$N$_p value = 0 }
+	set_variable = { name = hb_vw$N$_go value = 0 }
+	set_variable = { name = hb_vw$N$_left value = 0 }
+	set_variable = { name = hb_vw$N$_s value = 0 }
+	set_variable = { name = hb_vw$N$_t value = 0 }
+}
+hb_vw_pick = {
+	set_local_variable = { name = hb_w1 value = 0 }
+	if = {
+		limit = { NOT = { var:hb_vw$O$_k = 1 } has_variable = hb_rv_real var:hb_rv_real <= { value = var:hb_rv_cap subtract = 12 } }
+		set_local_variable = { name = hb_w1 value = { value = 4 add = { value = local_var:hb_x_land multiply = 8 } min = 1 } }
+	}
+	set_local_variable = { name = hb_w2 value = 0 }
+	if = {
+		limit = { NOT = { var:hb_vw$O$_k = 2 } has_variable = hb_pm_lijin var:hb_pm_lijin > 0 }
+		set_local_variable = { name = hb_w2 value = { value = 4 add = { value = local_var:hb_x_free multiply = 8 } min = 1 } }
+	}
+	set_local_variable = { name = hb_w3 value = 0 }
+	if = {
+		limit = { NOT = { var:hb_vw$O$_k = 3 } var:hb_p_graft >= 16 }
+		set_local_variable = { name = hb_w3 value = { value = 4 add = { value = local_var:hb_x_eq multiply = 8 } min = 1 } }
+	}
+	set_local_variable = { name = hb_w4 value = 0 }
+	if = {
+		limit = { NOT = { var:hb_vw$O$_k = 4 } hb_ym_here = yes }
+		set_local_variable = { name = hb_w4 value = { value = 3 add = { value = local_var:hb_x_mkt multiply = 8 } min = 1 } }
+	}
+	set_local_variable = { name = hb_w5 value = 0 }
+	if = {
+		limit = { NOT = { var:hb_vw$O$_k = 5 } var:hb_p_debt >= { value = var:hb_p_tax multiply = 6 } }
+		set_local_variable = { name = hb_w5 value = { value = 4 add = { value = local_var:hb_x_state multiply = 4 } min = 1 } }
+	}
+	set_local_variable = { name = hb_w6 value = 0 }
+	if = {
+		limit = { NOT = { var:hb_vw$O$_k = 6 } var:hb_p_arm <= 35 }
+		set_local_variable = { name = hb_w6 value = { value = 2 add = { value = local_var:hb_x_arm multiply = 8 } min = 1 } }
+	}
+	set_local_variable = { name = hb_q_kk value = local_var:hb_q_k }	# 抽签要用 hb_q_k，用完还回去
+	set_local_variable = { name = hb_q_k value = -1 }
+	set_local_variable = { name = hb_q_r value = { value = 0 add = local_var:hb_w1 add = local_var:hb_w2 add = local_var:hb_w3 add = local_var:hb_w4 add = local_var:hb_w5 add = local_var:hb_w6 multiply = { fixed_range = { min = 0 max = 0.999 } } } }
+	hb_p_draw = { N = 1 }
+	hb_p_draw = { N = 2 }
+	hb_p_draw = { N = 3 }
+	hb_p_draw = { N = 4 }
+	hb_p_draw = { N = 5 }
+	hb_p_draw = { N = 6 }
+	if = {
+		limit = { local_var:hb_q_k > 0 }
+		set_variable = { name = hb_vw$N$_k value = local_var:hb_q_k }
+		if = {
+			limit = { local_var:hb_q_k = 1 }
+			set_variable = { name = hb_vw$N$_s value = var:hb_rv_real }
+			set_variable = { name = hb_vw$N$_t value = { value = var:hb_rv_real add = 10 } }
+			set_variable = { name = hb_vw$N$_left value = 36 }
+		}
+		if = {
+			limit = { local_var:hb_q_k = 2 }
+			set_variable = { name = hb_vw$N$_s value = 0 }
+			set_variable = { name = hb_vw$N$_t value = { value = 0 add = 24 } }
+			set_variable = { name = hb_vw$N$_left value = 24 }
+		}
+		if = {
+			limit = { local_var:hb_q_k = 3 }
+			set_variable = { name = hb_vw$N$_s value = var:hb_p_graft }
+			set_variable = { name = hb_vw$N$_t value = { value = var:hb_p_graft subtract = 10 } }
+			set_variable = { name = hb_vw$N$_left value = 30 }
+		}
+		if = {
+			limit = { local_var:hb_q_k = 4 }
+			set_variable = { name = hb_vw$N$_s value = var:hb_ym_built }
+			set_variable = { name = hb_vw$N$_t value = { value = var:hb_ym_built add = 1 } }
+			set_variable = { name = hb_vw$N$_left value = 48 }
+		}
+		if = {
+			limit = { local_var:hb_q_k = 5 }
+			set_variable = { name = hb_vw$N$_s value = var:hb_p_debt }
+			set_variable = { name = hb_vw$N$_t value = { value = var:hb_p_debt multiply = 0.3 } }
+			set_variable = { name = hb_vw$N$_left value = 42 }
+		}
+		if = {
+			limit = { local_var:hb_q_k = 6 }
+			set_variable = { name = hb_vw$N$_s value = var:hb_p_arm }
+			set_variable = { name = hb_vw$N$_t value = { value = var:hb_p_arm add = 10 } }
+			set_variable = { name = hb_vw$N$_left value = 36 }
+		}
+	}
+	set_variable = { name = hb_vw$N$_dl value = var:hb_vw$N$_left }	# 期限多长，画白线用
+	set_variable = { name = hb_vw$N$_q value = 0 }
+	set_local_variable = { name = hb_q_k value = local_var:hb_q_kk }
+}
+hb_vw_spend = {	# 省库 → 本地铺子和工匠
+	set_local_variable = { name = hb_v value = { value = var:hb_p_tax multiply = $P$ } }
+	change_variable = { name = hb_p_purse subtract = local_var:hb_v }
+	change_local_variable = { name = hb_a_pool add = local_var:hb_v }
+}
+hb_vw_month = {	# 由 hb_p_month 每月调；花掉的自动记进“督抚自办”
+	if = {
+		limit = { has_variable = hb_p_ig NOT = { has_variable = hb_vw1_k } }
+		hb_vw_seat = yes
+	}
+	if = {
+		limit = { has_variable = hb_vw1_k NOT = { has_variable = hb_p_vac } }
+		hb_vw_one = { N = 1 }
+		hb_vw_one = { N = 2 }
+	}
+}
+hb_vw_one = {
+	if = {
+		limit = { var:hb_vw$N$_k > 0 var:hb_vw$N$_st = 0 }
+		if = {
+			limit = { var:hb_vw$N$_k = 1 }
+			hb_vw_do_riv = yes
+		}
+		if = {
+			limit = { var:hb_vw$N$_k = 2 }
+			hb_vw_do_lijin = { N = $N$ }
+		}
+		if = {
+			limit = { var:hb_vw$N$_k = 3 }
+			hb_vw_do_graft = yes
+		}
+		if = {
+			limit = { var:hb_vw$N$_k = 5 }
+			hb_vw_do_debt = yes
+		}
+		if = {
+			limit = { var:hb_vw$N$_k = 6 }
+			hb_vw_do_mil = yes
+		}
+		set_local_variable = { name = hb_v value = 0 }
+		if = {
+			limit = { var:hb_vw$N$_k = 1 has_variable = hb_rv_real }
+			set_local_variable = { name = hb_v value = var:hb_rv_real }
+		}
+		if = {
+			limit = { var:hb_vw$N$_k = 2 }
+			set_local_variable = { name = hb_v value = { value = 25 subtract = var:hb_vw$N$_left } }
+		}
+		if = {
+			limit = { var:hb_vw$N$_k = 3 }
+			set_local_variable = { name = hb_v value = var:hb_p_graft }
+		}
+		if = {
+			limit = { var:hb_vw$N$_k = 4 }
+			set_local_variable = { name = hb_v value = var:hb_ym_built }
+		}
+		if = {
+			limit = { var:hb_vw$N$_k = 5 }
+			set_local_variable = { name = hb_v value = var:hb_p_debt }
+		}
+		if = {
+			limit = { var:hb_vw$N$_k = 6 }
+			set_local_variable = { name = hb_v value = var:hb_p_arm }
+		}
+		set_variable = { name = hb_vw$N$_p value = { value = local_var:hb_v subtract = var:hb_vw$N$_s divide = { value = var:hb_vw$N$_t subtract = var:hb_vw$N$_s } multiply = 100 min = 0 max = 100 } }
+		change_variable = { name = hb_vw$N$_left subtract = 1 }
+		if = {
+			limit = { NOT = { has_variable = hb_vw$N$_dl } }
+			set_variable = { name = hb_vw$N$_dl value = 36 }
+		}
+		set_variable = { name = hb_vw$N$_q value = { value = var:hb_vw$N$_left divide = { value = var:hb_vw$N$_dl min = 1 } multiply = -1 add = 1 min = 0 max = 1 } }
+		if = {	# 办成
+			limit = { var:hb_vw$N$_p >= 99.5 }
+			set_variable = { name = hb_vw$N$_st value = 1 }
+			change_variable = { name = hb_vw_ok add = 1 }
+			hb_pm_mood_add = { N = 7 }
+			add_loyalists_in_state = { value = 0.02 }
+		}
+		else_if = {	# 食言；任命来的官先挨朝廷考成，任期减一年
+			limit = { var:hb_vw$N$_left <= 0 }
+			set_variable = { name = hb_vw$N$_st value = 2 }
+			change_variable = { name = hb_vw_no add = 1 }
+			hb_pm_mood_add = { N = -9 }
+			add_radicals_in_state = { value = 0.02 }
+			if = {
+				limit = { scope:hb_pc = { var:hb_p_sys = 1 } var:hb_p_term > 13 }
+				change_variable = { name = hb_p_term subtract = 12 }
+			}
+		}
+	}
+}
+hb_vw_do_riv = {
+	# 修堤：每月多拨六分钱粮买料
+	if = {
+		limit = { var:hb_p_purse >= { value = var:hb_p_tax multiply = 0.12 } has_variable = hb_rv_real }
+		hb_vw_spend = { P = 0.06 }
+		set_variable = { name = hb_rv_real value = { value = var:hb_rv_real add = 0.4 max = var:hb_rv_cap } }
+		set_variable = { name = hb_rv_rep value = { value = var:hb_rv_rep min = var:hb_rv_real } }
+	}
+}
+hb_vw_do_lijin = {
+	set_variable = { name = hb_pm_cd_lijin value = 1 months = 2 }	# 守着诺言，不添卡
+	if = {
+		limit = { var:hb_vw$N$_go = 0 }
+		set_variable = { name = hb_vw$N$_go value = 1 }
+		hb_pm_undo_lijin = yes
+	}
+}
+hb_vw_do_graft = {
+	change_variable = { name = hb_p_graft subtract = 0.5 }
+	change_variable = { name = hb_p_work subtract = 0.2 }	# 书办没了外快，怠工
+	clamp_variable = { name = hb_p_graft min = 0 max = 60 }
+	clamp_variable = { name = hb_p_work min = 0 max = 100 }
+}
+hb_vw_do_debt = {
+	if = {
+		limit = { var:hb_p_purse > { value = var:hb_p_tax multiply = 0.4 } }
+		set_local_variable = { name = hb_v value = { value = var:hb_p_tax multiply = 0.2 max = var:hb_p_debt } }
+		change_variable = { name = hb_p_purse subtract = local_var:hb_v }
+		change_variable = { name = hb_p_debt subtract = local_var:hb_v }
+		change_local_variable = { name = hb_a_pool add = local_var:hb_v }
+	}
+}
+hb_vw_do_mil = {
+	if = {
+		limit = { var:hb_p_purse >= { value = var:hb_p_tax multiply = 0.12 } }
+		hb_vw_spend = { P = 0.06 }
+		change_variable = { name = hb_p_arm add = 0.4 }
+		clamp_variable = { name = hb_p_arm min = 0 max = 50 }
+	}
+}
+hb_act_vw_off_1 = {	# 劝他收回
+	if = {
+		limit = { hb_can_vw_off_1 = yes }
+		set_variable = { name = hb_vw1_st value = 3 }
+		hb_pm_mood_add = { N = -4 }
+	}
+}
+hb_act_vw_off_2 = {	# 劝他收回
+	if = {
+		limit = { hb_can_vw_off_2 = yes }
+		set_variable = { name = hb_vw2_st value = 3 }
+		hb_pm_mood_add = { N = -4 }
+	}
+}
+# 国库助一把：花国库，办得快些。钱付给料商、工匠、钱庄；减关卡、开厂的贴进省库
+hb_vw_help = {
+	set_local_variable = { name = hb_v value = { value = var:hb_p_tax multiply = 0.5 } }
+	set_variable = { name = hb_vw_cd value = 1 months = 3 }
+	owner = { add_treasury = { value = local_var:hb_v multiply = -1 } }
+	if = {
+		limit = { OR = { var:hb_vw$N$_k = 2 var:hb_vw$N$_k = 4 } }
+		hb_pm_purse = { V = local_var:hb_v }
+	}
+	else = { owner = { add_investment_pool = local_var:hb_v } }
+	if = {
+		limit = { var:hb_vw$N$_k = 1 has_variable = hb_rv_real }
+		set_variable = { name = hb_rv_real value = { value = var:hb_rv_real add = 3 max = var:hb_rv_cap } }
+		set_variable = { name = hb_rv_rep value = { value = var:hb_rv_rep min = var:hb_rv_real } }
+	}
+	if = {
+		limit = { var:hb_vw$N$_k = 2 var:hb_vw$N$_left > 3 }
+		change_variable = { name = hb_vw$N$_left subtract = 2 }
+	}
+	if = {
+		limit = { var:hb_vw$N$_k = 3 }
+		change_variable = { name = hb_p_graft subtract = 2 }
+		clamp_variable = { name = hb_p_graft min = 0 max = 60 }
+	}
+	if = {
+		limit = { var:hb_vw$N$_k = 4 has_variable = hb_ym_left }
+		set_variable = { name = hb_ym_left value = { value = var:hb_ym_left subtract = 60 min = 1 } }
+	}
+	if = {
+		limit = { var:hb_vw$N$_k = 5 }
+		set_variable = { name = hb_p_debt value = { value = var:hb_p_debt subtract = local_var:hb_v min = 0 } }
+	}
+	if = {
+		limit = { var:hb_vw$N$_k = 6 }
+		change_variable = { name = hb_p_arm add = 3 }
+		clamp_variable = { name = hb_p_arm min = 0 max = 50 }
+	}
+}
+hb_act_vw_help_1 = {
+	if = {
+		limit = { hb_can_vw_help_1 = yes }
+		hb_vw_help = { N = 1 }
+	}
+}
+hb_act_vw_help_2 = {
+	if = {
+		limit = { hb_can_vw_help_2 = yes }
+		hb_vw_help = { N = 2 }
+	}
+}

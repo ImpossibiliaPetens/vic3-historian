@@ -1,0 +1,12 @@
+﻿namespace = hb_tax
+# 量实收：1 停收一样；2 七天后恢复
+hb_tax.1 = {
+	type = country_event
+	hidden = yes
+	immediate = { hb_tx_stop = yes }
+}
+hb_tax.2 = {
+	type = country_event
+	hidden = yes
+	immediate = { hb_tx_resume = yes }
+}

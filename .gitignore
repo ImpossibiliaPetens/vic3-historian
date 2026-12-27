@@ -9,3 +9,16 @@ __pycache__/
 *.log
 # 取自玩家自己的存档，不公开
 design/截图/财富页.png
+
+# 原版界面文件改的，由 tools/hubu_state_tab.py 在本机生成
+mod/hubu_difang/gui/states_panel.gui
+mod/hubu_difang/gui/budget_panel.gui
+mod/hubu_difang/gui/building_details_panel.gui
+mod/hubu_difang/gui/construction_panel.gui
+mod/hubu_difang/gui/construction_queue.gui
+mod/hubu_difang/gui/map_list_panel.gui
+
+# 样稿里嵌着原版图标；这两张截图取自玩家自己的存档
+design/*样稿.html
+design/截图/建造面板实机.png
+design/截图/衙门顶替行政机构.png

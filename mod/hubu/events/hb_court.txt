@@ -5,6 +5,7 @@ namespace = hb_court
 # 还不起钱
 hb_court.1 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = ROOT
 
 	title = hb_court.1.t
@@ -89,6 +90,7 @@ hb_court.1 = {
 # 战争筹款
 hb_court.2 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = ROOT
 
 	title = hb_court.2.t
@@ -174,6 +176,7 @@ hb_court.2 = {
 # 战后
 hb_court.3 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = ROOT
 
 	title = hb_court.3.t
@@ -285,6 +288,7 @@ hb_court.3 = {
 # 查出亏空
 hb_court.4 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = ROOT
 
 	title = hb_court.4.t
@@ -372,6 +376,7 @@ hb_court.4 = {
 # 仓廪空虚
 hb_court.5 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = ROOT
 
 	title = hb_court.5.t

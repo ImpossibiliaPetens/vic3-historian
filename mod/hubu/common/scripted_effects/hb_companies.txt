@@ -1,0 +1,4 @@
+﻿# 别的 mod 带来的公司。由 tools/hubu_companies.py 生成，勿手改
+hb_mk_find_local = {
+	hb_mk_find = { T = construction_power_bloc }
+}

@@ -713,6 +713,18 @@ class Secretary(WithData):
 
 
 class HubuTools(unittest.TestCase):
+    def test_opening_scale_within_limits(self):
+        sys.path.insert(0, str(ROOT / "tools"))
+        import hubu_history as h
+        self.assertEqual(set(h.SEATS), set(h.DIKES))
+        for state, (level, real, told, *_) in h.RIVERS.items():
+            self.assertLessEqual(level, h.dike_level(h.DIKES[state][0]), state)
+            self.assertLessEqual(real, told)
+        south, east = (sum(h.RIVERS[s][0] for s in g) for g in (("JIANGSU", "NORTHERN_ANHUI"), ("HENAN", "SHANDONG")))
+        self.assertAlmostEqual(south / east, 270 / 150, delta=0.1)
+        self.assertLessEqual(max(h.seat_level(n, s) for s, (n, _) in h.SEATS.items()), 12)
+        self.assertGreaterEqual(2 * sum(h.seat_level(n, s) for s, (n, _) in h.SEATS.items()), sum(h.VANILLA_ADMIN.values()))
+
     def test_lint_finds_planted_faults(self):
         sys.path.insert(0, str(ROOT / "tools"))
         import hubu_lint
@@ -746,7 +758,7 @@ class HubuTools(unittest.TestCase):
                 q.write_bytes(b"\xef\xbb\xbf" + t.encode())
             put("common/scripted_effects/a.txt", "".join(f"hb_act_{x} = {{ }}\n" for x in ("new", "ok", "mute", "owed")) + "hb_other = { }\n")
             put("events/a.txt", "namespace = hb_e\nhb_e.1 = {\n\toption = {\n\t\tname = hb_e.1.a\n\t}\n\toption = {\n\t\tname = hb_e.1.b\n\t\tcustom_tooltip = { text = hb_e.1.b_tt }\n\t}\n}\n")
-            put("localization/simp_chinese/a_l_simp_chinese.yml", 'l_simp_chinese:\n A: "#b 吃亏：#!国库。"\n B: "人人得利。"\n hb_e.1.a_tt: "代价：甲"\n hb_e.1.b_tt: "代价：乙"\n')
+            put("localization/simp_chinese/a_l_simp_chinese.yml", 'l_simp_chinese:\n A: "#b 吃亏：#!国库。"\n B: "代价：国库。"\n hb_e.1.a_tt: "甲"\n hb_e.1.b_tt: "乙"\n')
             row = lambda n, key, st: f"| `{n}` | 甲 | 乙 | 当月 | 不还 | a.txt:1 | `{key}` | {st} |"  # noqa: E731
             table = "\n".join([row("hb_act_ok", "A", "合格"), row("hb_act_mute", "B", "合格"), row("hb_act_owed", "B", "待补：二"),
                                row("hb_e.1.a", "hb_e.1.a_tt", "合格"), row("hb_e.1.b", "hb_e.1.b_tt", "合格")])

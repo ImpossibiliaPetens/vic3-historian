@@ -1,0 +1,1361 @@
+﻿# 督抚衙门办厂：由 tools/hubu_yamen_gen.py 生成，勿手改。省（state scope）：hb_ym_job 盖的是哪一样  hb_ym_left 还差多少营造点
+# 钱在 hb_prov 里付清了；这里只管工期、占用营造力、完工挂名、分红
+hb_ym_month = {	# 由 hb_p_month 在算完官办厂利之后调
+	if = {
+		limit = { NOT = { has_variable = hb_ym_built } }
+		set_variable = { name = hb_ym_built value = 0 }
+		set_variable = { name = hb_ym_pay value = 0 }
+	}
+	set_variable = { name = hb_ym_wage value = { value = var:hb_p_tax multiply = 0.06 } }
+	if = {	# 高工资：省库出钱给官吏，贪墨慢慢落下八点；省库见底便发不出
+		limit = { var:hb_ym_pay = 1 var:hb_p_purse >= { value = var:hb_ym_wage multiply = 2 } }
+		change_variable = { name = hb_p_purse subtract = var:hb_ym_wage }
+		change_local_variable = { name = hb_a_pool add = var:hb_ym_wage }
+		change_variable = { name = hb_p_graft subtract = 0.24 }
+		clamp_variable = { name = hb_p_graft min = 0 max = 60 }
+	}
+	if = {
+		limit = { has_variable = hb_ym_job }
+		hb_cq_work = yes	# 工期与工料钱，见 hb_build.txt
+		if = {
+			limit = { var:hb_ym_left <= 0 }
+			if = {
+				limit = { var:hb_ym_job = 1 }
+				hb_ym_make = { T = tea_plantation }
+			}
+			if = {
+				limit = { var:hb_ym_job = 2 }
+				hb_ym_make = { T = silk_plantation }
+			}
+			if = {
+				limit = { var:hb_ym_job = 3 }
+				hb_ym_make = { T = cotton_plantation }
+			}
+			if = {
+				limit = { var:hb_ym_job = 4 }
+				hb_ym_make = { T = logging_camp }
+			}
+			if = {
+				limit = { var:hb_ym_job = 5 }
+				hb_ym_make = { T = livestock_ranch }
+			}
+			if = {
+				limit = { var:hb_ym_job = 6 }
+				hb_ym_make = { T = textile_mill }
+			}
+			if = {
+				limit = { var:hb_ym_job = 7 }
+				hb_ym_make = { T = tooling_workshop }
+			}
+			if = {
+				limit = { var:hb_ym_job = 8 }
+				hb_ym_make = { T = furniture_manufactory }
+			}
+			if = {
+				limit = { var:hb_ym_job = 9 }
+				hb_ym_make = { T = steel_mill }
+			}
+			if = {
+				limit = { var:hb_ym_job = 10 }
+				hb_ym_make = { T = glassworks }
+			}
+			if = {
+				limit = { var:hb_ym_job = 11 }
+				hb_ym_make = { T = iron_mine }
+			}
+			if = {
+				limit = { var:hb_ym_job = 12 }
+				hb_ym_make = { T = coal_mine }
+			}
+			if = {
+				limit = { var:hb_ym_job = 13 }
+				hb_ym_make = { T = railway }
+			}
+			if = {
+				limit = { var:hb_ym_job = 14 }
+				hb_ym_make = { T = arms_industry }
+			}
+			if = {
+				limit = { var:hb_ym_job = 15 }
+				hb_ym_make = { T = munition_plant }
+			}
+			if = {
+				limit = { var:hb_ym_job = 16 }
+				hb_ym_make = { T = artillery_foundry }
+			}
+			if = {
+				limit = { var:hb_ym_job = 17 }
+				hb_ym_make = { T = shipyard }
+			}
+			if = {
+				limit = { var:hb_ym_job = 19 }
+				hb_ym_make = { T = paper_mill }
+			}
+			if = {
+				limit = { var:hb_ym_job = 20 }
+				hb_ym_make = { T = food_industry }
+			}
+			if = {
+				limit = { var:hb_ym_job = 21 }
+				hb_ym_make = { T = fishing_wharf }
+			}
+			change_variable = { name = hb_ym_built add = 1 }
+			remove_variable = hb_ym_job
+			remove_variable = hb_ym_left
+			hb_cq_done = yes
+		}
+	}
+	set_variable = { name = hb_ym_div value = 0 }
+	random_scope_building = {	# 衙门分到的利，一半入省库，一半归衙门里的人
+		limit = { is_building_type = building_hb_yamen weekly_profit > 0 }
+		set_local_variable = { name = hb_v value = { value = weekly_profit multiply = 2.175 } }
+		save_temporary_scope_as = hb_ymb
+	}
+	if = {
+		limit = { exists = scope:hb_ymb scope:hb_ymb.state = this }
+		set_variable = { name = hb_ym_div value = { value = local_var:hb_v max = { value = var:hb_p_tax multiply = 2 } } }
+		change_variable = { name = hb_p_gain add = var:hb_ym_div }
+		change_local_variable = { name = hb_a_pool subtract = var:hb_ym_div }
+	}
+}
+hb_ym_start = {	# 开工：hb_q_pick 哪一样，$T$ 建筑
+	set_variable = { name = hb_ym_job value = local_var:hb_q_pick }
+	set_variable = { name = hb_ym_left value = bt:building_$T$.required_construction }
+	set_variable = { name = hb_ym_need value = var:hb_ym_left }
+	remove_variable = hb_ym_free
+}
+hb_act_ym_pay = {
+	if = {
+		limit = { hb_can_ym_pay = yes }
+		set_variable = { name = hb_ym_pay value = { value = 1 subtract = var:hb_ym_pay } }
+		set_variable = { name = hb_ym_cd value = 1 months = 12 }
+	}
+}
+hb_ym_seed = {	# country scope：每个省一座衙门，级数照管多少州县；原版的政府行政机构并进来
+	set_variable = hb_ym_rep	# 有它就不许再盖政府行政机构
+	every_scope_state = {
+		limit = { is_incorporated = yes OR = { NOT = { has_variable = hb_ym_lv } NOT = { has_building = building_hb_admin } } }
+		if = {
+			limit = { NOT = { has_variable = hb_ym_lv } }
+			hb_ym_size = yes
+		}
+		else_if = {	# 拆光了的，只补一级
+			limit = { has_variable = hb_ad_set }
+			set_variable = { name = hb_ym_lv value = 1 }
+		}
+		set_variable = hb_ad_set
+		if = {
+			limit = { NOT = { has_building = building_hb_admin } }
+			hb_ym_found = yes
+			hb_ym_tools = yes
+		}
+	}
+	every_scope_state = {	# 藩库，给省属的厂当业主
+		limit = { is_incorporated = yes NOT = { has_building = building_hb_yamen } }
+		create_building = { building = building_hb_yamen level = 1 reserves = 1 }
+	}
+	every_scope_state = {
+		limit = { has_building = building_government_administration }
+		hb_ym_take = yes
+	}
+}
+# 一省换牌子：衙门先照旧机构的级数添足，人手过半（一级顶两级，差事不断）再撤旧的
+hb_ym_take = {
+	set_local_variable = { name = hb_v value = 0 }
+	set_local_variable = { name = hb_n value = 0 }
+	set_local_variable = { name = hb_x value = 0 }
+	random_scope_building = {
+		limit = { is_building_type = building_government_administration }
+		set_local_variable = { name = hb_v value = level }
+	}
+	random_scope_building = {
+		limit = { is_building_type = building_hb_admin }
+		set_local_variable = { name = hb_n value = level }
+		set_local_variable = { name = hb_x value = occupancy }
+	}
+	if = {
+		limit = { local_var:hb_n < local_var:hb_v local_var:hb_n < 80 }
+		set_variable = { name = hb_ym_lv value = { value = local_var:hb_v max = 80 } }
+		hb_ym_found = yes
+		hb_ym_tools = yes
+	}
+	else_if = {
+		limit = { local_var:hb_x >= 0.5 }
+		remove_building = building_government_administration
+	}
+}
+hb_ym_tools = {	# 有旧机构的照旧机构的文书办法，花费不变；没有的用本国会的最好的
+	if = {
+		limit = { is_production_method_active = { building_type = building_government_administration production_method = pm_switch_boards } }
+		activate_production_method = { building_type = building_hb_admin production_method = pm_hb_ym_4 }
+	}
+	else_if = {
+		limit = { is_production_method_active = { building_type = building_government_administration production_method = pm_vertical_filing_cabinets } }
+		activate_production_method = { building_type = building_hb_admin production_method = pm_hb_ym_3 }
+	}
+	else_if = {
+		limit = { is_production_method_active = { building_type = building_government_administration production_method = pm_horizontal_drawer_cabinets } }
+		activate_production_method = { building_type = building_hb_admin production_method = pm_hb_ym_2 }
+	}
+	else_if = {
+		limit = { NOT = { has_building = building_government_administration } owner = { has_technology_researched = central_planning } }
+		activate_production_method = { building_type = building_hb_admin production_method = pm_hb_ym_4 }
+	}
+	else_if = {
+		limit = { NOT = { has_building = building_government_administration } owner = { has_technology_researched = central_archives } }
+		activate_production_method = { building_type = building_hb_admin production_method = pm_hb_ym_3 }
+	}
+	else_if = {
+		limit = { NOT = { has_building = building_government_administration } owner = { has_technology_researched = centralization } }
+		activate_production_method = { building_type = building_hb_admin production_method = pm_hb_ym_2 }
+	}
+}
+hb_ym_size = {	# 大清照《清史稿》地理志，每十个州县一级（tools/hubu_history.py）；别国照人口
+	set_variable = { name = hb_ym_lv value = { value = state_population divide = 2400000 round = yes min = 1 max = 12 } }
+	if = {
+		limit = { owner = { c:CHI ?= this } }
+		if = {
+			limit = { state_region = s:STATE_SHANDONG }
+			set_variable = { name = hb_ym_lv value = 11 }
+		}
+		if = {
+			limit = { state_region = s:STATE_HENAN }
+			set_variable = { name = hb_ym_lv value = 11 }
+		}
+		if = {
+			limit = { state_region = s:STATE_SHANXI }
+			set_variable = { name = hb_ym_lv value = 8 }
+		}
+		if = {
+			limit = { state_region = s:STATE_ZHILI }
+			set_variable = { name = hb_ym_lv value = 9 }
+		}
+		if = {
+			limit = { state_region = s:STATE_BEIJING }
+			set_variable = { name = hb_ym_lv value = 8 }
+		}
+		if = {
+			limit = { state_region = s:STATE_SUZHOU }
+			set_variable = { name = hb_ym_lv value = 6 }
+		}
+		if = {
+			limit = { state_region = s:STATE_NANJING }
+			set_variable = { name = hb_ym_lv value = 7 }
+		}
+		if = {
+			limit = { state_region = s:STATE_JIANGSU }
+			set_variable = { name = hb_ym_lv value = 5 }
+		}
+		if = {
+			limit = { state_region = s:STATE_NORTHERN_ANHUI }
+			set_variable = { name = hb_ym_lv value = 4 }
+		}
+		if = {
+			limit = { state_region = s:STATE_SOUTHERN_ANHUI }
+			set_variable = { name = hb_ym_lv value = 4 }
+		}
+		if = {
+			limit = { state_region = s:STATE_ZHEJIANG }
+			set_variable = { name = hb_ym_lv value = 8 }
+		}
+		if = {
+			limit = { state_region = s:STATE_JIANGXI }
+			set_variable = { name = hb_ym_lv value = 8 }
+		}
+		if = {
+			limit = { state_region = s:STATE_FUJIAN }
+			set_variable = { name = hb_ym_lv value = 6 }
+		}
+		if = {
+			limit = { state_region = s:STATE_FORMOSA }
+			set_variable = { name = hb_ym_lv value = 1 }
+		}
+		if = {
+			limit = { state_region = s:STATE_WESTERN_HUBEI }
+			set_variable = { name = hb_ym_lv value = 4 }
+		}
+		if = {
+			limit = { state_region = s:STATE_EASTERN_HUBEI }
+			set_variable = { name = hb_ym_lv value = 3 }
+		}
+		if = {
+			limit = { state_region = s:STATE_HUNAN }
+			set_variable = { name = hb_ym_lv value = 8 }
+		}
+		if = {
+			limit = { state_region = s:STATE_SICHUAN }
+			set_variable = { name = hb_ym_lv value = 7 }
+		}
+		if = {
+			limit = { state_region = s:STATE_CHONGQING }
+			set_variable = { name = hb_ym_lv value = 7 }
+		}
+		if = {
+			limit = { state_region = s:STATE_GUANGDONG }
+			set_variable = { name = hb_ym_lv value = 6 }
+		}
+		if = {
+			limit = { state_region = s:STATE_SHAOZHOU }
+			set_variable = { name = hb_ym_lv value = 4 }
+		}
+		if = {
+			limit = { state_region = s:STATE_GUANGXI }
+			set_variable = { name = hb_ym_lv value = 8 }
+		}
+		if = {
+			limit = { state_region = s:STATE_GUIZHOU }
+			set_variable = { name = hb_ym_lv value = 6 }
+		}
+		if = {
+			limit = { state_region = s:STATE_YUNNAN }
+			set_variable = { name = hb_ym_lv value = 9 }
+		}
+		if = {
+			limit = { state_region = s:STATE_XIAN }
+			set_variable = { name = hb_ym_lv value = 9 }
+		}
+		if = {
+			limit = { state_region = s:STATE_NINGXIA }
+			set_variable = { name = hb_ym_lv value = 5 }
+		}
+		if = {
+			limit = { state_region = s:STATE_GANSU }
+			set_variable = { name = hb_ym_lv value = 2 }
+		}
+		if = {
+			limit = { state_region = s:STATE_SHENGJING }
+			set_variable = { name = hb_ym_lv value = 2 }
+		}
+		if = {
+			limit = { state_region = s:STATE_SOUTHERN_MANCHURIA }
+			set_variable = { name = hb_ym_lv value = 2 }
+		}
+		if = {
+			limit = { state_region = s:STATE_NORTHERN_MANCHURIA }
+			set_variable = { name = hb_ym_lv value = 1 }
+		}
+	}
+}
+hb_ym_found = {
+	if = {
+		limit = { var:hb_ym_lv = 1 }
+		create_building = { building = building_hb_admin level = 1 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 2 }
+		create_building = { building = building_hb_admin level = 2 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 3 }
+		create_building = { building = building_hb_admin level = 3 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 4 }
+		create_building = { building = building_hb_admin level = 4 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 5 }
+		create_building = { building = building_hb_admin level = 5 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 6 }
+		create_building = { building = building_hb_admin level = 6 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 7 }
+		create_building = { building = building_hb_admin level = 7 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 8 }
+		create_building = { building = building_hb_admin level = 8 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 9 }
+		create_building = { building = building_hb_admin level = 9 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 10 }
+		create_building = { building = building_hb_admin level = 10 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 11 }
+		create_building = { building = building_hb_admin level = 11 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 12 }
+		create_building = { building = building_hb_admin level = 12 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 13 }
+		create_building = { building = building_hb_admin level = 13 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 14 }
+		create_building = { building = building_hb_admin level = 14 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 15 }
+		create_building = { building = building_hb_admin level = 15 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 16 }
+		create_building = { building = building_hb_admin level = 16 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 17 }
+		create_building = { building = building_hb_admin level = 17 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 18 }
+		create_building = { building = building_hb_admin level = 18 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 19 }
+		create_building = { building = building_hb_admin level = 19 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 20 }
+		create_building = { building = building_hb_admin level = 20 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 21 }
+		create_building = { building = building_hb_admin level = 21 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 22 }
+		create_building = { building = building_hb_admin level = 22 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 23 }
+		create_building = { building = building_hb_admin level = 23 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 24 }
+		create_building = { building = building_hb_admin level = 24 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 25 }
+		create_building = { building = building_hb_admin level = 25 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 26 }
+		create_building = { building = building_hb_admin level = 26 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 27 }
+		create_building = { building = building_hb_admin level = 27 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 28 }
+		create_building = { building = building_hb_admin level = 28 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 29 }
+		create_building = { building = building_hb_admin level = 29 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 30 }
+		create_building = { building = building_hb_admin level = 30 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 31 }
+		create_building = { building = building_hb_admin level = 31 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 32 }
+		create_building = { building = building_hb_admin level = 32 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 33 }
+		create_building = { building = building_hb_admin level = 33 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 34 }
+		create_building = { building = building_hb_admin level = 34 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 35 }
+		create_building = { building = building_hb_admin level = 35 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 36 }
+		create_building = { building = building_hb_admin level = 36 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 37 }
+		create_building = { building = building_hb_admin level = 37 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 38 }
+		create_building = { building = building_hb_admin level = 38 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 39 }
+		create_building = { building = building_hb_admin level = 39 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 40 }
+		create_building = { building = building_hb_admin level = 40 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 41 }
+		create_building = { building = building_hb_admin level = 41 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 42 }
+		create_building = { building = building_hb_admin level = 42 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 43 }
+		create_building = { building = building_hb_admin level = 43 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 44 }
+		create_building = { building = building_hb_admin level = 44 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 45 }
+		create_building = { building = building_hb_admin level = 45 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 46 }
+		create_building = { building = building_hb_admin level = 46 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 47 }
+		create_building = { building = building_hb_admin level = 47 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 48 }
+		create_building = { building = building_hb_admin level = 48 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 49 }
+		create_building = { building = building_hb_admin level = 49 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 50 }
+		create_building = { building = building_hb_admin level = 50 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 51 }
+		create_building = { building = building_hb_admin level = 51 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 52 }
+		create_building = { building = building_hb_admin level = 52 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 53 }
+		create_building = { building = building_hb_admin level = 53 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 54 }
+		create_building = { building = building_hb_admin level = 54 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 55 }
+		create_building = { building = building_hb_admin level = 55 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 56 }
+		create_building = { building = building_hb_admin level = 56 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 57 }
+		create_building = { building = building_hb_admin level = 57 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 58 }
+		create_building = { building = building_hb_admin level = 58 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 59 }
+		create_building = { building = building_hb_admin level = 59 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 60 }
+		create_building = { building = building_hb_admin level = 60 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 61 }
+		create_building = { building = building_hb_admin level = 61 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 62 }
+		create_building = { building = building_hb_admin level = 62 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 63 }
+		create_building = { building = building_hb_admin level = 63 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 64 }
+		create_building = { building = building_hb_admin level = 64 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 65 }
+		create_building = { building = building_hb_admin level = 65 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 66 }
+		create_building = { building = building_hb_admin level = 66 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 67 }
+		create_building = { building = building_hb_admin level = 67 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 68 }
+		create_building = { building = building_hb_admin level = 68 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 69 }
+		create_building = { building = building_hb_admin level = 69 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 70 }
+		create_building = { building = building_hb_admin level = 70 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 71 }
+		create_building = { building = building_hb_admin level = 71 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 72 }
+		create_building = { building = building_hb_admin level = 72 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 73 }
+		create_building = { building = building_hb_admin level = 73 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 74 }
+		create_building = { building = building_hb_admin level = 74 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 75 }
+		create_building = { building = building_hb_admin level = 75 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 76 }
+		create_building = { building = building_hb_admin level = 76 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 77 }
+		create_building = { building = building_hb_admin level = 77 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 78 }
+		create_building = { building = building_hb_admin level = 78 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 79 }
+		create_building = { building = building_hb_admin level = 79 reserves = 1 }
+	}
+	if = {
+		limit = { var:hb_ym_lv = 80 }
+		create_building = { building = building_hb_admin level = 80 reserves = 1 }
+	}
+}
+hb_rv_size = {	# country scope：河工局上限，看堤有多长、水网多大；半数就够岁修
+	every_scope_state = {
+		limit = { is_incorporated = yes OR = { NOT = { has_variable = hb_rv_max } NOT = { has_modifier = hb_rv_mod_max } } }
+		if = {
+			limit = { NOT = { has_variable = hb_rv_max } }
+			set_variable = { name = hb_rv_max value = { value = arable_land divide = 150 min = 0 max = 2 floor = yes } }
+			if = {
+				limit = { OR = { has_state_trait = state_trait_rhine_river has_state_trait = state_trait_elbe_river has_state_trait = state_trait_oder_river has_state_trait = state_trait_rhone_river has_state_trait = state_trait_loire_river has_state_trait = state_trait_seine_river has_state_trait = state_trait_danube_river has_state_trait = state_trait_drava_river has_state_trait = state_trait_volga_river has_state_trait = state_trait_dnieper_river has_state_trait = state_trait_don_river has_state_trait = state_trait_ohio_river has_state_trait = state_trait_st_lawrence_river has_state_trait = state_trait_columbia_river has_state_trait = state_trait_rio_grande_river has_state_trait = state_trait_orinoco_river has_state_trait = state_trait_uruguay_river has_state_trait = state_trait_parana_river has_state_trait = state_trait_paraguay_river has_state_trait = state_trait_amazon_river has_state_trait = state_trait_guadalquivir has_state_trait = state_trait_douro_river has_state_trait = state_trait_tagus_river has_state_trait = state_trait_congo_river has_state_trait = state_trait_niger_river has_state_trait = state_trait_zambezi_river has_state_trait = state_trait_white_nile has_state_trait = state_trait_tigris_river has_state_trait = state_trait_euphrates_river has_state_trait = state_trait_indus_river has_state_trait = state_trait_ganges_river has_state_trait = state_trait_brahmaputra_river has_state_trait = state_trait_mekong_river has_state_trait = state_trait_kapuas_river has_state_trait = state_trait_sarawak_river has_state_trait = state_trait_pearl_river has_state_trait = state_trait_yangtze_river has_state_trait = state_trait_yellow_river has_state_trait = state_trait_irtysh_river has_state_trait = state_trait_ob_river has_state_trait = state_trait_angara_river has_state_trait = state_trait_yenisei_river has_state_trait = state_trait_murray_darling_basin } }
+				set_variable = { name = hb_rv_max value = 6 }
+			}
+			if = {
+				limit = { OR = { has_state_trait = state_trait_bengal_delta has_state_trait = state_trait_cauvery_delta has_state_trait = state_trait_irrwaddy_delta has_state_trait = state_trait_mekong_delta has_state_trait = state_trait_chao_phraya_delta has_state_trait = state_trait_nile_river has_state_trait = state_trait_mississippi_river has_state_trait = state_trait_po_river } }
+				set_variable = { name = hb_rv_max value = 12 }
+			}
+			if = {
+				limit = { state_region = s:STATE_JIANGSU }
+				set_variable = { name = hb_rv_max value = 13 }
+			}
+			if = {
+				limit = { state_region = s:STATE_NORTHERN_ANHUI }
+				set_variable = { name = hb_rv_max value = 7 }
+			}
+			if = {
+				limit = { state_region = s:STATE_HENAN }
+				set_variable = { name = hb_rv_max value = 5 }
+			}
+			if = {
+				limit = { state_region = s:STATE_SHANDONG }
+				set_variable = { name = hb_rv_max value = 5 }
+			}
+			if = {
+				limit = { state_region = s:STATE_ZHILI }
+				set_variable = { name = hb_rv_max value = 12 }
+			}
+			if = {
+				limit = { state_region = s:STATE_BEIJING }
+				set_variable = { name = hb_rv_max value = 5 }
+			}
+			if = {
+				limit = { state_region = s:STATE_ZHEJIANG }
+				set_variable = { name = hb_rv_max value = 3 }
+			}
+			if = {
+				limit = { state_region = s:STATE_SUZHOU }
+				set_variable = { name = hb_rv_max value = 5 }
+			}
+			if = {
+				limit = { state_region = s:STATE_NANJING }
+				set_variable = { name = hb_rv_max value = 3 }
+			}
+			if = {
+				limit = { state_region = s:STATE_SOUTHERN_ANHUI }
+				set_variable = { name = hb_rv_max value = 4 }
+			}
+			if = {
+				limit = { state_region = s:STATE_JIANGXI }
+				set_variable = { name = hb_rv_max value = 4 }
+			}
+			if = {
+				limit = { state_region = s:STATE_WESTERN_HUBEI }
+				set_variable = { name = hb_rv_max value = 7 }
+			}
+			if = {
+				limit = { state_region = s:STATE_EASTERN_HUBEI }
+				set_variable = { name = hb_rv_max value = 9 }
+			}
+			if = {
+				limit = { state_region = s:STATE_HUNAN }
+				set_variable = { name = hb_rv_max value = 8 }
+			}
+			if = {
+				limit = { state_region = s:STATE_GUANGDONG }
+				set_variable = { name = hb_rv_max value = 6 }
+			}
+			if = {
+				limit = { state_region = s:STATE_SHAOZHOU }
+				set_variable = { name = hb_rv_max value = 2 }
+			}
+			if = {
+				limit = { state_region = s:STATE_GUANGXI }
+				set_variable = { name = hb_rv_max value = 1 }
+			}
+			if = {
+				limit = { state_region = s:STATE_FUJIAN }
+				set_variable = { name = hb_rv_max value = 1 }
+			}
+			if = {
+				limit = { state_region = s:STATE_FORMOSA }
+				set_variable = { name = hb_rv_max value = 1 }
+			}
+			if = {
+				limit = { state_region = s:STATE_SICHUAN }
+				set_variable = { name = hb_rv_max value = 3 }
+			}
+			if = {
+				limit = { state_region = s:STATE_CHONGQING }
+				set_variable = { name = hb_rv_max value = 0 }
+			}
+			if = {
+				limit = { state_region = s:STATE_YUNNAN }
+				set_variable = { name = hb_rv_max value = 1 }
+			}
+			if = {
+				limit = { state_region = s:STATE_GUIZHOU }
+				set_variable = { name = hb_rv_max value = 0 }
+			}
+			if = {
+				limit = { state_region = s:STATE_SHANXI }
+				set_variable = { name = hb_rv_max value = 2 }
+			}
+			if = {
+				limit = { state_region = s:STATE_XIAN }
+				set_variable = { name = hb_rv_max value = 2 }
+			}
+			if = {
+				limit = { state_region = s:STATE_NINGXIA }
+				set_variable = { name = hb_rv_max value = 4 }
+			}
+			if = {
+				limit = { state_region = s:STATE_GANSU }
+				set_variable = { name = hb_rv_max value = 2 }
+			}
+			if = {
+				limit = { state_region = s:STATE_SHENGJING }
+				set_variable = { name = hb_rv_max value = 2 }
+			}
+			if = {
+				limit = { state_region = s:STATE_SOUTHERN_MANCHURIA }
+				set_variable = { name = hb_rv_max value = 1 }
+			}
+			if = {
+				limit = { state_region = s:STATE_NORTHERN_MANCHURIA }
+				set_variable = { name = hb_rv_max value = 0 }
+			}
+			if = {
+				limit = { state_region = s:STATE_HOLLAND }
+				set_variable = { name = hb_rv_max value = 12 }
+			}
+			if = {
+				limit = { state_region = s:STATE_FRIESLAND }
+				set_variable = { name = hb_rv_max value = 8 }
+			}
+			if = {
+				limit = { state_region = s:STATE_GELRE }
+				set_variable = { name = hb_rv_max value = 8 }
+			}
+			if = {
+				limit = { state_region = s:STATE_FLANDERS }
+				set_variable = { name = hb_rv_max value = 6 }
+			}
+			set_variable = { name = hb_rv_need value = { value = var:hb_rv_max divide = 2 ceiling = yes min = 1 } }
+		}
+		if = {
+			limit = { var:hb_rv_max > 0 NOT = { has_modifier = hb_rv_mod_max } }
+			add_modifier = { name = hb_rv_mod_max multiplier = var:hb_rv_max }
+		}
+	}
+}
+hb_rv_seed = {	# country scope：大清 1836 年开局已有的河工，只摆一回
+	if = {
+		limit = { c:CHI ?= this year = 1836 NOT = { has_variable = hb_rv_set } }
+		random_scope_state = {	# 南河淮扬道：清口、高堰、运河，道光四年高堰刚决过
+			limit = { state_region = s:STATE_JIANGSU NOT = { has_building = building_hb_river } }
+			create_building = { building = building_hb_river level = 6 reserves = 1 activate_production_methods = { pm_hb_river_reed pm_hb_river_full } }
+			hb_rv_new = yes
+			set_variable = { name = hb_rv_real value = 30 }
+			set_variable = { name = hb_rv_rep value = 45 }
+		}
+		random_scope_state = {	# 南河徐州道
+			limit = { state_region = s:STATE_NORTHERN_ANHUI NOT = { has_building = building_hb_river } }
+			create_building = { building = building_hb_river level = 3 reserves = 1 activate_production_methods = { pm_hb_river_reed pm_hb_river_full } }
+			hb_rv_new = yes
+			set_variable = { name = hb_rv_real value = 35 }
+			set_variable = { name = hb_rv_rep value = 45 }
+		}
+		random_scope_state = {	# 东河豫省各厅
+			limit = { state_region = s:STATE_HENAN NOT = { has_building = building_hb_river } }
+			create_building = { building = building_hb_river level = 3 reserves = 1 activate_production_methods = { pm_hb_river_reed pm_hb_river_full } }
+			hb_rv_new = yes
+			set_variable = { name = hb_rv_real value = 35 }
+			set_variable = { name = hb_rv_rep value = 45 }
+		}
+		random_scope_state = {	# 东河山东运河、曹河
+			limit = { state_region = s:STATE_SHANDONG NOT = { has_building = building_hb_river } }
+			create_building = { building = building_hb_river level = 2 reserves = 1 activate_production_methods = { pm_hb_river_reed pm_hb_river_full } }
+			hb_rv_new = yes
+			set_variable = { name = hb_rv_real value = 40 }
+			set_variable = { name = hb_rv_rep value = 50 }
+		}
+		random_scope_state = {	# 北河永定河，道光十四年刚决过
+			limit = { state_region = s:STATE_BEIJING NOT = { has_building = building_hb_river } }
+			create_building = { building = building_hb_river level = 1 reserves = 1 activate_production_methods = { pm_hb_river_reed pm_hb_river_full } }
+			hb_rv_new = yes
+			set_variable = { name = hb_rv_real value = 40 }
+			set_variable = { name = hb_rv_rep value = 50 }
+		}
+		random_scope_state = {	# 海塘，道光十三年起大修，石塘
+			limit = { state_region = s:STATE_ZHEJIANG NOT = { has_building = building_hb_river } }
+			create_building = { building = building_hb_river level = 1 reserves = 1 activate_production_methods = { pm_hb_river_stone pm_hb_river_full } }
+			hb_rv_new = yes
+			set_variable = { name = hb_rv_real value = 60 }
+			set_variable = { name = hb_rv_rep value = 65 }
+		}
+	}
+	set_variable = hb_rv_set
+}
+hb_ym_out = {	# country scope，在 hb_pm、hb_prov 之后：产出栏的数，一月折成一周
+	every_scope_state = {
+		limit = { has_building = building_hb_yamen has_variable = hb_p_got }
+		set_variable = { name = hb_yo_div value = { value = var:hb_ym_div divide = 4.35 } }
+		set_variable = { name = hb_yo_got value = { value = var:hb_p_got divide = 4.35 } }
+		hb_ym_out1 = { F = hb_pm_lijin_rev T = hb_yo_lj }
+		hb_ym_out1 = { F = hb_pm_aid_in T = hb_yo_aid }
+		set_variable = { name = hb_yo_purf value = { value = var:hb_p_purse divide = { value = var:hb_p_tax multiply = 12 min = 1 } min = 0 max = 1 } }
+		set_variable = { name = hb_yo_debf value = { value = var:hb_p_debt divide = { value = var:hb_p_tax multiply = 12 min = 1 } min = 0 max = 1 } }
+	}
+}
+hb_ym_out1 = {	# 没有这笔钱就不列这一行
+	if = {
+		limit = { has_variable = $F$ var:$F$ > 0 }
+		set_variable = { name = $T$ value = { value = var:$F$ divide = 4.35 } }
+	}
+	else_if = {
+		limit = { has_variable = $T$ }
+		remove_variable = $T$
+	}
+}
+# 堤况走势，由 hb_rv_one 每月末尾调：h 历月奏报 c 折线那一截的高度 s 斜法
+hb_rv_hist = {
+	set_variable = { name = hb_ro_repf value = { value = var:hb_rv_rep divide = 100 } }
+	set_variable = { name = hb_ro_capf value = { value = var:hb_rv_cap divide = 100 } }
+	if = {
+		limit = { scope:hb_pc = { OR = { is_ai = no has_global_variable = hb_debug } } }
+		if = {
+			limit = { has_variable = hb_rv_h23 }
+			set_variable = { name = hb_rv_h24 value = var:hb_rv_h23 }
+		}
+		if = {
+			limit = { has_variable = hb_rv_h22 }
+			set_variable = { name = hb_rv_h23 value = var:hb_rv_h22 }
+		}
+		if = {
+			limit = { has_variable = hb_rv_h21 }
+			set_variable = { name = hb_rv_h22 value = var:hb_rv_h21 }
+		}
+		if = {
+			limit = { has_variable = hb_rv_h20 }
+			set_variable = { name = hb_rv_h21 value = var:hb_rv_h20 }
+		}
+		if = {
+			limit = { has_variable = hb_rv_h19 }
+			set_variable = { name = hb_rv_h20 value = var:hb_rv_h19 }
+		}
+		if = {
+			limit = { has_variable = hb_rv_h18 }
+			set_variable = { name = hb_rv_h19 value = var:hb_rv_h18 }
+		}
+		if = {
+			limit = { has_variable = hb_rv_h17 }
+			set_variable = { name = hb_rv_h18 value = var:hb_rv_h17 }
+		}
+		if = {
+			limit = { has_variable = hb_rv_h16 }
+			set_variable = { name = hb_rv_h17 value = var:hb_rv_h16 }
+		}
+		if = {
+			limit = { has_variable = hb_rv_h15 }
+			set_variable = { name = hb_rv_h16 value = var:hb_rv_h15 }
+		}
+		if = {
+			limit = { has_variable = hb_rv_h14 }
+			set_variable = { name = hb_rv_h15 value = var:hb_rv_h14 }
+		}
+		if = {
+			limit = { has_variable = hb_rv_h13 }
+			set_variable = { name = hb_rv_h14 value = var:hb_rv_h13 }
+		}
+		if = {
+			limit = { has_variable = hb_rv_h12 }
+			set_variable = { name = hb_rv_h13 value = var:hb_rv_h12 }
+		}
+		if = {
+			limit = { has_variable = hb_rv_h11 }
+			set_variable = { name = hb_rv_h12 value = var:hb_rv_h11 }
+		}
+		if = {
+			limit = { has_variable = hb_rv_h10 }
+			set_variable = { name = hb_rv_h11 value = var:hb_rv_h10 }
+		}
+		if = {
+			limit = { has_variable = hb_rv_h9 }
+			set_variable = { name = hb_rv_h10 value = var:hb_rv_h9 }
+		}
+		if = {
+			limit = { has_variable = hb_rv_h8 }
+			set_variable = { name = hb_rv_h9 value = var:hb_rv_h8 }
+		}
+		if = {
+			limit = { has_variable = hb_rv_h7 }
+			set_variable = { name = hb_rv_h8 value = var:hb_rv_h7 }
+		}
+		if = {
+			limit = { has_variable = hb_rv_h6 }
+			set_variable = { name = hb_rv_h7 value = var:hb_rv_h6 }
+		}
+		if = {
+			limit = { has_variable = hb_rv_h5 }
+			set_variable = { name = hb_rv_h6 value = var:hb_rv_h5 }
+		}
+		if = {
+			limit = { has_variable = hb_rv_h4 }
+			set_variable = { name = hb_rv_h5 value = var:hb_rv_h4 }
+		}
+		if = {
+			limit = { has_variable = hb_rv_h3 }
+			set_variable = { name = hb_rv_h4 value = var:hb_rv_h3 }
+		}
+		if = {
+			limit = { has_variable = hb_rv_h2 }
+			set_variable = { name = hb_rv_h3 value = var:hb_rv_h2 }
+		}
+		if = {
+			limit = { has_variable = hb_rv_h1 }
+			set_variable = { name = hb_rv_h2 value = var:hb_rv_h1 }
+		}
+		set_variable = { name = hb_rv_h1 value = var:hb_rv_rep }
+		set_variable = { name = hb_rv_s1 value = 0 }
+		set_variable = { name = hb_rv_c1 value = 0 }
+		if = {
+			limit = { has_variable = hb_rv_h2 }
+			set_variable = { name = hb_rv_c1 value = { value = var:hb_rv_h1 add = var:hb_rv_h2 divide = 200 } }
+			set_variable = { name = hb_rv_s1 value = { value = var:hb_rv_h1 subtract = var:hb_rv_h2 multiply = 0.48 add = 49 round = yes min = 1 max = 97 } }
+		}
+		set_variable = { name = hb_rv_s2 value = 0 }
+		set_variable = { name = hb_rv_c2 value = 0 }
+		if = {
+			limit = { has_variable = hb_rv_h3 }
+			set_variable = { name = hb_rv_c2 value = { value = var:hb_rv_h2 add = var:hb_rv_h3 divide = 200 } }
+			set_variable = { name = hb_rv_s2 value = { value = var:hb_rv_h2 subtract = var:hb_rv_h3 multiply = 0.48 add = 49 round = yes min = 1 max = 97 } }
+		}
+		set_variable = { name = hb_rv_s3 value = 0 }
+		set_variable = { name = hb_rv_c3 value = 0 }
+		if = {
+			limit = { has_variable = hb_rv_h4 }
+			set_variable = { name = hb_rv_c3 value = { value = var:hb_rv_h3 add = var:hb_rv_h4 divide = 200 } }
+			set_variable = { name = hb_rv_s3 value = { value = var:hb_rv_h3 subtract = var:hb_rv_h4 multiply = 0.48 add = 49 round = yes min = 1 max = 97 } }
+		}
+		set_variable = { name = hb_rv_s4 value = 0 }
+		set_variable = { name = hb_rv_c4 value = 0 }
+		if = {
+			limit = { has_variable = hb_rv_h5 }
+			set_variable = { name = hb_rv_c4 value = { value = var:hb_rv_h4 add = var:hb_rv_h5 divide = 200 } }
+			set_variable = { name = hb_rv_s4 value = { value = var:hb_rv_h4 subtract = var:hb_rv_h5 multiply = 0.48 add = 49 round = yes min = 1 max = 97 } }
+		}
+		set_variable = { name = hb_rv_s5 value = 0 }
+		set_variable = { name = hb_rv_c5 value = 0 }
+		if = {
+			limit = { has_variable = hb_rv_h6 }
+			set_variable = { name = hb_rv_c5 value = { value = var:hb_rv_h5 add = var:hb_rv_h6 divide = 200 } }
+			set_variable = { name = hb_rv_s5 value = { value = var:hb_rv_h5 subtract = var:hb_rv_h6 multiply = 0.48 add = 49 round = yes min = 1 max = 97 } }
+		}
+		set_variable = { name = hb_rv_s6 value = 0 }
+		set_variable = { name = hb_rv_c6 value = 0 }
+		if = {
+			limit = { has_variable = hb_rv_h7 }
+			set_variable = { name = hb_rv_c6 value = { value = var:hb_rv_h6 add = var:hb_rv_h7 divide = 200 } }
+			set_variable = { name = hb_rv_s6 value = { value = var:hb_rv_h6 subtract = var:hb_rv_h7 multiply = 0.48 add = 49 round = yes min = 1 max = 97 } }
+		}
+		set_variable = { name = hb_rv_s7 value = 0 }
+		set_variable = { name = hb_rv_c7 value = 0 }
+		if = {
+			limit = { has_variable = hb_rv_h8 }
+			set_variable = { name = hb_rv_c7 value = { value = var:hb_rv_h7 add = var:hb_rv_h8 divide = 200 } }
+			set_variable = { name = hb_rv_s7 value = { value = var:hb_rv_h7 subtract = var:hb_rv_h8 multiply = 0.48 add = 49 round = yes min = 1 max = 97 } }
+		}
+		set_variable = { name = hb_rv_s8 value = 0 }
+		set_variable = { name = hb_rv_c8 value = 0 }
+		if = {
+			limit = { has_variable = hb_rv_h9 }
+			set_variable = { name = hb_rv_c8 value = { value = var:hb_rv_h8 add = var:hb_rv_h9 divide = 200 } }
+			set_variable = { name = hb_rv_s8 value = { value = var:hb_rv_h8 subtract = var:hb_rv_h9 multiply = 0.48 add = 49 round = yes min = 1 max = 97 } }
+		}
+		set_variable = { name = hb_rv_s9 value = 0 }
+		set_variable = { name = hb_rv_c9 value = 0 }
+		if = {
+			limit = { has_variable = hb_rv_h10 }
+			set_variable = { name = hb_rv_c9 value = { value = var:hb_rv_h9 add = var:hb_rv_h10 divide = 200 } }
+			set_variable = { name = hb_rv_s9 value = { value = var:hb_rv_h9 subtract = var:hb_rv_h10 multiply = 0.48 add = 49 round = yes min = 1 max = 97 } }
+		}
+		set_variable = { name = hb_rv_s10 value = 0 }
+		set_variable = { name = hb_rv_c10 value = 0 }
+		if = {
+			limit = { has_variable = hb_rv_h11 }
+			set_variable = { name = hb_rv_c10 value = { value = var:hb_rv_h10 add = var:hb_rv_h11 divide = 200 } }
+			set_variable = { name = hb_rv_s10 value = { value = var:hb_rv_h10 subtract = var:hb_rv_h11 multiply = 0.48 add = 49 round = yes min = 1 max = 97 } }
+		}
+		set_variable = { name = hb_rv_s11 value = 0 }
+		set_variable = { name = hb_rv_c11 value = 0 }
+		if = {
+			limit = { has_variable = hb_rv_h12 }
+			set_variable = { name = hb_rv_c11 value = { value = var:hb_rv_h11 add = var:hb_rv_h12 divide = 200 } }
+			set_variable = { name = hb_rv_s11 value = { value = var:hb_rv_h11 subtract = var:hb_rv_h12 multiply = 0.48 add = 49 round = yes min = 1 max = 97 } }
+		}
+		set_variable = { name = hb_rv_s12 value = 0 }
+		set_variable = { name = hb_rv_c12 value = 0 }
+		if = {
+			limit = { has_variable = hb_rv_h13 }
+			set_variable = { name = hb_rv_c12 value = { value = var:hb_rv_h12 add = var:hb_rv_h13 divide = 200 } }
+			set_variable = { name = hb_rv_s12 value = { value = var:hb_rv_h12 subtract = var:hb_rv_h13 multiply = 0.48 add = 49 round = yes min = 1 max = 97 } }
+		}
+		set_variable = { name = hb_rv_s13 value = 0 }
+		set_variable = { name = hb_rv_c13 value = 0 }
+		if = {
+			limit = { has_variable = hb_rv_h14 }
+			set_variable = { name = hb_rv_c13 value = { value = var:hb_rv_h13 add = var:hb_rv_h14 divide = 200 } }
+			set_variable = { name = hb_rv_s13 value = { value = var:hb_rv_h13 subtract = var:hb_rv_h14 multiply = 0.48 add = 49 round = yes min = 1 max = 97 } }
+		}
+		set_variable = { name = hb_rv_s14 value = 0 }
+		set_variable = { name = hb_rv_c14 value = 0 }
+		if = {
+			limit = { has_variable = hb_rv_h15 }
+			set_variable = { name = hb_rv_c14 value = { value = var:hb_rv_h14 add = var:hb_rv_h15 divide = 200 } }
+			set_variable = { name = hb_rv_s14 value = { value = var:hb_rv_h14 subtract = var:hb_rv_h15 multiply = 0.48 add = 49 round = yes min = 1 max = 97 } }
+		}
+		set_variable = { name = hb_rv_s15 value = 0 }
+		set_variable = { name = hb_rv_c15 value = 0 }
+		if = {
+			limit = { has_variable = hb_rv_h16 }
+			set_variable = { name = hb_rv_c15 value = { value = var:hb_rv_h15 add = var:hb_rv_h16 divide = 200 } }
+			set_variable = { name = hb_rv_s15 value = { value = var:hb_rv_h15 subtract = var:hb_rv_h16 multiply = 0.48 add = 49 round = yes min = 1 max = 97 } }
+		}
+		set_variable = { name = hb_rv_s16 value = 0 }
+		set_variable = { name = hb_rv_c16 value = 0 }
+		if = {
+			limit = { has_variable = hb_rv_h17 }
+			set_variable = { name = hb_rv_c16 value = { value = var:hb_rv_h16 add = var:hb_rv_h17 divide = 200 } }
+			set_variable = { name = hb_rv_s16 value = { value = var:hb_rv_h16 subtract = var:hb_rv_h17 multiply = 0.48 add = 49 round = yes min = 1 max = 97 } }
+		}
+		set_variable = { name = hb_rv_s17 value = 0 }
+		set_variable = { name = hb_rv_c17 value = 0 }
+		if = {
+			limit = { has_variable = hb_rv_h18 }
+			set_variable = { name = hb_rv_c17 value = { value = var:hb_rv_h17 add = var:hb_rv_h18 divide = 200 } }
+			set_variable = { name = hb_rv_s17 value = { value = var:hb_rv_h17 subtract = var:hb_rv_h18 multiply = 0.48 add = 49 round = yes min = 1 max = 97 } }
+		}
+		set_variable = { name = hb_rv_s18 value = 0 }
+		set_variable = { name = hb_rv_c18 value = 0 }
+		if = {
+			limit = { has_variable = hb_rv_h19 }
+			set_variable = { name = hb_rv_c18 value = { value = var:hb_rv_h18 add = var:hb_rv_h19 divide = 200 } }
+			set_variable = { name = hb_rv_s18 value = { value = var:hb_rv_h18 subtract = var:hb_rv_h19 multiply = 0.48 add = 49 round = yes min = 1 max = 97 } }
+		}
+		set_variable = { name = hb_rv_s19 value = 0 }
+		set_variable = { name = hb_rv_c19 value = 0 }
+		if = {
+			limit = { has_variable = hb_rv_h20 }
+			set_variable = { name = hb_rv_c19 value = { value = var:hb_rv_h19 add = var:hb_rv_h20 divide = 200 } }
+			set_variable = { name = hb_rv_s19 value = { value = var:hb_rv_h19 subtract = var:hb_rv_h20 multiply = 0.48 add = 49 round = yes min = 1 max = 97 } }
+		}
+		set_variable = { name = hb_rv_s20 value = 0 }
+		set_variable = { name = hb_rv_c20 value = 0 }
+		if = {
+			limit = { has_variable = hb_rv_h21 }
+			set_variable = { name = hb_rv_c20 value = { value = var:hb_rv_h20 add = var:hb_rv_h21 divide = 200 } }
+			set_variable = { name = hb_rv_s20 value = { value = var:hb_rv_h20 subtract = var:hb_rv_h21 multiply = 0.48 add = 49 round = yes min = 1 max = 97 } }
+		}
+		set_variable = { name = hb_rv_s21 value = 0 }
+		set_variable = { name = hb_rv_c21 value = 0 }
+		if = {
+			limit = { has_variable = hb_rv_h22 }
+			set_variable = { name = hb_rv_c21 value = { value = var:hb_rv_h21 add = var:hb_rv_h22 divide = 200 } }
+			set_variable = { name = hb_rv_s21 value = { value = var:hb_rv_h21 subtract = var:hb_rv_h22 multiply = 0.48 add = 49 round = yes min = 1 max = 97 } }
+		}
+		set_variable = { name = hb_rv_s22 value = 0 }
+		set_variable = { name = hb_rv_c22 value = 0 }
+		if = {
+			limit = { has_variable = hb_rv_h23 }
+			set_variable = { name = hb_rv_c22 value = { value = var:hb_rv_h22 add = var:hb_rv_h23 divide = 200 } }
+			set_variable = { name = hb_rv_s22 value = { value = var:hb_rv_h22 subtract = var:hb_rv_h23 multiply = 0.48 add = 49 round = yes min = 1 max = 97 } }
+		}
+		set_variable = { name = hb_rv_s23 value = 0 }
+		set_variable = { name = hb_rv_c23 value = 0 }
+		if = {
+			limit = { has_variable = hb_rv_h24 }
+			set_variable = { name = hb_rv_c23 value = { value = var:hb_rv_h23 add = var:hb_rv_h24 divide = 200 } }
+			set_variable = { name = hb_rv_s23 value = { value = var:hb_rv_h23 subtract = var:hb_rv_h24 multiply = 0.48 add = 49 round = yes min = 1 max = 97 } }
+		}
+	}
+}
+hb_ym_make = {
+	if = {
+		limit = { state_region = s:STATE_SHANDONG }
+		hb_ym_put = { T = $T$ R = STATE_SHANDONG }
+	}
+	else_if = {
+		limit = { state_region = s:STATE_SUZHOU }
+		hb_ym_put = { T = $T$ R = STATE_SUZHOU }
+	}
+	else_if = {
+		limit = { state_region = s:STATE_URGA }
+		hb_ym_put = { T = $T$ R = STATE_URGA }
+	}
+	else_if = {
+		limit = { state_region = s:STATE_ULIASTAI }
+		hb_ym_put = { T = $T$ R = STATE_ULIASTAI }
+	}
+	else_if = {
+		limit = { state_region = s:STATE_DZUNGARIA }
+		hb_ym_put = { T = $T$ R = STATE_DZUNGARIA }
+	}
+	else_if = {
+		limit = { state_region = s:STATE_TIANSHAN }
+		hb_ym_put = { T = $T$ R = STATE_TIANSHAN }
+	}
+	else_if = {
+		limit = { state_region = s:STATE_SICHUAN }
+		hb_ym_put = { T = $T$ R = STATE_SICHUAN }
+	}
+	else_if = {
+		limit = { state_region = s:STATE_YUNNAN }
+		hb_ym_put = { T = $T$ R = STATE_YUNNAN }
+	}
+	else_if = {
+		limit = { state_region = s:STATE_GUIZHOU }
+		hb_ym_put = { T = $T$ R = STATE_GUIZHOU }
+	}
+	else_if = {
+		limit = { state_region = s:STATE_SHAOZHOU }
+		hb_ym_put = { T = $T$ R = STATE_SHAOZHOU }
+	}
+	else_if = {
+		limit = { state_region = s:STATE_ALXA }
+		hb_ym_put = { T = $T$ R = STATE_ALXA }
+	}
+	else_if = {
+		limit = { state_region = s:STATE_HINGGAN }
+		hb_ym_put = { T = $T$ R = STATE_HINGGAN }
+	}
+	else_if = {
+		limit = { state_region = s:STATE_GUANGXI }
+		hb_ym_put = { T = $T$ R = STATE_GUANGXI }
+	}
+	else_if = {
+		limit = { state_region = s:STATE_BEIJING }
+		hb_ym_put = { T = $T$ R = STATE_BEIJING }
+	}
+	else_if = {
+		limit = { state_region = s:STATE_SHENGJING }
+		hb_ym_put = { T = $T$ R = STATE_SHENGJING }
+	}
+	else_if = {
+		limit = { state_region = s:STATE_OUTER_MANCHURIA }
+		hb_ym_put = { T = $T$ R = STATE_OUTER_MANCHURIA }
+	}
+	else_if = {
+		limit = { state_region = s:STATE_SOUTHERN_MANCHURIA }
+		hb_ym_put = { T = $T$ R = STATE_SOUTHERN_MANCHURIA }
+	}
+	else_if = {
+		limit = { state_region = s:STATE_NORTHERN_MANCHURIA }
+		hb_ym_put = { T = $T$ R = STATE_NORTHERN_MANCHURIA }
+	}
+	else_if = {
+		limit = { state_region = s:STATE_SHANXI }
+		hb_ym_put = { T = $T$ R = STATE_SHANXI }
+	}
+	else_if = {
+		limit = { state_region = s:STATE_NINGXIA }
+		hb_ym_put = { T = $T$ R = STATE_NINGXIA }
+	}
+	else_if = {
+		limit = { state_region = s:STATE_GANSU }
+		hb_ym_put = { T = $T$ R = STATE_GANSU }
+	}
+	else_if = {
+		limit = { state_region = s:STATE_XIAN }
+		hb_ym_put = { T = $T$ R = STATE_XIAN }
+	}
+	else_if = {
+		limit = { state_region = s:STATE_QINGHAI }
+		hb_ym_put = { T = $T$ R = STATE_QINGHAI }
+	}
+	else_if = {
+		limit = { state_region = s:STATE_CHONGQING }
+		hb_ym_put = { T = $T$ R = STATE_CHONGQING }
+	}
+	else_if = {
+		limit = { state_region = s:STATE_GUANGDONG }
+		hb_ym_put = { T = $T$ R = STATE_GUANGDONG }
+	}
+	else_if = {
+		limit = { state_region = s:STATE_FUJIAN }
+		hb_ym_put = { T = $T$ R = STATE_FUJIAN }
+	}
+	else_if = {
+		limit = { state_region = s:STATE_ZHEJIANG }
+		hb_ym_put = { T = $T$ R = STATE_ZHEJIANG }
+	}
+	else_if = {
+		limit = { state_region = s:STATE_NANJING }
+		hb_ym_put = { T = $T$ R = STATE_NANJING }
+	}
+	else_if = {
+		limit = { state_region = s:STATE_JIANGSU }
+		hb_ym_put = { T = $T$ R = STATE_JIANGSU }
+	}
+	else_if = {
+		limit = { state_region = s:STATE_HENAN }
+		hb_ym_put = { T = $T$ R = STATE_HENAN }
+	}
+	else_if = {
+		limit = { state_region = s:STATE_ZHILI }
+		hb_ym_put = { T = $T$ R = STATE_ZHILI }
+	}
+	else_if = {
+		limit = { state_region = s:STATE_JIANGXI }
+		hb_ym_put = { T = $T$ R = STATE_JIANGXI }
+	}
+	else_if = {
+		limit = { state_region = s:STATE_SOUTHERN_ANHUI }
+		hb_ym_put = { T = $T$ R = STATE_SOUTHERN_ANHUI }
+	}
+	else_if = {
+		limit = { state_region = s:STATE_NORTHERN_ANHUI }
+		hb_ym_put = { T = $T$ R = STATE_NORTHERN_ANHUI }
+	}
+	else_if = {
+		limit = { state_region = s:STATE_WESTERN_HUBEI }
+		hb_ym_put = { T = $T$ R = STATE_WESTERN_HUBEI }
+	}
+	else_if = {
+		limit = { state_region = s:STATE_EASTERN_HUBEI }
+		hb_ym_put = { T = $T$ R = STATE_EASTERN_HUBEI }
+	}
+	else_if = {
+		limit = { state_region = s:STATE_HUNAN }
+		hb_ym_put = { T = $T$ R = STATE_HUNAN }
+	}
+	else_if = {
+		limit = { state_region = s:STATE_FORMOSA }
+		hb_ym_put = { T = $T$ R = STATE_FORMOSA }
+	}
+	else_if = {
+		limit = { state_region = s:STATE_KIRGHIZIA }
+		hb_ym_put = { T = $T$ R = STATE_KIRGHIZIA }
+	}
+	else_if = {
+		limit = { state_region = s:STATE_JETISY }
+		hb_ym_put = { T = $T$ R = STATE_JETISY }
+	}
+	else_if = {
+		limit = { state_region = s:STATE_TUVA }
+		hb_ym_put = { T = $T$ R = STATE_TUVA }
+	}
+	else_if = {
+		limit = { state_region = s:STATE_ALTAI }
+		hb_ym_put = { T = $T$ R = STATE_ALTAI }
+	}
+	else_if = {
+		limit = { state_region = s:STATE_AMUR }
+		hb_ym_put = { T = $T$ R = STATE_AMUR }
+	}
+}
+# 引擎：给同一业主 N 级，是补到 N 级，不是加 N 级。从一级往上试，厂真涨了一级就停；十级还不涨，改记国有
+hb_ym_put = {
+	set_local_variable = { name = hb_n0 value = 0 }
+	set_local_variable = { name = hb_n1 value = 0 }
+	random_scope_building = {
+		limit = { is_building_type = building_$T$ }
+		set_local_variable = { name = hb_n0 value = level }
+		set_local_variable = { name = hb_n1 value = level }
+	}
+	hb_ym_step = { T = $T$ R = $R$ L = 1 }
+	hb_ym_step = { T = $T$ R = $R$ L = 2 }
+	hb_ym_step = { T = $T$ R = $R$ L = 3 }
+	hb_ym_step = { T = $T$ R = $R$ L = 4 }
+	hb_ym_step = { T = $T$ R = $R$ L = 5 }
+	hb_ym_step = { T = $T$ R = $R$ L = 6 }
+	hb_ym_step = { T = $T$ R = $R$ L = 7 }
+	hb_ym_step = { T = $T$ R = $R$ L = 8 }
+	hb_ym_step = { T = $T$ R = $R$ L = 9 }
+	hb_ym_step = { T = $T$ R = $R$ L = 10 }
+	if = {
+		limit = { local_var:hb_n1 <= local_var:hb_n0 }
+		start_building_construction = building_$T$
+	}
+}
+hb_ym_step = {
+	if = {
+		limit = { local_var:hb_n1 <= local_var:hb_n0 }
+		create_building = {
+			building = building_$T$
+			add_ownership = { building = { type = building_hb_yamen country = scope:hb_pc levels = $L$ region = $R$ } }
+			reserves = 1
+		}
+		random_scope_building = {
+			limit = { is_building_type = building_$T$ }
+			set_local_variable = { name = hb_n1 value = level }
+		}
+	}
+}

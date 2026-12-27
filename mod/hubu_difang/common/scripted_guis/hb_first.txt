@@ -1,0 +1,7 @@
+﻿# 进游戏先结一回账
+hb_ui_first = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { NOT = { has_variable = hb_first } }
+	effect = { hb_first = yes }
+}

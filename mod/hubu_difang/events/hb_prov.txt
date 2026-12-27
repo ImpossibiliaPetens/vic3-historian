@@ -5,6 +5,7 @@ namespace = hb_prov
 # 解京的银子少了一箱
 hb_prov.1 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = scope:hb_p_st
 
 	title = hb_prov.1.t
@@ -77,6 +78,7 @@ hb_prov.1 = {
 # 调令到了，人没动
 hb_prov.2 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = scope:hb_p_st
 
 	title = hb_prov.2.t
@@ -151,6 +153,7 @@ hb_prov.2 = {
 # 互保
 hb_prov.3 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = scope:hb_p_st
 
 	title = hb_prov.3.t
@@ -246,6 +249,7 @@ hb_prov.3 = {
 # 请准自办团练
 hb_prov.4 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = scope:hb_p_st
 
 	title = hb_prov.4.t
@@ -327,6 +331,7 @@ hb_prov.4 = {
 # 省里还不起钱了
 hb_prov.5 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = scope:hb_p_st
 
 	title = hb_prov.5.t
@@ -398,6 +403,7 @@ hb_prov.5 = {
 # 乱平了，勇没散
 hb_prov.6 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = scope:hb_p_st
 
 	title = hb_prov.6.t
@@ -480,6 +486,7 @@ hb_prov.6 = {
 # 风调雨顺
 hb_prov.7 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = scope:hb_p_st
 
 	title = hb_prov.7.t
@@ -569,6 +576,7 @@ hb_prov.7 = {
 # 一省之内，三倍的铁
 hb_prov.8 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = scope:hb_p_st
 
 	title = hb_prov.8.t
@@ -647,6 +655,7 @@ hb_prov.8 = {
 # 衙门改行卖地
 hb_prov.9 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = scope:hb_p_st
 
 	title = hb_prov.9.t
@@ -725,6 +734,7 @@ hb_prov.9 = {
 # 衙门里只剩一口钟
 hb_prov.10 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = scope:hb_p_st
 
 	title = hb_prov.10.t
@@ -797,6 +807,7 @@ hb_prov.10 = {
 # 万民伞
 hb_prov.11 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = scope:hb_p_st
 
 	title = hb_prov.11.t
@@ -879,6 +890,7 @@ hb_prov.11 = {
 # 人人都办同一样
 hb_prov.12 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = scope:hb_p_st
 
 	title = hb_prov.12.t
@@ -951,6 +963,7 @@ hb_prov.12 = {
 # 诏书只贴到城门口
 hb_prov.13 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = ROOT
 
 	title = hb_prov.13.t
@@ -1033,6 +1046,7 @@ hb_prov.13 = {
 # 塘报又通了
 hb_prov.14 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = ROOT
 
 	title = hb_prov.14.t
@@ -1110,6 +1124,7 @@ hb_prov.14 = {
 # 洋行认得藩台的印
 hb_prov.15 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = scope:hb_p_st
 
 	title = hb_prov.15.t
@@ -1197,6 +1212,7 @@ hb_prov.15 = {
 # 换了规矩
 hb_prov.16 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = ROOT
 
 	title = hb_prov.16.t
@@ -1271,6 +1287,7 @@ hb_prov.16 = {
 # 选出来的不是自己人
 hb_prov.17 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = scope:hb_p_st
 
 	title = hb_prov.17.t
@@ -1355,6 +1372,7 @@ hb_prov.17 = {
 # 都是某公的门生
 hb_prov.18 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = scope:hb_p_st
 
 	title = hb_prov.18.t
@@ -1434,6 +1452,7 @@ hb_prov.18 = {
 # 两派的折子
 hb_prov.19 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = scope:hb_p_st
 
 	title = hb_prov.19.t
@@ -1521,6 +1540,7 @@ hb_prov.19 = {
 # 一斗米，缴到仓里剩六升
 hb_prov.20 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = scope:hb_p_st
 
 	title = hb_prov.20.t

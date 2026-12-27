@@ -1,0 +1,264 @@
+﻿# 省政页的账与人：由 tools/hubu_state_tab.py 生成，勿手改。每月入口 hb_gv_month（country scope），在 hb_prov 之后，只给玩家记
+# 省：hb_gi_v_* hb_go_v_* 本月各项进、出  _s_* 饼图累计比例  hb_gv_in hb_gv_out 今年累计  hb_gh_i_ o_ d_ l_N 前 N 年收、支、省债、向心  hb_p_man 督抚本人
+# 国：hb_ms_on 是大清，督抚用自家名册上的中文名
+hb_gv_month = {
+	if = {
+		limit = { OR = { is_ai = no has_global_variable = hb_debug } }
+		save_temporary_scope_as = hb_pc
+		if = {
+			limit = { NOT = { has_variable = hb_gv_m } }
+			set_variable = { name = hb_gv_m value = 0 }
+		}
+		change_variable = { name = hb_gv_m add = 1 }
+		every_scope_state = {
+			limit = { is_incorporated = yes has_variable = hb_p_loy has_variable = hb_pm_aid_out }
+			hb_gv_one = yes
+		}
+		if = {
+			limit = { var:hb_gv_m >= 12 }
+			set_variable = { name = hb_gv_m value = 0 }
+		}
+		if = {
+			limit = { exists = c:CHI this = c:CHI NOT = { has_variable = hb_ms_on } }
+			set_variable = hb_ms_on
+		}
+	}
+}
+hb_gv_new = {
+	set_variable = hb_gv_ready
+	set_variable = { name = hb_gv_in value = 0 }
+	set_variable = { name = hb_gh_max value = 1 }
+	set_variable = { name = hb_gv_out value = 0 }
+	set_variable = { name = hb_gh_dmax value = 1 }
+	set_variable = { name = hb_gh_i_1 value = 0 }
+	set_variable = { name = hb_gh_o_1 value = 0 }
+	set_variable = { name = hb_gh_d_1 value = 0 }
+	set_variable = { name = hb_gh_l_1 value = 0 }
+	set_variable = { name = hb_gh_i_2 value = 0 }
+	set_variable = { name = hb_gh_o_2 value = 0 }
+	set_variable = { name = hb_gh_d_2 value = 0 }
+	set_variable = { name = hb_gh_l_2 value = 0 }
+	set_variable = { name = hb_gh_i_3 value = 0 }
+	set_variable = { name = hb_gh_o_3 value = 0 }
+	set_variable = { name = hb_gh_d_3 value = 0 }
+	set_variable = { name = hb_gh_l_3 value = 0 }
+	set_variable = { name = hb_gh_i_4 value = 0 }
+	set_variable = { name = hb_gh_o_4 value = 0 }
+	set_variable = { name = hb_gh_d_4 value = 0 }
+	set_variable = { name = hb_gh_l_4 value = 0 }
+	set_variable = { name = hb_gh_i_5 value = 0 }
+	set_variable = { name = hb_gh_o_5 value = 0 }
+	set_variable = { name = hb_gh_d_5 value = 0 }
+	set_variable = { name = hb_gh_l_5 value = 0 }
+	set_variable = { name = hb_gh_i_6 value = 0 }
+	set_variable = { name = hb_gh_o_6 value = 0 }
+	set_variable = { name = hb_gh_d_6 value = 0 }
+	set_variable = { name = hb_gh_l_6 value = 0 }
+	set_variable = { name = hb_gh_i_7 value = 0 }
+	set_variable = { name = hb_gh_o_7 value = 0 }
+	set_variable = { name = hb_gh_d_7 value = 0 }
+	set_variable = { name = hb_gh_l_7 value = 0 }
+	set_variable = { name = hb_gh_i_8 value = 0 }
+	set_variable = { name = hb_gh_o_8 value = 0 }
+	set_variable = { name = hb_gh_d_8 value = 0 }
+	set_variable = { name = hb_gh_l_8 value = 0 }
+	set_variable = { name = hb_gh_i_9 value = 0 }
+	set_variable = { name = hb_gh_o_9 value = 0 }
+	set_variable = { name = hb_gh_d_9 value = 0 }
+	set_variable = { name = hb_gh_l_9 value = 0 }
+	set_variable = { name = hb_gh_i_10 value = 0 }
+	set_variable = { name = hb_gh_o_10 value = 0 }
+	set_variable = { name = hb_gh_d_10 value = 0 }
+	set_variable = { name = hb_gh_l_10 value = 0 }
+	set_variable = { name = hb_gh_i_11 value = 0 }
+	set_variable = { name = hb_gh_o_11 value = 0 }
+	set_variable = { name = hb_gh_d_11 value = 0 }
+	set_variable = { name = hb_gh_l_11 value = 0 }
+	set_variable = { name = hb_gh_i_12 value = 0 }
+	set_variable = { name = hb_gh_o_12 value = 0 }
+	set_variable = { name = hb_gh_d_12 value = 0 }
+	set_variable = { name = hb_gh_l_12 value = 0 }
+	set_variable = { name = hb_gh_i_13 value = 0 }
+	set_variable = { name = hb_gh_o_13 value = 0 }
+	set_variable = { name = hb_gh_d_13 value = 0 }
+	set_variable = { name = hb_gh_l_13 value = 0 }
+	set_variable = { name = hb_gh_i_14 value = 0 }
+	set_variable = { name = hb_gh_o_14 value = 0 }
+	set_variable = { name = hb_gh_d_14 value = 0 }
+	set_variable = { name = hb_gh_l_14 value = 0 }
+	set_variable = { name = hb_gh_i_15 value = 0 }
+	set_variable = { name = hb_gh_o_15 value = 0 }
+	set_variable = { name = hb_gh_d_15 value = 0 }
+	set_variable = { name = hb_gh_l_15 value = 0 }
+	set_variable = { name = hb_gh_i_16 value = 0 }
+	set_variable = { name = hb_gh_o_16 value = 0 }
+	set_variable = { name = hb_gh_d_16 value = 0 }
+	set_variable = { name = hb_gh_l_16 value = 0 }
+	set_variable = { name = hb_gh_i_17 value = 0 }
+	set_variable = { name = hb_gh_o_17 value = 0 }
+	set_variable = { name = hb_gh_d_17 value = 0 }
+	set_variable = { name = hb_gh_l_17 value = 0 }
+	set_variable = { name = hb_gh_i_18 value = 0 }
+	set_variable = { name = hb_gh_o_18 value = 0 }
+	set_variable = { name = hb_gh_d_18 value = 0 }
+	set_variable = { name = hb_gh_l_18 value = 0 }
+	set_variable = { name = hb_gh_i_19 value = 0 }
+	set_variable = { name = hb_gh_o_19 value = 0 }
+	set_variable = { name = hb_gh_d_19 value = 0 }
+	set_variable = { name = hb_gh_l_19 value = 0 }
+	set_variable = { name = hb_gh_i_20 value = 0 }
+	set_variable = { name = hb_gh_o_20 value = 0 }
+	set_variable = { name = hb_gh_d_20 value = 0 }
+	set_variable = { name = hb_gh_l_20 value = 0 }
+}
+hb_gv_one = {
+	if = {
+		limit = { NOT = { has_variable = hb_gv_ready } }
+		hb_gv_new = yes
+	}
+	change_variable = { name = hb_gv_in add = { value = var:hb_p_got add = var:hb_p_sold add = { value = var:hb_p_gain min = 0 } add = var:hb_pm_lijin_rev add = var:hb_pm_aid_in add = var:hb_pm_comp } }
+	set_variable = { name = hb_gi_v_a value = var:hb_p_got }
+	set_variable = { name = hb_gi_v_b value = var:hb_pm_lijin_rev }
+	set_variable = { name = hb_gi_v_c value = { value = var:hb_p_gain min = 0 } }
+	set_variable = { name = hb_gi_v_d value = { value = var:hb_pm_aid_in add = var:hb_pm_comp } }
+	set_variable = { name = hb_gi_v_e value = var:hb_p_sold }
+	set_variable = { name = hb_gi_sum value = { value = 0 add = var:hb_gi_v_a add = var:hb_gi_v_b add = var:hb_gi_v_c add = var:hb_gi_v_d add = var:hb_gi_v_e } }
+	set_variable = { name = hb_gi_s_a value = { value = 0 add = var:hb_gi_v_a divide = { value = var:hb_gi_sum min = 1 } } }
+	set_variable = { name = hb_gi_s_b value = { value = 0 add = var:hb_gi_v_a add = var:hb_gi_v_b divide = { value = var:hb_gi_sum min = 1 } } }
+	set_variable = { name = hb_gi_s_c value = { value = 0 add = var:hb_gi_v_a add = var:hb_gi_v_b add = var:hb_gi_v_c divide = { value = var:hb_gi_sum min = 1 } } }
+	set_variable = { name = hb_gi_s_d value = { value = 0 add = var:hb_gi_v_a add = var:hb_gi_v_b add = var:hb_gi_v_c add = var:hb_gi_v_d divide = { value = var:hb_gi_sum min = 1 } } }
+	set_variable = { name = hb_gi_s_e value = { value = 0 add = var:hb_gi_v_a add = var:hb_gi_v_b add = var:hb_gi_v_c add = var:hb_gi_v_d add = var:hb_gi_v_e divide = { value = var:hb_gi_sum min = 1 } } }
+	set_variable = { name = hb_go_v_a value = var:hb_p_out }
+	set_variable = { name = hb_go_v_b value = var:hb_p_paid }
+	set_variable = { name = hb_go_v_c value = { value = var:hb_p_act min = 0 } }
+	set_variable = { name = hb_go_v_d value = { value = var:hb_pm_aid_out add = var:hb_pm_relief } }
+	set_variable = { name = hb_go_v_e value = { value = var:hb_pm_remit add = var:hb_pm_save add = { value = var:hb_p_gain multiply = -1 min = 0 } } }
+	set_variable = { name = hb_go_sum value = { value = 0 add = var:hb_go_v_a add = var:hb_go_v_b add = var:hb_go_v_c add = var:hb_go_v_d add = var:hb_go_v_e } }
+	set_variable = { name = hb_go_s_a value = { value = 0 add = var:hb_go_v_a divide = { value = var:hb_go_sum min = 1 } } }
+	set_variable = { name = hb_go_s_b value = { value = 0 add = var:hb_go_v_a add = var:hb_go_v_b divide = { value = var:hb_go_sum min = 1 } } }
+	set_variable = { name = hb_go_s_c value = { value = 0 add = var:hb_go_v_a add = var:hb_go_v_b add = var:hb_go_v_c divide = { value = var:hb_go_sum min = 1 } } }
+	set_variable = { name = hb_go_s_d value = { value = 0 add = var:hb_go_v_a add = var:hb_go_v_b add = var:hb_go_v_c add = var:hb_go_v_d divide = { value = var:hb_go_sum min = 1 } } }
+	set_variable = { name = hb_go_s_e value = { value = 0 add = var:hb_go_v_a add = var:hb_go_v_b add = var:hb_go_v_c add = var:hb_go_v_d add = var:hb_go_v_e divide = { value = var:hb_go_sum min = 1 } } }
+	change_variable = { name = hb_gv_out add = var:hb_go_sum }
+	if = {
+		limit = { scope:hb_pc = { var:hb_gv_m >= 12 } }
+		hb_gv_close = yes
+	}
+	hb_gv_man = yes
+}
+hb_gv_close = {	# 年终结账
+	set_variable = { name = hb_gh_i_20 value = var:hb_gh_i_19 }
+	set_variable = { name = hb_gh_o_20 value = var:hb_gh_o_19 }
+	set_variable = { name = hb_gh_d_20 value = var:hb_gh_d_19 }
+	set_variable = { name = hb_gh_l_20 value = var:hb_gh_l_19 }
+	set_variable = { name = hb_gh_i_19 value = var:hb_gh_i_18 }
+	set_variable = { name = hb_gh_o_19 value = var:hb_gh_o_18 }
+	set_variable = { name = hb_gh_d_19 value = var:hb_gh_d_18 }
+	set_variable = { name = hb_gh_l_19 value = var:hb_gh_l_18 }
+	set_variable = { name = hb_gh_i_18 value = var:hb_gh_i_17 }
+	set_variable = { name = hb_gh_o_18 value = var:hb_gh_o_17 }
+	set_variable = { name = hb_gh_d_18 value = var:hb_gh_d_17 }
+	set_variable = { name = hb_gh_l_18 value = var:hb_gh_l_17 }
+	set_variable = { name = hb_gh_i_17 value = var:hb_gh_i_16 }
+	set_variable = { name = hb_gh_o_17 value = var:hb_gh_o_16 }
+	set_variable = { name = hb_gh_d_17 value = var:hb_gh_d_16 }
+	set_variable = { name = hb_gh_l_17 value = var:hb_gh_l_16 }
+	set_variable = { name = hb_gh_i_16 value = var:hb_gh_i_15 }
+	set_variable = { name = hb_gh_o_16 value = var:hb_gh_o_15 }
+	set_variable = { name = hb_gh_d_16 value = var:hb_gh_d_15 }
+	set_variable = { name = hb_gh_l_16 value = var:hb_gh_l_15 }
+	set_variable = { name = hb_gh_i_15 value = var:hb_gh_i_14 }
+	set_variable = { name = hb_gh_o_15 value = var:hb_gh_o_14 }
+	set_variable = { name = hb_gh_d_15 value = var:hb_gh_d_14 }
+	set_variable = { name = hb_gh_l_15 value = var:hb_gh_l_14 }
+	set_variable = { name = hb_gh_i_14 value = var:hb_gh_i_13 }
+	set_variable = { name = hb_gh_o_14 value = var:hb_gh_o_13 }
+	set_variable = { name = hb_gh_d_14 value = var:hb_gh_d_13 }
+	set_variable = { name = hb_gh_l_14 value = var:hb_gh_l_13 }
+	set_variable = { name = hb_gh_i_13 value = var:hb_gh_i_12 }
+	set_variable = { name = hb_gh_o_13 value = var:hb_gh_o_12 }
+	set_variable = { name = hb_gh_d_13 value = var:hb_gh_d_12 }
+	set_variable = { name = hb_gh_l_13 value = var:hb_gh_l_12 }
+	set_variable = { name = hb_gh_i_12 value = var:hb_gh_i_11 }
+	set_variable = { name = hb_gh_o_12 value = var:hb_gh_o_11 }
+	set_variable = { name = hb_gh_d_12 value = var:hb_gh_d_11 }
+	set_variable = { name = hb_gh_l_12 value = var:hb_gh_l_11 }
+	set_variable = { name = hb_gh_i_11 value = var:hb_gh_i_10 }
+	set_variable = { name = hb_gh_o_11 value = var:hb_gh_o_10 }
+	set_variable = { name = hb_gh_d_11 value = var:hb_gh_d_10 }
+	set_variable = { name = hb_gh_l_11 value = var:hb_gh_l_10 }
+	set_variable = { name = hb_gh_i_10 value = var:hb_gh_i_9 }
+	set_variable = { name = hb_gh_o_10 value = var:hb_gh_o_9 }
+	set_variable = { name = hb_gh_d_10 value = var:hb_gh_d_9 }
+	set_variable = { name = hb_gh_l_10 value = var:hb_gh_l_9 }
+	set_variable = { name = hb_gh_i_9 value = var:hb_gh_i_8 }
+	set_variable = { name = hb_gh_o_9 value = var:hb_gh_o_8 }
+	set_variable = { name = hb_gh_d_9 value = var:hb_gh_d_8 }
+	set_variable = { name = hb_gh_l_9 value = var:hb_gh_l_8 }
+	set_variable = { name = hb_gh_i_8 value = var:hb_gh_i_7 }
+	set_variable = { name = hb_gh_o_8 value = var:hb_gh_o_7 }
+	set_variable = { name = hb_gh_d_8 value = var:hb_gh_d_7 }
+	set_variable = { name = hb_gh_l_8 value = var:hb_gh_l_7 }
+	set_variable = { name = hb_gh_i_7 value = var:hb_gh_i_6 }
+	set_variable = { name = hb_gh_o_7 value = var:hb_gh_o_6 }
+	set_variable = { name = hb_gh_d_7 value = var:hb_gh_d_6 }
+	set_variable = { name = hb_gh_l_7 value = var:hb_gh_l_6 }
+	set_variable = { name = hb_gh_i_6 value = var:hb_gh_i_5 }
+	set_variable = { name = hb_gh_o_6 value = var:hb_gh_o_5 }
+	set_variable = { name = hb_gh_d_6 value = var:hb_gh_d_5 }
+	set_variable = { name = hb_gh_l_6 value = var:hb_gh_l_5 }
+	set_variable = { name = hb_gh_i_5 value = var:hb_gh_i_4 }
+	set_variable = { name = hb_gh_o_5 value = var:hb_gh_o_4 }
+	set_variable = { name = hb_gh_d_5 value = var:hb_gh_d_4 }
+	set_variable = { name = hb_gh_l_5 value = var:hb_gh_l_4 }
+	set_variable = { name = hb_gh_i_4 value = var:hb_gh_i_3 }
+	set_variable = { name = hb_gh_o_4 value = var:hb_gh_o_3 }
+	set_variable = { name = hb_gh_d_4 value = var:hb_gh_d_3 }
+	set_variable = { name = hb_gh_l_4 value = var:hb_gh_l_3 }
+	set_variable = { name = hb_gh_i_3 value = var:hb_gh_i_2 }
+	set_variable = { name = hb_gh_o_3 value = var:hb_gh_o_2 }
+	set_variable = { name = hb_gh_d_3 value = var:hb_gh_d_2 }
+	set_variable = { name = hb_gh_l_3 value = var:hb_gh_l_2 }
+	set_variable = { name = hb_gh_i_2 value = var:hb_gh_i_1 }
+	set_variable = { name = hb_gh_o_2 value = var:hb_gh_o_1 }
+	set_variable = { name = hb_gh_d_2 value = var:hb_gh_d_1 }
+	set_variable = { name = hb_gh_l_2 value = var:hb_gh_l_1 }
+	set_variable = { name = hb_gh_i_1 value = var:hb_gv_in }
+	set_variable = { name = hb_gh_o_1 value = var:hb_gv_out }
+	set_variable = { name = hb_gh_d_1 value = var:hb_p_debt }
+	set_variable = { name = hb_gh_l_1 value = var:hb_p_loy }
+	set_variable = { name = hb_gv_out value = 0 }
+	set_variable = { name = hb_gh_dmax value = { value = 1 min = var:hb_gh_d_1 min = var:hb_gh_d_2 min = var:hb_gh_d_3 min = var:hb_gh_d_4 min = var:hb_gh_d_5 min = var:hb_gh_d_6 min = var:hb_gh_d_7 min = var:hb_gh_d_8 min = var:hb_gh_d_9 min = var:hb_gh_d_10 min = var:hb_gh_d_11 min = var:hb_gh_d_12 min = var:hb_gh_d_13 min = var:hb_gh_d_14 min = var:hb_gh_d_15 min = var:hb_gh_d_16 min = var:hb_gh_d_17 min = var:hb_gh_d_18 min = var:hb_gh_d_19 min = var:hb_gh_d_20 } }
+	set_variable = { name = hb_gv_in value = 0 }
+	set_variable = { name = hb_gh_max value = { value = 1 min = var:hb_gh_i_1 min = var:hb_gh_o_1 min = var:hb_gh_i_2 min = var:hb_gh_o_2 min = var:hb_gh_i_3 min = var:hb_gh_o_3 min = var:hb_gh_i_4 min = var:hb_gh_o_4 min = var:hb_gh_i_5 min = var:hb_gh_o_5 min = var:hb_gh_i_6 min = var:hb_gh_o_6 min = var:hb_gh_i_7 min = var:hb_gh_o_7 min = var:hb_gh_i_8 min = var:hb_gh_o_8 min = var:hb_gh_i_9 min = var:hb_gh_o_9 min = var:hb_gh_i_10 min = var:hb_gh_o_10 min = var:hb_gh_i_11 min = var:hb_gh_o_11 min = var:hb_gh_i_12 min = var:hb_gh_o_12 min = var:hb_gh_i_13 min = var:hb_gh_o_13 min = var:hb_gh_i_14 min = var:hb_gh_o_14 min = var:hb_gh_i_15 min = var:hb_gh_o_15 min = var:hb_gh_i_16 min = var:hb_gh_o_16 min = var:hb_gh_i_17 min = var:hb_gh_o_17 min = var:hb_gh_i_18 min = var:hb_gh_o_18 min = var:hb_gh_i_19 min = var:hb_gh_o_19 min = var:hb_gh_i_20 min = var:hb_gh_o_20 } }
+}
+# 督抚要有真人：换了人就另造一位，旧的退下
+hb_gv_man = {
+	if = {
+		limit = {
+			has_variable = hb_p_ig
+			exists = var:hb_p_ig
+			OR = {
+				NOT = { has_variable = hb_p_man }
+				NOT = { exists = var:hb_p_man }
+				NOT = { has_variable = hb_p_man_nm }
+				NOT = { var:hb_p_man_nm = var:hb_p_name }
+			}
+		}
+		if = {
+			limit = { has_variable = hb_p_man exists = var:hb_p_man }
+			var:hb_p_man = { retire_character = { hidden = yes value = yes } }
+		}
+		save_temporary_scope_as = hb_gs
+		var:hb_p_ig = { save_temporary_scope_as = hb_gig }
+		scope:hb_pc = {
+			create_character = {
+				interest_group = scope:hb_gig
+				age = { 42 62 }
+				save_scope_as = hb_gman
+			}
+		}
+		set_variable = { name = hb_p_man value = scope:hb_gman }
+		set_variable = { name = hb_p_man_nm value = var:hb_p_name }
+	}
+}

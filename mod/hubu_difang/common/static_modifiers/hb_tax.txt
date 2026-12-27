@@ -1,0 +1,65 @@
+﻿# 由 tools/hubu_tax_gen.py 生成
+hb_tx_mod_yan = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	tax_per_capita_add = 0.2
+}
+hb_tx_mod_suode = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	tax_income_add = 0.08
+}
+hb_tx_mod_yingye = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	tax_dividends_add = 0.1
+}
+hb_tx_mod_chuang = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	tax_per_capita_add = 0.06
+}
+hb_tx_mod_yinhua = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	tax_dividends_add = 0.04
+}
+hb_tx_mod_yichan = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	tax_dividends_add = 0.06
+}
+hb_tx_mod_qi = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	tax_dividends_add = 0.015
+}
+hb_tx_mod_dang = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	tax_per_capita_add = 0.01
+}
+hb_tx_mod_cao = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	tax_land_add = 0.06
+}
+hb_tx_mod_zy = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	tax_per_capita_add = 0.05
+	building_tobacco_plantation_throughput_add = -0.1
+}
+hb_tx_mod_zj = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	tax_per_capita_add = 0.05
+	building_food_industry_throughput_add = -0.05
+}
+hb_tx_mod_tt = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	tax_per_capita_add = 0.03
+	building_sugar_plantation_throughput_add = -0.1
+}
+hb_tx_mod_men = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	country_bureaucracy_add = -15
+}
+hb_tx_mod_graft = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	country_government_wages_mult = 0.01
+}
+hb_tx_mod_insp = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	country_bureaucracy_add = -20
+	country_government_wages_mult = 0.02
+}

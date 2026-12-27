@@ -1,0 +1,25 @@
+﻿# 由 tools/hubu_state_tab.py 生成
+hb_uv5_loy = {
+	type = state
+	text = { trigger = { has_variable = hb_p_loy var:hb_p_loy >= 80 } localization_key = HB_UV5_loy_4 }
+	text = { trigger = { has_variable = hb_p_loy var:hb_p_loy >= 60 } localization_key = HB_UV5_loy_3 }
+	text = { trigger = { has_variable = hb_p_loy var:hb_p_loy >= 40 } localization_key = HB_UV5_loy_2 }
+	text = { trigger = { has_variable = hb_p_loy var:hb_p_loy >= 20 } localization_key = HB_UV5_loy_1 }
+	text = { localization_key = HB_UV5_loy_0 fallback = yes }
+}
+hb_uv5_pow = {
+	type = state
+	text = { trigger = { has_variable = hb_p_pow var:hb_p_pow >= 80 } localization_key = HB_UV5_pow_4 }
+	text = { trigger = { has_variable = hb_p_pow var:hb_p_pow >= 60 } localization_key = HB_UV5_pow_3 }
+	text = { trigger = { has_variable = hb_p_pow var:hb_p_pow >= 40 } localization_key = HB_UV5_pow_2 }
+	text = { trigger = { has_variable = hb_p_pow var:hb_p_pow >= 20 } localization_key = HB_UV5_pow_1 }
+	text = { localization_key = HB_UV5_pow_0 fallback = yes }
+}
+hb_uv5_graft = {
+	type = state
+	text = { trigger = { has_variable = hb_p_graft var:hb_p_graft >= 80 } localization_key = HB_UV5_graft_4 }
+	text = { trigger = { has_variable = hb_p_graft var:hb_p_graft >= 60 } localization_key = HB_UV5_graft_3 }
+	text = { trigger = { has_variable = hb_p_graft var:hb_p_graft >= 40 } localization_key = HB_UV5_graft_2 }
+	text = { trigger = { has_variable = hb_p_graft var:hb_p_graft >= 20 } localization_key = HB_UV5_graft_1 }
+	text = { localization_key = HB_UV5_graft_0 fallback = yes }
+}

@@ -243,7 +243,7 @@ hb_v_p_c1_name = {
 	}
 	text = {
 		trigger = { NOT = { owner = { OR = { country_has_primary_culture = cu:han country_has_primary_culture = cu:manchu } } } }
-		localization_key = hb_v_p_name_0
+		localization_key = hb_v_p_name_c
 	}
 	text = {
 		trigger = { var:hb_p_c1_name = 1 }
@@ -366,7 +366,7 @@ hb_v_p_c1_name = {
 		localization_key = hb_v_p_name_30
 	}
 	text = {
-		localization_key = hb_v_p_name_0
+		localization_key = hb_v_p_name_c
 	}
 }
 hb_v_p_c1_type = {
@@ -409,7 +409,7 @@ hb_v_p_c2_name = {
 	}
 	text = {
 		trigger = { NOT = { owner = { OR = { country_has_primary_culture = cu:han country_has_primary_culture = cu:manchu } } } }
-		localization_key = hb_v_p_name_0
+		localization_key = hb_v_p_name_c
 	}
 	text = {
 		trigger = { var:hb_p_c2_name = 1 }
@@ -532,7 +532,7 @@ hb_v_p_c2_name = {
 		localization_key = hb_v_p_name_30
 	}
 	text = {
-		localization_key = hb_v_p_name_0
+		localization_key = hb_v_p_name_c
 	}
 }
 hb_v_p_c2_type = {
@@ -575,7 +575,7 @@ hb_v_p_c3_name = {
 	}
 	text = {
 		trigger = { NOT = { owner = { OR = { country_has_primary_culture = cu:han country_has_primary_culture = cu:manchu } } } }
-		localization_key = hb_v_p_name_0
+		localization_key = hb_v_p_name_c
 	}
 	text = {
 		trigger = { var:hb_p_c3_name = 1 }
@@ -698,7 +698,7 @@ hb_v_p_c3_name = {
 		localization_key = hb_v_p_name_30
 	}
 	text = {
-		localization_key = hb_v_p_name_0
+		localization_key = hb_v_p_name_c
 	}
 }
 hb_v_p_c3_type = {

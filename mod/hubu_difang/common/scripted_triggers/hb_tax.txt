@@ -1,0 +1,26 @@
+﻿# 由 tools/hubu_tax_gen.py 生成。scope:v 是界面递进来的数
+hb_tx_gate_yan = { always = yes }
+hb_can_tx_set_yan = { has_variable = hb_tx_ready scope:v >= 0 scope:v <= 3 NOT = { var:hb_tx_l_yan = scope:v } OR = { scope:v < var:hb_tx_l_yan hb_tx_gate_yan = yes } }
+hb_tx_gate_suode = { any_scope_state = { has_building = building_financial_district } }
+hb_can_tx_set_suode = { has_variable = hb_tx_ready scope:v >= 0 scope:v <= 3 NOT = { var:hb_tx_l_suode = scope:v } OR = { scope:v < var:hb_tx_l_suode hb_tx_gate_suode = yes } }
+hb_tx_gate_yingye = { any_scope_state = { has_building = building_urban_center } }
+hb_can_tx_set_yingye = { has_variable = hb_tx_ready scope:v >= 0 scope:v <= 3 NOT = { var:hb_tx_l_yingye = scope:v } OR = { scope:v < var:hb_tx_l_yingye hb_tx_gate_yingye = yes } }
+hb_tx_gate_chuang = { any_scope_state = { has_building = building_glassworks } }
+hb_can_tx_set_chuang = { has_variable = hb_tx_ready scope:v >= 0 scope:v <= 3 NOT = { var:hb_tx_l_chuang = scope:v } OR = { scope:v < var:hb_tx_l_chuang hb_tx_gate_chuang = yes } }
+hb_tx_gate_yinhua = { any_scope_state = { has_building = building_paper_mill } }
+hb_can_tx_set_yinhua = { has_variable = hb_tx_ready scope:v >= 0 scope:v <= 3 NOT = { var:hb_tx_l_yinhua = scope:v } OR = { scope:v < var:hb_tx_l_yinhua hb_tx_gate_yinhua = yes } }
+hb_tx_gate_yichan = { OR = { has_law_or_variant = law_type:law_proportional_taxation has_law_or_variant = law_type:law_graduated_taxation } }
+hb_can_tx_set_yichan = { has_variable = hb_tx_ready scope:v >= 0 scope:v <= 3 NOT = { var:hb_tx_l_yichan = scope:v } OR = { scope:v < var:hb_tx_l_yichan hb_tx_gate_yichan = yes } }
+hb_tx_gate_qi = { always = yes }
+hb_can_tx_set_qi = { has_variable = hb_tx_ready scope:v >= 0 scope:v <= 3 NOT = { var:hb_tx_l_qi = scope:v } OR = { scope:v < var:hb_tx_l_qi hb_tx_gate_qi = yes } }
+hb_tx_gate_dang = { any_scope_state = { has_building = building_urban_center } }
+hb_can_tx_set_dang = { has_variable = hb_tx_ready scope:v >= 0 scope:v <= 3 NOT = { var:hb_tx_l_dang = scope:v } OR = { scope:v < var:hb_tx_l_dang hb_tx_gate_dang = yes } }
+hb_tx_gate_cao = { any_scope_state = { has_building = building_port } }
+hb_can_tx_set_cao = { has_variable = hb_tx_ready scope:v >= 0 scope:v <= 3 NOT = { var:hb_tx_l_cao = scope:v } OR = { scope:v < var:hb_tx_l_cao hb_tx_gate_cao = yes } }
+hb_tx_gate_zy = { any_scope_state = { has_building = building_tobacco_plantation } }
+hb_can_tx_set_zy = { has_variable = hb_tx_ready scope:v >= 0 scope:v <= 3 NOT = { var:hb_tx_l_zy = scope:v } OR = { scope:v < var:hb_tx_l_zy hb_tx_gate_zy = yes } }
+hb_tx_gate_zj = { any_scope_state = { has_building = building_food_industry } }
+hb_can_tx_set_zj = { has_variable = hb_tx_ready scope:v >= 0 scope:v <= 3 NOT = { var:hb_tx_l_zj = scope:v } OR = { scope:v < var:hb_tx_l_zj hb_tx_gate_zj = yes } }
+hb_tx_gate_tt = { any_scope_state = { has_building = building_sugar_plantation } }
+hb_can_tx_set_tt = { has_variable = hb_tx_ready scope:v >= 0 scope:v <= 3 NOT = { var:hb_tx_l_tt = scope:v } OR = { scope:v < var:hb_tx_l_tt hb_tx_gate_tt = yes } }
+hb_can_tx_insp = { has_variable = hb_tx_ready OR = { AND = { scope:v > 0 var:hb_tx_insp < 5 } AND = { scope:v < 0 var:hb_tx_insp > 0 } } }

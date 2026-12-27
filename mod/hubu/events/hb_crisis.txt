@@ -5,6 +5,7 @@ namespace = hb_crisis
 # 苗头·股
 hb_crisis.1 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = ROOT
 
 	title = hb_crisis.1.t
@@ -84,6 +85,7 @@ hb_crisis.1 = {
 # 苗头·地
 hb_crisis.2 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = ROOT
 
 	title = hb_crisis.2.t
@@ -157,6 +159,7 @@ hb_crisis.2 = {
 # 苗头·钱紧
 hb_crisis.3 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = ROOT
 
 	title = hb_crisis.3.t
@@ -257,6 +260,7 @@ hb_crisis.3 = {
 # 苗头·物价
 hb_crisis.4 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = ROOT
 
 	title = hb_crisis.4.t
@@ -351,6 +355,7 @@ hb_crisis.4 = {
 # 狂热·股
 hb_crisis.5 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = ROOT
 
 	title = hb_crisis.5.t
@@ -451,6 +456,7 @@ hb_crisis.5 = {
 # 狂热·地
 hb_crisis.6 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = ROOT
 
 	title = hb_crisis.6.t
@@ -558,6 +564,7 @@ hb_crisis.6 = {
 # 恐慌·股市
 hb_crisis.10 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = ROOT
 
 	title = hb_crisis.10.t
@@ -691,6 +698,7 @@ hb_crisis.10 = {
 # 恐慌·土地
 hb_crisis.11 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = ROOT
 
 	title = hb_crisis.11.t
@@ -827,6 +835,7 @@ hb_crisis.11 = {
 # 恐慌·外国传染
 hb_crisis.12 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = ROOT
 
 	title = hb_crisis.12.t
@@ -957,6 +966,7 @@ hb_crisis.12 = {
 # 恐慌·钱荒
 hb_crisis.13 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = ROOT
 
 	title = hb_crisis.13.t
@@ -1095,6 +1105,7 @@ hb_crisis.13 = {
 # 恐慌·朝廷赖账
 hb_crisis.14 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = ROOT
 
 	title = hb_crisis.14.t
@@ -1231,6 +1242,7 @@ hb_crisis.14 = {
 # 恐慌·战败
 hb_crisis.15 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = ROOT
 
 	title = hb_crisis.15.t
@@ -1367,6 +1379,7 @@ hb_crisis.15 = {
 # 恐慌·第二波
 hb_crisis.16 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = ROOT
 
 	title = hb_crisis.16.t
@@ -1456,6 +1469,7 @@ hb_crisis.16 = {
 # 清算·低价收购
 hb_crisis.20 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = ROOT
 
 	title = hb_crisis.20.t
@@ -1550,6 +1564,7 @@ hb_crisis.20 = {
 # 清算·流民
 hb_crisis.21 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = ROOT
 
 	title = hb_crisis.21.t
@@ -1651,6 +1666,7 @@ hb_crisis.21 = {
 # 萧条
 hb_crisis.22 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = ROOT
 
 	title = hb_crisis.22.t
@@ -1757,6 +1773,7 @@ hb_crisis.22 = {
 # 萧条·久不起
 hb_crisis.23 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = ROOT
 
 	title = hb_crisis.23.t
@@ -1849,6 +1866,7 @@ hb_crisis.23 = {
 # 复苏
 hb_crisis.24 = {
 	type = country_event
+	trigger = { hb_ev_open = yes }
 	placement = ROOT
 
 	title = hb_crisis.24.t

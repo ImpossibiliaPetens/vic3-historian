@@ -1,0 +1,5 @@
+﻿state_building_hb_river_max_level_add = {
+	decimals = 0
+	color = good
+	game_data = { ai_value = 0 }
+}

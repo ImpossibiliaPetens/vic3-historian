@@ -3,7 +3,7 @@
 用法：python -X utf8 tools/hubu_lint.py [--mod hubu] [--with 另一个] [--only market] [--no-hint] [--no-spec]
   --only   只看文件名里带这几个字的（可多个）
 错 = 必须改；提示 = 看一眼，未必有错；待办 = 规格里要求、还没人实现的，和代价表里标明“待补”的。
-新增的 hb_act_* hb_do_* 与事件选项须先在 design/代价表.md 登记，说明里写“代价：”，否则算错。有“错”时退出码为 1。
+新增的 hb_act_* hb_do_* 与事件选项须先在 design/代价表.md 登记，并把后果写进挂着的说明，否则算错。说明里不写“代价：”三字。有“错”时退出码为 1。
 """
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SPEC = ROOT / "design" / "户部规格.md"
 COSTS = "代价表*.md"  # 在 design 里；凡改必有代价，见规格第 13 节
-COST = re.compile(r"(?:代价|吃亏)：")
+LABEL = re.compile(r"代价：|中饱")  # 后果直接写，不挂名目；私吞的叫贪墨。见 tools/hubu_text.py
 GAME = Path(os.environ.get("VIC3_DIR", "D:/steam/steamapps/common/Victoria 3")) / "game"
 BOM = b"\xef\xbb\xbf"
 KINDS = {"scripted_effects": "effect", "scripted_triggers": "trigger", "script_values": "value", "static_modifiers": "modifier",
@@ -292,6 +292,8 @@ class Lint:
             if kind == "event":
                 if n.key.rsplit(".", 1)[0] not in ns:
                     self.say("错", f, n.line, f"事件 {n.key} 不在本文件的 namespace 里")
+            if kind != "value" and isinstance(n.val, str):  # 引擎读到这里就乱，后面整份作废
+                self.say("错", f, n.line, f"最外层散着一行 {n.key} = {n.val}")
             old = self.defs[kind].get(n.key)
             if old and (kind != "on_action" or n.key.startswith("hb")):
                 stub = "hb_stubs" in f or "hb_stubs" in old[0]
@@ -527,9 +529,14 @@ class Lint:
 
     def braced_args(self):
         """给自写效果传参，实参不能是花括号算式：编译会失败，后面的语句全不执行（实机坐实）。触发器未验，只提示。"""
+        def dollar(n):
+            return any("$" in str(x) for x in (n.key, n.val) if isinstance(x, str)) or any(map(dollar, n.kids))
+
         def look(f, n):
             for k in n.kids:
                 kind = next((x for x in ("effect", "trigger") if k.key in self.defs[x]), None)
+                if kind and any(x.key for x in k.kids) and not dollar(self.defs[kind][k.key][2]):
+                    self.say("错", f, k.line, f"{k.key} 里没有 $参数$，却给它传了参数，整句不会执行。改成 = yes")
                 for a in k.kids if kind else ():
                     if isinstance(a.val, list) and a.key:
                         self.say("错" if kind == "effect" else "提示", f, a.line, f"给 {k.key} 传的 {a.key} 是花括号算式，编译会失败。先用 set_local_variable 算好，再传 local_var:名")
@@ -717,8 +724,8 @@ class Lint:
             key = c[6].strip("`")
             if key not in self.loc:
                 fault(n, f, line, f"的说明 {key} 没有这条文字")
-            elif not COST.search(self.loc[key][2]):
-                fault(n, self.loc[key][0], self.loc[key][1], f"的说明 {key} 没写代价（要有“代价：”或“吃亏：”）")
+            elif LABEL.search(self.loc[key][2]):
+                fault(n, self.loc[key][0], self.loc[key][1], f"的说明 {key} 还挂着“代价：”或“中饱”，运行 tools/hubu_text.py")
             elif tips is not None and key not in tips:
                 fault(n, f, line, f"没有挂上说明 {key}，玩家看不见代价")
         self.costed = set(rows) - set(items)

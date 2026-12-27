@@ -1,0 +1,49 @@
+﻿# 河工局、衙门、到任告示的按钮
+hb_ui_rv_big = {
+	scope = state
+	is_shown = { owner = { is_player = yes } }
+	is_valid = { hb_can_rv_big = yes }
+	effect = { hb_act_rv_big = yes }
+}
+hb_ui_rv_down = {
+	scope = state
+	is_shown = { owner = { is_player = yes } }
+	is_valid = { hb_can_rv_down = yes }
+	effect = { hb_act_rv_down = yes }
+}
+hb_ui_rv_up = {
+	scope = state
+	is_shown = { owner = { is_player = yes } }
+	is_valid = { hb_can_rv_up = yes }
+	effect = { hb_act_rv_up = yes }
+}
+hb_ui_ym_pay = {
+	scope = state
+	is_shown = { owner = { is_player = yes } }
+	is_valid = { hb_can_ym_pay = yes }
+	effect = { hb_act_ym_pay = yes }
+}
+hb_ui_vw_off_1 = {
+	scope = state
+	is_shown = { owner = { is_player = yes } }
+	is_valid = { hb_can_vw_off_1 = yes }
+	effect = { hb_act_vw_off_1 = yes }
+}
+hb_ui_vw_off_2 = {
+	scope = state
+	is_shown = { owner = { is_player = yes } }
+	is_valid = { hb_can_vw_off_2 = yes }
+	effect = { hb_act_vw_off_2 = yes }
+}
+hb_ui_vw_help_1 = {
+	scope = state
+	is_shown = { owner = { is_player = yes } }
+	is_valid = { hb_can_vw_help_1 = yes }
+	effect = { hb_act_vw_help_1 = yes }
+}
+hb_ui_vw_help_2 = {
+	scope = state
+	is_shown = { owner = { is_player = yes } }
+	is_valid = { hb_can_vw_help_2 = yes }
+	effect = { hb_act_vw_help_2 = yes }
+}

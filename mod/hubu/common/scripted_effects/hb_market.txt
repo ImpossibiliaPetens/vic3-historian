@@ -508,6 +508,7 @@ hb_mk_find_all = {
 	hb_mk_find = { T = basic_electrics }
 	hb_mk_find = { T = basic_weapons }
 	hb_mk_find = { T = construction_power_bloc }
+	hb_mk_find_local = yes
 }
 hb_mk_find = {
 	if = {
@@ -3060,14 +3061,38 @@ hb_mk_raise_go = {
 		hb_mk_raise_one = { C = construction_power_bloc T = glassworks N = 30 }
 	}
 }
+# 引擎：给同一业主 N 级，是补到 N 级，不是加 N 级。公司在那里已有厂时，写死一级便一级也不涨，
+# 所以从一级往上试，厂真涨了就停
 hb_mk_raise_one = {
 	if = {
 		limit = { var:hb_cjob = $N$ }
 		var:hb_cjst = {
-			create_building = {
-				building = building_$T$
-				add_ownership = { company = { type = company_$C$ country = scope:hb_c levels = 1 } }
+			set_local_variable = { name = hb_n0 value = 0 }
+			set_local_variable = { name = hb_n1 value = 0 }
+			random_scope_building = {
+				limit = { is_building_type = building_$T$ }
+				set_local_variable = { name = hb_n0 value = level }
+				set_local_variable = { name = hb_n1 value = level }
 			}
+			hb_mk_raise_step = { C = $C$ T = $T$ L = 1 }
+			hb_mk_raise_step = { C = $C$ T = $T$ L = 2 }
+			hb_mk_raise_step = { C = $C$ T = $T$ L = 3 }
+			hb_mk_raise_step = { C = $C$ T = $T$ L = 4 }
+			hb_mk_raise_step = { C = $C$ T = $T$ L = 5 }
+			hb_mk_raise_step = { C = $C$ T = $T$ L = 6 }
+		}
+	}
+}
+hb_mk_raise_step = {
+	if = {
+		limit = { local_var:hb_n1 <= local_var:hb_n0 }
+		create_building = {
+			building = building_$T$
+			add_ownership = { company = { type = company_$C$ country = scope:hb_c levels = $L$ } }
+		}
+		random_scope_building = {
+			limit = { is_building_type = building_$T$ }
+			set_local_variable = { name = hb_n1 value = level }
 		}
 	}
 }

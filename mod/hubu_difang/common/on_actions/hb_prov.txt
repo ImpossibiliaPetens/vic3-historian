@@ -1,13 +1,10 @@
-﻿# 央地：每月入口。并入 mod/hubu 时删掉本文件，改在 hb_month 的 hb_state 之后加一行 hb_prov = yes
+﻿# 央地每月入口。并进 mod/hubu 时删掉本文件，改在 hb_month 的 hb_state 之后依次调用这三样
 on_monthly_pulse_country = {
 	on_actions = { hb_on_month_prov }
 }
 
 hb_on_month_prov = {
 	effect = {
-		if = {
-			limit = { hb_full = yes has_variable = hb_ready }
-			hb_prov = yes
-		}
+		hb_month_prov = yes
 	}
 }

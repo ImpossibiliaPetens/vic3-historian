@@ -1,0 +1,85 @@
+﻿# 河工局、衙门、到任告示的按钮条件（state）
+hb_can_rv_big = {
+	has_variable = hb_p_loy
+	has_variable = hb_rv_cap
+	custom_tooltip = {
+		text = hb_tt_rv_nobig
+		NOT = { has_variable = hb_rv_big }
+	}
+	custom_tooltip = {
+		text = hb_tt_rv_cap
+		var:hb_rv_cap < 100
+	}
+	custom_tooltip = {
+		text = hb_tt_rv_tech
+		has_building = building_hb_river
+	}
+}
+hb_can_rv_down = {
+	has_variable = hb_p_loy
+	has_variable = hb_rv_own
+	var:hb_rv_own = 0
+	custom_tooltip = {
+		text = hb_tt_rv_cd
+		NOT = { has_variable = hb_rv_cd }
+	}
+	custom_tooltip = {
+		text = hb_tt_p_defy
+		var:hb_p_stage < 4
+	}
+}
+hb_can_rv_up = {
+	has_variable = hb_p_loy
+	has_variable = hb_rv_own
+	var:hb_rv_own = 1
+	custom_tooltip = {
+		text = hb_tt_rv_cd
+		NOT = { has_variable = hb_rv_cd }
+	}
+	custom_tooltip = {
+		text = hb_tt_rv_defy
+		var:hb_p_stage < 3
+	}
+}
+hb_can_ym_pay = {
+	has_variable = hb_p_loy
+	has_variable = hb_ym_pay
+	custom_tooltip = {
+		text = hb_tt_ym_cd
+		NOT = { has_variable = hb_ym_cd }
+	}
+	custom_tooltip = {
+		text = hb_tt_p_defy
+		var:hb_p_stage < 4
+	}
+}
+hb_can_vw_off_1 = {
+	has_variable = hb_p_loy
+	has_variable = hb_vw1_k
+	var:hb_vw1_k > 0
+	var:hb_vw1_st = 0
+	var:hb_p_stage < 4
+}
+hb_can_vw_off_2 = {
+	has_variable = hb_p_loy
+	has_variable = hb_vw2_k
+	var:hb_vw2_k > 0
+	var:hb_vw2_st = 0
+	var:hb_p_stage < 4
+}
+hb_can_vw_help_1 = {
+	has_variable = hb_p_loy
+	has_variable = hb_vw1_k
+	var:hb_vw1_k > 0
+	var:hb_vw1_st = 0
+	NOT = { has_variable = hb_vw_cd }
+	owner = { gold_reserves >= { value = prev.var:hb_p_tax multiply = 0.5 } }
+}
+hb_can_vw_help_2 = {
+	has_variable = hb_p_loy
+	has_variable = hb_vw2_k
+	var:hb_vw2_k > 0
+	var:hb_vw2_st = 0
+	NOT = { has_variable = hb_vw_cd }
+	owner = { gold_reserves >= { value = prev.var:hb_p_tax multiply = 0.5 } }
+}

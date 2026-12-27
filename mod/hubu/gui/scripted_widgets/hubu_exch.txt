@@ -1,0 +1,2 @@
+﻿gui/hubu_exch.gui = hb_ix_entry
+gui/hubu_exch.gui = hb_ix_window

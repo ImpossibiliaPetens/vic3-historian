@@ -1,0 +1,213 @@
+﻿# 河工局：堤况。每月一次，由 hb_rv_month（country scope）进
+# 省：hb_rv_real 堤况实数 0–100  hb_rv_rep 督抚报的  hb_rv_cap 上限  hb_rv_known 查实后还剩几月
+#     hb_rv_add hb_rv_gone hb_rv_dec 上月修上来的、被贪掉的、朽掉的
+hb_rv_month = {
+	save_temporary_scope_as = hb_pc
+	every_scope_state = {
+		limit = { is_incorporated = yes has_variable = hb_p_loy }
+		if = {
+			limit = { has_building = building_hb_river }
+			hb_rv_one = yes
+		}
+		else_if = {
+			limit = { has_variable = hb_rv_real }
+			hb_rv_gone_all = yes
+		}
+	}
+}
+
+hb_rv_new = {
+	set_variable = { name = hb_rv_real value = 35 }
+	set_variable = { name = hb_rv_rep value = 45 }
+	set_variable = { name = hb_rv_cap value = 70 }
+	set_variable = { name = hb_rv_add value = 0 }
+	set_variable = { name = hb_rv_gone value = 0 }
+	set_variable = { name = hb_rv_dec value = 0 }
+	set_variable = { name = hb_rv_own value = 0 }	# 0 部款省办 1 归省
+}
+
+hb_rv_one = {
+	if = {
+		limit = { NOT = { has_variable = hb_rv_real } }
+		hb_rv_new = yes
+	}
+	if = {
+		limit = { NOT = { has_variable = hb_rv_own } }
+		set_variable = { name = hb_rv_own value = 0 }
+	}
+	set_local_variable = { name = hb_v_bill value = 0 }
+	# 一年修得上多少、朽掉多少，看修法；到位几成看拨款和用工
+	set_local_variable = { name = hb_v_way value = 22 }
+	set_local_variable = { name = hb_v_dec value = 12 }
+	set_local_variable = { name = hb_v_fund value = 1 }
+	# 要几级才够：上限的一半，由 hb_rv_size 照堤长定
+	set_local_variable = { name = hb_v_need value = 1 }
+	if = {
+		limit = { has_variable = hb_rv_need }
+		set_local_variable = { name = hb_v_need value = var:hb_rv_need }
+	}
+	random_scope_building = {
+		limit = { is_building_type = building_hb_river }
+		if = {
+			limit = { has_active_production_method = pm_hb_river_stone }
+			set_local_variable = { name = hb_v_way value = 16 }
+			set_local_variable = { name = hb_v_dec value = 6 }
+		}
+		else_if = {
+			limit = { has_active_production_method = pm_hb_river_machine }
+			set_local_variable = { name = hb_v_way value = 18 }
+			set_local_variable = { name = hb_v_dec value = 5 }
+		}
+		if = {
+			limit = { has_active_production_method = pm_hb_river_half }
+			set_local_variable = { name = hb_v_fund value = 0.5 }
+		}
+		else_if = {
+			limit = { has_active_production_method = pm_hb_river_none }
+			set_local_variable = { name = hb_v_fund value = 0 }
+		}
+		else_if = {
+			limit = { has_active_production_method = pm_hb_river_double }
+			set_local_variable = { name = hb_v_fund value = 2 }
+		}
+		set_local_variable = { name = hb_v_fund value = { value = local_var:hb_v_fund multiply = occupancy multiply = level divide = local_var:hb_v_need max = 2 } }
+		set_local_variable = { name = hb_v_bill value = { value = weekly_profit multiply = -4.35 min = 0 } }
+	}
+	# 归省的：国库先垫，省库当月还，最多还出一半家底；还不足的那几成，河工也只到位几成
+	if = {
+		limit = { var:hb_rv_own = 1 local_var:hb_v_bill > 0 has_variable = hb_p_purse }
+		set_local_variable = { name = hb_v_pay value = { value = var:hb_p_purse multiply = 0.5 min = 0 max = local_var:hb_v_bill } }
+		set_local_variable = { name = hb_v_fund value = { value = local_var:hb_v_fund multiply = local_var:hb_v_pay divide = local_var:hb_v_bill } }
+		set_variable = { name = hb_rv_paid value = local_var:hb_v_pay }
+		scope:hb_pc = { add_treasury = local_var:hb_v_pay }
+		set_local_variable = { name = hb_v_pay value = { value = local_var:hb_v_pay multiply = -1 } }
+		hb_pm_purse = { V = local_var:hb_v_pay }
+	}
+	hb_rv_bigwork = yes
+	set_variable = { name = hb_rv_add value = { value = local_var:hb_v_way multiply = local_var:hb_v_fund divide = 12 } }
+	set_variable = { name = hb_rv_gone value = { value = var:hb_rv_add multiply = var:hb_p_graft divide = 100 } }
+	set_variable = { name = hb_rv_dec value = { value = local_var:hb_v_dec divide = 12 } }
+	set_variable = { name = hb_rv_real value = { value = var:hb_rv_real add = var:hb_rv_add subtract = var:hb_rv_gone subtract = var:hb_rv_dec min = 0 max = var:hb_rv_cap } }
+	# 奏报不提贪掉的，只会往好里说
+	set_variable = { name = hb_rv_rep value = { value = var:hb_rv_rep add = var:hb_rv_add subtract = var:hb_rv_dec min = var:hb_rv_real max = var:hb_rv_cap } }
+	if = {	# 查过账的一年里，瞒不住
+		limit = { has_variable = hb_rv_known }
+		set_variable = { name = hb_rv_rep value = var:hb_rv_real }
+	}
+	hb_rv_flood = yes
+	hb_rv_apply = yes
+	hb_rv_hist = yes
+}
+
+# 大工：四百点营造，两年上下，堤况上限加十。钱由管河的那一家出，工钱落进民间
+hb_rv_bigwork = {
+	if = {
+		limit = { has_variable = hb_rv_big }
+		set_local_variable = { name = hb_v_n value = { value = 17.4 max = var:hb_rv_big } }
+		set_local_variable = { name = hb_v_pay value = { value = local_var:hb_v_n multiply = scope:hb_pc.var:hb_mk_cpp } }
+		if = {
+			limit = { var:hb_rv_own = 1 }
+			if = {	# 省里没钱就停工等着
+				limit = { var:hb_p_purse >= { value = local_var:hb_v_pay multiply = 2 } }
+				change_variable = { name = hb_rv_big subtract = local_var:hb_v_n } set_variable = { name = hb_rv_run value = 1 days = 45 }
+				scope:hb_pc = { add_investment_pool = local_var:hb_v_pay }
+				set_local_variable = { name = hb_v_pay value = { value = local_var:hb_v_pay multiply = -1 } }
+				hb_pm_purse = { V = local_var:hb_v_pay }
+			}
+		}
+		else = {
+			change_variable = { name = hb_rv_big subtract = local_var:hb_v_n } set_variable = { name = hb_rv_run value = 1 days = 45 }
+			scope:hb_pc = {
+				add_investment_pool = local_var:hb_v_pay
+				add_treasury = { value = local_var:hb_v_pay multiply = -1 }
+			}
+		}
+		if = {
+			limit = { var:hb_rv_big <= 0.1 }
+			remove_variable = hb_rv_big
+			set_variable = { name = hb_rv_cap value = { value = var:hb_rv_cap add = 10 max = 100 } }
+		}
+	}
+}
+hb_act_rv_big = {
+	if = {
+		limit = { hb_can_rv_big = yes }
+		set_variable = { name = hb_rv_big value = 400 }
+	}
+}
+# 归省：国库省下岁修，督抚实力涨；收回：国库照付，督抚不高兴
+hb_act_rv_down = {
+	if = {
+		limit = { hb_can_rv_down = yes }
+		set_variable = { name = hb_rv_own value = 1 }
+		set_variable = { name = hb_rv_cd value = 1 months = 24 }
+		change_variable = { name = hb_p_pow add = 4 }
+		clamp_variable = { name = hb_p_pow min = 0 max = 100 }
+	}
+}
+hb_act_rv_up = {
+	if = {
+		limit = { hb_can_rv_up = yes }
+		set_variable = { name = hb_rv_own value = 0 }
+		set_variable = { name = hb_rv_cd value = 1 months = 24 }
+		change_variable = { name = hb_p_pow subtract = 4 }
+		clamp_variable = { name = hb_p_pow min = 0 max = 100 }
+		change_variable = { name = hb_p_loy subtract = 8 }
+		clamp_variable = { name = hb_p_loy min = 0 max = 100 }
+	}
+}
+
+# 真有洪水，堤又扛不住，才决。每 12 点堤况扛一分；一场水只决一回
+hb_rv_flood = {
+	if = {
+		limit = {
+			state_region = { has_harvest_condition = flood }
+			NOT = { has_variable = hb_rv_wet }
+		}
+		set_variable = hb_rv_wet
+		set_local_variable = { name = hb_v_can value = { value = var:hb_rv_real divide = 12 } }
+		if = {
+			limit = { state_region = { any_harvest_condition = { harvest_condition_intensity = { target = scope:hb_pc value > local_var:hb_v_can } } } }
+			set_variable = { name = hb_rv_real value = { value = var:hb_rv_real subtract = 30 min = 0 } }
+			set_variable = { name = hb_rv_rep value = var:hb_rv_real }
+			set_variable = { name = hb_rv_broke value = 1 months = 12 }
+			add_devastation = 20
+			kill_population_percent_in_state = { percent = 0.003 }
+			add_radicals_in_state = { value = 0.05 strata = lower }
+		}
+	}
+	else_if = {
+		limit = {
+			has_variable = hb_rv_wet
+			NOT = { state_region = { has_harvest_condition = flood } }
+		}
+		remove_variable = hb_rv_wet
+	}
+}
+
+# 堤况五十算平平：每差五点，田里多收或少收一分；每点减洪灾四厘
+hb_rv_apply = {
+	set_local_variable = { name = hb_v value = { value = var:hb_rv_real subtract = 50 divide = 5 } }
+	hb_rv_put = { M = hb_rv_mod_irr }
+	set_local_variable = { name = hb_v value = { value = var:hb_rv_real multiply = 0.4 } }
+	hb_rv_put = { M = hb_rv_mod_flood }
+	# 建筑面板产出栏
+	set_variable = { name = hb_ro_irr value = { value = var:hb_rv_real subtract = 50 divide = 5 } }
+	set_variable = { name = hb_ro_fld value = { value = var:hb_rv_real multiply = -0.4 } }
+	set_variable = { name = hb_ro_hold value = { value = var:hb_rv_real divide = 12 } }
+}
+hb_rv_put = {
+	if = {
+		limit = { has_modifier = $M$ }
+		remove_modifier = $M$
+	}
+	if = {
+		limit = { local_var:hb_v != 0 }
+		add_modifier = { name = $M$ multiplier = local_var:hb_v days = 62 }
+	}
+}
+hb_rv_gone_all = {	# 河工局拆了
+	remove_variable = hb_rv_real
+	if = { limit = { has_modifier = hb_rv_mod_irr } remove_modifier = hb_rv_mod_irr }
+	if = { limit = { has_modifier = hb_rv_mod_flood } remove_modifier = hb_rv_mod_flood }
+}

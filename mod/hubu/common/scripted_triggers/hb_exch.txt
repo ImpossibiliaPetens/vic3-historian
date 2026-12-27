@@ -1,0 +1,20 @@
+﻿# 由 tools/hubu_exch_gen.py 生成
+hb_can_ix_do = {
+	has_variable = hb_ix_o_max
+	custom_tooltip = {
+		text = hb_tt_ix_house
+		hb_has_exchange = yes
+	}
+	custom_tooltip = {
+		text = hb_tt_ix_list
+		var:hb_ix_s_age >= 3
+	}
+	custom_tooltip = {
+		text = hb_tt_ix_amt
+		var:hb_ix_amt >= 1
+	}
+	custom_tooltip = {
+		text = hb_tt_ix_cash
+		OR = { var:hb_ix_side < 0 var:hb_ix_o_left >= 0 }
+	}
+}

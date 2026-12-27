@@ -1,0 +1,32 @@
+﻿# 由 tools/hubu_build_gen.py 生成
+hb_cq_job = {
+	type = state
+	text = { trigger = { has_variable = hb_ym_job var:hb_ym_job = 1 } localization_key = building_tea_plantation }
+	text = { trigger = { has_variable = hb_ym_job var:hb_ym_job = 2 } localization_key = building_silk_plantation }
+	text = { trigger = { has_variable = hb_ym_job var:hb_ym_job = 3 } localization_key = building_cotton_plantation }
+	text = { trigger = { has_variable = hb_ym_job var:hb_ym_job = 4 } localization_key = building_logging_camp }
+	text = { trigger = { has_variable = hb_ym_job var:hb_ym_job = 5 } localization_key = building_livestock_ranch }
+	text = { trigger = { has_variable = hb_ym_job var:hb_ym_job = 6 } localization_key = building_textile_mill }
+	text = { trigger = { has_variable = hb_ym_job var:hb_ym_job = 7 } localization_key = building_tooling_workshop }
+	text = { trigger = { has_variable = hb_ym_job var:hb_ym_job = 8 } localization_key = building_furniture_manufactory }
+	text = { trigger = { has_variable = hb_ym_job var:hb_ym_job = 9 } localization_key = building_steel_mill }
+	text = { trigger = { has_variable = hb_ym_job var:hb_ym_job = 10 } localization_key = building_glassworks }
+	text = { trigger = { has_variable = hb_ym_job var:hb_ym_job = 11 } localization_key = building_iron_mine }
+	text = { trigger = { has_variable = hb_ym_job var:hb_ym_job = 12 } localization_key = building_coal_mine }
+	text = { trigger = { has_variable = hb_ym_job var:hb_ym_job = 13 } localization_key = building_railway }
+	text = { trigger = { has_variable = hb_ym_job var:hb_ym_job = 14 } localization_key = building_arms_industry }
+	text = { trigger = { has_variable = hb_ym_job var:hb_ym_job = 15 } localization_key = building_munition_plant }
+	text = { trigger = { has_variable = hb_ym_job var:hb_ym_job = 16 } localization_key = building_artillery_foundry }
+	text = { trigger = { has_variable = hb_ym_job var:hb_ym_job = 17 } localization_key = building_shipyard }
+	text = { trigger = { has_variable = hb_ym_job var:hb_ym_job = 18 } localization_key = building_university }
+	text = { trigger = { has_variable = hb_ym_job var:hb_ym_job = 19 } localization_key = building_paper_mill }
+	text = { trigger = { has_variable = hb_ym_job var:hb_ym_job = 20 } localization_key = building_food_industry }
+	text = { trigger = { has_variable = hb_ym_job var:hb_ym_job = 21 } localization_key = building_fishing_wharf }
+	text = { localization_key = HB_CQ_IDLE fallback = yes }
+}
+hb_cq_left = {
+	type = state
+	text = { trigger = { has_variable = hb_cq_idle var:hb_cq_idle > 0 } localization_key = HB_CQ_LEFT_NO }
+	text = { trigger = { has_variable = hb_cq_pts var:hb_cq_pts > 0 } localization_key = HB_CQ_LEFT_W }
+	text = { localization_key = HB_CQ_LEFT_Q fallback = yes }
+}

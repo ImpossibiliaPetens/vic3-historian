@@ -1,0 +1,1160 @@
+﻿# 省政页：由 tools/hubu_state_tab.py 生成，勿手改。嵌在原版地区面板里
+types hubu_gov_types
+{
+	type hb_state_tab = hbox {
+		visible = "[And(ObjectsEqual(State.GetCountry.Self, GetPlayer.Self), State.MakeScope.Var('hb_gv_ready').IsSet)]"
+		margin = { 3 0 }
+		layoutpolicy_horizontal = expanding
+		layoutpolicy_vertical = fixed
+		icon = { texture = "gfx/interface/tabs/tab_divider.dds" layoutpolicy_horizontal = fixed layoutpolicy_vertical = expanding size = { 5 -1 } spriteType = Corneredstretched spriteborder = { 0 20 } }
+		tab_button = { name = "tutorial_highlight_state_overview" layoutstretchfactor_horizontal = 1 layoutpolicy_horizontal = preferred visible = "[Not(InformationPanel.IsTabSelected('default'))]" input_action = "tab_1" using = tooltip_above tooltip = "OVERVIEW" onclick = "[InformationPanel.SelectTab('default')]" textbox = { text = "OVERVIEW" default_format = "#title" using = tab_text_properties } }
+		icon = { using = selected_tabs layoutstretchfactor_horizontal = 1 layoutpolicy_horizontal = preferred visible = "[InformationPanel.IsTabSelected('default')]" textbox = { text = "OVERVIEW" default_format = "#variable" using = tab_text_properties } }
+		tab_button = { name = "tutorial_highlight_building_tab" layoutstretchfactor_horizontal = 1 layoutpolicy_horizontal = preferred visible = "[Not(InformationPanel.IsTabSelected('buildings'))]" input_action = "tab_2" using = tooltip_above tooltip = "BUILDINGS" onclick = "[InformationPanel.SelectTab('buildings')]" textbox = { text = "BUILDINGS" default_format = "#title" using = tab_text_properties } }
+		icon = { using = selected_tabs layoutstretchfactor_horizontal = 1 layoutpolicy_horizontal = preferred visible = "[InformationPanel.IsTabSelected('buildings')]" textbox = { text = "BUILDINGS" default_format = "#variable" using = tab_text_properties } }
+		tab_button = { name = "tutorial_highlight_state_population_tab" layoutstretchfactor_horizontal = 1 layoutpolicy_horizontal = preferred visible = "[Not(InformationPanel.IsTabSelected('population'))]" input_action = "tab_3" using = tooltip_above tooltip = "POPULATION" onclick = "[InformationPanel.SelectTab('population')]" onclick = "[GetVariableSystem.Set('population_subtab', 'statistics')]" textbox = { text = "POPULATION" default_format = "#title" using = tab_text_properties } }
+		icon = { using = selected_tabs layoutstretchfactor_horizontal = 1 layoutpolicy_horizontal = preferred visible = "[InformationPanel.IsTabSelected('population')]" textbox = { text = "POPULATION" default_format = "#variable" using = tab_text_properties } }
+		tab_button = { layoutstretchfactor_horizontal = 1 layoutpolicy_horizontal = preferred visible = "[Not(InformationPanel.IsTabSelected('local_goods'))]" input_action = "tab_4" using = tooltip_above tooltip = "LOCAL_PRICES" onclick = "[InformationPanel.SelectTab('local_goods')]" textbox = { text = "LOCAL_PRICES" default_format = "#title" using = tab_text_properties } }
+		icon = { using = selected_tabs layoutstretchfactor_horizontal = 1 layoutpolicy_horizontal = preferred visible = "[InformationPanel.IsTabSelected('local_goods')]" textbox = { text = "LOCAL_PRICES" default_format = "#variable" using = tab_text_properties } }
+		tab_button = { layoutstretchfactor_horizontal = 1 layoutpolicy_horizontal = preferred visible = "[Not(InformationPanel.IsTabSelected('modifiers'))]" input_action = "tab_5" using = tooltip_above tooltip = "INFORMATION" onclick = "[InformationPanel.SelectTab('modifiers')]" textbox = { text = "INFORMATION" default_format = "#title" using = tab_text_properties } }
+		icon = { using = selected_tabs layoutstretchfactor_horizontal = 1 layoutpolicy_horizontal = preferred visible = "[InformationPanel.IsTabSelected('modifiers')]" textbox = { text = "INFORMATION" default_format = "#variable" using = tab_text_properties } }
+		tab_button = { layoutstretchfactor_horizontal = 1 layoutpolicy_horizontal = preferred visible = "[Not(InformationPanel.IsTabSelected('hubu'))]" using = tooltip_above tooltip = "HB_GV_TAB_TT" onclick = "[InformationPanel.SelectTab('hubu')]" textbox = { text = "HB_GV_TAB" default_format = "#title" using = tab_text_properties } }
+		icon = { using = selected_tabs layoutstretchfactor_horizontal = 1 layoutpolicy_horizontal = preferred visible = "[InformationPanel.IsTabSelected('hubu')]" textbox = { text = "HB_GV_TAB" default_format = "#variable" using = tab_text_properties } }
+		icon = { texture = "gfx/interface/tabs/tab_divider.dds" layoutpolicy_horizontal = fixed layoutpolicy_vertical = expanding size = { 5 -1 } spriteType = Corneredstretched spriteborder = { 0 20 } }
+	}
+	type hb_state_gov = flowcontainer {
+		visible = "[And(InformationPanel.IsTabSelected('hubu'), And(ObjectsEqual(State.GetCountry.Self, GetPlayer.Self), State.MakeScope.Var('hb_gv_ready').IsSet))]"
+		direction = vertical
+		ignoreinvisible = yes
+		parentanchor = hcenter
+		spacing = 4
+		margin_bottom = 60
+		default_header_properties = {
+			blockoverride "size" { size = { 540 38 } }
+			textbox = { position = { 12 0 } size = { 270 38 } align = left|vcenter|nobaseline text = "HB_UP_H_GOV" default_format = "#title" using = fontsize_large }
+			textbox = { position = { 300 0 } size = { 228 36 } align = right|vcenter|nobaseline raw_text = "[TimeKeeper.GetCurrentDate.Format('y年 m月 d日')]" fontsize = 15 }
+		}
+		widget = {
+			size = { 540 276 }
+			widget = {
+				visible = "[And(State.MakeScope.Var('hb_p_man').IsSet, Not(State.MakeScope.Var('hb_p_vac').IsSet))]"
+				datacontext = "[State.MakeScope.Var('hb_p_man').GetCharacter]"
+				size = { 217 261 }
+				position = { 2 6 }
+				character_portrait_large_torso = { blockoverride "show_hat" {} }
+			}
+			widget = { visible = "[State.MakeScope.Var('hb_p_vac').IsSet]" position = { 4 20 } size = { 208 236 }
+				widget = { position = { 0 0 } size = { 208 236 } alwaystransparent = yes background = { using = entry_bg_simple } }
+				textbox = { position = { 0 0 } size = { 208 236 } align = hcenter|vcenter|nobaseline text = "HB_GV_VAC" fontsize = 22 alpha = 0.6 }
+			}
+			textbox = { position = { 232 10 } size = { 300 38 } align = left|vcenter|nobaseline text = "[State.GetCustom('hb_v_p_name')]" default_format = "#header" fontsize = 27 visible = "[And(Not(State.MakeScope.Var('hb_p_vac').IsSet), GetPlayer.MakeScope.Var('hb_ms_on').IsSet)]" }
+			textbox = { position = { 232 10 } size = { 300 38 } align = left|vcenter|nobaseline raw_text = "[State.MakeScope.Var('hb_p_man').GetCharacter.GetFullNameNoFormatting]" default_format = "#header" fontsize = 27 elide = right fontsize_min = 16 visible = "[And(And(Not(State.MakeScope.Var('hb_p_vac').IsSet), Not(GetPlayer.MakeScope.Var('hb_ms_on').IsSet)), State.MakeScope.Var('hb_p_man').IsSet)]" }
+			textbox = { position = { 232 10 } size = { 300 38 } align = left|vcenter|nobaseline text = "HB_GV_VAC2" default_format = "#header" fontsize = 27 visible = "[State.MakeScope.Var('hb_p_vac').IsSet]" }
+			textbox = { position = { 232 46 } size = { 300 22 } align = left|vcenter|nobaseline text = "[State.GetCustom('hb_v_p_type')]" fontsize = 14 alpha = 0.7 visible = "[Not(State.MakeScope.Var('hb_p_vac').IsSet)]" }
+			textbox = { position = { 232 46 } size = { 300 22 } align = left|vcenter|nobaseline text = "HB_UP_VAC" fontsize = 14 alpha = 0.7 visible = "[State.MakeScope.Var('hb_p_vac').IsSet]" elide = right }
+			widget = {
+				position = { 232 76 }
+				size = { 304 23 }
+				textbox = { position = { 0 0 } size = { 46 23 } align = left|vcenter|nobaseline text = "HB_GV_F_FROM" fontsize = 14 alpha = 0.65 visible = "[Not(State.MakeScope.Var('hb_p_vac').IsSet)]" }
+				textbox = { position = { 48 0 } size = { 252 23 } align = left|vcenter|nobaseline text = "[State.MakeScope.Var('hb_p_ig').GetInterestGroup.GetNameNoFormatting]" fontsize = 15 elide = right fontsize_min = 11 visible = "[Not(State.MakeScope.Var('hb_p_vac').IsSet)]" }
+			}
+			widget = {
+				position = { 232 100 }
+				size = { 304 23 }
+				textbox = { position = { 0 0 } size = { 46 23 } align = left|vcenter|nobaseline text = "HB_GV_F_MIND" fontsize = 14 alpha = 0.65 visible = "[Not(State.MakeScope.Var('hb_p_vac').IsSet)]" }
+				textbox = { position = { 48 0 } size = { 252 23 } align = left|vcenter|nobaseline text = "[State.GetCustom('hb_uv_creed')]" fontsize = 15 elide = right fontsize_min = 11 visible = "[Not(State.MakeScope.Var('hb_p_vac').IsSet)]" }
+			}
+			widget = {
+				position = { 232 124 }
+				size = { 304 23 }
+				textbox = { position = { 0 0 } size = { 46 23 } align = left|vcenter|nobaseline text = "HB_GV_F_TERM" fontsize = 14 alpha = 0.65 visible = "[Not(State.MakeScope.Var('hb_p_vac').IsSet)]" }
+				textbox = { position = { 48 0 } size = { 252 23 } align = left|vcenter|nobaseline text = "HB_GV_TERM_V" fontsize = 15 elide = right fontsize_min = 11 visible = "[Not(State.MakeScope.Var('hb_p_vac').IsSet)]" }
+			}
+			widget = {
+				position = { 232 148 }
+				size = { 304 23 }
+				textbox = { position = { 0 0 } size = { 46 23 } align = left|vcenter|nobaseline text = "HB_GV_F_FAME" fontsize = 14 alpha = 0.65 visible = "[Not(State.MakeScope.Var('hb_p_vac').IsSet)]" }
+				textbox = { position = { 48 0 } size = { 252 23 } align = left|vcenter|nobaseline text = "HB_GV_FAME_V" fontsize = 15 elide = right fontsize_min = 11 visible = "[Not(State.MakeScope.Var('hb_p_vac').IsSet)]" }
+			}
+			widget = {
+				position = { 232 172 }
+				size = { 304 23 }
+				using = tooltip_ne
+				tooltip = "HB_UP_DID_TT"
+				textbox = { position = { 0 0 } size = { 46 23 } align = left|vcenter|nobaseline text = "HB_GV_F_DID" fontsize = 14 alpha = 0.65 visible = "[Not(State.MakeScope.Var('hb_p_vac').IsSet)]" }
+				textbox = { position = { 48 0 } size = { 252 23 } align = left|vcenter|nobaseline text = "[State.GetCustom('hb_v_p_did')]" fontsize = 15 elide = right fontsize_min = 11 visible = "[Not(State.MakeScope.Var('hb_p_vac').IsSet)]" }
+			}
+			widget = {
+				position = { 232 196 }
+				size = { 304 23 }
+				using = tooltip_ne
+				tooltip = "HB_UP_GOV_TT"
+				textbox = { position = { 0 0 } size = { 46 23 } align = left|vcenter|nobaseline text = "HB_GV_F_LOY" fontsize = 14 alpha = 0.65 }
+				textbox = { position = { 48 0 } size = { 252 23 } align = left|vcenter|nobaseline raw_text = "[State.MakeScope.Var('hb_p_loy').GetValue|0]　[State.GetCustom('hb_uv5_loy')]" fontsize = 15 elide = right fontsize_min = 11 }
+			}
+			widget = {
+				position = { 232 220 }
+				size = { 304 23 }
+				using = tooltip_ne
+				tooltip = "HB_UP_GOV_TT"
+				textbox = { position = { 0 0 } size = { 46 23 } align = left|vcenter|nobaseline text = "HB_GV_F_POW" fontsize = 14 alpha = 0.65 }
+				textbox = { position = { 48 0 } size = { 252 23 } align = left|vcenter|nobaseline raw_text = "[State.MakeScope.Var('hb_p_pow').GetValue|0]　[State.GetCustom('hb_uv5_pow')]" fontsize = 15 elide = right fontsize_min = 11 }
+			}
+			widget = {
+				position = { 232 244 }
+				size = { 304 23 }
+				using = tooltip_ne
+				tooltip = "HB_UP_GOV_TT"
+				textbox = { position = { 0 0 } size = { 46 23 } align = left|vcenter|nobaseline text = "HB_GV_F_GRAFT" fontsize = 14 alpha = 0.65 }
+				textbox = { position = { 48 0 } size = { 252 23 } align = left|vcenter|nobaseline raw_text = "[State.MakeScope.Var('hb_p_graft').GetValue|0]　[State.GetCustom('hb_uv5_graft')]" fontsize = 15 elide = right fontsize_min = 11 }
+			}
+		}
+		widget = {
+			visible = "[State.MakeScope.Var('hb_p_vac').IsSet]"
+			size = { 540 206 }
+			widget = {
+				position = { 0 0 }
+				size = { 174 196 }
+				visible = "[State.MakeScope.Var('hb_p_c1_ig').IsSet]"
+				widget = { position = { 0 0 } size = { 174 196 } alwaystransparent = yes background = { using = entry_bg_simple } }
+				icon = { position = { 10 10 } size = { 38 38 } texture = "[State.MakeScope.Var('hb_p_c1_ig').GetInterestGroup.GetTexture]" }
+				textbox = { position = { 54 8 } size = { 114 24 } align = left|vcenter|nobaseline text = "[State.GetCustom('hb_v_p_c1_name')]" default_format = "#variable" }
+				textbox = { position = { 54 30 } size = { 114 20 } align = left|vcenter|nobaseline text = "[State.MakeScope.Var('hb_p_c1_ig').GetInterestGroup.GetNameNoFormatting]" fontsize = 13 alpha = 0.7 elide = right }
+				textbox = { position = { 10 56 } size = { 154 52 } align = left|top|nobaseline multiline = yes fontsize = 14 fontsize_min = 11 text = "[State.GetCustom('hb_v_p_c1_type')]" }
+				textbox = { position = { 10 108 } size = { 154 44 } align = left|top|nobaseline multiline = yes fontsize = 14 fontsize_min = 11 text = "[State.GetCustom('hb_uv_creed_c1')]" }
+				button = {
+					position = { 10 154 }
+					size = { 154 34 }
+					using = red_button
+					using = tooltip_ne
+					tooltip = "HB_UI_P_PICK_1_TT"
+					enabled = "[GetScriptedGui('hb_ui_p_pick_1').IsValid(GuiScope.SetRoot(State.MakeScope).End)]"
+					onclick = "[GetScriptedGui('hb_ui_p_pick_1').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+					textbox = { position = { 4 0 } size = { 146 34 } align = hcenter|vcenter|nobaseline text = "HB_UP_PICK" alwaystransparent = yes elide = right fontsize_min = 11 alpha = "[Select_float(GetScriptedGui('hb_ui_p_pick_1').IsValid(GuiScope.SetRoot(State.MakeScope).End), '(float)1', '(float)0.7')]" }
+
+				}
+			}
+			widget = {
+				position = { 183 0 }
+				size = { 174 196 }
+				visible = "[State.MakeScope.Var('hb_p_c2_ig').IsSet]"
+				widget = { position = { 0 0 } size = { 174 196 } alwaystransparent = yes background = { using = entry_bg_simple } }
+				icon = { position = { 10 10 } size = { 38 38 } texture = "[State.MakeScope.Var('hb_p_c2_ig').GetInterestGroup.GetTexture]" }
+				textbox = { position = { 54 8 } size = { 114 24 } align = left|vcenter|nobaseline text = "[State.GetCustom('hb_v_p_c2_name')]" default_format = "#variable" }
+				textbox = { position = { 54 30 } size = { 114 20 } align = left|vcenter|nobaseline text = "[State.MakeScope.Var('hb_p_c2_ig').GetInterestGroup.GetNameNoFormatting]" fontsize = 13 alpha = 0.7 elide = right }
+				textbox = { position = { 10 56 } size = { 154 52 } align = left|top|nobaseline multiline = yes fontsize = 14 fontsize_min = 11 text = "[State.GetCustom('hb_v_p_c2_type')]" }
+				textbox = { position = { 10 108 } size = { 154 44 } align = left|top|nobaseline multiline = yes fontsize = 14 fontsize_min = 11 text = "[State.GetCustom('hb_uv_creed_c2')]" }
+				button = {
+					position = { 10 154 }
+					size = { 154 34 }
+					using = red_button
+					using = tooltip_ne
+					tooltip = "HB_UI_P_PICK_2_TT"
+					enabled = "[GetScriptedGui('hb_ui_p_pick_2').IsValid(GuiScope.SetRoot(State.MakeScope).End)]"
+					onclick = "[GetScriptedGui('hb_ui_p_pick_2').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+					textbox = { position = { 4 0 } size = { 146 34 } align = hcenter|vcenter|nobaseline text = "HB_UP_PICK" alwaystransparent = yes elide = right fontsize_min = 11 alpha = "[Select_float(GetScriptedGui('hb_ui_p_pick_2').IsValid(GuiScope.SetRoot(State.MakeScope).End), '(float)1', '(float)0.7')]" }
+
+				}
+			}
+			widget = {
+				position = { 366 0 }
+				size = { 174 196 }
+				visible = "[State.MakeScope.Var('hb_p_c3_ig').IsSet]"
+				widget = { position = { 0 0 } size = { 174 196 } alwaystransparent = yes background = { using = entry_bg_simple } }
+				icon = { position = { 10 10 } size = { 38 38 } texture = "[State.MakeScope.Var('hb_p_c3_ig').GetInterestGroup.GetTexture]" }
+				textbox = { position = { 54 8 } size = { 114 24 } align = left|vcenter|nobaseline text = "[State.GetCustom('hb_v_p_c3_name')]" default_format = "#variable" }
+				textbox = { position = { 54 30 } size = { 114 20 } align = left|vcenter|nobaseline text = "[State.MakeScope.Var('hb_p_c3_ig').GetInterestGroup.GetNameNoFormatting]" fontsize = 13 alpha = 0.7 elide = right }
+				textbox = { position = { 10 56 } size = { 154 52 } align = left|top|nobaseline multiline = yes fontsize = 14 fontsize_min = 11 text = "[State.GetCustom('hb_v_p_c3_type')]" }
+				textbox = { position = { 10 108 } size = { 154 44 } align = left|top|nobaseline multiline = yes fontsize = 14 fontsize_min = 11 text = "[State.GetCustom('hb_uv_creed_c3')]" }
+				button = {
+					position = { 10 154 }
+					size = { 154 34 }
+					using = red_button
+					using = tooltip_ne
+					tooltip = "HB_UI_P_PICK_3_TT"
+					enabled = "[GetScriptedGui('hb_ui_p_pick_3').IsValid(GuiScope.SetRoot(State.MakeScope).End)]"
+					onclick = "[GetScriptedGui('hb_ui_p_pick_3').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+					textbox = { position = { 4 0 } size = { 146 34 } align = hcenter|vcenter|nobaseline text = "HB_UP_PICK" alwaystransparent = yes elide = right fontsize_min = 11 alpha = "[Select_float(GetScriptedGui('hb_ui_p_pick_3').IsValid(GuiScope.SetRoot(State.MakeScope).End), '(float)1', '(float)0.7')]" }
+
+				}
+			}
+		}
+		widget = {
+			size = { 540 122 }
+			widget = {
+				position = { 0 0 }
+				size = { 540 26 }
+				using = tooltip_ne
+				tooltip = "HB_UP_G_LIQ_TT"
+				textbox = { position = { 0 0 } size = { 44 26 } align = left|vcenter|nobaseline text = "HB_PM_LIQ" fontsize = 15 }
+				textbox = { position = { 46 0 } size = { 22 26 } align = hcenter|vcenter|nobaseline text = "HB_UP_LIQ_LO" fontsize = 13 alpha = 0.7 }
+				widget = {
+					position = { 74 3 }
+					size = { 320 20 }
+					alwaystransparent = yes
+					icon = { position = { 0 4 } size = { 320 12 } texture = "gfx/interface/hb_kit/gauge.dds" spriteType = Corneredstretched spriteborder = { 10 6 } texture_density = 2 }
+					widget = { position = { 0 4 } size = { 320 12 } alwaystransparent = yes background = { texture = "gfx/interface/progressbar/progressbar_frame.dds" spriteType = Corneredstretched spriteborder = { 6 6 } texture_density = 2 margin = { 3 3 } } }
+					progressbar = { position = { 0 0 } size = { 320 20 } direction = horizontal min = 0 max = 100 value = "[FixedPointToFloat(State.MakeScope.Var('hb_pm_liq').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/clear.dds" spriteType = Corneredstretched spriteborder = { 0 0 } marker = { icon = { size = { 40 20 } widgetanchor = center parentanchor = vcenter texture = "gfx/interface/progressbar/progressbar_marker.dds" } } }
+				}
+				textbox = { position = { 402 0 } size = { 22 26 } align = hcenter|vcenter|nobaseline text = "HB_UP_LIQ_HI" fontsize = 13 alpha = 0.7 }
+				textbox = { position = { 424 0 } size = { 46 26 } align = right|vcenter|nobaseline raw_text = "[State.MakeScope.Var('hb_pm_liq').GetValue|0]" default_format = "#variable" fontsize = 16 }
+				textbox = { position = { 478 0 } size = { 60 26 } align = left|vcenter|nobaseline text = "[State.GetCustom('hb_uv_liq')]" fontsize = 15 alpha = 0.75 }
+			}
+			widget = {
+				position = { 0 27 }
+				size = { 540 26 }
+				using = tooltip_ne
+				tooltip = "HB_UP_G_BIZ_TT"
+				textbox = { position = { 0 0 } size = { 44 26 } align = left|vcenter|nobaseline text = "HB_PM_BIZ" fontsize = 15 }
+				textbox = { position = { 46 0 } size = { 22 26 } align = hcenter|vcenter|nobaseline text = "HB_UP_BIZ_LO" fontsize = 13 alpha = 0.7 }
+				widget = {
+					position = { 74 3 }
+					size = { 320 20 }
+					alwaystransparent = yes
+					icon = { position = { 0 4 } size = { 320 12 } texture = "gfx/interface/hb_kit/gauge.dds" spriteType = Corneredstretched spriteborder = { 10 6 } texture_density = 2 }
+					widget = { position = { 0 4 } size = { 320 12 } alwaystransparent = yes background = { texture = "gfx/interface/progressbar/progressbar_frame.dds" spriteType = Corneredstretched spriteborder = { 6 6 } texture_density = 2 margin = { 3 3 } } }
+					progressbar = { position = { 0 0 } size = { 320 20 } direction = horizontal min = 0 max = 100 value = "[FixedPointToFloat(State.MakeScope.Var('hb_pm_biz').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/clear.dds" spriteType = Corneredstretched spriteborder = { 0 0 } marker = { icon = { size = { 40 20 } widgetanchor = center parentanchor = vcenter texture = "gfx/interface/progressbar/progressbar_marker.dds" } } }
+				}
+				textbox = { position = { 402 0 } size = { 22 26 } align = hcenter|vcenter|nobaseline text = "HB_UP_BIZ_HI" fontsize = 13 alpha = 0.7 }
+				textbox = { position = { 424 0 } size = { 46 26 } align = right|vcenter|nobaseline raw_text = "[State.MakeScope.Var('hb_pm_biz').GetValue|0]" default_format = "#variable" fontsize = 16 }
+				textbox = { position = { 478 0 } size = { 60 26 } align = left|vcenter|nobaseline text = "[State.GetCustom('hb_uv_biz')]" fontsize = 15 alpha = 0.75 }
+			}
+			widget = {
+				position = { 0 54 }
+				size = { 540 26 }
+				using = tooltip_ne
+				tooltip = "HB_UP_G_LAND_TT"
+				textbox = { position = { 0 0 } size = { 44 26 } align = left|vcenter|nobaseline text = "HB_PM_LAND" fontsize = 15 }
+				textbox = { position = { 46 0 } size = { 22 26 } align = hcenter|vcenter|nobaseline text = "HB_UP_LAND_LO" fontsize = 13 alpha = 0.7 }
+				widget = {
+					position = { 74 3 }
+					size = { 320 20 }
+					alwaystransparent = yes
+					icon = { position = { 0 4 } size = { 320 12 } texture = "gfx/interface/hb_kit/gauge.dds" spriteType = Corneredstretched spriteborder = { 10 6 } texture_density = 2 }
+					widget = { position = { 0 4 } size = { 320 12 } alwaystransparent = yes background = { texture = "gfx/interface/progressbar/progressbar_frame.dds" spriteType = Corneredstretched spriteborder = { 6 6 } texture_density = 2 margin = { 3 3 } } }
+					progressbar = { position = { 0 0 } size = { 320 20 } direction = horizontal min = 0 max = 100 value = "[FixedPointToFloat(State.MakeScope.Var('hb_pm_land').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/clear.dds" spriteType = Corneredstretched spriteborder = { 0 0 } marker = { icon = { size = { 40 20 } widgetanchor = center parentanchor = vcenter texture = "gfx/interface/progressbar/progressbar_marker.dds" } } }
+				}
+				textbox = { position = { 402 0 } size = { 22 26 } align = hcenter|vcenter|nobaseline text = "HB_UP_LAND_HI" fontsize = 13 alpha = 0.7 }
+				textbox = { position = { 424 0 } size = { 46 26 } align = right|vcenter|nobaseline raw_text = "[State.MakeScope.Var('hb_pm_land').GetValue|0]" default_format = "#variable" fontsize = 16 }
+				textbox = { position = { 478 0 } size = { 60 26 } align = left|vcenter|nobaseline text = "[State.GetCustom('hb_uv_land')]" fontsize = 15 alpha = 0.75 }
+			}
+			widget = {
+				position = { 0 81 }
+				size = { 540 26 }
+				using = tooltip_ne
+				tooltip = "HB_UP_G_MOOD_TT"
+				textbox = { position = { 0 0 } size = { 44 26 } align = left|vcenter|nobaseline text = "HB_PM_MOOD" fontsize = 15 }
+				textbox = { position = { 46 0 } size = { 22 26 } align = hcenter|vcenter|nobaseline text = "HB_UP_MOOD_LO" fontsize = 13 alpha = 0.7 }
+				widget = {
+					position = { 74 3 }
+					size = { 320 20 }
+					alwaystransparent = yes
+					icon = { position = { 0 4 } size = { 320 12 } texture = "gfx/interface/hb_kit/gauge_r.dds" spriteType = Corneredstretched spriteborder = { 10 6 } texture_density = 2 }
+					widget = { position = { 0 4 } size = { 320 12 } alwaystransparent = yes background = { texture = "gfx/interface/progressbar/progressbar_frame.dds" spriteType = Corneredstretched spriteborder = { 6 6 } texture_density = 2 margin = { 3 3 } } }
+					progressbar = { position = { 0 0 } size = { 320 20 } direction = horizontal min = 0 max = 100 value = "[FixedPointToFloat(State.MakeScope.Var('hb_pm_mood').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/clear.dds" spriteType = Corneredstretched spriteborder = { 0 0 } marker = { icon = { size = { 40 20 } widgetanchor = center parentanchor = vcenter texture = "gfx/interface/progressbar/progressbar_marker.dds" } } }
+				}
+				textbox = { position = { 402 0 } size = { 22 26 } align = hcenter|vcenter|nobaseline text = "HB_UP_MOOD_HI" fontsize = 13 alpha = 0.7 }
+				textbox = { position = { 424 0 } size = { 46 26 } align = right|vcenter|nobaseline raw_text = "[State.MakeScope.Var('hb_pm_mood').GetValue|0]" default_format = "#variable" fontsize = 16 }
+				textbox = { position = { 478 0 } size = { 60 26 } align = left|vcenter|nobaseline text = "[State.GetCustom('hb_uv_mood')]" fontsize = 15 alpha = 0.75 }
+			}
+		}
+		flowcontainer = {
+			visible = "[And(State.MakeScope.Var('hb_vw1_k').IsSet, And(GreaterThan_CFixedPoint(State.MakeScope.Var('hb_vw1_k').GetValue, '(CFixedPoint)0'), Not(State.MakeScope.Var('hb_p_vac').IsSet)))]"
+			direction = vertical
+			ignoreinvisible = yes
+			default_header_properties = {
+				blockoverride "size" { size = { 540 38 } }
+				textbox = { position = { 12 0 } size = { 270 38 } align = left|vcenter|nobaseline text = "HB_VW_H" default_format = "#title" using = fontsize_large }
+				textbox = { position = { 240 0 } size = { 288 36 } align = right|vcenter|nobaseline text = "HB_VW_H2" fontsize = 14 alpha = 0.8 }
+			}
+			flowcontainer = {
+				visible = "[And(State.MakeScope.Var('hb_vw1_k').IsSet, GreaterThan_CFixedPoint(State.MakeScope.Var('hb_vw1_k').GetValue, '(CFixedPoint)0'))]"
+				direction = vertical
+				ignoreinvisible = yes
+				margin_bottom = 8
+				using = tooltip_ne
+				tooltip = "HB_VW_TT_1"
+				widget = {
+					size = { 540 78 }
+					icon = { position = { 0 0 } size = { 540 1 } texture = "gfx/interface/hb_kit/rule.dds" }
+					textbox = { position = { 0 6 } size = { 380 28 } align = left|vcenter|nobaseline text = "[State.GetCustom('hb_v_vw1')]" default_format = "#header" fontsize = 17 }
+					textbox = { position = { 380 6 } size = { 160 28 } align = right|vcenter|nobaseline text = "[State.GetCustom('hb_v_vww1')]" fontsize = 15 }
+					textbox = { position = { 0 33 } size = { 540 22 } align = left|vcenter|nobaseline text = "[State.GetCustom('hb_v_vwd1')]" fontsize = 14 alpha = 0.75 elide = right fontsize_min = 11 }
+					gold_progressbar_horizontal = { position = { 0 59 } size = { 540 16 } alwaystransparent = yes blockoverride "values" { min = 0 max = 100 value = "[FixedPointToFloat(State.MakeScope.Var('hb_vw1_p').GetValue)]" } }
+					widget = { visible = "[EqualTo_CFixedPoint(State.MakeScope.Var('hb_vw1_st').GetValue, '(CFixedPoint)0')]" position = { 0 57 } size = { 540 20 } alwaystransparent = yes
+						progressbar = { position = { 0 0 } size = { 540 20 } direction = horizontal min = 0 max = 1 value = "[FixedPointToFloat(State.MakeScope.Var('hb_vw1_q').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/clear.dds" spriteType = Corneredstretched spriteborder = { 0 0 } marker = { icon = { size = { 2 20 } widgetanchor = hcenter parentanchor = vcenter texture = "gfx/interface/hb_kit/white.dds" } } }
+					}
+				}
+				widget = { visible = "[EqualTo_CFixedPoint(State.MakeScope.Var('hb_vw1_st').GetValue, '(CFixedPoint)0')]" size = { 540 44 }
+					button = {
+						position = { 0 6 }
+						size = { 120 36 }
+						using = default_button
+						using = tooltip_ne
+						tooltip = "HB_VW_HELP_TT_1"
+						enabled = "[GetScriptedGui('hb_ui_vw_help_1').IsValid(GuiScope.SetRoot(State.MakeScope).End)]"
+						onclick = "[GetScriptedGui('hb_ui_vw_help_1').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+						textbox = { position = { 4 0 } size = { 112 36 } align = hcenter|vcenter|nobaseline text = "HB_VW_HELP_1" fontsize = 15 alwaystransparent = yes elide = right fontsize_min = 11 alpha = "[Select_float(GetScriptedGui('hb_ui_vw_help_1').IsValid(GuiScope.SetRoot(State.MakeScope).End), '(float)1', '(float)0.7')]" }
+
+					}
+					button = {
+						position = { 126 6 }
+						size = { 96 36 }
+						using = default_button
+						using = tooltip_ne
+						tooltip = "HB_VW_OFF_TT"
+						enabled = "[GetScriptedGui('hb_ui_vw_off_1').IsValid(GuiScope.SetRoot(State.MakeScope).End)]"
+						onclick = "[GetScriptedGui('hb_ui_vw_off_1').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+						textbox = { position = { 4 0 } size = { 88 36 } align = hcenter|vcenter|nobaseline text = "HB_VW_OFF_1" fontsize = 15 alwaystransparent = yes elide = right fontsize_min = 11 alpha = "[Select_float(GetScriptedGui('hb_ui_vw_off_1').IsValid(GuiScope.SetRoot(State.MakeScope).End), '(float)1', '(float)0.7')]" }
+
+					}
+				}
+			}
+			flowcontainer = {
+				visible = "[And(State.MakeScope.Var('hb_vw2_k').IsSet, GreaterThan_CFixedPoint(State.MakeScope.Var('hb_vw2_k').GetValue, '(CFixedPoint)0'))]"
+				direction = vertical
+				ignoreinvisible = yes
+				margin_bottom = 8
+				using = tooltip_ne
+				tooltip = "HB_VW_TT_2"
+				widget = {
+					size = { 540 78 }
+					icon = { position = { 0 0 } size = { 540 1 } texture = "gfx/interface/hb_kit/rule.dds" }
+					textbox = { position = { 0 6 } size = { 380 28 } align = left|vcenter|nobaseline text = "[State.GetCustom('hb_v_vw2')]" default_format = "#header" fontsize = 17 }
+					textbox = { position = { 380 6 } size = { 160 28 } align = right|vcenter|nobaseline text = "[State.GetCustom('hb_v_vww2')]" fontsize = 15 }
+					textbox = { position = { 0 33 } size = { 540 22 } align = left|vcenter|nobaseline text = "[State.GetCustom('hb_v_vwd2')]" fontsize = 14 alpha = 0.75 elide = right fontsize_min = 11 }
+					gold_progressbar_horizontal = { position = { 0 59 } size = { 540 16 } alwaystransparent = yes blockoverride "values" { min = 0 max = 100 value = "[FixedPointToFloat(State.MakeScope.Var('hb_vw2_p').GetValue)]" } }
+					widget = { visible = "[EqualTo_CFixedPoint(State.MakeScope.Var('hb_vw2_st').GetValue, '(CFixedPoint)0')]" position = { 0 57 } size = { 540 20 } alwaystransparent = yes
+						progressbar = { position = { 0 0 } size = { 540 20 } direction = horizontal min = 0 max = 1 value = "[FixedPointToFloat(State.MakeScope.Var('hb_vw2_q').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/clear.dds" spriteType = Corneredstretched spriteborder = { 0 0 } marker = { icon = { size = { 2 20 } widgetanchor = hcenter parentanchor = vcenter texture = "gfx/interface/hb_kit/white.dds" } } }
+					}
+				}
+				widget = { visible = "[EqualTo_CFixedPoint(State.MakeScope.Var('hb_vw2_st').GetValue, '(CFixedPoint)0')]" size = { 540 44 }
+					button = {
+						position = { 0 6 }
+						size = { 120 36 }
+						using = default_button
+						using = tooltip_ne
+						tooltip = "HB_VW_HELP_TT_2"
+						enabled = "[GetScriptedGui('hb_ui_vw_help_2').IsValid(GuiScope.SetRoot(State.MakeScope).End)]"
+						onclick = "[GetScriptedGui('hb_ui_vw_help_2').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+						textbox = { position = { 4 0 } size = { 112 36 } align = hcenter|vcenter|nobaseline text = "HB_VW_HELP_2" fontsize = 15 alwaystransparent = yes elide = right fontsize_min = 11 alpha = "[Select_float(GetScriptedGui('hb_ui_vw_help_2').IsValid(GuiScope.SetRoot(State.MakeScope).End), '(float)1', '(float)0.7')]" }
+
+					}
+					button = {
+						position = { 126 6 }
+						size = { 96 36 }
+						using = default_button
+						using = tooltip_ne
+						tooltip = "HB_VW_OFF_TT"
+						enabled = "[GetScriptedGui('hb_ui_vw_off_2').IsValid(GuiScope.SetRoot(State.MakeScope).End)]"
+						onclick = "[GetScriptedGui('hb_ui_vw_off_2').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+						textbox = { position = { 4 0 } size = { 88 36 } align = hcenter|vcenter|nobaseline text = "HB_VW_OFF_2" fontsize = 15 alwaystransparent = yes elide = right fontsize_min = 11 alpha = "[Select_float(GetScriptedGui('hb_ui_vw_off_2').IsValid(GuiScope.SetRoot(State.MakeScope).End), '(float)1', '(float)0.7')]" }
+
+					}
+				}
+			}
+		}
+		default_header_properties = {
+			blockoverride "size" { size = { 540 38 } }
+			textbox = { position = { 12 0 } size = { 270 38 } align = left|vcenter|nobaseline text = "HB_GV_H_PIE" default_format = "#title" using = fontsize_large }
+			textbox = { position = { 200 0 } size = { 160 36 } align = right|vcenter|nobaseline text = "HB_GV_PURSE" fontsize = 15 }
+			textbox = { position = { 364 0 } size = { 164 36 } align = right|vcenter|nobaseline text = "HB_GV_DEBT" fontsize = 15 }
+		}
+		widget = {
+			size = { 540 162 }
+			textbox = { position = { 0 6 } size = { 110 26 } align = left|vcenter|nobaseline text = "HB_GV_IN" fontsize = 16 }
+			textbox = { position = { 110 6 } size = { 154 26 } align = right|vcenter|nobaseline raw_text = "@money![State.MakeScope.Var('hb_gi_sum').GetValue|D]" default_format = "#variable" fontsize = 16 }
+			widget = {
+				position = { 0 44 }
+				size = { 100 100 }
+				icon = { position = { 0 0 } size = { 100 100 } texture = "gfx/interface/icons/hb_pie/none.dds" }
+				progresspie = { size = { 100 100 } alwaystransparent = yes texture = "gfx/interface/icons/hb_pie/ie_pie.dds" framesize = { 128 128 } frame = 2 min = 0 max = 1 value = "[FixedPointToFloat(State.MakeScope.Var('hb_gi_s_e').GetValue)]" }
+				progresspie = { size = { 100 100 } alwaystransparent = yes texture = "gfx/interface/icons/hb_pie/id_pie.dds" framesize = { 128 128 } frame = 2 min = 0 max = 1 value = "[FixedPointToFloat(State.MakeScope.Var('hb_gi_s_d').GetValue)]" }
+				progresspie = { size = { 100 100 } alwaystransparent = yes texture = "gfx/interface/icons/hb_pie/ic_pie.dds" framesize = { 128 128 } frame = 2 min = 0 max = 1 value = "[FixedPointToFloat(State.MakeScope.Var('hb_gi_s_c').GetValue)]" }
+				progresspie = { size = { 100 100 } alwaystransparent = yes texture = "gfx/interface/icons/hb_pie/ib_pie.dds" framesize = { 128 128 } frame = 2 min = 0 max = 1 value = "[FixedPointToFloat(State.MakeScope.Var('hb_gi_s_b').GetValue)]" }
+				progresspie = { size = { 100 100 } alwaystransparent = yes texture = "gfx/interface/icons/hb_pie/ia_pie.dds" framesize = { 128 128 } frame = 2 min = 0 max = 1 value = "[FixedPointToFloat(State.MakeScope.Var('hb_gi_s_a').GetValue)]" }
+			}
+			widget = {
+				position = { 108 38 }
+				size = { 156 22 }
+				using = tooltip_ne
+				tooltip = "HB_GI_A_TT"
+				icon = { position = { 0 6 } size = { 11 11 } texture = "gfx/interface/icons/hb_pie/ia.dds" }
+				textbox = { position = { 17 0 } size = { 72 22 } align = left|vcenter|nobaseline text = "HB_GI_A" fontsize = 14 fontsize_min = 10 }
+				textbox = { position = { 84 0 } size = { 72 22 } align = right|vcenter|nobaseline raw_text = "@money![State.MakeScope.Var('hb_gi_v_a').GetValue|D]" fontsize = 14 fontsize_min = 10 }
+			}
+			widget = {
+				position = { 108 61 }
+				size = { 156 22 }
+				using = tooltip_ne
+				tooltip = "HB_GI_B_TT"
+				icon = { position = { 0 6 } size = { 11 11 } texture = "gfx/interface/icons/hb_pie/ib.dds" }
+				textbox = { position = { 17 0 } size = { 72 22 } align = left|vcenter|nobaseline text = "HB_GI_B" fontsize = 14 fontsize_min = 10 }
+				textbox = { position = { 84 0 } size = { 72 22 } align = right|vcenter|nobaseline raw_text = "@money![State.MakeScope.Var('hb_gi_v_b').GetValue|D]" fontsize = 14 fontsize_min = 10 }
+			}
+			widget = {
+				position = { 108 84 }
+				size = { 156 22 }
+				using = tooltip_ne
+				tooltip = "HB_GI_C_TT"
+				icon = { position = { 0 6 } size = { 11 11 } texture = "gfx/interface/icons/hb_pie/ic.dds" }
+				textbox = { position = { 17 0 } size = { 72 22 } align = left|vcenter|nobaseline text = "HB_GI_C" fontsize = 14 fontsize_min = 10 }
+				textbox = { position = { 84 0 } size = { 72 22 } align = right|vcenter|nobaseline raw_text = "@money![State.MakeScope.Var('hb_gi_v_c').GetValue|D]" fontsize = 14 fontsize_min = 10 }
+			}
+			widget = {
+				position = { 108 107 }
+				size = { 156 22 }
+				using = tooltip_ne
+				tooltip = "HB_GI_D_TT"
+				icon = { position = { 0 6 } size = { 11 11 } texture = "gfx/interface/icons/hb_pie/id.dds" }
+				textbox = { position = { 17 0 } size = { 72 22 } align = left|vcenter|nobaseline text = "HB_GI_D" fontsize = 14 fontsize_min = 10 }
+				textbox = { position = { 84 0 } size = { 72 22 } align = right|vcenter|nobaseline raw_text = "@money![State.MakeScope.Var('hb_gi_v_d').GetValue|D]" fontsize = 14 fontsize_min = 10 }
+			}
+			widget = {
+				position = { 108 130 }
+				size = { 156 22 }
+				using = tooltip_ne
+				tooltip = "HB_GI_E_TT"
+				icon = { position = { 0 6 } size = { 11 11 } texture = "gfx/interface/icons/hb_pie/ie.dds" }
+				textbox = { position = { 17 0 } size = { 72 22 } align = left|vcenter|nobaseline text = "HB_GI_E" fontsize = 14 fontsize_min = 10 }
+				textbox = { position = { 84 0 } size = { 72 22 } align = right|vcenter|nobaseline raw_text = "@money![State.MakeScope.Var('hb_gi_v_e').GetValue|D]" fontsize = 14 fontsize_min = 10 }
+			}
+			textbox = { position = { 276 6 } size = { 110 26 } align = left|vcenter|nobaseline text = "HB_GV_OUT" fontsize = 16 }
+			textbox = { position = { 386 6 } size = { 154 26 } align = right|vcenter|nobaseline raw_text = "@money![State.MakeScope.Var('hb_go_sum').GetValue|D]" default_format = "#variable" fontsize = 16 }
+			widget = {
+				position = { 276 44 }
+				size = { 100 100 }
+				icon = { position = { 0 0 } size = { 100 100 } texture = "gfx/interface/icons/hb_pie/none.dds" }
+				progresspie = { size = { 100 100 } alwaystransparent = yes texture = "gfx/interface/icons/hb_pie/oe_pie.dds" framesize = { 128 128 } frame = 2 min = 0 max = 1 value = "[FixedPointToFloat(State.MakeScope.Var('hb_go_s_e').GetValue)]" }
+				progresspie = { size = { 100 100 } alwaystransparent = yes texture = "gfx/interface/icons/hb_pie/od_pie.dds" framesize = { 128 128 } frame = 2 min = 0 max = 1 value = "[FixedPointToFloat(State.MakeScope.Var('hb_go_s_d').GetValue)]" }
+				progresspie = { size = { 100 100 } alwaystransparent = yes texture = "gfx/interface/icons/hb_pie/oc_pie.dds" framesize = { 128 128 } frame = 2 min = 0 max = 1 value = "[FixedPointToFloat(State.MakeScope.Var('hb_go_s_c').GetValue)]" }
+				progresspie = { size = { 100 100 } alwaystransparent = yes texture = "gfx/interface/icons/hb_pie/ob_pie.dds" framesize = { 128 128 } frame = 2 min = 0 max = 1 value = "[FixedPointToFloat(State.MakeScope.Var('hb_go_s_b').GetValue)]" }
+				progresspie = { size = { 100 100 } alwaystransparent = yes texture = "gfx/interface/icons/hb_pie/oa_pie.dds" framesize = { 128 128 } frame = 2 min = 0 max = 1 value = "[FixedPointToFloat(State.MakeScope.Var('hb_go_s_a').GetValue)]" }
+			}
+			widget = {
+				position = { 384 38 }
+				size = { 156 22 }
+				using = tooltip_ne
+				tooltip = "HB_GO_A_TT"
+				icon = { position = { 0 6 } size = { 11 11 } texture = "gfx/interface/icons/hb_pie/oa.dds" }
+				textbox = { position = { 17 0 } size = { 72 22 } align = left|vcenter|nobaseline text = "HB_GO_A" fontsize = 14 fontsize_min = 10 }
+				textbox = { position = { 84 0 } size = { 72 22 } align = right|vcenter|nobaseline raw_text = "@money![State.MakeScope.Var('hb_go_v_a').GetValue|D]" fontsize = 14 fontsize_min = 10 }
+			}
+			widget = {
+				position = { 384 61 }
+				size = { 156 22 }
+				using = tooltip_ne
+				tooltip = "HB_GO_B_TT"
+				icon = { position = { 0 6 } size = { 11 11 } texture = "gfx/interface/icons/hb_pie/ob.dds" }
+				textbox = { position = { 17 0 } size = { 72 22 } align = left|vcenter|nobaseline text = "HB_GO_B" fontsize = 14 fontsize_min = 10 }
+				textbox = { position = { 84 0 } size = { 72 22 } align = right|vcenter|nobaseline raw_text = "@money![State.MakeScope.Var('hb_go_v_b').GetValue|D]" fontsize = 14 fontsize_min = 10 }
+			}
+			widget = {
+				position = { 384 84 }
+				size = { 156 22 }
+				using = tooltip_ne
+				tooltip = "HB_GO_C_TT"
+				icon = { position = { 0 6 } size = { 11 11 } texture = "gfx/interface/icons/hb_pie/oc.dds" }
+				textbox = { position = { 17 0 } size = { 72 22 } align = left|vcenter|nobaseline text = "HB_GO_C" fontsize = 14 fontsize_min = 10 }
+				textbox = { position = { 84 0 } size = { 72 22 } align = right|vcenter|nobaseline raw_text = "@money![State.MakeScope.Var('hb_go_v_c').GetValue|D]" fontsize = 14 fontsize_min = 10 }
+			}
+			widget = {
+				position = { 384 107 }
+				size = { 156 22 }
+				using = tooltip_ne
+				tooltip = "HB_GO_D_TT"
+				icon = { position = { 0 6 } size = { 11 11 } texture = "gfx/interface/icons/hb_pie/od.dds" }
+				textbox = { position = { 17 0 } size = { 72 22 } align = left|vcenter|nobaseline text = "HB_GO_D" fontsize = 14 fontsize_min = 10 }
+				textbox = { position = { 84 0 } size = { 72 22 } align = right|vcenter|nobaseline raw_text = "@money![State.MakeScope.Var('hb_go_v_d').GetValue|D]" fontsize = 14 fontsize_min = 10 }
+			}
+			widget = {
+				position = { 384 130 }
+				size = { 156 22 }
+				using = tooltip_ne
+				tooltip = "HB_GO_E_TT"
+				icon = { position = { 0 6 } size = { 11 11 } texture = "gfx/interface/icons/hb_pie/oe.dds" }
+				textbox = { position = { 17 0 } size = { 72 22 } align = left|vcenter|nobaseline text = "HB_GO_E" fontsize = 14 fontsize_min = 10 }
+				textbox = { position = { 84 0 } size = { 72 22 } align = right|vcenter|nobaseline raw_text = "@money![State.MakeScope.Var('hb_go_v_e').GetValue|D]" fontsize = 14 fontsize_min = 10 }
+			}
+		}
+		default_header_properties = {
+			blockoverride "size" { size = { 540 38 } }
+			textbox = { position = { 12 0 } size = { 270 38 } align = left|vcenter|nobaseline text = "HB_GV_H_HIST" default_format = "#title" using = fontsize_large }
+			button = {
+				position = { 330 4 }
+				size = { 64 28 }
+				using = default_button
+				onclick = "[GetVariableSystem.Set('hb_gv_h', 'io')]"
+				textbox = { position = { 4 0 } size = { 56 28 } align = hcenter|vcenter|nobaseline text = "HB_GV_HT_0" fontsize = 14 alwaystransparent = yes elide = right fontsize_min = 11 }
+
+				widget = { position = { 0 0 } size = { 64 28 } visible = "[Not(Or(GetVariableSystem.HasValue('hb_gv_h', 'd'), GetVariableSystem.HasValue('hb_gv_h', 'l')))]" alwaystransparent = yes icon = { using = highlighted_square_selection alwaystransparent = yes } }
+			}
+			button = {
+				position = { 400 4 }
+				size = { 64 28 }
+				using = default_button
+				onclick = "[GetVariableSystem.Set('hb_gv_h', 'd')]"
+				textbox = { position = { 4 0 } size = { 56 28 } align = hcenter|vcenter|nobaseline text = "HB_GV_HT_1" fontsize = 14 alwaystransparent = yes elide = right fontsize_min = 11 }
+
+				widget = { position = { 0 0 } size = { 64 28 } visible = "[GetVariableSystem.HasValue('hb_gv_h', 'd')]" alwaystransparent = yes icon = { using = highlighted_square_selection alwaystransparent = yes } }
+			}
+			button = {
+				position = { 470 4 }
+				size = { 64 28 }
+				using = default_button
+				onclick = "[GetVariableSystem.Set('hb_gv_h', 'l')]"
+				textbox = { position = { 4 0 } size = { 56 28 } align = hcenter|vcenter|nobaseline text = "HB_GV_HT_2" fontsize = 14 alwaystransparent = yes elide = right fontsize_min = 11 }
+
+				widget = { position = { 0 0 } size = { 64 28 } visible = "[GetVariableSystem.HasValue('hb_gv_h', 'l')]" alwaystransparent = yes icon = { using = highlighted_square_selection alwaystransparent = yes } }
+			}
+		}
+		widget = {
+			size = { 540 186 }
+			icon = { position = { 0 156 } size = { 540 1 } texture = "gfx/interface/hb_kit/rule.dds" }
+			widget = { visible = "[Not(Or(GetVariableSystem.HasValue('hb_gv_h', 'd'), GetVariableSystem.HasValue('hb_gv_h', 'l')))]" size = { 540 156 }
+				widget = {
+					position = { 0 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_20"
+					progressbar = { position = { 1 34 } size = { 11 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_max').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_i_20').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/blue_flat.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+					progressbar = { position = { 13 34 } size = { 11 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_max').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_o_20').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/orange.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 27 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_19"
+					progressbar = { position = { 1 34 } size = { 11 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_max').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_i_19').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/blue_flat.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+					progressbar = { position = { 13 34 } size = { 11 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_max').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_o_19').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/orange.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 54 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_18"
+					progressbar = { position = { 1 34 } size = { 11 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_max').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_i_18').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/blue_flat.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+					progressbar = { position = { 13 34 } size = { 11 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_max').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_o_18').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/orange.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 81 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_17"
+					progressbar = { position = { 1 34 } size = { 11 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_max').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_i_17').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/blue_flat.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+					progressbar = { position = { 13 34 } size = { 11 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_max').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_o_17').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/orange.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 108 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_16"
+					progressbar = { position = { 1 34 } size = { 11 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_max').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_i_16').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/blue_flat.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+					progressbar = { position = { 13 34 } size = { 11 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_max').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_o_16').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/orange.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 135 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_15"
+					progressbar = { position = { 1 34 } size = { 11 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_max').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_i_15').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/blue_flat.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+					progressbar = { position = { 13 34 } size = { 11 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_max').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_o_15').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/orange.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 162 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_14"
+					progressbar = { position = { 1 34 } size = { 11 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_max').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_i_14').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/blue_flat.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+					progressbar = { position = { 13 34 } size = { 11 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_max').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_o_14').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/orange.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 189 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_13"
+					progressbar = { position = { 1 34 } size = { 11 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_max').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_i_13').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/blue_flat.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+					progressbar = { position = { 13 34 } size = { 11 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_max').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_o_13').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/orange.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 216 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_12"
+					progressbar = { position = { 1 34 } size = { 11 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_max').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_i_12').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/blue_flat.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+					progressbar = { position = { 13 34 } size = { 11 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_max').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_o_12').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/orange.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 243 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_11"
+					progressbar = { position = { 1 34 } size = { 11 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_max').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_i_11').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/blue_flat.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+					progressbar = { position = { 13 34 } size = { 11 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_max').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_o_11').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/orange.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 270 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_10"
+					progressbar = { position = { 1 34 } size = { 11 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_max').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_i_10').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/blue_flat.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+					progressbar = { position = { 13 34 } size = { 11 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_max').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_o_10').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/orange.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 297 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_9"
+					progressbar = { position = { 1 34 } size = { 11 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_max').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_i_9').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/blue_flat.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+					progressbar = { position = { 13 34 } size = { 11 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_max').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_o_9').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/orange.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 324 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_8"
+					progressbar = { position = { 1 34 } size = { 11 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_max').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_i_8').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/blue_flat.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+					progressbar = { position = { 13 34 } size = { 11 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_max').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_o_8').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/orange.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 351 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_7"
+					progressbar = { position = { 1 34 } size = { 11 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_max').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_i_7').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/blue_flat.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+					progressbar = { position = { 13 34 } size = { 11 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_max').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_o_7').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/orange.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 378 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_6"
+					progressbar = { position = { 1 34 } size = { 11 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_max').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_i_6').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/blue_flat.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+					progressbar = { position = { 13 34 } size = { 11 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_max').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_o_6').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/orange.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 405 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_5"
+					progressbar = { position = { 1 34 } size = { 11 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_max').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_i_5').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/blue_flat.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+					progressbar = { position = { 13 34 } size = { 11 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_max').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_o_5').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/orange.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 432 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_4"
+					progressbar = { position = { 1 34 } size = { 11 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_max').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_i_4').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/blue_flat.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+					progressbar = { position = { 13 34 } size = { 11 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_max').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_o_4').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/orange.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 459 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_3"
+					progressbar = { position = { 1 34 } size = { 11 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_max').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_i_3').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/blue_flat.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+					progressbar = { position = { 13 34 } size = { 11 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_max').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_o_3').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/orange.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 486 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_2"
+					progressbar = { position = { 1 34 } size = { 11 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_max').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_i_2').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/blue_flat.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+					progressbar = { position = { 13 34 } size = { 11 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_max').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_o_2').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/orange.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 513 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_1"
+					progressbar = { position = { 1 34 } size = { 11 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_max').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_i_1').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/blue_flat.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+					progressbar = { position = { 13 34 } size = { 11 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_max').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_o_1').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/orange.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				textbox = { position = { 0 6 } size = { 220 22 } align = left|vcenter|nobaseline raw_text = "最高 @money![State.MakeScope.Var('hb_gh_max').GetValue|D]" fontsize = 13 alpha = 0.7 }
+				icon = { position = { 400 11 } size = { 11 11 } texture = "gfx/interface/hb_kit/blue_flat.dds" }
+				textbox = { position = { 416 6 } size = { 50 22 } align = left|vcenter|nobaseline text = "HB_GV_IN" fontsize = 13 }
+				icon = { position = { 472 11 } size = { 11 11 } texture = "gfx/interface/hb_kit/orange.dds" }
+				textbox = { position = { 488 6 } size = { 50 22 } align = left|vcenter|nobaseline text = "HB_GV_OUT" fontsize = 13 }
+			}
+			widget = { visible = "[GetVariableSystem.HasValue('hb_gv_h', 'd')]" size = { 540 156 }
+				widget = {
+					position = { 0 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_20"
+					progressbar = { position = { 3 34 } size = { 19 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_dmax').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_d_20').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/rust.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 27 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_19"
+					progressbar = { position = { 3 34 } size = { 19 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_dmax').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_d_19').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/rust.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 54 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_18"
+					progressbar = { position = { 3 34 } size = { 19 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_dmax').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_d_18').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/rust.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 81 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_17"
+					progressbar = { position = { 3 34 } size = { 19 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_dmax').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_d_17').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/rust.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 108 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_16"
+					progressbar = { position = { 3 34 } size = { 19 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_dmax').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_d_16').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/rust.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 135 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_15"
+					progressbar = { position = { 3 34 } size = { 19 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_dmax').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_d_15').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/rust.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 162 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_14"
+					progressbar = { position = { 3 34 } size = { 19 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_dmax').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_d_14').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/rust.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 189 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_13"
+					progressbar = { position = { 3 34 } size = { 19 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_dmax').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_d_13').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/rust.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 216 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_12"
+					progressbar = { position = { 3 34 } size = { 19 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_dmax').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_d_12').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/rust.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 243 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_11"
+					progressbar = { position = { 3 34 } size = { 19 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_dmax').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_d_11').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/rust.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 270 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_10"
+					progressbar = { position = { 3 34 } size = { 19 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_dmax').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_d_10').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/rust.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 297 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_9"
+					progressbar = { position = { 3 34 } size = { 19 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_dmax').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_d_9').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/rust.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 324 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_8"
+					progressbar = { position = { 3 34 } size = { 19 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_dmax').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_d_8').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/rust.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 351 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_7"
+					progressbar = { position = { 3 34 } size = { 19 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_dmax').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_d_7').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/rust.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 378 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_6"
+					progressbar = { position = { 3 34 } size = { 19 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_dmax').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_d_6').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/rust.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 405 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_5"
+					progressbar = { position = { 3 34 } size = { 19 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_dmax').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_d_5').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/rust.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 432 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_4"
+					progressbar = { position = { 3 34 } size = { 19 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_dmax').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_d_4').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/rust.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 459 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_3"
+					progressbar = { position = { 3 34 } size = { 19 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_dmax').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_d_3').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/rust.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 486 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_2"
+					progressbar = { position = { 3 34 } size = { 19 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_dmax').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_d_2').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/rust.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 513 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_1"
+					progressbar = { position = { 3 34 } size = { 19 122 } direction = vertical min = 0 max = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_dmax').GetValue)]" value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_d_1').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/rust.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				textbox = { position = { 0 6 } size = { 220 22 } align = left|vcenter|nobaseline raw_text = "最高 @money![State.MakeScope.Var('hb_gh_dmax').GetValue|D]" fontsize = 13 alpha = 0.7 }
+			}
+			widget = { visible = "[GetVariableSystem.HasValue('hb_gv_h', 'l')]" size = { 540 156 }
+				widget = {
+					position = { 0 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_20"
+					progressbar = { position = { 3 34 } size = { 19 122 } direction = vertical min = 0 max = 100 value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_l_20').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/gold_flat.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 27 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_19"
+					progressbar = { position = { 3 34 } size = { 19 122 } direction = vertical min = 0 max = 100 value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_l_19').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/gold_flat.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 54 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_18"
+					progressbar = { position = { 3 34 } size = { 19 122 } direction = vertical min = 0 max = 100 value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_l_18').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/gold_flat.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 81 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_17"
+					progressbar = { position = { 3 34 } size = { 19 122 } direction = vertical min = 0 max = 100 value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_l_17').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/gold_flat.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 108 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_16"
+					progressbar = { position = { 3 34 } size = { 19 122 } direction = vertical min = 0 max = 100 value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_l_16').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/gold_flat.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 135 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_15"
+					progressbar = { position = { 3 34 } size = { 19 122 } direction = vertical min = 0 max = 100 value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_l_15').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/gold_flat.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 162 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_14"
+					progressbar = { position = { 3 34 } size = { 19 122 } direction = vertical min = 0 max = 100 value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_l_14').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/gold_flat.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 189 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_13"
+					progressbar = { position = { 3 34 } size = { 19 122 } direction = vertical min = 0 max = 100 value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_l_13').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/gold_flat.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 216 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_12"
+					progressbar = { position = { 3 34 } size = { 19 122 } direction = vertical min = 0 max = 100 value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_l_12').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/gold_flat.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 243 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_11"
+					progressbar = { position = { 3 34 } size = { 19 122 } direction = vertical min = 0 max = 100 value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_l_11').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/gold_flat.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 270 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_10"
+					progressbar = { position = { 3 34 } size = { 19 122 } direction = vertical min = 0 max = 100 value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_l_10').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/gold_flat.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 297 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_9"
+					progressbar = { position = { 3 34 } size = { 19 122 } direction = vertical min = 0 max = 100 value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_l_9').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/gold_flat.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 324 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_8"
+					progressbar = { position = { 3 34 } size = { 19 122 } direction = vertical min = 0 max = 100 value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_l_8').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/gold_flat.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 351 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_7"
+					progressbar = { position = { 3 34 } size = { 19 122 } direction = vertical min = 0 max = 100 value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_l_7').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/gold_flat.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 378 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_6"
+					progressbar = { position = { 3 34 } size = { 19 122 } direction = vertical min = 0 max = 100 value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_l_6').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/gold_flat.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 405 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_5"
+					progressbar = { position = { 3 34 } size = { 19 122 } direction = vertical min = 0 max = 100 value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_l_5').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/gold_flat.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 432 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_4"
+					progressbar = { position = { 3 34 } size = { 19 122 } direction = vertical min = 0 max = 100 value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_l_4').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/gold_flat.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 459 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_3"
+					progressbar = { position = { 3 34 } size = { 19 122 } direction = vertical min = 0 max = 100 value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_l_3').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/gold_flat.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 486 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_2"
+					progressbar = { position = { 3 34 } size = { 19 122 } direction = vertical min = 0 max = 100 value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_l_2').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/gold_flat.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				widget = {
+					position = { 513 0 }
+					size = { 26 156 }
+					using = tooltip_ne
+					tooltip = "HB_GV_H_1"
+					progressbar = { position = { 3 34 } size = { 19 122 } direction = vertical min = 0 max = 100 value = "[FixedPointToFloat(State.MakeScope.Var('hb_gh_l_1').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/gold_flat.dds" spriteType = Corneredstretched spriteborder = { 0 0 } }
+				}
+				textbox = { position = { 0 6 } size = { 220 22 } align = left|vcenter|nobaseline raw_text = "满 100" fontsize = 13 alpha = 0.7 }
+			}
+			textbox = { position = { 0 158 } size = { 100 20 } align = left|vcenter|nobaseline text = "HB_GV_AGO" fontsize = 13 alpha = 0.7 }
+			textbox = { position = { 440 158 } size = { 100 20 } align = right|vcenter|nobaseline text = "HB_GV_LAST" fontsize = 13 alpha = 0.7 }
+		}
+		default_header_properties = {
+			blockoverride "size" { size = { 540 38 } }
+			textbox = { position = { 12 0 } size = { 270 38 } align = left|vcenter|nobaseline text = "HB_UP_H_ACT" default_format = "#title" using = fontsize_large }
+			textbox = { position = { 300 0 } size = { 228 36 } align = right|vcenter|nobaseline text = "HB_GV_CASH" fontsize = 14 }
+		}
+		widget = {
+			size = { 540 132 }
+			button = {
+				position = { 0 6 }
+				size = { 174 36 }
+				using = default_button
+				using = tooltip_ne
+				tooltip = "HB_UI_P_TRANSFER_TT"
+				enabled = "[GetScriptedGui('hb_ui_p_transfer').IsValid(GuiScope.SetRoot(State.MakeScope).End)]"
+				onclick = "[GetScriptedGui('hb_ui_p_transfer').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+				textbox = { position = { 4 0 } size = { 166 36 } align = hcenter|vcenter|nobaseline text = "HB_P_TRANSFER" fontsize = 15 alwaystransparent = yes elide = right fontsize_min = 11 alpha = "[Select_float(GetScriptedGui('hb_ui_p_transfer').IsValid(GuiScope.SetRoot(State.MakeScope).End), '(float)1', '(float)0.7')]" }
+
+			}
+			button = {
+				position = { 183 6 }
+				size = { 174 36 }
+				using = default_button
+				using = tooltip_ne
+				tooltip = "HB_UI_P_AUDIT_TT"
+				enabled = "[GetScriptedGui('hb_ui_p_audit').IsValid(GuiScope.SetRoot(State.MakeScope).End)]"
+				onclick = "[GetScriptedGui('hb_ui_p_audit').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+				textbox = { position = { 4 0 } size = { 166 36 } align = hcenter|vcenter|nobaseline text = "HB_P_AUDIT" fontsize = 15 alwaystransparent = yes elide = right fontsize_min = 11 alpha = "[Select_float(GetScriptedGui('hb_ui_p_audit').IsValid(GuiScope.SetRoot(State.MakeScope).End), '(float)1', '(float)0.7')]" }
+
+			}
+			button = {
+				position = { 366 6 }
+				size = { 174 36 }
+				using = default_button
+				using = tooltip_ne
+				tooltip = "HB_UI_P_CLEAN_TT"
+				enabled = "[GetScriptedGui('hb_ui_p_clean').IsValid(GuiScope.SetRoot(State.MakeScope).End)]"
+				onclick = "[GetScriptedGui('hb_ui_p_clean').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+				textbox = { position = { 4 0 } size = { 166 36 } align = hcenter|vcenter|nobaseline text = "HB_P_CLEAN" fontsize = 15 alwaystransparent = yes elide = right fontsize_min = 11 alpha = "[Select_float(GetScriptedGui('hb_ui_p_clean').IsValid(GuiScope.SetRoot(State.MakeScope).End), '(float)1', '(float)0.7')]" }
+
+			}
+			button = {
+				position = { 0 48 }
+				size = { 174 36 }
+				using = default_button
+				using = tooltip_ne
+				tooltip = "HB_UI_P_SUBSIDY_TT"
+				enabled = "[GetScriptedGui('hb_ui_p_subsidy').IsValid(GuiScope.SetRoot(State.MakeScope).End)]"
+				onclick = "[GetScriptedGui('hb_ui_p_subsidy').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+				textbox = { position = { 4 0 } size = { 166 36 } align = hcenter|vcenter|nobaseline text = "HB_P_SUBSIDY" fontsize = 15 alwaystransparent = yes elide = right fontsize_min = 11 alpha = "[Select_float(GetScriptedGui('hb_ui_p_subsidy').IsValid(GuiScope.SetRoot(State.MakeScope).End), '(float)1', '(float)0.7')]" }
+
+			}
+			button = {
+				position = { 183 48 }
+				size = { 174 36 }
+				using = default_button
+				using = tooltip_ne
+				tooltip = "HB_UI_P_BAILOUT_TT"
+				enabled = "[GetScriptedGui('hb_ui_p_bailout').IsValid(GuiScope.SetRoot(State.MakeScope).End)]"
+				onclick = "[GetScriptedGui('hb_ui_p_bailout').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+				textbox = { position = { 4 0 } size = { 166 36 } align = hcenter|vcenter|nobaseline text = "HB_P_BAILOUT" fontsize = 15 alwaystransparent = yes elide = right fontsize_min = 11 alpha = "[Select_float(GetScriptedGui('hb_ui_p_bailout').IsValid(GuiScope.SetRoot(State.MakeScope).End), '(float)1', '(float)0.7')]" }
+
+			}
+			button = {
+				position = { 366 48 }
+				size = { 174 36 }
+				using = default_button
+				using = tooltip_ne
+				tooltip = "HB_UI_P_SEIZE_TT"
+				enabled = "[GetScriptedGui('hb_ui_p_seize').IsValid(GuiScope.SetRoot(State.MakeScope).End)]"
+				onclick = "[GetScriptedGui('hb_ui_p_seize').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+				textbox = { position = { 4 0 } size = { 166 36 } align = hcenter|vcenter|nobaseline text = "HB_P_SEIZE" fontsize = 15 alwaystransparent = yes elide = right fontsize_min = 11 alpha = "[Select_float(GetScriptedGui('hb_ui_p_seize').IsValid(GuiScope.SetRoot(State.MakeScope).End), '(float)1', '(float)0.7')]" }
+
+			}
+			button = {
+				position = { 0 90 }
+				size = { 174 36 }
+				using = default_button
+				using = tooltip_ne
+				tooltip = "HB_UI_P_MILITIA_TT"
+				enabled = "[GetScriptedGui('hb_ui_p_militia').IsValid(GuiScope.SetRoot(State.MakeScope).End)]"
+				onclick = "[GetScriptedGui('hb_ui_p_militia').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+				textbox = { position = { 4 0 } size = { 166 36 } align = hcenter|vcenter|nobaseline text = "HB_P_MILITIA" fontsize = 15 alwaystransparent = yes elide = right fontsize_min = 11 alpha = "[Select_float(GetScriptedGui('hb_ui_p_militia').IsValid(GuiScope.SetRoot(State.MakeScope).End), '(float)1', '(float)0.7')]" }
+
+			}
+			button = {
+				position = { 183 90 }
+				size = { 174 36 }
+				using = default_button
+				using = tooltip_ne
+				tooltip = "HB_UI_P_DISBAND_TT"
+				enabled = "[GetScriptedGui('hb_ui_p_disband').IsValid(GuiScope.SetRoot(State.MakeScope).End)]"
+				onclick = "[GetScriptedGui('hb_ui_p_disband').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+				textbox = { position = { 4 0 } size = { 166 36 } align = hcenter|vcenter|nobaseline text = "HB_P_DISBAND" fontsize = 15 alwaystransparent = yes elide = right fontsize_min = 11 alpha = "[Select_float(GetScriptedGui('hb_ui_p_disband').IsValid(GuiScope.SetRoot(State.MakeScope).End), '(float)1', '(float)0.7')]" }
+
+			}
+			button = {
+				position = { 366 90 }
+				size = { 174 36 }
+				using = default_button
+				using = tooltip_ne
+				tooltip = "HB_UI_PM_AID_FROM_TT"
+				enabled = "[GetScriptedGui('hb_ui_pm_aid_from').IsValid(GuiScope.SetRoot(State.MakeScope).End)]"
+				onclick = "[GetScriptedGui('hb_ui_pm_aid_from').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+				textbox = { position = { 4 0 } size = { 166 36 } align = hcenter|vcenter|nobaseline text = "HB_ACT_PM_AID_FROM" fontsize = 15 alwaystransparent = yes elide = right fontsize_min = 11 alpha = "[Select_float(GetScriptedGui('hb_ui_pm_aid_from').IsValid(GuiScope.SetRoot(State.MakeScope).End), '(float)1', '(float)0.7')]" }
+
+			}
+		}
+		flowcontainer = {
+			ignoreinvisible = yes
+			spacing = 4
+			widget = { visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_p_sys').GetValue, '(CFixedPoint)1')]" size = { 132 38 }
+				button = {
+					position = { 0 0 }
+					size = { 130 36 }
+					using = default_button
+					using = tooltip_ne
+					tooltip = "HB_UI_P_AUTO_TT"
+					enabled = "[GetScriptedGui('hb_ui_p_auto').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+					onclick = "[GetScriptedGui('hb_ui_p_auto').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+					textbox = { position = { 4 0 } size = { 122 36 } align = hcenter|vcenter|nobaseline text = "HB_P_AUTO" fontsize = 15 alwaystransparent = yes elide = right fontsize_min = 11 alpha = "[Select_float(GetScriptedGui('hb_ui_p_auto').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), '(float)1', '(float)0.7')]" }
+
+					widget = { position = { 0 0 } size = { 130 36 } visible = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.Var('hb_p_auto').GetValue, '(CFixedPoint)0')]" alwaystransparent = yes icon = { using = highlighted_square_selection alwaystransparent = yes } }
+				}
+			}
+			widget = { visible = "[And(State.MakeScope.Var('hb_pm_run').IsSet, GreaterThan_CFixedPoint(State.MakeScope.Var('hb_pm_run').GetValue, '(CFixedPoint)0'))]" size = { 132 38 }
+				button = {
+					position = { 0 0 }
+					size = { 130 36 }
+					using = default_button
+					using = tooltip_ne
+					tooltip = "HB_UI_PM_RESCUE_TT"
+					enabled = "[GetScriptedGui('hb_ui_pm_rescue').IsValid(GuiScope.SetRoot(State.MakeScope).End)]"
+					onclick = "[GetScriptedGui('hb_ui_pm_rescue').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+					textbox = { position = { 4 0 } size = { 122 36 } align = hcenter|vcenter|nobaseline text = "HB_ACT_PM_RESCUE" fontsize = 15 alwaystransparent = yes elide = right fontsize_min = 11 alpha = "[Select_float(GetScriptedGui('hb_ui_pm_rescue').IsValid(GuiScope.SetRoot(State.MakeScope).End), '(float)1', '(float)0.7')]" }
+
+				}
+			}
+			widget = { visible = "[GetPlayer.MakeScope.Var('hb_pm_pick').IsSet]" size = { 132 38 }
+				button = {
+					position = { 0 0 }
+					size = { 130 36 }
+					using = default_button
+					using = tooltip_ne
+					tooltip = "HB_UI_PM_AID_TO_TT"
+					enabled = "[GetScriptedGui('hb_ui_pm_aid_to').IsValid(GuiScope.SetRoot(State.MakeScope).End)]"
+					onclick = "[GetScriptedGui('hb_ui_pm_aid_to').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+					textbox = { position = { 4 0 } size = { 122 36 } align = hcenter|vcenter|nobaseline text = "HB_ACT_PM_AID_TO" fontsize = 15 alwaystransparent = yes elide = right fontsize_min = 11 alpha = "[Select_float(GetScriptedGui('hb_ui_pm_aid_to').IsValid(GuiScope.SetRoot(State.MakeScope).End), '(float)1', '(float)0.7')]" }
+
+				}
+			}
+			widget = { visible = "[Or(State.MakeScope.Var('hb_pm_to').IsSet, State.MakeScope.Var('hb_pm_from').IsSet)]" size = { 132 38 }
+				button = {
+					position = { 0 0 }
+					size = { 130 36 }
+					using = default_button
+					using = tooltip_ne
+					tooltip = "HB_UI_PM_AID_STOP_TT"
+					enabled = "[GetScriptedGui('hb_ui_pm_aid_stop').IsValid(GuiScope.SetRoot(State.MakeScope).End)]"
+					onclick = "[GetScriptedGui('hb_ui_pm_aid_stop').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+					textbox = { position = { 4 0 } size = { 122 36 } align = hcenter|vcenter|nobaseline text = "HB_ACT_PM_AID_STOP" fontsize = 15 alwaystransparent = yes elide = right fontsize_min = 11 alpha = "[Select_float(GetScriptedGui('hb_ui_pm_aid_stop').IsValid(GuiScope.SetRoot(State.MakeScope).End), '(float)1', '(float)0.7')]" }
+
+				}
+			}
+			widget = { visible = "[And(State.MakeScope.Var('hb_pm_lijin').IsSet, GreaterThan_CFixedPoint(State.MakeScope.Var('hb_pm_lijin').GetValue, '(CFixedPoint)0'))]" size = { 132 38 }
+				button = {
+					position = { 0 0 }
+					size = { 130 36 }
+					using = default_button
+					using = tooltip_ne
+					tooltip = "HB_UI_PM_LIJIN_CUT_TT"
+					enabled = "[GetScriptedGui('hb_ui_pm_lijin_cut').IsValid(GuiScope.SetRoot(State.MakeScope).End)]"
+					onclick = "[GetScriptedGui('hb_ui_pm_lijin_cut').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+					textbox = { position = { 4 0 } size = { 122 36 } align = hcenter|vcenter|nobaseline text = "HB_ACT_PM_LIJIN_CUT" fontsize = 15 alwaystransparent = yes elide = right fontsize_min = 11 alpha = "[Select_float(GetScriptedGui('hb_ui_pm_lijin_cut').IsValid(GuiScope.SetRoot(State.MakeScope).End), '(float)1', '(float)0.7')]" }
+
+				}
+			}
+			widget = { visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_p_sys').GetValue, '(CFixedPoint)2')]" size = { 132 38 }
+				button = {
+					position = { 0 0 }
+					size = { 130 36 }
+					using = default_button
+					using = tooltip_ne
+					tooltip = "HB_UI_P_VETO_TT"
+					enabled = "[GetScriptedGui('hb_ui_p_veto').IsValid(GuiScope.SetRoot(State.MakeScope).End)]"
+					onclick = "[GetScriptedGui('hb_ui_p_veto').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+					textbox = { position = { 4 0 } size = { 122 36 } align = hcenter|vcenter|nobaseline text = "HB_P_VETO" fontsize = 15 alwaystransparent = yes elide = right fontsize_min = 11 alpha = "[Select_float(GetScriptedGui('hb_ui_p_veto').IsValid(GuiScope.SetRoot(State.MakeScope).End), '(float)1', '(float)0.7')]" }
+
+				}
+			}
+		}
+	}
+}

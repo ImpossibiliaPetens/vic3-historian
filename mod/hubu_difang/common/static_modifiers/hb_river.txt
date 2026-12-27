@@ -1,0 +1,14 @@
+﻿# 都是“一分”的量，乘多少由 hb_rv_apply 定
+hb_rv_mod_irr = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_positive.dds
+	building_group_bg_agriculture_throughput_add = 0.01
+}
+hb_rv_mod_flood = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_positive.dds
+	state_harvest_condition_flood_impact_mult = -0.01
+	state_harvest_condition_flood_duration_mult = -0.005
+}
+hb_rv_mod_max = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_positive.dds
+	state_building_hb_river_max_level_add = 1
+}

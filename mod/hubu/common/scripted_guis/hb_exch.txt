@@ -1,0 +1,37 @@
+﻿# 由 tools/hubu_exch_gen.py 生成。scope:v 是界面递进来的数
+hb_ui_ix_pick = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { has_variable = hb_ix_v2 }
+	effect = { hb_ix_ui_pick = yes }
+}
+hb_ui_ix_side = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { has_variable = hb_ix_v2 }
+	effect = { hb_ix_ui_side = yes }
+}
+hb_ui_ix_pct = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { has_variable = hb_ix_v2 }
+	effect = { hb_ix_ui_pct = yes }
+}
+hb_ui_ix_add = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { has_variable = hb_ix_v2 }
+	effect = { hb_ix_ui_add = yes }
+}
+hb_ui_ix_auto = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { has_variable = hb_ix_v2 hb_has_exchange = yes NOT = { var:hb_ix_sel = 99 } }
+	effect = { hb_act_ix_auto = yes }
+}
+hb_ui_ix_do = {
+	scope = country
+	is_shown = { is_player = yes }
+	is_valid = { hb_can_ix_do = yes }
+	effect = { hb_act_ix_do = yes }
+}

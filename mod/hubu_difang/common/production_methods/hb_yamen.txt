@@ -1,0 +1,142 @@
+﻿# 用人用料同原版，行政力、征税能力加倍
+pm_hb_ym_1 = {
+	texture = "gfx/interface/icons/production_method_icons/simple_organization.dds"
+	country_modifiers = {
+		workforce_scaled = { country_bureaucracy_add = 20 }
+	}
+	state_modifiers = {
+		workforce_scaled = { state_tax_capacity_add = 4 }
+	}
+	building_modifiers = {
+		level_scaled = { building_employment_clerks_add = 500 }
+	}
+	ai_value = 10
+}
+pm_hb_ym_2 = {
+	texture = "gfx/interface/icons/production_method_icons/horizontal_drawer_cabinets.dds"
+	unlocking_technologies = { centralization }
+	country_modifiers = {
+		workforce_scaled = { country_bureaucracy_add = 100 }
+	}
+	state_modifiers = {
+		workforce_scaled = { state_tax_capacity_add = 20 }
+	}
+	building_modifiers = {
+		workforce_scaled = {
+			goods_input_paper_add = 10
+		}
+		level_scaled = { building_employment_clerks_add = 500 }
+	}
+}
+pm_hb_ym_3 = {
+	texture = "gfx/interface/icons/production_method_icons/vertical_filing_cabinets.dds"
+	unlocking_technologies = { central_archives }
+	country_modifiers = {
+		workforce_scaled = { country_bureaucracy_add = 130 }
+	}
+	state_modifiers = {
+		workforce_scaled = { state_tax_capacity_add = 30 }
+	}
+	building_modifiers = {
+		workforce_scaled = {
+			goods_input_paper_add = 20
+		}
+		level_scaled = { building_employment_clerks_add = 500 }
+	}
+}
+pm_hb_ym_4 = {
+	texture = "gfx/interface/icons/production_method_icons/telephone_switchboards.dds"
+	unlocking_technologies = { central_planning }
+	country_modifiers = {
+		workforce_scaled = { country_bureaucracy_add = 200 }
+	}
+	state_modifiers = {
+		workforce_scaled = { state_tax_capacity_add = 60 }
+	}
+	building_modifiers = {
+		workforce_scaled = {
+			goods_input_paper_add = 20
+			goods_input_telephones_add = 5
+		}
+		level_scaled = { building_employment_clerks_add = 500 }
+	}
+}
+pm_hb_yamen = {
+	texture = "gfx/interface/icons/production_method_icons/ownership_bureacrats.dds"
+	building_modifiers = {
+		workforce_scaled = { goods_output_services_add = 3 }	# 办事收的规费，官吏靠它吃饭
+		level_scaled = {
+			building_employment_bureaucrats_add = 100
+			building_employment_clerks_add = 50
+		}
+		unscaled = { building_bureaucrats_shares_add = 10 }
+	}
+}
+# 好处都由 hb_river.txt 按堤况另挂，这里只管用人用料
+pm_hb_river_reed = {
+	texture = "gfx/interface/icons/production_method_icons/wooden_buildings.dds"
+	building_modifiers = {
+		workforce_scaled = {
+			goods_input_wood_add = 30
+			goods_input_fabric_add = 10
+			goods_input_tools_add = 5
+		}
+		level_scaled = {
+			building_employment_bureaucrats_add = 200
+			building_employment_engineers_add = 100
+			building_employment_laborers_add = 4700
+		}
+	}
+}
+pm_hb_river_stone = {
+	texture = "gfx/interface/icons/production_method_icons/canals.dds"
+	building_modifiers = {
+		workforce_scaled = {
+			goods_input_wood_add = 30
+			goods_input_tools_add = 30
+		}
+		level_scaled = {
+			building_employment_bureaucrats_add = 200
+			building_employment_engineers_add = 200
+			building_employment_laborers_add = 4600
+		}
+	}
+}
+pm_hb_river_machine = {
+	texture = "gfx/interface/icons/production_method_icons/dynamite.dds"
+	unlocking_technologies = { dynamite }
+	building_modifiers = {
+		workforce_scaled = {
+			goods_input_steel_add = 20
+			goods_input_explosives_add = 15
+			goods_input_tools_add = 20
+		}
+		level_scaled = {
+			building_employment_bureaucrats_add = 200
+			building_employment_engineers_add = 300
+			building_employment_machinists_add = 700
+			building_employment_laborers_add = 3800
+		}
+	}
+}
+pm_hb_river_full = {
+	texture = "gfx/interface/icons/generic_icons/coin_icon_08.dds"
+}
+pm_hb_river_half = {
+	texture = "gfx/interface/icons/generic_icons/coin_icon_05.dds"
+	building_modifiers = {
+		unscaled = { building_goods_input_mult = -0.5 }
+	}
+}
+pm_hb_river_none = {
+	texture = "gfx/interface/icons/generic_icons/coin_icon_01.dds"
+	building_modifiers = {
+		unscaled = { building_goods_input_mult = -1 }
+	}
+}
+pm_hb_river_double = {
+	texture = "gfx/interface/icons/generic_icons/coin_icon_13.dds"
+	building_modifiers = {
+		unscaled = { building_goods_input_mult = 1 }
+	}
+}

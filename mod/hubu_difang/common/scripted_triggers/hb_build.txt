@@ -1,0 +1,22 @@
+﻿# 由 tools/hubu_build_gen.py 生成
+hb_can_cq_g = {
+	has_variable = hb_cq_g
+	OR = {
+		AND = { scope:v < 0 var:hb_cq_g > 0 }
+		AND = { scope:v > 0 var:hb_cq_g < 100 }
+	}
+}
+hb_can_cq_l = {
+	has_variable = hb_cq_l
+	OR = {
+		AND = { scope:v < 0 var:hb_cq_l > 0 }
+		AND = { scope:v > 0 var:hb_cq_l < 50 }
+	}
+}
+hb_can_cq_p = {
+	has_variable = hb_cq_p
+	OR = {
+		AND = { scope:v < 0 var:hb_cq_p > 0 }
+		AND = { scope:v > 0 var:hb_cq_p < 100 }
+	}
+}

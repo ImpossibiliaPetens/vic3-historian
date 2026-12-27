@@ -1,0 +1,359 @@
+﻿# 由 tools/hubu_yamen_gen.py 生成，勿手改。排在原版 11_east_asia 之后
+BUILDINGS = {
+	s:STATE_SHANDONG = {
+		region_state:CHI = {
+			remove_building = building_government_administration
+			create_building = {
+				building = "building_hb_admin"
+				level = 11
+				reserves = 1
+				activate_production_methods = { pm_hb_ym_2 pm_professional_bureaucrats pm_religious_bureaucrats }
+			}
+			create_building = { building = "building_hb_yamen" level = 1 reserves = 1 }
+		}
+	}
+	s:STATE_HENAN = {
+		region_state:CHI = {
+			remove_building = building_government_administration
+			create_building = {
+				building = "building_hb_admin"
+				level = 11
+				reserves = 1
+				activate_production_methods = { pm_hb_ym_2 pm_professional_bureaucrats pm_religious_bureaucrats }
+			}
+			create_building = { building = "building_hb_yamen" level = 1 reserves = 1 }
+		}
+	}
+	s:STATE_SHANXI = {
+		region_state:CHI = {
+			remove_building = building_government_administration
+			create_building = {
+				building = "building_hb_admin"
+				level = 8
+				reserves = 1
+				activate_production_methods = { pm_hb_ym_2 pm_professional_bureaucrats pm_religious_bureaucrats }
+			}
+			create_building = { building = "building_hb_yamen" level = 1 reserves = 1 }
+		}
+	}
+	s:STATE_ZHILI = {
+		region_state:CHI = {
+			remove_building = building_government_administration
+			create_building = {
+				building = "building_hb_admin"
+				level = 9
+				reserves = 1
+				activate_production_methods = { pm_hb_ym_2 pm_professional_bureaucrats pm_religious_bureaucrats }
+			}
+			create_building = { building = "building_hb_yamen" level = 1 reserves = 1 }
+		}
+	}
+	s:STATE_BEIJING = {
+		region_state:CHI = {
+			remove_building = building_government_administration
+			create_building = {
+				building = "building_hb_admin"
+				level = 8
+				reserves = 1
+				activate_production_methods = { pm_hb_ym_2 pm_professional_bureaucrats pm_religious_bureaucrats }
+			}
+			create_building = { building = "building_hb_yamen" level = 1 reserves = 1 }
+		}
+	}
+	s:STATE_SUZHOU = {
+		region_state:CHI = {
+			remove_building = building_government_administration
+			create_building = {
+				building = "building_hb_admin"
+				level = 6
+				reserves = 1
+				activate_production_methods = { pm_hb_ym_2 pm_professional_bureaucrats pm_religious_bureaucrats }
+			}
+			create_building = { building = "building_hb_yamen" level = 1 reserves = 1 }
+		}
+	}
+	s:STATE_NANJING = {
+		region_state:CHI = {
+			remove_building = building_government_administration
+			create_building = {
+				building = "building_hb_admin"
+				level = 7
+				reserves = 1
+				activate_production_methods = { pm_hb_ym_2 pm_professional_bureaucrats pm_religious_bureaucrats }
+			}
+			create_building = { building = "building_hb_yamen" level = 1 reserves = 1 }
+		}
+	}
+	s:STATE_JIANGSU = {
+		region_state:CHI = {
+			remove_building = building_government_administration
+			create_building = {
+				building = "building_hb_admin"
+				level = 5
+				reserves = 1
+				activate_production_methods = { pm_hb_ym_2 pm_professional_bureaucrats pm_religious_bureaucrats }
+			}
+			create_building = { building = "building_hb_yamen" level = 1 reserves = 1 }
+		}
+	}
+	s:STATE_NORTHERN_ANHUI = {
+		region_state:CHI = {
+			remove_building = building_government_administration
+			create_building = {
+				building = "building_hb_admin"
+				level = 4
+				reserves = 1
+				activate_production_methods = { pm_hb_ym_2 pm_professional_bureaucrats pm_religious_bureaucrats }
+			}
+			create_building = { building = "building_hb_yamen" level = 1 reserves = 1 }
+		}
+	}
+	s:STATE_SOUTHERN_ANHUI = {
+		region_state:CHI = {
+			remove_building = building_government_administration
+			create_building = {
+				building = "building_hb_admin"
+				level = 4
+				reserves = 1
+				activate_production_methods = { pm_hb_ym_2 pm_professional_bureaucrats pm_religious_bureaucrats }
+			}
+			create_building = { building = "building_hb_yamen" level = 1 reserves = 1 }
+		}
+	}
+	s:STATE_ZHEJIANG = {
+		region_state:CHI = {
+			remove_building = building_government_administration
+			create_building = {
+				building = "building_hb_admin"
+				level = 8
+				reserves = 1
+				activate_production_methods = { pm_hb_ym_2 pm_professional_bureaucrats pm_religious_bureaucrats }
+			}
+			create_building = { building = "building_hb_yamen" level = 1 reserves = 1 }
+		}
+	}
+	s:STATE_JIANGXI = {
+		region_state:CHI = {
+			remove_building = building_government_administration
+			create_building = {
+				building = "building_hb_admin"
+				level = 8
+				reserves = 1
+				activate_production_methods = { pm_hb_ym_2 pm_professional_bureaucrats pm_religious_bureaucrats }
+			}
+			create_building = { building = "building_hb_yamen" level = 1 reserves = 1 }
+		}
+	}
+	s:STATE_FUJIAN = {
+		region_state:CHI = {
+			remove_building = building_government_administration
+			create_building = {
+				building = "building_hb_admin"
+				level = 6
+				reserves = 1
+				activate_production_methods = { pm_hb_ym_2 pm_professional_bureaucrats pm_religious_bureaucrats }
+			}
+			create_building = { building = "building_hb_yamen" level = 1 reserves = 1 }
+		}
+	}
+	s:STATE_FORMOSA = {
+		region_state:CHI = {
+			create_building = {
+				building = "building_hb_admin"
+				level = 1
+				reserves = 1
+				activate_production_methods = { pm_hb_ym_2 pm_professional_bureaucrats pm_religious_bureaucrats }
+			}
+			create_building = { building = "building_hb_yamen" level = 1 reserves = 1 }
+		}
+	}
+	s:STATE_WESTERN_HUBEI = {
+		region_state:CHI = {
+			remove_building = building_government_administration
+			create_building = {
+				building = "building_hb_admin"
+				level = 4
+				reserves = 1
+				activate_production_methods = { pm_hb_ym_2 pm_professional_bureaucrats pm_religious_bureaucrats }
+			}
+			create_building = { building = "building_hb_yamen" level = 1 reserves = 1 }
+		}
+	}
+	s:STATE_EASTERN_HUBEI = {
+		region_state:CHI = {
+			remove_building = building_government_administration
+			create_building = {
+				building = "building_hb_admin"
+				level = 3
+				reserves = 1
+				activate_production_methods = { pm_hb_ym_2 pm_professional_bureaucrats pm_religious_bureaucrats }
+			}
+			create_building = { building = "building_hb_yamen" level = 1 reserves = 1 }
+		}
+	}
+	s:STATE_HUNAN = {
+		region_state:CHI = {
+			remove_building = building_government_administration
+			create_building = {
+				building = "building_hb_admin"
+				level = 8
+				reserves = 1
+				activate_production_methods = { pm_hb_ym_2 pm_professional_bureaucrats pm_religious_bureaucrats }
+			}
+			create_building = { building = "building_hb_yamen" level = 1 reserves = 1 }
+		}
+	}
+	s:STATE_SICHUAN = {
+		region_state:CHI = {
+			remove_building = building_government_administration
+			create_building = {
+				building = "building_hb_admin"
+				level = 7
+				reserves = 1
+				activate_production_methods = { pm_hb_ym_2 pm_professional_bureaucrats pm_religious_bureaucrats }
+			}
+			create_building = { building = "building_hb_yamen" level = 1 reserves = 1 }
+		}
+	}
+	s:STATE_CHONGQING = {
+		region_state:CHI = {
+			remove_building = building_government_administration
+			create_building = {
+				building = "building_hb_admin"
+				level = 7
+				reserves = 1
+				activate_production_methods = { pm_hb_ym_2 pm_professional_bureaucrats pm_religious_bureaucrats }
+			}
+			create_building = { building = "building_hb_yamen" level = 1 reserves = 1 }
+		}
+	}
+	s:STATE_GUANGDONG = {
+		region_state:CHI = {
+			remove_building = building_government_administration
+			create_building = {
+				building = "building_hb_admin"
+				level = 6
+				reserves = 1
+				activate_production_methods = { pm_hb_ym_2 pm_professional_bureaucrats pm_religious_bureaucrats }
+			}
+			create_building = { building = "building_hb_yamen" level = 1 reserves = 1 }
+		}
+	}
+	s:STATE_SHAOZHOU = {
+		region_state:CHI = {
+			remove_building = building_government_administration
+			create_building = {
+				building = "building_hb_admin"
+				level = 4
+				reserves = 1
+				activate_production_methods = { pm_hb_ym_2 pm_professional_bureaucrats pm_religious_bureaucrats }
+			}
+			create_building = { building = "building_hb_yamen" level = 1 reserves = 1 }
+		}
+	}
+	s:STATE_GUANGXI = {
+		region_state:CHI = {
+			remove_building = building_government_administration
+			create_building = {
+				building = "building_hb_admin"
+				level = 8
+				reserves = 1
+				activate_production_methods = { pm_hb_ym_2 pm_professional_bureaucrats pm_religious_bureaucrats }
+			}
+			create_building = { building = "building_hb_yamen" level = 1 reserves = 1 }
+		}
+	}
+	s:STATE_GUIZHOU = {
+		region_state:CHI = {
+			remove_building = building_government_administration
+			create_building = {
+				building = "building_hb_admin"
+				level = 6
+				reserves = 1
+				activate_production_methods = { pm_hb_ym_2 pm_professional_bureaucrats pm_religious_bureaucrats }
+			}
+			create_building = { building = "building_hb_yamen" level = 1 reserves = 1 }
+		}
+	}
+	s:STATE_YUNNAN = {
+		region_state:CHI = {
+			remove_building = building_government_administration
+			create_building = {
+				building = "building_hb_admin"
+				level = 9
+				reserves = 1
+				activate_production_methods = { pm_hb_ym_2 pm_professional_bureaucrats pm_religious_bureaucrats }
+			}
+			create_building = { building = "building_hb_yamen" level = 1 reserves = 1 }
+		}
+	}
+	s:STATE_XIAN = {
+		region_state:CHI = {
+			remove_building = building_government_administration
+			create_building = {
+				building = "building_hb_admin"
+				level = 9
+				reserves = 1
+				activate_production_methods = { pm_hb_ym_2 pm_professional_bureaucrats pm_religious_bureaucrats }
+			}
+			create_building = { building = "building_hb_yamen" level = 1 reserves = 1 }
+		}
+	}
+	s:STATE_NINGXIA = {
+		region_state:CHI = {
+			remove_building = building_government_administration
+			create_building = {
+				building = "building_hb_admin"
+				level = 5
+				reserves = 1
+				activate_production_methods = { pm_hb_ym_2 pm_professional_bureaucrats pm_religious_bureaucrats }
+			}
+			create_building = { building = "building_hb_yamen" level = 1 reserves = 1 }
+		}
+	}
+	s:STATE_GANSU = {
+		region_state:CHI = {
+			create_building = {
+				building = "building_hb_admin"
+				level = 2
+				reserves = 1
+				activate_production_methods = { pm_hb_ym_2 pm_professional_bureaucrats pm_religious_bureaucrats }
+			}
+			create_building = { building = "building_hb_yamen" level = 1 reserves = 1 }
+		}
+	}
+	s:STATE_SHENGJING = {
+		region_state:CHI = {
+			create_building = {
+				building = "building_hb_admin"
+				level = 2
+				reserves = 1
+				activate_production_methods = { pm_hb_ym_2 pm_professional_bureaucrats pm_religious_bureaucrats }
+			}
+			create_building = { building = "building_hb_yamen" level = 1 reserves = 1 }
+		}
+	}
+	s:STATE_SOUTHERN_MANCHURIA = {
+		region_state:CHI = {
+			remove_building = building_government_administration
+			create_building = {
+				building = "building_hb_admin"
+				level = 2
+				reserves = 1
+				activate_production_methods = { pm_hb_ym_2 pm_professional_bureaucrats pm_religious_bureaucrats }
+			}
+			create_building = { building = "building_hb_yamen" level = 1 reserves = 1 }
+		}
+	}
+	s:STATE_NORTHERN_MANCHURIA = {
+		region_state:CHI = {
+			create_building = {
+				building = "building_hb_admin"
+				level = 1
+				reserves = 1
+				activate_production_methods = { pm_hb_ym_2 pm_professional_bureaucrats pm_religious_bureaucrats }
+			}
+			create_building = { building = "building_hb_yamen" level = 1 reserves = 1 }
+		}
+	}
+}

@@ -141,6 +141,10 @@ hb_month = {
 	hb_world_in = yes
 	hb_core = yes
 	hb_market = yes
+	if = {
+		limit = { hb_full = yes }
+		hb_ix_month = yes
+	}
 	hb_state = yes
 	hb_fx_update = yes
 	hb_apply = yes

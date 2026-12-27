@@ -1,9 +1,11 @@
 # 生成 mod/hubu 的界面文件（柱图与重复行较多，由此统一写出）
 from pathlib import Path
 import sys
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from hubu_text import tidy
 R=Path(sys.argv[1]) if len(sys.argv)>1 else Path(__file__).resolve().parents[1]/"mod/hubu"
 def w(p,s):
-    p=R/p; p.parent.mkdir(parents=True,exist_ok=True); p.write_text(s,encoding="utf-8-sig",newline="\n")
+    p=R/p; p.parent.mkdir(parents=True,exist_ok=True); p.write_text(tidy(s) if p.suffix=='.yml' else s,encoding="utf-8-sig",newline="\n")
 P="GetPlayer.MakeScope"
 V=lambda n:f"{P}.Var('{n}').GetValue"
 SV=lambda n:f"{P}.ScriptValue('{n}')"
@@ -385,7 +387,7 @@ none=f'''empty_state = {{
 
 OPEN='''onclick = "[InformationPanelBar.ClosePanel]"
 onclick = "[GetVariableSystem.Set('hb_open', 'yes')]"'''
-ALIVE="And(And(IsInGame, And(Not(IsPauseMenuShown), Not(IsGameOverScreenShown))), And(GetMetaPlayer.GetPlayedOrObservedCountry.IsValid, Not(GetMetaPlayer.IsObserver)))"
+ALIVE="And(GetPlayer.MakeScope.Var('hb_ready').IsSet, And(And(IsInGame, And(Not(IsPauseMenuShown), Not(IsGameOverScreenShown))), And(GetMetaPlayer.GetPlayedOrObservedCountry.IsValid, Not(GetMetaPlayer.IsObserver))))"  # 开局头一个月没有账，先不露面
 PANIC=f"GreaterThanOrEqualTo_CFixedPoint({V('hb_phase')}, '(CFixedPoint)4'), LessThanOrEqualTo_CFixedPoint({V('hb_phase')}, '(CFixedPoint)5')"
 BUDGET="InformationPanelBar.IsPanelOpen('budget')"
 def cell(x,wd,h,al,body): return f'textbox = {{ using = hb_cell position = {{ {x} 0 }} size = {{ {wd} {h} }} align = {al}|nobaseline {body} }}'

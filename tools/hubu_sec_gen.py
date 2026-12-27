@@ -8,6 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+from hubu_text import tidy  # noqa: E402
 from historian.orders import (_A, AGAIN, CLOSED, DONE, GOING, KEYS, POLICY, RANGE, REFUSED, RESULT, SALT, SAME, SLOTS, STEP, UNKNOWN, WAIT, WHY, WHY_TEXT, TABS, choice, cost, label, tab, word, words)  # noqa: E402
 
 HEAD = "# 秘书的手令。由 tools/hubu_sec_gen.py 据 historian/orders.py 译出，勿手改\n"
@@ -261,30 +262,6 @@ effect = { hb_sec_run = yes }
 RUN = "GetScriptedGui('{}').Execute(GuiScope.SetRoot(GetPlayer.MakeScope){}.End)"
 
 
-def key(name: str, call: str) -> str:
-    return f"""button = {{
-        size = {{ 1 1 }}
-        alpha = 0
-        input_action = "hb_sec_{name}"
-        onclick = "[{call}]"
-        }}
-        """
-
-
-def keys_gui() -> str:
-    """直接传令用的十二个键，藏在看不见的按钮上。另放一个文件：万一哪天游戏改了按键的规矩，不致连累小窗。"""
-    keys = "".join(key(k, RUN.format("hb_sec_key", f".AddScope('d', MakeScopeValue('(CFixedPoint){k}'))") if k.isdigit() else RUN.format(f"hb_sec_{k}", "")) for k in KEYS)
-    return HEAD + f"""
-widget = {{
-name = "hb_sec_keys"
-visible = "[And(GetMetaPlayer.GetPlayedOrObservedCountry.IsValid, Not(GetMetaPlayer.IsObserver))]"
-size = {{ 1 1 }}
-layer = windows_layer
-alwaystransparent = yes
-{keys}}}
-"""
-
-
 def gui() -> str:
     """办完在屏幕上方亮一张小回执，六秒后收起；另有列着各道手令的小窗。"""
     return HEAD + f"""
@@ -444,8 +421,8 @@ on_finish = "[{RUN.format("hb_sec_seen", "")}]"
 
 KNOWN = HEAD + "\n# 小窗里点的手令在不在表里\nhb_sec_known = {\nOR = {\n" + "".join(f"scope:t = flag:{t}\n" for t in words()) + "}\n}\n"
 
-PROFILE = HEAD + "input_context = {\n\tname = \"common\"\n" + "".join(
-    f'\tinput_action = {{ name = "hb_sec_{k}" text = "hb_sec_title" scancode = {104 + v - 0x7C} }}\n' for k, v in KEYS.items()) + "}\n"
+# 不设按键：模组的 input_profile 若再写一个 common，会顶掉原版整套按键（镜头、暂停、F1…），玩家便动不了视角
+
 
 ON = HEAD + """
 on_monthly_pulse_country = {
@@ -488,10 +465,10 @@ def loc() -> str:
 
 def files() -> dict[str, str]:
     c = "common/"
-    return {k: v if "scripted_widgets" in k or k.endswith((".yml", ".profile")) else block(v) for k, v in {
+    return {k: v if "scripted_widgets" in k or k.endswith(".yml") else block(v) for k, v in {
         c + "scripted_effects/hb_sec.txt": effects(), c + "scripted_guis/hb_sec.txt": GUIS, c + "on_actions/hb_sec.txt": ON, c + "scripted_triggers/hb_sec.txt": KNOWN,
-        c + "customizable_localization/hb_sec.txt": cloc(), "localization/simp_chinese/hb_sec_l_simp_chinese.yml": loc(),
-        "gui/hb_sec.gui": gui(), "gui/hb_sec_keys.gui": keys_gui(), "gui/scripted_widgets/hb_sec.txt": "gui/hb_sec.gui = hb_sec_window\ngui/hb_sec.gui = hb_sec_box\ngui/hb_sec_keys.gui = hb_sec_keys\n", "input_profile/hb_sec.profile": PROFILE}.items()}
+        c + "customizable_localization/hb_sec.txt": cloc(), "localization/simp_chinese/hb_sec_l_simp_chinese.yml": tidy(loc()),
+        "gui/hb_sec.gui": gui(), "gui/scripted_widgets/hb_sec.txt": "gui/hb_sec.gui = hb_sec_window\ngui/hb_sec.gui = hb_sec_box\n"}.items()}
 
 
 def main():

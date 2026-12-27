@@ -1,9 +1,11 @@
 # 生成 mod/hubu_difang 的“各省”窗口
 from pathlib import Path
 import sys
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from hubu_text import tidy
 R=Path(sys.argv[1]) if len(sys.argv)>1 else Path(__file__).resolve().parents[1]/"mod/hubu_difang"
 def w(p,s):
-    p=R/p; p.parent.mkdir(parents=True,exist_ok=True); p.write_text(s,encoding="utf-8-sig",newline="\n")
+    p=R/p; p.parent.mkdir(parents=True,exist_ok=True); p.write_text(tidy(s) if p.suffix=='.yml' else s,encoding="utf-8-sig",newline="\n")
 C="GetPlayer.MakeScope"; S="State.MakeScope"
 V=lambda n,o=S:f"{o}.Var('{n}').GetValue"
 SV=lambda n,o=S:f"{o}.ScriptValue('{n}')"
@@ -650,7 +652,7 @@ HB_UP_DID="督抚在忙什么",HB_UP_DID_TT="督抚每季自己拿一回主意�
 HB_UP_VAC=f"印在，人不在。{n0('hb_p_vac')} 个月内不点，便由吏部掣签。",HB_UP_PICK="点他",HB_UP_SAY_VAC="公文堆在案头，一天比一天高。",
 HB_UP_PURSE=f"省库 {m('hb_p_purse')}",HB_UP_PURSE_TT=f"#title 省库#!\\n本省自己的钱，和国库是两本账。\\n省债 {m('hb_p_debt')}，抵 #variable [{SV('hb_p_sv_debtmonths')}|1]#! 个月钱粮。",
 HB_UP_IN="进",HB_UP_OUT="出",
-HB_UP_L_GOT="分得的税",HB_UP_L_GOT_TT="按留成分到的钱粮，连同私下截留的。出自缴税的人与国库。",HB_UP_L_SOLD="卖官地",HB_UP_L_SOLD_TT="买地的商户付的。地价热时好卖，卖完就没了。",HB_UP_L_GAIN="厂利",HB_UP_L_GAIN_TT="省里官办的厂和省股分到的利润",HB_UP_L_LIJIN="厘金",HB_UP_L_LIJIN_TT="货主过卡交的钱。本省与邻省的买卖因此受损。",HB_UP_L_AIDIN="收进协饷",HB_UP_L_AIDIN_TT="别省接济过来的",HB_UP_L_COMP="国库补厘",HB_UP_L_COMP_TT="裁了卡，缺口由国库补上",HB_UP_L_BORROW="向钱庄借",HB_UP_L_BORROW_TT="督抚这个月借进来的，日后连本带利要还",
+HB_UP_L_GOT="分得的税",HB_UP_L_GOT_TT="按留成分到的钱粮，连同私下截留的。出自缴税的人与国库。",HB_UP_L_SOLD="卖官地",HB_UP_L_SOLD_TT="买地的商户付的。地价热时好卖，卖完就没了。",HB_UP_L_GAIN="厂利",HB_UP_L_GAIN_TT="省里官办的厂和省股分到的利润",HB_UP_L_LIJIN="厘金（关卡[State.GetCustom('hb_v_pm_ka')]）",HB_UP_L_LIJIN_TT="货主过卡交的钱。本省与邻省的买卖因此受损。",HB_UP_L_AIDIN="收进协饷",HB_UP_L_AIDIN_TT="别省接济过来的",HB_UP_L_COMP="国库补厘",HB_UP_L_COMP_TT="裁了卡，缺口由国库补上",HB_UP_L_BORROW="向钱庄借",HB_UP_L_BORROW_TT="督抚这个月借进来的，日后连本带利要还",
 HB_UP_L_SPEND="衙门开支",HB_UP_L_SPEND_TT="修堤铺路、差役教习，花在本地",HB_UP_L_PAID="还钱庄",HB_UP_L_PAID_TT="省债的本息",HB_UP_L_ACT="督抚自办",HB_UP_L_ACT_TT="他自作主张花的，办厂、募勇、抚恤都在内",HB_UP_L_LOSS="厂子亏空",HB_UP_L_LOSS_TT="官办的厂亏了，由省库贴",HB_UP_L_AIDOUT="拨出协饷",HB_UP_L_AIDOUT_TT="接济别省的",HB_UP_L_RELIEF="赈济",HB_UP_L_RELIEF_TT="买粮熬粥，钱付给卖粮的",HB_UP_L_REMIT="缓征",HB_UP_L_REMIT_TT="灾年少收的钱粮，百姓少交",HB_UP_L_SAVE="救钱庄",HB_UP_L_SAVE_TT="省库垫给钱庄，落到存户手里",
 HB_UP_O_SOE="官办",HB_UP_O_SOE_TT="省里出钱盖的厂。利润归省库，亏了也由省库贴。",HB_UP_O_SHR="省股",HB_UP_O_SHR_TT="官督商办的厂里，省里占的股，折成级数。按股分红。",HB_UP_O_WAIT="在盖",HB_UP_O_WAIT_TT="已经动工、还没开张的",HB_UP_O_LIEN="抵给债主",HB_UP_O_LIEN_TT="赖账后被钱庄收走的厂，利润从此归债主",
 HB_UP_O_SOE_V=f"[{V('hb_p_soe')}|0] 级",HB_UP_O_SHR_V=f"[{V('hb_p_shr')}|1] 级",HB_UP_O_WAIT_V=f"[{V('hb_p_wait')}|0] 级",HB_UP_O_LIEN_V=f"[{V('hb_p_lien')}|0] 级",

@@ -1,0 +1,5 @@
+﻿# 由 tools/hubu_yamen_gen.py 生成
+hb_ym_mod_build = {	# 一周占去的营造点
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_negative.dds
+	country_construction_add = -1
+}

@@ -1,6 +1,6 @@
 """生成 mod/hubu_difang 的省级事件与文字：python -X utf8 tools/hubu_prov_gen/gen.py [目标目录]，不给目录就写进 mod/hubu_difang"""
 import os,re,sys
-S=os.path.dirname(os.path.abspath(__file__))+"/"; os.chdir(sys.argv[1] if len(sys.argv)>1 else S+"../../mod/hubu_difang")
+S=os.path.dirname(os.path.abspath(__file__))+"/"; sys.path.insert(0,S+".."); from hubu_text import tidy; os.chdir(sys.argv[1] if len(sys.argv)>1 else S+"../../mod/hubu_difang")
 src=open(S+"base.py",encoding="utf-8").read()
 i=src.index('o="""# 央地的事'); head,tail=src[:i],src[i:]
 exec(head)
@@ -92,7 +92,8 @@ for n in sorted(E):
 tail=tail.replace("'ROOT' if n>12 else","'ROOT' if n in (13,14,16) else")
 # 新文字
 add=open(S+"names.txt",encoding="utf-8").read()+"""
-hb_v_p_name_0=现任督抚
+hb_v_p_name_0=本省督抚
+hb_v_p_name_c=人选
 hb_v_p_pro_1=能吏：账清、事办得成；坐久了百姓只认他
 hb_v_p_pro_2=贪墨：听话时最听话；省库漏，账也假
 hb_v_p_pro_3=洋务：肯办厂；肯借债，也不大听招呼
