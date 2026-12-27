@@ -25,8 +25,8 @@ widget = {
 	parentanchor = left|top
 	layer = windows_layer
 	visible = "[And(And(IsInGame, And(Not(IsPauseMenuShown), GetMetaPlayer.GetPlayedOrObservedCountry.IsValid)), And(GetPlayer.MakeScope.Var('hb_ix_v2').IsSet, And(GetVariableSystem.Exists('hb_open'), GetVariableSystem.Exists('hb_ix_open'))))]"
-	background = { using = default_background }
-	widget = { position = { 2 2 } size = { 1282 76 } alwaystransparent = yes background = { using = default_header_bg } }
+	background = { texture = "gfx/interface/hb_kit/slab.dds" spriteType = Corneredstretched spriteborder = { 4 4 } texture_density = 2 }
+	icon = { position = { 2 2 } size = { 1282 76 } texture = "gfx/interface/hb_kit/bar.dds" spriteType = Corneredstretched spriteborder = { 0 4 } texture_density = 2 }
 	icon = { position = { 2 4 } size = { 1282 72 } texture = "gfx/interface/backgrounds/fancy_pattern.dds" spriteType = Corneredtiled spriteborder = { 0 0 } texture_density = 2 alpha = 0.1 alwaystransparent = yes }
 	textbox = { position = { 22 8 } size = { 130 62 } align = left|vcenter|nobaseline text = "HB_IX_NAME" default_format = "#header" fontsize = 32 }
 	textbox = { position = { 170 14 } size = { 160 20 } align = left|vcenter|nobaseline text = "HB_IX_DAY" fontsize = 13 alpha = 0.7 }
@@ -42,7 +42,7 @@ widget = {
 		size = { 1282 32 }
 		scissor = yes
 		alwaystransparent = yes
-		icon = { size = { 1282 32 } using = dark_area alwaystransparent = yes }
+		icon = { position = { 0 0 } size = { 1282 32 } texture = "gfx/interface/hb_kit/pit_flat.dds" }
 		icon = { position = { 0 31 } size = { 1282 1 } texture = "gfx/interface/hb_kit/rule.dds" }
 		flowcontainer = {
 			state = { name = go next = back trigger_on_create = yes duration = 110 position = { -5400 0 } }
@@ -1114,62 +1114,59 @@ widget = {
 			}
 		}
 	}
-	button = {
+	widget = {
 		position = { 22 122 }
 		size = { 90 40 }
-		using = default_button
-		onclick = "[GetVariableSystem.Set('hb_ix_tab', '0')]"
-		textbox = { position = { 4 0 } size = { 82 40 } align = hcenter|vcenter|nobaseline text = "HB_IX_T_0" fontsize = 15 alwaystransparent = yes elide = right fontsize_min = 11 }
+		widget = { size = { 100% 100% } alwaystransparent = yes visible = "[Not(Not(Or(GetVariableSystem.HasValue('hb_ix_tab', '1'), GetVariableSystem.HasValue('hb_ix_tab', '2'))))]" background = { texture = "gfx/interface/hb_kit/btn.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 } }
+		widget = { size = { 100% 100% } alwaystransparent = yes visible = "[Not(Or(GetVariableSystem.HasValue('hb_ix_tab', '1'), GetVariableSystem.HasValue('hb_ix_tab', '2')))]" background = { texture = "gfx/interface/hb_kit/btn_teal.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 } }
+		textbox = { position = { 4 0 } size = { 82 40 } align = hcenter|vcenter|nobaseline text = "HB_IX_T_0" fontsize = 15 alwaystransparent = yes elide = right }
 
-		widget = { position = { 0 0 } size = { 90 40 } visible = "[Not(Or(GetVariableSystem.HasValue('hb_ix_tab', '1'), GetVariableSystem.HasValue('hb_ix_tab', '2')))]" alwaystransparent = yes icon = { using = highlighted_square_selection alwaystransparent = yes } }
+		button = { size = { 100% 100% } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" onclick = "[GetVariableSystem.Set('hb_ix_tab', '0')]" state = { name = _mouse_hierarchy_enter alpha = 0.14 duration = 0.1 } state = { name = _mouse_hierarchy_leave alpha = 0 duration = 0.1 } }
 	}
-	button = {
+	widget = {
 		position = { 120 122 }
 		size = { 90 40 }
-		using = default_button
-		onclick = "[GetVariableSystem.Set('hb_ix_tab', '1')]"
-		textbox = { position = { 4 0 } size = { 82 40 } align = hcenter|vcenter|nobaseline text = "HB_IX_T_1" fontsize = 15 alwaystransparent = yes elide = right fontsize_min = 11 }
+		widget = { size = { 100% 100% } alwaystransparent = yes visible = "[Not(GetVariableSystem.HasValue('hb_ix_tab', '1'))]" background = { texture = "gfx/interface/hb_kit/btn.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 } }
+		widget = { size = { 100% 100% } alwaystransparent = yes visible = "[GetVariableSystem.HasValue('hb_ix_tab', '1')]" background = { texture = "gfx/interface/hb_kit/btn_teal.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 } }
+		textbox = { position = { 4 0 } size = { 82 40 } align = hcenter|vcenter|nobaseline text = "HB_IX_T_1" fontsize = 15 alwaystransparent = yes elide = right }
 
-		widget = { position = { 0 0 } size = { 90 40 } visible = "[GetVariableSystem.HasValue('hb_ix_tab', '1')]" alwaystransparent = yes icon = { using = highlighted_square_selection alwaystransparent = yes } }
+		button = { size = { 100% 100% } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" onclick = "[GetVariableSystem.Set('hb_ix_tab', '1')]" state = { name = _mouse_hierarchy_enter alpha = 0.14 duration = 0.1 } state = { name = _mouse_hierarchy_leave alpha = 0 duration = 0.1 } }
 	}
-	button = {
+	widget = {
 		position = { 218 122 }
 		size = { 90 40 }
-		using = default_button
-		onclick = "[GetVariableSystem.Set('hb_ix_tab', '2')]"
-		textbox = { position = { 4 0 } size = { 82 40 } align = hcenter|vcenter|nobaseline text = "HB_IX_T_2" fontsize = 15 alwaystransparent = yes elide = right fontsize_min = 11 }
+		widget = { size = { 100% 100% } alwaystransparent = yes visible = "[Not(GetVariableSystem.HasValue('hb_ix_tab', '2'))]" background = { texture = "gfx/interface/hb_kit/btn.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 } }
+		widget = { size = { 100% 100% } alwaystransparent = yes visible = "[GetVariableSystem.HasValue('hb_ix_tab', '2')]" background = { texture = "gfx/interface/hb_kit/btn_teal.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 } }
+		textbox = { position = { 4 0 } size = { 82 40 } align = hcenter|vcenter|nobaseline text = "HB_IX_T_2" fontsize = 15 alwaystransparent = yes elide = right }
 
-		widget = { position = { 0 0 } size = { 90 40 } visible = "[GetVariableSystem.HasValue('hb_ix_tab', '2')]" alwaystransparent = yes icon = { using = highlighted_square_selection alwaystransparent = yes } }
+		button = { size = { 100% 100% } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" onclick = "[GetVariableSystem.Set('hb_ix_tab', '2')]" state = { name = _mouse_hierarchy_enter alpha = 0.14 duration = 0.1 } state = { name = _mouse_hierarchy_leave alpha = 0 duration = 0.1 } }
 	}
-	button = {
+	widget = {
 		position = { 1174 122 }
 		size = { 90 40 }
-		using = default_button
-		using = tooltip_ne
-		tooltip = "HB_IX_FLIP_TT"
-		onclick = "[GetVariableSystem.Toggle('hb_ix_flip')]"
+		widget = { size = { 100% 100% } alwaystransparent = yes background = { texture = "gfx/interface/hb_kit/btn.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 } }
+
 		textbox = { position = { 0 0 } size = { 90 40 } align = hcenter|vcenter|nobaseline text = "HB_IX_FLIP_0" fontsize = 15 visible = "[Not(GetVariableSystem.Exists('hb_ix_flip'))]" alwaystransparent = yes }
 		textbox = { position = { 0 0 } size = { 90 40 } align = hcenter|vcenter|nobaseline text = "HB_IX_FLIP_1" fontsize = 15 visible = "[GetVariableSystem.Exists('hb_ix_flip')]" alwaystransparent = yes }
+		button = { size = { 100% 100% } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" using = tooltip_ne tooltip = "HB_IX_FLIP_TT" onclick = "[GetVariableSystem.Toggle('hb_ix_flip')]" state = { name = _mouse_hierarchy_enter alpha = 0.14 duration = 0.1 } state = { name = _mouse_hierarchy_leave alpha = 0 duration = 0.1 } }
 	}
 	widget = {
 		position = { 22 174 }
 		size = { 806 772 }
 		visible = "[Not(Or(GetVariableSystem.HasValue('hb_ix_tab', '1'), GetVariableSystem.HasValue('hb_ix_tab', '2')))]"
-		widget = { position = { 0 0 } size = { 806 125 } alwaystransparent = yes background = { using = entry_bg_simple } }
+		icon = { position = { 0 0 } size = { 806 125 } texture = "gfx/interface/hb_kit/pit.dds" spriteType = Corneredstretched spriteborder = { 4 4 } texture_density = 2 }
 		textbox = { position = { 16 14 } size = { 80 20 } align = left|vcenter|nobaseline text = "HB_IX_MK" fontsize = 13 alpha = 0.7 }
 		textbox = { position = { 16 34 } size = { 110 48 } align = left|vcenter|nobaseline raw_text = "[GetPlayer.MakeScope.Var('hb_ix_px_mk').GetValue|0]" default_format = "#variable" fontsize = 42 }
 		textbox = { position = { 16 88 } size = { 60 24 } align = left|vcenter|nobaseline raw_text = "#N [SelectLocalization(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_pc_mk').GetValue, '(CFixedPoint)0'), 'HB_TRI_U', 'HB_TRI_D')][Max_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_pc_mk').GetValue, Negate_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_pc_mk').GetValue))|1]%#!" fontsize = 15 visible = "[Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_pc_mk').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_pc_mk').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip')))]" alwaystransparent = yes }
 		textbox = { position = { 16 88 } size = { 60 24 } align = left|vcenter|nobaseline raw_text = "#P [SelectLocalization(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_pc_mk').GetValue, '(CFixedPoint)0'), 'HB_TRI_U', 'HB_TRI_D')][Max_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_pc_mk').GetValue, Negate_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_pc_mk').GetValue))|1]%#!" fontsize = 15 visible = "[Not(Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_pc_mk').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_pc_mk').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip'))))]" alwaystransparent = yes }
-		button = {
+		widget = {
 			position = { 98 80 }
 			size = { 76 32 }
-			using = default_button
-			using = tooltip_ne
-			tooltip = "HB_IX_BUYMK_TT"
-			onclick = "[GetScriptedGui('hb_ui_ix_pick').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)99')).End)]"
-			textbox = { position = { 4 0 } size = { 68 32 } align = hcenter|vcenter|nobaseline text = "HB_IX_BUYMK" fontsize = 14 alwaystransparent = yes elide = right fontsize_min = 11 }
+			widget = { size = { 100% 100% } alwaystransparent = yes visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)99'))]" background = { texture = "gfx/interface/hb_kit/btn.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 } }
+			widget = { size = { 100% 100% } alwaystransparent = yes visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)99')]" background = { texture = "gfx/interface/hb_kit/btn_teal.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 } }
+			textbox = { position = { 4 0 } size = { 68 32 } align = hcenter|vcenter|nobaseline text = "HB_IX_BUYMK" fontsize = 14 alwaystransparent = yes elide = right }
 
-			widget = { position = { 0 0 } size = { 76 32 } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)99')]" alwaystransparent = yes icon = { using = highlighted_square_selection alwaystransparent = yes } }
+			button = { size = { 100% 100% } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" using = tooltip_ne tooltip = "HB_IX_BUYMK_TT" onclick = "[GetScriptedGui('hb_ui_ix_pick').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)99')).End)]" state = { name = _mouse_hierarchy_enter alpha = 0.14 duration = 0.1 } state = { name = _mouse_hierarchy_leave alpha = 0 duration = 0.1 } }
 		}
 		widget = {
 			position = { 250 20 }
@@ -1274,12 +1271,13 @@ widget = {
 			textbox = { position = { 0 73 } size = { 80 18 } align = left|vcenter|nobaseline text = "HB_IX_AGO" fontsize = 13 alpha = 0.7 }
 			textbox = { position = { 403 73 } size = { 80 18 } align = right|vcenter|nobaseline text = "HB_IX_NOW" fontsize = 13 alpha = 0.7 }
 		}
-		widget = { position = { 0 137 } size = { 52 86 } alwaystransparent = yes background = { using = default_background } }
+		icon = { position = { 0 137 } size = { 52 86 } texture = "gfx/interface/hb_kit/slab.dds" spriteType = Corneredstretched spriteborder = { 4 4 } texture_density = 2 }
+		icon = { position = { 1 138 } size = { 50 84 } texture = "gfx/interface/hb_kit/bar.dds" alpha = 0.9 }
 		textbox = { position = { 0 137 } size = { 52 86 } align = hcenter|vcenter|nobaseline text = "HB_IX_V_0" default_format = "#b" fontsize = 16 multiline = yes }
 		widget = {
 			position = { 60 137 }
 			size = { 88 86 }
-			widget = { position = { 0 0 } size = { 88 86 } alwaystransparent = yes background = { using = entry_bg_simple } }
+			icon = { position = { 0 0 } size = { 88 86 } texture = "gfx/interface/hb_kit/cell.dds" spriteType = Corneredstretched spriteborder = { 4 4 } texture_density = 2 alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/up.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_grain').GetValue, '(CFixedPoint)3'), Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_grain').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_grain').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip'))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_grain').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/dn.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_grain').GetValue, '(CFixedPoint)3'), Not(Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_grain').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_grain').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip')))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_grain').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 6 6 } size = { 30 30 } texture = "gfx/interface/icons/goods_icons/grain.dds" alwaystransparent = yes }
@@ -1294,13 +1292,13 @@ widget = {
 				icon = { position = { 0 0 } size = { 20 20 } texture = "gfx/interface/hb_kit/gold_flat.dds" }
 				textbox = { position = { 0 0 } size = { 20 20 } align = hcenter|vcenter|nobaseline text = "HB_IX_HOLD_B" fontsize = 13 fontcolor = { 0.11 0.08 0.04 1 } }
 			}
-			widget = { position = { -1 -1 } size = { 90 88 } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)1')]" alwaystransparent = yes icon = { using = highlighted_square_selection alwaystransparent = yes } }
+			icon = { position = { -1 -1 } size = { 90 88 } texture = "gfx/interface/hb_kit/gold.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)1')]" alwaystransparent = yes }
 			button = { size = { 88 86 } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" onclick = "[GetScriptedGui('hb_ui_ix_pick').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)1')).End)]" using = tooltip_ne tooltip = "HB_IX_TT_grain" state = { name = _mouse_hierarchy_enter alpha = 0.12 duration = 0.1 } state = { name = _mouse_hierarchy_leave alpha = 0 duration = 0.1 } }
 		}
 		widget = {
 			position = { 153 137 }
 			size = { 88 86 }
-			widget = { position = { 0 0 } size = { 88 86 } alwaystransparent = yes background = { using = entry_bg_simple } }
+			icon = { position = { 0 0 } size = { 88 86 } texture = "gfx/interface/hb_kit/cell.dds" spriteType = Corneredstretched spriteborder = { 4 4 } texture_density = 2 alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/up.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_cotton').GetValue, '(CFixedPoint)3'), Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_cotton').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_cotton').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip'))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_cotton').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/dn.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_cotton').GetValue, '(CFixedPoint)3'), Not(Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_cotton').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_cotton').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip')))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_cotton').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 6 6 } size = { 30 30 } texture = "gfx/interface/icons/goods_icons/fabric.dds" alwaystransparent = yes }
@@ -1315,13 +1313,13 @@ widget = {
 				icon = { position = { 0 0 } size = { 20 20 } texture = "gfx/interface/hb_kit/gold_flat.dds" }
 				textbox = { position = { 0 0 } size = { 20 20 } align = hcenter|vcenter|nobaseline text = "HB_IX_HOLD_B" fontsize = 13 fontcolor = { 0.11 0.08 0.04 1 } }
 			}
-			widget = { position = { -1 -1 } size = { 90 88 } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)2')]" alwaystransparent = yes icon = { using = highlighted_square_selection alwaystransparent = yes } }
+			icon = { position = { -1 -1 } size = { 90 88 } texture = "gfx/interface/hb_kit/gold.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)2')]" alwaystransparent = yes }
 			button = { size = { 88 86 } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" onclick = "[GetScriptedGui('hb_ui_ix_pick').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)2')).End)]" using = tooltip_ne tooltip = "HB_IX_TT_cotton" state = { name = _mouse_hierarchy_enter alpha = 0.12 duration = 0.1 } state = { name = _mouse_hierarchy_leave alpha = 0 duration = 0.1 } }
 		}
 		widget = {
 			position = { 247 137 }
 			size = { 88 86 }
-			widget = { position = { 0 0 } size = { 88 86 } alwaystransparent = yes background = { using = entry_bg_simple } }
+			icon = { position = { 0 0 } size = { 88 86 } texture = "gfx/interface/hb_kit/cell.dds" spriteType = Corneredstretched spriteborder = { 4 4 } texture_density = 2 alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/up.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_silk').GetValue, '(CFixedPoint)3'), Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_silk').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_silk').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip'))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_silk').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/dn.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_silk').GetValue, '(CFixedPoint)3'), Not(Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_silk').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_silk').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip')))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_silk').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 6 6 } size = { 30 30 } texture = "gfx/interface/icons/goods_icons/silk.dds" alwaystransparent = yes }
@@ -1336,13 +1334,13 @@ widget = {
 				icon = { position = { 0 0 } size = { 20 20 } texture = "gfx/interface/hb_kit/gold_flat.dds" }
 				textbox = { position = { 0 0 } size = { 20 20 } align = hcenter|vcenter|nobaseline text = "HB_IX_HOLD_B" fontsize = 13 fontcolor = { 0.11 0.08 0.04 1 } }
 			}
-			widget = { position = { -1 -1 } size = { 90 88 } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)3')]" alwaystransparent = yes icon = { using = highlighted_square_selection alwaystransparent = yes } }
+			icon = { position = { -1 -1 } size = { 90 88 } texture = "gfx/interface/hb_kit/gold.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)3')]" alwaystransparent = yes }
 			button = { size = { 88 86 } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" onclick = "[GetScriptedGui('hb_ui_ix_pick').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)3')).End)]" using = tooltip_ne tooltip = "HB_IX_TT_silk" state = { name = _mouse_hierarchy_enter alpha = 0.12 duration = 0.1 } state = { name = _mouse_hierarchy_leave alpha = 0 duration = 0.1 } }
 		}
 		widget = {
 			position = { 341 137 }
 			size = { 88 86 }
-			widget = { position = { 0 0 } size = { 88 86 } alwaystransparent = yes background = { using = entry_bg_simple } }
+			icon = { position = { 0 0 } size = { 88 86 } texture = "gfx/interface/hb_kit/cell.dds" spriteType = Corneredstretched spriteborder = { 4 4 } texture_density = 2 alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/up.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_tea').GetValue, '(CFixedPoint)3'), Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_tea').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_tea').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip'))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_tea').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/dn.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_tea').GetValue, '(CFixedPoint)3'), Not(Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_tea').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_tea').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip')))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_tea').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 6 6 } size = { 30 30 } texture = "gfx/interface/icons/goods_icons/tea.dds" alwaystransparent = yes }
@@ -1357,13 +1355,13 @@ widget = {
 				icon = { position = { 0 0 } size = { 20 20 } texture = "gfx/interface/hb_kit/gold_flat.dds" }
 				textbox = { position = { 0 0 } size = { 20 20 } align = hcenter|vcenter|nobaseline text = "HB_IX_HOLD_B" fontsize = 13 fontcolor = { 0.11 0.08 0.04 1 } }
 			}
-			widget = { position = { -1 -1 } size = { 90 88 } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)4')]" alwaystransparent = yes icon = { using = highlighted_square_selection alwaystransparent = yes } }
+			icon = { position = { -1 -1 } size = { 90 88 } texture = "gfx/interface/hb_kit/gold.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)4')]" alwaystransparent = yes }
 			button = { size = { 88 86 } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" onclick = "[GetScriptedGui('hb_ui_ix_pick').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)4')).End)]" using = tooltip_ne tooltip = "HB_IX_TT_tea" state = { name = _mouse_hierarchy_enter alpha = 0.12 duration = 0.1 } state = { name = _mouse_hierarchy_leave alpha = 0 duration = 0.1 } }
 		}
 		widget = {
 			position = { 435 137 }
 			size = { 88 86 }
-			widget = { position = { 0 0 } size = { 88 86 } alwaystransparent = yes background = { using = entry_bg_simple } }
+			icon = { position = { 0 0 } size = { 88 86 } texture = "gfx/interface/hb_kit/cell.dds" spriteType = Corneredstretched spriteborder = { 4 4 } texture_density = 2 alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/up.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_sugar').GetValue, '(CFixedPoint)3'), Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_sugar').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_sugar').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip'))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_sugar').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/dn.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_sugar').GetValue, '(CFixedPoint)3'), Not(Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_sugar').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_sugar').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip')))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_sugar').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 6 6 } size = { 30 30 } texture = "gfx/interface/icons/goods_icons/sugar.dds" alwaystransparent = yes }
@@ -1378,13 +1376,13 @@ widget = {
 				icon = { position = { 0 0 } size = { 20 20 } texture = "gfx/interface/hb_kit/gold_flat.dds" }
 				textbox = { position = { 0 0 } size = { 20 20 } align = hcenter|vcenter|nobaseline text = "HB_IX_HOLD_B" fontsize = 13 fontcolor = { 0.11 0.08 0.04 1 } }
 			}
-			widget = { position = { -1 -1 } size = { 90 88 } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)5')]" alwaystransparent = yes icon = { using = highlighted_square_selection alwaystransparent = yes } }
+			icon = { position = { -1 -1 } size = { 90 88 } texture = "gfx/interface/hb_kit/gold.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)5')]" alwaystransparent = yes }
 			button = { size = { 88 86 } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" onclick = "[GetScriptedGui('hb_ui_ix_pick').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)5')).End)]" using = tooltip_ne tooltip = "HB_IX_TT_sugar" state = { name = _mouse_hierarchy_enter alpha = 0.12 duration = 0.1 } state = { name = _mouse_hierarchy_leave alpha = 0 duration = 0.1 } }
 		}
 		widget = {
 			position = { 529 137 }
 			size = { 88 86 }
-			widget = { position = { 0 0 } size = { 88 86 } alwaystransparent = yes background = { using = entry_bg_simple } }
+			icon = { position = { 0 0 } size = { 88 86 } texture = "gfx/interface/hb_kit/cell.dds" spriteType = Corneredstretched spriteborder = { 4 4 } texture_density = 2 alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/up.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_tobacco').GetValue, '(CFixedPoint)3'), Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_tobacco').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_tobacco').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip'))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_tobacco').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/dn.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_tobacco').GetValue, '(CFixedPoint)3'), Not(Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_tobacco').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_tobacco').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip')))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_tobacco').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 6 6 } size = { 30 30 } texture = "gfx/interface/icons/goods_icons/tobacco.dds" alwaystransparent = yes }
@@ -1399,13 +1397,13 @@ widget = {
 				icon = { position = { 0 0 } size = { 20 20 } texture = "gfx/interface/hb_kit/gold_flat.dds" }
 				textbox = { position = { 0 0 } size = { 20 20 } align = hcenter|vcenter|nobaseline text = "HB_IX_HOLD_B" fontsize = 13 fontcolor = { 0.11 0.08 0.04 1 } }
 			}
-			widget = { position = { -1 -1 } size = { 90 88 } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)6')]" alwaystransparent = yes icon = { using = highlighted_square_selection alwaystransparent = yes } }
+			icon = { position = { -1 -1 } size = { 90 88 } texture = "gfx/interface/hb_kit/gold.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)6')]" alwaystransparent = yes }
 			button = { size = { 88 86 } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" onclick = "[GetScriptedGui('hb_ui_ix_pick').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)6')).End)]" using = tooltip_ne tooltip = "HB_IX_TT_tobacco" state = { name = _mouse_hierarchy_enter alpha = 0.12 duration = 0.1 } state = { name = _mouse_hierarchy_leave alpha = 0 duration = 0.1 } }
 		}
 		widget = {
 			position = { 623 137 }
 			size = { 88 86 }
-			widget = { position = { 0 0 } size = { 88 86 } alwaystransparent = yes background = { using = entry_bg_simple } }
+			icon = { position = { 0 0 } size = { 88 86 } texture = "gfx/interface/hb_kit/cell.dds" spriteType = Corneredstretched spriteborder = { 4 4 } texture_density = 2 alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/up.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_dye').GetValue, '(CFixedPoint)3'), Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_dye').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_dye').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip'))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_dye').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/dn.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_dye').GetValue, '(CFixedPoint)3'), Not(Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_dye').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_dye').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip')))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_dye').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 6 6 } size = { 30 30 } texture = "gfx/interface/icons/goods_icons/dye.dds" alwaystransparent = yes }
@@ -1420,13 +1418,13 @@ widget = {
 				icon = { position = { 0 0 } size = { 20 20 } texture = "gfx/interface/hb_kit/gold_flat.dds" }
 				textbox = { position = { 0 0 } size = { 20 20 } align = hcenter|vcenter|nobaseline text = "HB_IX_HOLD_B" fontsize = 13 fontcolor = { 0.11 0.08 0.04 1 } }
 			}
-			widget = { position = { -1 -1 } size = { 90 88 } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)7')]" alwaystransparent = yes icon = { using = highlighted_square_selection alwaystransparent = yes } }
+			icon = { position = { -1 -1 } size = { 90 88 } texture = "gfx/interface/hb_kit/gold.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)7')]" alwaystransparent = yes }
 			button = { size = { 88 86 } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" onclick = "[GetScriptedGui('hb_ui_ix_pick').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)7')).End)]" using = tooltip_ne tooltip = "HB_IX_TT_dye" state = { name = _mouse_hierarchy_enter alpha = 0.12 duration = 0.1 } state = { name = _mouse_hierarchy_leave alpha = 0 duration = 0.1 } }
 		}
 		widget = {
 			position = { 717 137 }
 			size = { 88 86 }
-			widget = { position = { 0 0 } size = { 88 86 } alwaystransparent = yes background = { using = entry_bg_simple } }
+			icon = { position = { 0 0 } size = { 88 86 } texture = "gfx/interface/hb_kit/cell.dds" spriteType = Corneredstretched spriteborder = { 4 4 } texture_density = 2 alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/up.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_ranch').GetValue, '(CFixedPoint)3'), Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_ranch').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_ranch').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip'))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_ranch').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/dn.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_ranch').GetValue, '(CFixedPoint)3'), Not(Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_ranch').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_ranch').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip')))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_ranch').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 6 6 } size = { 30 30 } texture = "gfx/interface/icons/goods_icons/meat.dds" alwaystransparent = yes }
@@ -1441,15 +1439,16 @@ widget = {
 				icon = { position = { 0 0 } size = { 20 20 } texture = "gfx/interface/hb_kit/gold_flat.dds" }
 				textbox = { position = { 0 0 } size = { 20 20 } align = hcenter|vcenter|nobaseline text = "HB_IX_HOLD_B" fontsize = 13 fontcolor = { 0.11 0.08 0.04 1 } }
 			}
-			widget = { position = { -1 -1 } size = { 90 88 } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)8')]" alwaystransparent = yes icon = { using = highlighted_square_selection alwaystransparent = yes } }
+			icon = { position = { -1 -1 } size = { 90 88 } texture = "gfx/interface/hb_kit/gold.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)8')]" alwaystransparent = yes }
 			button = { size = { 88 86 } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" onclick = "[GetScriptedGui('hb_ui_ix_pick').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)8')).End)]" using = tooltip_ne tooltip = "HB_IX_TT_ranch" state = { name = _mouse_hierarchy_enter alpha = 0.12 duration = 0.1 } state = { name = _mouse_hierarchy_leave alpha = 0 duration = 0.1 } }
 		}
-		widget = { position = { 0 231 } size = { 52 86 } alwaystransparent = yes background = { using = default_background } }
+		icon = { position = { 0 231 } size = { 52 86 } texture = "gfx/interface/hb_kit/slab.dds" spriteType = Corneredstretched spriteborder = { 4 4 } texture_density = 2 }
+		icon = { position = { 1 232 } size = { 50 84 } texture = "gfx/interface/hb_kit/bar.dds" alpha = 0.9 }
 		textbox = { position = { 0 231 } size = { 52 86 } align = hcenter|vcenter|nobaseline text = "HB_IX_V_1" default_format = "#b" fontsize = 16 multiline = yes }
 		widget = {
 			position = { 60 231 }
 			size = { 88 86 }
-			widget = { position = { 0 0 } size = { 88 86 } alwaystransparent = yes background = { using = entry_bg_simple } }
+			icon = { position = { 0 0 } size = { 88 86 } texture = "gfx/interface/hb_kit/cell.dds" spriteType = Corneredstretched spriteborder = { 4 4 } texture_density = 2 alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/up.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_coal').GetValue, '(CFixedPoint)3'), Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_coal').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_coal').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip'))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_coal').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/dn.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_coal').GetValue, '(CFixedPoint)3'), Not(Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_coal').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_coal').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip')))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_coal').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 6 6 } size = { 30 30 } texture = "gfx/interface/icons/goods_icons/coal.dds" alwaystransparent = yes }
@@ -1464,13 +1463,13 @@ widget = {
 				icon = { position = { 0 0 } size = { 20 20 } texture = "gfx/interface/hb_kit/gold_flat.dds" }
 				textbox = { position = { 0 0 } size = { 20 20 } align = hcenter|vcenter|nobaseline text = "HB_IX_HOLD_B" fontsize = 13 fontcolor = { 0.11 0.08 0.04 1 } }
 			}
-			widget = { position = { -1 -1 } size = { 90 88 } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)9')]" alwaystransparent = yes icon = { using = highlighted_square_selection alwaystransparent = yes } }
+			icon = { position = { -1 -1 } size = { 90 88 } texture = "gfx/interface/hb_kit/gold.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)9')]" alwaystransparent = yes }
 			button = { size = { 88 86 } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" onclick = "[GetScriptedGui('hb_ui_ix_pick').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)9')).End)]" using = tooltip_ne tooltip = "HB_IX_TT_coal" state = { name = _mouse_hierarchy_enter alpha = 0.12 duration = 0.1 } state = { name = _mouse_hierarchy_leave alpha = 0 duration = 0.1 } }
 		}
 		widget = {
 			position = { 153 231 }
 			size = { 88 86 }
-			widget = { position = { 0 0 } size = { 88 86 } alwaystransparent = yes background = { using = entry_bg_simple } }
+			icon = { position = { 0 0 } size = { 88 86 } texture = "gfx/interface/hb_kit/cell.dds" spriteType = Corneredstretched spriteborder = { 4 4 } texture_density = 2 alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/up.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_iron').GetValue, '(CFixedPoint)3'), Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_iron').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_iron').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip'))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_iron').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/dn.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_iron').GetValue, '(CFixedPoint)3'), Not(Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_iron').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_iron').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip')))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_iron').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 6 6 } size = { 30 30 } texture = "gfx/interface/icons/goods_icons/iron.dds" alwaystransparent = yes }
@@ -1485,13 +1484,13 @@ widget = {
 				icon = { position = { 0 0 } size = { 20 20 } texture = "gfx/interface/hb_kit/gold_flat.dds" }
 				textbox = { position = { 0 0 } size = { 20 20 } align = hcenter|vcenter|nobaseline text = "HB_IX_HOLD_B" fontsize = 13 fontcolor = { 0.11 0.08 0.04 1 } }
 			}
-			widget = { position = { -1 -1 } size = { 90 88 } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)10')]" alwaystransparent = yes icon = { using = highlighted_square_selection alwaystransparent = yes } }
+			icon = { position = { -1 -1 } size = { 90 88 } texture = "gfx/interface/hb_kit/gold.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)10')]" alwaystransparent = yes }
 			button = { size = { 88 86 } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" onclick = "[GetScriptedGui('hb_ui_ix_pick').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)10')).End)]" using = tooltip_ne tooltip = "HB_IX_TT_iron" state = { name = _mouse_hierarchy_enter alpha = 0.12 duration = 0.1 } state = { name = _mouse_hierarchy_leave alpha = 0 duration = 0.1 } }
 		}
 		widget = {
 			position = { 247 231 }
 			size = { 88 86 }
-			widget = { position = { 0 0 } size = { 88 86 } alwaystransparent = yes background = { using = entry_bg_simple } }
+			icon = { position = { 0 0 } size = { 88 86 } texture = "gfx/interface/hb_kit/cell.dds" spriteType = Corneredstretched spriteborder = { 4 4 } texture_density = 2 alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/up.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_lead').GetValue, '(CFixedPoint)3'), Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_lead').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_lead').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip'))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_lead').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/dn.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_lead').GetValue, '(CFixedPoint)3'), Not(Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_lead').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_lead').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip')))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_lead').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 6 6 } size = { 30 30 } texture = "gfx/interface/icons/goods_icons/lead.dds" alwaystransparent = yes }
@@ -1506,13 +1505,13 @@ widget = {
 				icon = { position = { 0 0 } size = { 20 20 } texture = "gfx/interface/hb_kit/gold_flat.dds" }
 				textbox = { position = { 0 0 } size = { 20 20 } align = hcenter|vcenter|nobaseline text = "HB_IX_HOLD_B" fontsize = 13 fontcolor = { 0.11 0.08 0.04 1 } }
 			}
-			widget = { position = { -1 -1 } size = { 90 88 } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)11')]" alwaystransparent = yes icon = { using = highlighted_square_selection alwaystransparent = yes } }
+			icon = { position = { -1 -1 } size = { 90 88 } texture = "gfx/interface/hb_kit/gold.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)11')]" alwaystransparent = yes }
 			button = { size = { 88 86 } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" onclick = "[GetScriptedGui('hb_ui_ix_pick').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)11')).End)]" using = tooltip_ne tooltip = "HB_IX_TT_lead" state = { name = _mouse_hierarchy_enter alpha = 0.12 duration = 0.1 } state = { name = _mouse_hierarchy_leave alpha = 0 duration = 0.1 } }
 		}
 		widget = {
 			position = { 341 231 }
 			size = { 88 86 }
-			widget = { position = { 0 0 } size = { 88 86 } alwaystransparent = yes background = { using = entry_bg_simple } }
+			icon = { position = { 0 0 } size = { 88 86 } texture = "gfx/interface/hb_kit/cell.dds" spriteType = Corneredstretched spriteborder = { 4 4 } texture_density = 2 alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/up.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_sulfur').GetValue, '(CFixedPoint)3'), Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_sulfur').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_sulfur').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip'))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_sulfur').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/dn.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_sulfur').GetValue, '(CFixedPoint)3'), Not(Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_sulfur').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_sulfur').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip')))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_sulfur').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 6 6 } size = { 30 30 } texture = "gfx/interface/icons/goods_icons/sulfur.dds" alwaystransparent = yes }
@@ -1527,13 +1526,13 @@ widget = {
 				icon = { position = { 0 0 } size = { 20 20 } texture = "gfx/interface/hb_kit/gold_flat.dds" }
 				textbox = { position = { 0 0 } size = { 20 20 } align = hcenter|vcenter|nobaseline text = "HB_IX_HOLD_B" fontsize = 13 fontcolor = { 0.11 0.08 0.04 1 } }
 			}
-			widget = { position = { -1 -1 } size = { 90 88 } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)12')]" alwaystransparent = yes icon = { using = highlighted_square_selection alwaystransparent = yes } }
+			icon = { position = { -1 -1 } size = { 90 88 } texture = "gfx/interface/hb_kit/gold.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)12')]" alwaystransparent = yes }
 			button = { size = { 88 86 } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" onclick = "[GetScriptedGui('hb_ui_ix_pick').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)12')).End)]" using = tooltip_ne tooltip = "HB_IX_TT_sulfur" state = { name = _mouse_hierarchy_enter alpha = 0.12 duration = 0.1 } state = { name = _mouse_hierarchy_leave alpha = 0 duration = 0.1 } }
 		}
 		widget = {
 			position = { 435 231 }
 			size = { 88 86 }
-			widget = { position = { 0 0 } size = { 88 86 } alwaystransparent = yes background = { using = entry_bg_simple } }
+			icon = { position = { 0 0 } size = { 88 86 } texture = "gfx/interface/hb_kit/cell.dds" spriteType = Corneredstretched spriteborder = { 4 4 } texture_density = 2 alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/up.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_gold').GetValue, '(CFixedPoint)3'), Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_gold').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_gold').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip'))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_gold').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/dn.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_gold').GetValue, '(CFixedPoint)3'), Not(Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_gold').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_gold').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip')))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_gold').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 6 6 } size = { 30 30 } texture = "gfx/interface/icons/goods_icons/gold.dds" alwaystransparent = yes }
@@ -1548,13 +1547,13 @@ widget = {
 				icon = { position = { 0 0 } size = { 20 20 } texture = "gfx/interface/hb_kit/gold_flat.dds" }
 				textbox = { position = { 0 0 } size = { 20 20 } align = hcenter|vcenter|nobaseline text = "HB_IX_HOLD_B" fontsize = 13 fontcolor = { 0.11 0.08 0.04 1 } }
 			}
-			widget = { position = { -1 -1 } size = { 90 88 } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)13')]" alwaystransparent = yes icon = { using = highlighted_square_selection alwaystransparent = yes } }
+			icon = { position = { -1 -1 } size = { 90 88 } texture = "gfx/interface/hb_kit/gold.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)13')]" alwaystransparent = yes }
 			button = { size = { 88 86 } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" onclick = "[GetScriptedGui('hb_ui_ix_pick').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)13')).End)]" using = tooltip_ne tooltip = "HB_IX_TT_gold" state = { name = _mouse_hierarchy_enter alpha = 0.12 duration = 0.1 } state = { name = _mouse_hierarchy_leave alpha = 0 duration = 0.1 } }
 		}
 		widget = {
 			position = { 529 231 }
 			size = { 88 86 }
-			widget = { position = { 0 0 } size = { 88 86 } alwaystransparent = yes background = { using = entry_bg_simple } }
+			icon = { position = { 0 0 } size = { 88 86 } texture = "gfx/interface/hb_kit/cell.dds" spriteType = Corneredstretched spriteborder = { 4 4 } texture_density = 2 alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/up.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_oil').GetValue, '(CFixedPoint)3'), Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_oil').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_oil').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip'))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_oil').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/dn.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_oil').GetValue, '(CFixedPoint)3'), Not(Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_oil').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_oil').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip')))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_oil').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 6 6 } size = { 30 30 } texture = "gfx/interface/icons/goods_icons/oil.dds" alwaystransparent = yes }
@@ -1569,13 +1568,13 @@ widget = {
 				icon = { position = { 0 0 } size = { 20 20 } texture = "gfx/interface/hb_kit/gold_flat.dds" }
 				textbox = { position = { 0 0 } size = { 20 20 } align = hcenter|vcenter|nobaseline text = "HB_IX_HOLD_B" fontsize = 13 fontcolor = { 0.11 0.08 0.04 1 } }
 			}
-			widget = { position = { -1 -1 } size = { 90 88 } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)14')]" alwaystransparent = yes icon = { using = highlighted_square_selection alwaystransparent = yes } }
+			icon = { position = { -1 -1 } size = { 90 88 } texture = "gfx/interface/hb_kit/gold.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)14')]" alwaystransparent = yes }
 			button = { size = { 88 86 } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" onclick = "[GetScriptedGui('hb_ui_ix_pick').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)14')).End)]" using = tooltip_ne tooltip = "HB_IX_TT_oil" state = { name = _mouse_hierarchy_enter alpha = 0.12 duration = 0.1 } state = { name = _mouse_hierarchy_leave alpha = 0 duration = 0.1 } }
 		}
 		widget = {
 			position = { 623 231 }
 			size = { 88 86 }
-			widget = { position = { 0 0 } size = { 88 86 } alwaystransparent = yes background = { using = entry_bg_simple } }
+			icon = { position = { 0 0 } size = { 88 86 } texture = "gfx/interface/hb_kit/cell.dds" spriteType = Corneredstretched spriteborder = { 4 4 } texture_density = 2 alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/up.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_rubber').GetValue, '(CFixedPoint)3'), Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_rubber').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_rubber').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip'))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_rubber').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/dn.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_rubber').GetValue, '(CFixedPoint)3'), Not(Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_rubber').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_rubber').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip')))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_rubber').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 6 6 } size = { 30 30 } texture = "gfx/interface/icons/goods_icons/rubber.dds" alwaystransparent = yes }
@@ -1590,13 +1589,13 @@ widget = {
 				icon = { position = { 0 0 } size = { 20 20 } texture = "gfx/interface/hb_kit/gold_flat.dds" }
 				textbox = { position = { 0 0 } size = { 20 20 } align = hcenter|vcenter|nobaseline text = "HB_IX_HOLD_B" fontsize = 13 fontcolor = { 0.11 0.08 0.04 1 } }
 			}
-			widget = { position = { -1 -1 } size = { 90 88 } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)15')]" alwaystransparent = yes icon = { using = highlighted_square_selection alwaystransparent = yes } }
+			icon = { position = { -1 -1 } size = { 90 88 } texture = "gfx/interface/hb_kit/gold.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)15')]" alwaystransparent = yes }
 			button = { size = { 88 86 } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" onclick = "[GetScriptedGui('hb_ui_ix_pick').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)15')).End)]" using = tooltip_ne tooltip = "HB_IX_TT_rubber" state = { name = _mouse_hierarchy_enter alpha = 0.12 duration = 0.1 } state = { name = _mouse_hierarchy_leave alpha = 0 duration = 0.1 } }
 		}
 		widget = {
 			position = { 717 231 }
 			size = { 88 86 }
-			widget = { position = { 0 0 } size = { 88 86 } alwaystransparent = yes background = { using = entry_bg_simple } }
+			icon = { position = { 0 0 } size = { 88 86 } texture = "gfx/interface/hb_kit/cell.dds" spriteType = Corneredstretched spriteborder = { 4 4 } texture_density = 2 alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/up.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_wood').GetValue, '(CFixedPoint)3'), Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_wood').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_wood').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip'))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_wood').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/dn.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_wood').GetValue, '(CFixedPoint)3'), Not(Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_wood').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_wood').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip')))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_wood').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 6 6 } size = { 30 30 } texture = "gfx/interface/icons/goods_icons/wood.dds" alwaystransparent = yes }
@@ -1611,15 +1610,16 @@ widget = {
 				icon = { position = { 0 0 } size = { 20 20 } texture = "gfx/interface/hb_kit/gold_flat.dds" }
 				textbox = { position = { 0 0 } size = { 20 20 } align = hcenter|vcenter|nobaseline text = "HB_IX_HOLD_B" fontsize = 13 fontcolor = { 0.11 0.08 0.04 1 } }
 			}
-			widget = { position = { -1 -1 } size = { 90 88 } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)16')]" alwaystransparent = yes icon = { using = highlighted_square_selection alwaystransparent = yes } }
+			icon = { position = { -1 -1 } size = { 90 88 } texture = "gfx/interface/hb_kit/gold.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)16')]" alwaystransparent = yes }
 			button = { size = { 88 86 } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" onclick = "[GetScriptedGui('hb_ui_ix_pick').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)16')).End)]" using = tooltip_ne tooltip = "HB_IX_TT_wood" state = { name = _mouse_hierarchy_enter alpha = 0.12 duration = 0.1 } state = { name = _mouse_hierarchy_leave alpha = 0 duration = 0.1 } }
 		}
-		widget = { position = { 0 325 } size = { 52 86 } alwaystransparent = yes background = { using = default_background } }
+		icon = { position = { 0 325 } size = { 52 86 } texture = "gfx/interface/hb_kit/slab.dds" spriteType = Corneredstretched spriteborder = { 4 4 } texture_density = 2 }
+		icon = { position = { 1 326 } size = { 50 84 } texture = "gfx/interface/hb_kit/bar.dds" alpha = 0.9 }
 		textbox = { position = { 0 325 } size = { 52 86 } align = hcenter|vcenter|nobaseline text = "HB_IX_V_2" default_format = "#b" fontsize = 16 multiline = yes }
 		widget = {
 			position = { 60 325 }
 			size = { 88 86 }
-			widget = { position = { 0 0 } size = { 88 86 } alwaystransparent = yes background = { using = entry_bg_simple } }
+			icon = { position = { 0 0 } size = { 88 86 } texture = "gfx/interface/hb_kit/cell.dds" spriteType = Corneredstretched spriteborder = { 4 4 } texture_density = 2 alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/up.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_textile').GetValue, '(CFixedPoint)3'), Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_textile').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_textile').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip'))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_textile').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/dn.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_textile').GetValue, '(CFixedPoint)3'), Not(Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_textile').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_textile').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip')))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_textile').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 6 6 } size = { 30 30 } texture = "gfx/interface/icons/goods_icons/clothes.dds" alwaystransparent = yes }
@@ -1634,13 +1634,13 @@ widget = {
 				icon = { position = { 0 0 } size = { 20 20 } texture = "gfx/interface/hb_kit/gold_flat.dds" }
 				textbox = { position = { 0 0 } size = { 20 20 } align = hcenter|vcenter|nobaseline text = "HB_IX_HOLD_B" fontsize = 13 fontcolor = { 0.11 0.08 0.04 1 } }
 			}
-			widget = { position = { -1 -1 } size = { 90 88 } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)17')]" alwaystransparent = yes icon = { using = highlighted_square_selection alwaystransparent = yes } }
+			icon = { position = { -1 -1 } size = { 90 88 } texture = "gfx/interface/hb_kit/gold.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)17')]" alwaystransparent = yes }
 			button = { size = { 88 86 } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" onclick = "[GetScriptedGui('hb_ui_ix_pick').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)17')).End)]" using = tooltip_ne tooltip = "HB_IX_TT_textile" state = { name = _mouse_hierarchy_enter alpha = 0.12 duration = 0.1 } state = { name = _mouse_hierarchy_leave alpha = 0 duration = 0.1 } }
 		}
 		widget = {
 			position = { 153 325 }
 			size = { 88 86 }
-			widget = { position = { 0 0 } size = { 88 86 } alwaystransparent = yes background = { using = entry_bg_simple } }
+			icon = { position = { 0 0 } size = { 88 86 } texture = "gfx/interface/hb_kit/cell.dds" spriteType = Corneredstretched spriteborder = { 4 4 } texture_density = 2 alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/up.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_furniture').GetValue, '(CFixedPoint)3'), Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_furniture').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_furniture').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip'))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_furniture').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/dn.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_furniture').GetValue, '(CFixedPoint)3'), Not(Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_furniture').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_furniture').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip')))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_furniture').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 6 6 } size = { 30 30 } texture = "gfx/interface/icons/goods_icons/furniture.dds" alwaystransparent = yes }
@@ -1655,13 +1655,13 @@ widget = {
 				icon = { position = { 0 0 } size = { 20 20 } texture = "gfx/interface/hb_kit/gold_flat.dds" }
 				textbox = { position = { 0 0 } size = { 20 20 } align = hcenter|vcenter|nobaseline text = "HB_IX_HOLD_B" fontsize = 13 fontcolor = { 0.11 0.08 0.04 1 } }
 			}
-			widget = { position = { -1 -1 } size = { 90 88 } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)18')]" alwaystransparent = yes icon = { using = highlighted_square_selection alwaystransparent = yes } }
+			icon = { position = { -1 -1 } size = { 90 88 } texture = "gfx/interface/hb_kit/gold.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)18')]" alwaystransparent = yes }
 			button = { size = { 88 86 } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" onclick = "[GetScriptedGui('hb_ui_ix_pick').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)18')).End)]" using = tooltip_ne tooltip = "HB_IX_TT_furniture" state = { name = _mouse_hierarchy_enter alpha = 0.12 duration = 0.1 } state = { name = _mouse_hierarchy_leave alpha = 0 duration = 0.1 } }
 		}
 		widget = {
 			position = { 247 325 }
 			size = { 88 86 }
-			widget = { position = { 0 0 } size = { 88 86 } alwaystransparent = yes background = { using = entry_bg_simple } }
+			icon = { position = { 0 0 } size = { 88 86 } texture = "gfx/interface/hb_kit/cell.dds" spriteType = Corneredstretched spriteborder = { 4 4 } texture_density = 2 alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/up.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_glass').GetValue, '(CFixedPoint)3'), Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_glass').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_glass').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip'))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_glass').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/dn.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_glass').GetValue, '(CFixedPoint)3'), Not(Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_glass').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_glass').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip')))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_glass').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 6 6 } size = { 30 30 } texture = "gfx/interface/icons/goods_icons/glass.dds" alwaystransparent = yes }
@@ -1676,13 +1676,13 @@ widget = {
 				icon = { position = { 0 0 } size = { 20 20 } texture = "gfx/interface/hb_kit/gold_flat.dds" }
 				textbox = { position = { 0 0 } size = { 20 20 } align = hcenter|vcenter|nobaseline text = "HB_IX_HOLD_B" fontsize = 13 fontcolor = { 0.11 0.08 0.04 1 } }
 			}
-			widget = { position = { -1 -1 } size = { 90 88 } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)19')]" alwaystransparent = yes icon = { using = highlighted_square_selection alwaystransparent = yes } }
+			icon = { position = { -1 -1 } size = { 90 88 } texture = "gfx/interface/hb_kit/gold.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)19')]" alwaystransparent = yes }
 			button = { size = { 88 86 } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" onclick = "[GetScriptedGui('hb_ui_ix_pick').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)19')).End)]" using = tooltip_ne tooltip = "HB_IX_TT_glass" state = { name = _mouse_hierarchy_enter alpha = 0.12 duration = 0.1 } state = { name = _mouse_hierarchy_leave alpha = 0 duration = 0.1 } }
 		}
 		widget = {
 			position = { 341 325 }
 			size = { 88 86 }
-			widget = { position = { 0 0 } size = { 88 86 } alwaystransparent = yes background = { using = entry_bg_simple } }
+			icon = { position = { 0 0 } size = { 88 86 } texture = "gfx/interface/hb_kit/cell.dds" spriteType = Corneredstretched spriteborder = { 4 4 } texture_density = 2 alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/up.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_paper').GetValue, '(CFixedPoint)3'), Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_paper').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_paper').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip'))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_paper').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/dn.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_paper').GetValue, '(CFixedPoint)3'), Not(Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_paper').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_paper').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip')))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_paper').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 6 6 } size = { 30 30 } texture = "gfx/interface/icons/goods_icons/paper.dds" alwaystransparent = yes }
@@ -1697,13 +1697,13 @@ widget = {
 				icon = { position = { 0 0 } size = { 20 20 } texture = "gfx/interface/hb_kit/gold_flat.dds" }
 				textbox = { position = { 0 0 } size = { 20 20 } align = hcenter|vcenter|nobaseline text = "HB_IX_HOLD_B" fontsize = 13 fontcolor = { 0.11 0.08 0.04 1 } }
 			}
-			widget = { position = { -1 -1 } size = { 90 88 } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)20')]" alwaystransparent = yes icon = { using = highlighted_square_selection alwaystransparent = yes } }
+			icon = { position = { -1 -1 } size = { 90 88 } texture = "gfx/interface/hb_kit/gold.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)20')]" alwaystransparent = yes }
 			button = { size = { 88 86 } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" onclick = "[GetScriptedGui('hb_ui_ix_pick').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)20')).End)]" using = tooltip_ne tooltip = "HB_IX_TT_paper" state = { name = _mouse_hierarchy_enter alpha = 0.12 duration = 0.1 } state = { name = _mouse_hierarchy_leave alpha = 0 duration = 0.1 } }
 		}
 		widget = {
 			position = { 435 325 }
 			size = { 88 86 }
-			widget = { position = { 0 0 } size = { 88 86 } alwaystransparent = yes background = { using = entry_bg_simple } }
+			icon = { position = { 0 0 } size = { 88 86 } texture = "gfx/interface/hb_kit/cell.dds" spriteType = Corneredstretched spriteborder = { 4 4 } texture_density = 2 alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/up.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_food').GetValue, '(CFixedPoint)3'), Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_food').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_food').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip'))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_food').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/dn.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_food').GetValue, '(CFixedPoint)3'), Not(Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_food').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_food').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip')))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_food').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 6 6 } size = { 30 30 } texture = "gfx/interface/icons/goods_icons/groceries.dds" alwaystransparent = yes }
@@ -1718,15 +1718,16 @@ widget = {
 				icon = { position = { 0 0 } size = { 20 20 } texture = "gfx/interface/hb_kit/gold_flat.dds" }
 				textbox = { position = { 0 0 } size = { 20 20 } align = hcenter|vcenter|nobaseline text = "HB_IX_HOLD_B" fontsize = 13 fontcolor = { 0.11 0.08 0.04 1 } }
 			}
-			widget = { position = { -1 -1 } size = { 90 88 } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)21')]" alwaystransparent = yes icon = { using = highlighted_square_selection alwaystransparent = yes } }
+			icon = { position = { -1 -1 } size = { 90 88 } texture = "gfx/interface/hb_kit/gold.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)21')]" alwaystransparent = yes }
 			button = { size = { 88 86 } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" onclick = "[GetScriptedGui('hb_ui_ix_pick').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)21')).End)]" using = tooltip_ne tooltip = "HB_IX_TT_food" state = { name = _mouse_hierarchy_enter alpha = 0.12 duration = 0.1 } state = { name = _mouse_hierarchy_leave alpha = 0 duration = 0.1 } }
 		}
-		widget = { position = { 0 419 } size = { 52 86 } alwaystransparent = yes background = { using = default_background } }
+		icon = { position = { 0 419 } size = { 52 86 } texture = "gfx/interface/hb_kit/slab.dds" spriteType = Corneredstretched spriteborder = { 4 4 } texture_density = 2 }
+		icon = { position = { 1 420 } size = { 50 84 } texture = "gfx/interface/hb_kit/bar.dds" alpha = 0.9 }
 		textbox = { position = { 0 419 } size = { 52 86 } align = hcenter|vcenter|nobaseline text = "HB_IX_V_3" default_format = "#b" fontsize = 16 multiline = yes }
 		widget = {
 			position = { 60 419 }
 			size = { 88 86 }
-			widget = { position = { 0 0 } size = { 88 86 } alwaystransparent = yes background = { using = entry_bg_simple } }
+			icon = { position = { 0 0 } size = { 88 86 } texture = "gfx/interface/hb_kit/cell.dds" spriteType = Corneredstretched spriteborder = { 4 4 } texture_density = 2 alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/up.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_steel').GetValue, '(CFixedPoint)3'), Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_steel').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_steel').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip'))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_steel').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/dn.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_steel').GetValue, '(CFixedPoint)3'), Not(Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_steel').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_steel').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip')))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_steel').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 6 6 } size = { 30 30 } texture = "gfx/interface/icons/goods_icons/steel.dds" alwaystransparent = yes }
@@ -1741,13 +1742,13 @@ widget = {
 				icon = { position = { 0 0 } size = { 20 20 } texture = "gfx/interface/hb_kit/gold_flat.dds" }
 				textbox = { position = { 0 0 } size = { 20 20 } align = hcenter|vcenter|nobaseline text = "HB_IX_HOLD_B" fontsize = 13 fontcolor = { 0.11 0.08 0.04 1 } }
 			}
-			widget = { position = { -1 -1 } size = { 90 88 } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)22')]" alwaystransparent = yes icon = { using = highlighted_square_selection alwaystransparent = yes } }
+			icon = { position = { -1 -1 } size = { 90 88 } texture = "gfx/interface/hb_kit/gold.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)22')]" alwaystransparent = yes }
 			button = { size = { 88 86 } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" onclick = "[GetScriptedGui('hb_ui_ix_pick').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)22')).End)]" using = tooltip_ne tooltip = "HB_IX_TT_steel" state = { name = _mouse_hierarchy_enter alpha = 0.12 duration = 0.1 } state = { name = _mouse_hierarchy_leave alpha = 0 duration = 0.1 } }
 		}
 		widget = {
 			position = { 153 419 }
 			size = { 88 86 }
-			widget = { position = { 0 0 } size = { 88 86 } alwaystransparent = yes background = { using = entry_bg_simple } }
+			icon = { position = { 0 0 } size = { 88 86 } texture = "gfx/interface/hb_kit/cell.dds" spriteType = Corneredstretched spriteborder = { 4 4 } texture_density = 2 alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/up.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_tools').GetValue, '(CFixedPoint)3'), Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_tools').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_tools').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip'))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_tools').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/dn.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_tools').GetValue, '(CFixedPoint)3'), Not(Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_tools').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_tools').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip')))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_tools').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 6 6 } size = { 30 30 } texture = "gfx/interface/icons/goods_icons/tools.dds" alwaystransparent = yes }
@@ -1762,13 +1763,13 @@ widget = {
 				icon = { position = { 0 0 } size = { 20 20 } texture = "gfx/interface/hb_kit/gold_flat.dds" }
 				textbox = { position = { 0 0 } size = { 20 20 } align = hcenter|vcenter|nobaseline text = "HB_IX_HOLD_B" fontsize = 13 fontcolor = { 0.11 0.08 0.04 1 } }
 			}
-			widget = { position = { -1 -1 } size = { 90 88 } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)23')]" alwaystransparent = yes icon = { using = highlighted_square_selection alwaystransparent = yes } }
+			icon = { position = { -1 -1 } size = { 90 88 } texture = "gfx/interface/hb_kit/gold.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)23')]" alwaystransparent = yes }
 			button = { size = { 88 86 } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" onclick = "[GetScriptedGui('hb_ui_ix_pick').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)23')).End)]" using = tooltip_ne tooltip = "HB_IX_TT_tools" state = { name = _mouse_hierarchy_enter alpha = 0.12 duration = 0.1 } state = { name = _mouse_hierarchy_leave alpha = 0 duration = 0.1 } }
 		}
 		widget = {
 			position = { 247 419 }
 			size = { 88 86 }
-			widget = { position = { 0 0 } size = { 88 86 } alwaystransparent = yes background = { using = entry_bg_simple } }
+			icon = { position = { 0 0 } size = { 88 86 } texture = "gfx/interface/hb_kit/cell.dds" spriteType = Corneredstretched spriteborder = { 4 4 } texture_density = 2 alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/up.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_motor').GetValue, '(CFixedPoint)3'), Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_motor').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_motor').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip'))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_motor').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/dn.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_motor').GetValue, '(CFixedPoint)3'), Not(Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_motor').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_motor').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip')))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_motor').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 6 6 } size = { 30 30 } texture = "gfx/interface/icons/goods_icons/locomotives.dds" alwaystransparent = yes }
@@ -1783,13 +1784,13 @@ widget = {
 				icon = { position = { 0 0 } size = { 20 20 } texture = "gfx/interface/hb_kit/gold_flat.dds" }
 				textbox = { position = { 0 0 } size = { 20 20 } align = hcenter|vcenter|nobaseline text = "HB_IX_HOLD_B" fontsize = 13 fontcolor = { 0.11 0.08 0.04 1 } }
 			}
-			widget = { position = { -1 -1 } size = { 90 88 } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)24')]" alwaystransparent = yes icon = { using = highlighted_square_selection alwaystransparent = yes } }
+			icon = { position = { -1 -1 } size = { 90 88 } texture = "gfx/interface/hb_kit/gold.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)24')]" alwaystransparent = yes }
 			button = { size = { 88 86 } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" onclick = "[GetScriptedGui('hb_ui_ix_pick').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)24')).End)]" using = tooltip_ne tooltip = "HB_IX_TT_motor" state = { name = _mouse_hierarchy_enter alpha = 0.12 duration = 0.1 } state = { name = _mouse_hierarchy_leave alpha = 0 duration = 0.1 } }
 		}
 		widget = {
 			position = { 341 419 }
 			size = { 88 86 }
-			widget = { position = { 0 0 } size = { 88 86 } alwaystransparent = yes background = { using = entry_bg_simple } }
+			icon = { position = { 0 0 } size = { 88 86 } texture = "gfx/interface/hb_kit/cell.dds" spriteType = Corneredstretched spriteborder = { 4 4 } texture_density = 2 alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/up.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_auto').GetValue, '(CFixedPoint)3'), Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_auto').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_auto').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip'))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_auto').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/dn.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_auto').GetValue, '(CFixedPoint)3'), Not(Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_auto').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_auto').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip')))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_auto').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 6 6 } size = { 30 30 } texture = "gfx/interface/icons/goods_icons/automobiles.dds" alwaystransparent = yes }
@@ -1804,13 +1805,13 @@ widget = {
 				icon = { position = { 0 0 } size = { 20 20 } texture = "gfx/interface/hb_kit/gold_flat.dds" }
 				textbox = { position = { 0 0 } size = { 20 20 } align = hcenter|vcenter|nobaseline text = "HB_IX_HOLD_B" fontsize = 13 fontcolor = { 0.11 0.08 0.04 1 } }
 			}
-			widget = { position = { -1 -1 } size = { 90 88 } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)25')]" alwaystransparent = yes icon = { using = highlighted_square_selection alwaystransparent = yes } }
+			icon = { position = { -1 -1 } size = { 90 88 } texture = "gfx/interface/hb_kit/gold.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)25')]" alwaystransparent = yes }
 			button = { size = { 88 86 } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" onclick = "[GetScriptedGui('hb_ui_ix_pick').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)25')).End)]" using = tooltip_ne tooltip = "HB_IX_TT_auto" state = { name = _mouse_hierarchy_enter alpha = 0.12 duration = 0.1 } state = { name = _mouse_hierarchy_leave alpha = 0 duration = 0.1 } }
 		}
 		widget = {
 			position = { 435 419 }
 			size = { 88 86 }
-			widget = { position = { 0 0 } size = { 88 86 } alwaystransparent = yes background = { using = entry_bg_simple } }
+			icon = { position = { 0 0 } size = { 88 86 } texture = "gfx/interface/hb_kit/cell.dds" spriteType = Corneredstretched spriteborder = { 4 4 } texture_density = 2 alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/up.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_chem').GetValue, '(CFixedPoint)3'), Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_chem').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_chem').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip'))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_chem').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/dn.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_chem').GetValue, '(CFixedPoint)3'), Not(Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_chem').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_chem').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip')))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_chem').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 6 6 } size = { 30 30 } texture = "gfx/interface/icons/goods_icons/fertilizer.dds" alwaystransparent = yes }
@@ -1825,13 +1826,13 @@ widget = {
 				icon = { position = { 0 0 } size = { 20 20 } texture = "gfx/interface/hb_kit/gold_flat.dds" }
 				textbox = { position = { 0 0 } size = { 20 20 } align = hcenter|vcenter|nobaseline text = "HB_IX_HOLD_B" fontsize = 13 fontcolor = { 0.11 0.08 0.04 1 } }
 			}
-			widget = { position = { -1 -1 } size = { 90 88 } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)26')]" alwaystransparent = yes icon = { using = highlighted_square_selection alwaystransparent = yes } }
+			icon = { position = { -1 -1 } size = { 90 88 } texture = "gfx/interface/hb_kit/gold.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)26')]" alwaystransparent = yes }
 			button = { size = { 88 86 } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" onclick = "[GetScriptedGui('hb_ui_ix_pick').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)26')).End)]" using = tooltip_ne tooltip = "HB_IX_TT_chem" state = { name = _mouse_hierarchy_enter alpha = 0.12 duration = 0.1 } state = { name = _mouse_hierarchy_leave alpha = 0 duration = 0.1 } }
 		}
 		widget = {
 			position = { 529 419 }
 			size = { 88 86 }
-			widget = { position = { 0 0 } size = { 88 86 } alwaystransparent = yes background = { using = entry_bg_simple } }
+			icon = { position = { 0 0 } size = { 88 86 } texture = "gfx/interface/hb_kit/cell.dds" spriteType = Corneredstretched spriteborder = { 4 4 } texture_density = 2 alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/up.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_electric').GetValue, '(CFixedPoint)3'), Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_electric').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_electric').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip'))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_electric').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/dn.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_electric').GetValue, '(CFixedPoint)3'), Not(Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_electric').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_electric').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip')))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_electric').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 6 6 } size = { 30 30 } texture = "gfx/interface/icons/goods_icons/telephones.dds" alwaystransparent = yes }
@@ -1846,13 +1847,13 @@ widget = {
 				icon = { position = { 0 0 } size = { 20 20 } texture = "gfx/interface/hb_kit/gold_flat.dds" }
 				textbox = { position = { 0 0 } size = { 20 20 } align = hcenter|vcenter|nobaseline text = "HB_IX_HOLD_B" fontsize = 13 fontcolor = { 0.11 0.08 0.04 1 } }
 			}
-			widget = { position = { -1 -1 } size = { 90 88 } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)27')]" alwaystransparent = yes icon = { using = highlighted_square_selection alwaystransparent = yes } }
+			icon = { position = { -1 -1 } size = { 90 88 } texture = "gfx/interface/hb_kit/gold.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)27')]" alwaystransparent = yes }
 			button = { size = { 88 86 } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" onclick = "[GetScriptedGui('hb_ui_ix_pick').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)27')).End)]" using = tooltip_ne tooltip = "HB_IX_TT_electric" state = { name = _mouse_hierarchy_enter alpha = 0.12 duration = 0.1 } state = { name = _mouse_hierarchy_leave alpha = 0 duration = 0.1 } }
 		}
 		widget = {
 			position = { 623 419 }
 			size = { 88 86 }
-			widget = { position = { 0 0 } size = { 88 86 } alwaystransparent = yes background = { using = entry_bg_simple } }
+			icon = { position = { 0 0 } size = { 88 86 } texture = "gfx/interface/hb_kit/cell.dds" spriteType = Corneredstretched spriteborder = { 4 4 } texture_density = 2 alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/up.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_power').GetValue, '(CFixedPoint)3'), Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_power').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_power').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip'))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_power').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/dn.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_power').GetValue, '(CFixedPoint)3'), Not(Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_power').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_power').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip')))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_power').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 6 6 } size = { 30 30 } texture = "gfx/interface/icons/goods_icons/electricity.dds" alwaystransparent = yes }
@@ -1867,13 +1868,13 @@ widget = {
 				icon = { position = { 0 0 } size = { 20 20 } texture = "gfx/interface/hb_kit/gold_flat.dds" }
 				textbox = { position = { 0 0 } size = { 20 20 } align = hcenter|vcenter|nobaseline text = "HB_IX_HOLD_B" fontsize = 13 fontcolor = { 0.11 0.08 0.04 1 } }
 			}
-			widget = { position = { -1 -1 } size = { 90 88 } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)28')]" alwaystransparent = yes icon = { using = highlighted_square_selection alwaystransparent = yes } }
+			icon = { position = { -1 -1 } size = { 90 88 } texture = "gfx/interface/hb_kit/gold.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)28')]" alwaystransparent = yes }
 			button = { size = { 88 86 } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" onclick = "[GetScriptedGui('hb_ui_ix_pick').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)28')).End)]" using = tooltip_ne tooltip = "HB_IX_TT_power" state = { name = _mouse_hierarchy_enter alpha = 0.12 duration = 0.1 } state = { name = _mouse_hierarchy_leave alpha = 0 duration = 0.1 } }
 		}
 		widget = {
 			position = { 717 419 }
 			size = { 88 86 }
-			widget = { position = { 0 0 } size = { 88 86 } alwaystransparent = yes background = { using = entry_bg_simple } }
+			icon = { position = { 0 0 } size = { 88 86 } texture = "gfx/interface/hb_kit/cell.dds" spriteType = Corneredstretched spriteborder = { 4 4 } texture_density = 2 alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/up.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_explosive').GetValue, '(CFixedPoint)3'), Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_explosive').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_explosive').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip'))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_explosive').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/dn.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_explosive').GetValue, '(CFixedPoint)3'), Not(Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_explosive').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_explosive').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip')))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_explosive').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 6 6 } size = { 30 30 } texture = "gfx/interface/icons/goods_icons/explosives.dds" alwaystransparent = yes }
@@ -1888,15 +1889,16 @@ widget = {
 				icon = { position = { 0 0 } size = { 20 20 } texture = "gfx/interface/hb_kit/gold_flat.dds" }
 				textbox = { position = { 0 0 } size = { 20 20 } align = hcenter|vcenter|nobaseline text = "HB_IX_HOLD_B" fontsize = 13 fontcolor = { 0.11 0.08 0.04 1 } }
 			}
-			widget = { position = { -1 -1 } size = { 90 88 } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)29')]" alwaystransparent = yes icon = { using = highlighted_square_selection alwaystransparent = yes } }
+			icon = { position = { -1 -1 } size = { 90 88 } texture = "gfx/interface/hb_kit/gold.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)29')]" alwaystransparent = yes }
 			button = { size = { 88 86 } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" onclick = "[GetScriptedGui('hb_ui_ix_pick').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)29')).End)]" using = tooltip_ne tooltip = "HB_IX_TT_explosive" state = { name = _mouse_hierarchy_enter alpha = 0.12 duration = 0.1 } state = { name = _mouse_hierarchy_leave alpha = 0 duration = 0.1 } }
 		}
-		widget = { position = { 0 513 } size = { 52 86 } alwaystransparent = yes background = { using = default_background } }
+		icon = { position = { 0 513 } size = { 52 86 } texture = "gfx/interface/hb_kit/slab.dds" spriteType = Corneredstretched spriteborder = { 4 4 } texture_density = 2 }
+		icon = { position = { 1 514 } size = { 50 84 } texture = "gfx/interface/hb_kit/bar.dds" alpha = 0.9 }
 		textbox = { position = { 0 513 } size = { 52 86 } align = hcenter|vcenter|nobaseline text = "HB_IX_V_4" default_format = "#b" fontsize = 16 multiline = yes }
 		widget = {
 			position = { 60 513 }
 			size = { 88 86 }
-			widget = { position = { 0 0 } size = { 88 86 } alwaystransparent = yes background = { using = entry_bg_simple } }
+			icon = { position = { 0 0 } size = { 88 86 } texture = "gfx/interface/hb_kit/cell.dds" spriteType = Corneredstretched spriteborder = { 4 4 } texture_density = 2 alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/up.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_arms').GetValue, '(CFixedPoint)3'), Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_arms').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_arms').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip'))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_arms').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/dn.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_arms').GetValue, '(CFixedPoint)3'), Not(Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_arms').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_arms').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip')))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_arms').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 6 6 } size = { 30 30 } texture = "gfx/interface/icons/goods_icons/small_arms.dds" alwaystransparent = yes }
@@ -1911,13 +1913,13 @@ widget = {
 				icon = { position = { 0 0 } size = { 20 20 } texture = "gfx/interface/hb_kit/gold_flat.dds" }
 				textbox = { position = { 0 0 } size = { 20 20 } align = hcenter|vcenter|nobaseline text = "HB_IX_HOLD_B" fontsize = 13 fontcolor = { 0.11 0.08 0.04 1 } }
 			}
-			widget = { position = { -1 -1 } size = { 90 88 } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)30')]" alwaystransparent = yes icon = { using = highlighted_square_selection alwaystransparent = yes } }
+			icon = { position = { -1 -1 } size = { 90 88 } texture = "gfx/interface/hb_kit/gold.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)30')]" alwaystransparent = yes }
 			button = { size = { 88 86 } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" onclick = "[GetScriptedGui('hb_ui_ix_pick').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)30')).End)]" using = tooltip_ne tooltip = "HB_IX_TT_arms" state = { name = _mouse_hierarchy_enter alpha = 0.12 duration = 0.1 } state = { name = _mouse_hierarchy_leave alpha = 0 duration = 0.1 } }
 		}
 		widget = {
 			position = { 153 513 }
 			size = { 88 86 }
-			widget = { position = { 0 0 } size = { 88 86 } alwaystransparent = yes background = { using = entry_bg_simple } }
+			icon = { position = { 0 0 } size = { 88 86 } texture = "gfx/interface/hb_kit/cell.dds" spriteType = Corneredstretched spriteborder = { 4 4 } texture_density = 2 alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/up.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_gun').GetValue, '(CFixedPoint)3'), Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_gun').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_gun').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip'))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_gun').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/dn.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_gun').GetValue, '(CFixedPoint)3'), Not(Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_gun').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_gun').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip')))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_gun').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 6 6 } size = { 30 30 } texture = "gfx/interface/icons/goods_icons/artillery.dds" alwaystransparent = yes }
@@ -1932,13 +1934,13 @@ widget = {
 				icon = { position = { 0 0 } size = { 20 20 } texture = "gfx/interface/hb_kit/gold_flat.dds" }
 				textbox = { position = { 0 0 } size = { 20 20 } align = hcenter|vcenter|nobaseline text = "HB_IX_HOLD_B" fontsize = 13 fontcolor = { 0.11 0.08 0.04 1 } }
 			}
-			widget = { position = { -1 -1 } size = { 90 88 } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)31')]" alwaystransparent = yes icon = { using = highlighted_square_selection alwaystransparent = yes } }
+			icon = { position = { -1 -1 } size = { 90 88 } texture = "gfx/interface/hb_kit/gold.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)31')]" alwaystransparent = yes }
 			button = { size = { 88 86 } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" onclick = "[GetScriptedGui('hb_ui_ix_pick').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)31')).End)]" using = tooltip_ne tooltip = "HB_IX_TT_gun" state = { name = _mouse_hierarchy_enter alpha = 0.12 duration = 0.1 } state = { name = _mouse_hierarchy_leave alpha = 0 duration = 0.1 } }
 		}
 		widget = {
 			position = { 247 513 }
 			size = { 88 86 }
-			widget = { position = { 0 0 } size = { 88 86 } alwaystransparent = yes background = { using = entry_bg_simple } }
+			icon = { position = { 0 0 } size = { 88 86 } texture = "gfx/interface/hb_kit/cell.dds" spriteType = Corneredstretched spriteborder = { 4 4 } texture_density = 2 alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/up.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_ammo').GetValue, '(CFixedPoint)3'), Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_ammo').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_ammo').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip'))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_ammo').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/dn.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_ammo').GetValue, '(CFixedPoint)3'), Not(Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_ammo').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_ammo').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip')))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_ammo').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 6 6 } size = { 30 30 } texture = "gfx/interface/icons/goods_icons/ammunition.dds" alwaystransparent = yes }
@@ -1953,15 +1955,16 @@ widget = {
 				icon = { position = { 0 0 } size = { 20 20 } texture = "gfx/interface/hb_kit/gold_flat.dds" }
 				textbox = { position = { 0 0 } size = { 20 20 } align = hcenter|vcenter|nobaseline text = "HB_IX_HOLD_B" fontsize = 13 fontcolor = { 0.11 0.08 0.04 1 } }
 			}
-			widget = { position = { -1 -1 } size = { 90 88 } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)32')]" alwaystransparent = yes icon = { using = highlighted_square_selection alwaystransparent = yes } }
+			icon = { position = { -1 -1 } size = { 90 88 } texture = "gfx/interface/hb_kit/gold.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)32')]" alwaystransparent = yes }
 			button = { size = { 88 86 } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" onclick = "[GetScriptedGui('hb_ui_ix_pick').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)32')).End)]" using = tooltip_ne tooltip = "HB_IX_TT_ammo" state = { name = _mouse_hierarchy_enter alpha = 0.12 duration = 0.1 } state = { name = _mouse_hierarchy_leave alpha = 0 duration = 0.1 } }
 		}
-		widget = { position = { 0 607 } size = { 52 86 } alwaystransparent = yes background = { using = default_background } }
+		icon = { position = { 0 607 } size = { 52 86 } texture = "gfx/interface/hb_kit/slab.dds" spriteType = Corneredstretched spriteborder = { 4 4 } texture_density = 2 }
+		icon = { position = { 1 608 } size = { 50 84 } texture = "gfx/interface/hb_kit/bar.dds" alpha = 0.9 }
 		textbox = { position = { 0 607 } size = { 52 86 } align = hcenter|vcenter|nobaseline text = "HB_IX_V_5" default_format = "#b" fontsize = 16 multiline = yes }
 		widget = {
 			position = { 60 607 }
 			size = { 88 86 }
-			widget = { position = { 0 0 } size = { 88 86 } alwaystransparent = yes background = { using = entry_bg_simple } }
+			icon = { position = { 0 0 } size = { 88 86 } texture = "gfx/interface/hb_kit/cell.dds" spriteType = Corneredstretched spriteborder = { 4 4 } texture_density = 2 alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/up.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_rail').GetValue, '(CFixedPoint)3'), Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_rail').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_rail').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip'))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_rail').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/dn.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_rail').GetValue, '(CFixedPoint)3'), Not(Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_rail').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_rail').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip')))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_rail').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 6 6 } size = { 30 30 } texture = "gfx/interface/icons/goods_icons/transportation.dds" alwaystransparent = yes }
@@ -1976,13 +1979,13 @@ widget = {
 				icon = { position = { 0 0 } size = { 20 20 } texture = "gfx/interface/hb_kit/gold_flat.dds" }
 				textbox = { position = { 0 0 } size = { 20 20 } align = hcenter|vcenter|nobaseline text = "HB_IX_HOLD_B" fontsize = 13 fontcolor = { 0.11 0.08 0.04 1 } }
 			}
-			widget = { position = { -1 -1 } size = { 90 88 } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)33')]" alwaystransparent = yes icon = { using = highlighted_square_selection alwaystransparent = yes } }
+			icon = { position = { -1 -1 } size = { 90 88 } texture = "gfx/interface/hb_kit/gold.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)33')]" alwaystransparent = yes }
 			button = { size = { 88 86 } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" onclick = "[GetScriptedGui('hb_ui_ix_pick').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)33')).End)]" using = tooltip_ne tooltip = "HB_IX_TT_rail" state = { name = _mouse_hierarchy_enter alpha = 0.12 duration = 0.1 } state = { name = _mouse_hierarchy_leave alpha = 0 duration = 0.1 } }
 		}
 		widget = {
 			position = { 153 607 }
 			size = { 88 86 }
-			widget = { position = { 0 0 } size = { 88 86 } alwaystransparent = yes background = { using = entry_bg_simple } }
+			icon = { position = { 0 0 } size = { 88 86 } texture = "gfx/interface/hb_kit/cell.dds" spriteType = Corneredstretched spriteborder = { 4 4 } texture_density = 2 alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/up.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_ship').GetValue, '(CFixedPoint)3'), Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_ship').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_ship').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip'))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_ship').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/dn.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_ship').GetValue, '(CFixedPoint)3'), Not(Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_ship').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_ship').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip')))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_ship').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 6 6 } size = { 30 30 } texture = "gfx/interface/icons/goods_icons/merchant_marine.dds" alwaystransparent = yes }
@@ -1997,13 +2000,13 @@ widget = {
 				icon = { position = { 0 0 } size = { 20 20 } texture = "gfx/interface/hb_kit/gold_flat.dds" }
 				textbox = { position = { 0 0 } size = { 20 20 } align = hcenter|vcenter|nobaseline text = "HB_IX_HOLD_B" fontsize = 13 fontcolor = { 0.11 0.08 0.04 1 } }
 			}
-			widget = { position = { -1 -1 } size = { 90 88 } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)34')]" alwaystransparent = yes icon = { using = highlighted_square_selection alwaystransparent = yes } }
+			icon = { position = { -1 -1 } size = { 90 88 } texture = "gfx/interface/hb_kit/gold.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)34')]" alwaystransparent = yes }
 			button = { size = { 88 86 } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" onclick = "[GetScriptedGui('hb_ui_ix_pick').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)34')).End)]" using = tooltip_ne tooltip = "HB_IX_TT_ship" state = { name = _mouse_hierarchy_enter alpha = 0.12 duration = 0.1 } state = { name = _mouse_hierarchy_leave alpha = 0 duration = 0.1 } }
 		}
 		widget = {
 			position = { 247 607 }
 			size = { 88 86 }
-			widget = { position = { 0 0 } size = { 88 86 } alwaystransparent = yes background = { using = entry_bg_simple } }
+			icon = { position = { 0 0 } size = { 88 86 } texture = "gfx/interface/hb_kit/cell.dds" spriteType = Corneredstretched spriteborder = { 4 4 } texture_density = 2 alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/up.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_port').GetValue, '(CFixedPoint)3'), Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_port').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_port').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip'))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_port').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 1 1 } size = { 86 84 } texture = "gfx/interface/hb_kit/dn.dds" visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_age_port').GetValue, '(CFixedPoint)3'), Not(Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_port').GetValue, '(CFixedPoint)0'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_chg_port').GetValue, '(CFixedPoint)0')), GetVariableSystem.Exists('hb_ix_flip')))))]" alpha = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_al_port').GetValue)]" alwaystransparent = yes }
 			icon = { position = { 6 6 } size = { 30 30 } texture = "gfx/interface/icons/goods_icons/clippers.dds" alwaystransparent = yes }
@@ -2018,7 +2021,7 @@ widget = {
 				icon = { position = { 0 0 } size = { 20 20 } texture = "gfx/interface/hb_kit/gold_flat.dds" }
 				textbox = { position = { 0 0 } size = { 20 20 } align = hcenter|vcenter|nobaseline text = "HB_IX_HOLD_B" fontsize = 13 fontcolor = { 0.11 0.08 0.04 1 } }
 			}
-			widget = { position = { -1 -1 } size = { 90 88 } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)35')]" alwaystransparent = yes icon = { using = highlighted_square_selection alwaystransparent = yes } }
+			icon = { position = { -1 -1 } size = { 90 88 } texture = "gfx/interface/hb_kit/gold.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)35')]" alwaystransparent = yes }
 			button = { size = { 88 86 } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" onclick = "[GetScriptedGui('hb_ui_ix_pick').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)35')).End)]" using = tooltip_ne tooltip = "HB_IX_TT_port" state = { name = _mouse_hierarchy_enter alpha = 0.12 duration = 0.1 } state = { name = _mouse_hierarchy_leave alpha = 0 duration = 0.1 } }
 		}
 	}
@@ -2026,7 +2029,7 @@ widget = {
 		position = { 22 174 }
 		size = { 806 772 }
 		visible = "[GetVariableSystem.HasValue('hb_ix_tab', '1')]"
-		widget = { position = { 0 0 } size = { 806 700 } alwaystransparent = yes background = { using = entry_bg_simple } }
+		icon = { position = { 0 0 } size = { 806 700 } texture = "gfx/interface/hb_kit/pit.dds" spriteType = Corneredstretched spriteborder = { 4 4 } texture_density = 2 }
 		textbox = { position = { 66 10 } size = { 240 24 } align = left|vcenter|nobaseline text = "HB_IX_C_NAME" fontsize = 13 alpha = 0.7 }
 		textbox = { position = { 320 10 } size = { 120 24 } align = right|vcenter|nobaseline text = "HB_IX_C_PX" fontsize = 13 alpha = 0.7 }
 		textbox = { position = { 460 10 } size = { 120 24 } align = right|vcenter|nobaseline text = "HB_IX_C_CHG" fontsize = 13 alpha = 0.7 }
@@ -2049,7 +2052,7 @@ widget = {
 		position = { 22 174 }
 		size = { 806 772 }
 		visible = "[GetVariableSystem.HasValue('hb_ix_tab', '2')]"
-		widget = { position = { 0 0 } size = { 806 700 } alwaystransparent = yes background = { using = entry_bg_simple } }
+		icon = { position = { 0 0 } size = { 806 700 } texture = "gfx/interface/hb_kit/pit.dds" spriteType = Corneredstretched spriteborder = { 4 4 } texture_density = 2 }
 		textbox = { position = { 16 12 } size = { 170 20 } align = left|vcenter|nobaseline text = "HB_IX_HOLD" fontsize = 13 alpha = 0.7 }
 		textbox = { position = { 16 32 } size = { 180 32 } align = left|vcenter|nobaseline raw_text = "@money![GetPlayer.MakeScope.Var('hb_ix_val').GetValue|D]" default_format = "#variable" fontsize = 24 }
 		textbox = { position = { 206 12 } size = { 170 20 } align = left|vcenter|nobaseline text = "HB_IX_L_COST" fontsize = 13 alpha = 0.7 }
@@ -2594,7 +2597,7 @@ widget = {
 	widget = {
 		position = { 846 174 }
 		size = { 420 812 }
-		widget = { position = { 0 0 } size = { 420 812 } alwaystransparent = yes background = { using = entry_bg_simple } }
+		icon = { position = { 0 0 } size = { 420 812 } texture = "gfx/interface/hb_kit/pit.dds" spriteType = Corneredstretched spriteborder = { 4 4 } texture_density = 2 }
 		icon = { position = { 16 16 } size = { 52 52 } texture = "gfx/interface/icons/goods_icons/gold.dds" visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)99')]" }
 		icon = { position = { 16 16 } size = { 52 52 } texture = "gfx/interface/icons/goods_icons/grain.dds" visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)1')]" }
 		icon = { position = { 16 16 } size = { 52 52 } texture = "gfx/interface/icons/goods_icons/fabric.dds" visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_sel').GetValue, '(CFixedPoint)2')]" }
@@ -2824,34 +2827,32 @@ widget = {
 			textbox = { position = { 0 0 } size = { 74 24 } align = right|vcenter|nobaseline raw_text = "#N [SelectLocalization(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_s_q4').GetValue, '(CFixedPoint)-0.05'), 'HB_SG_U', 'HB_SG_D')][Max_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_s_q4').GetValue, Negate_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_s_q4').GetValue))|1]%#!" fontsize = 14 visible = "[Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_s_q4').GetValue, '(CFixedPoint)-0.05'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_s_q4').GetValue, '(CFixedPoint)-0.05')), GetVariableSystem.Exists('hb_ix_flip')))]" }
 			textbox = { position = { 0 0 } size = { 74 24 } align = right|vcenter|nobaseline raw_text = "#P [SelectLocalization(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_s_q4').GetValue, '(CFixedPoint)-0.05'), 'HB_SG_U', 'HB_SG_D')][Max_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_s_q4').GetValue, Negate_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_s_q4').GetValue))|1]%#!" fontsize = 14 visible = "[Not(Or(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_s_q4').GetValue, '(CFixedPoint)-0.05'), Not(GetVariableSystem.Exists('hb_ix_flip'))), And(Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_s_q4').GetValue, '(CFixedPoint)-0.05')), GetVariableSystem.Exists('hb_ix_flip'))))]" }
 		}
-		button = {
+		widget = {
 			position = { 16 396 }
 			size = { 190 40 }
-			using = default_button
-			onclick = "[GetScriptedGui('hb_ui_ix_side').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)1')).End)]"
-			textbox = { position = { 4 0 } size = { 182 40 } align = hcenter|vcenter|nobaseline text = "HB_IX_BUY" alwaystransparent = yes elide = right fontsize_min = 11 }
+			widget = { size = { 100% 100% } alwaystransparent = yes visible = "[Not(GreaterThan_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_side').GetValue, '(CFixedPoint)0'))]" background = { texture = "gfx/interface/hb_kit/btn.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 } }
+			widget = { size = { 100% 100% } alwaystransparent = yes visible = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_side').GetValue, '(CFixedPoint)0')]" background = { texture = "gfx/interface/hb_kit/btn_teal.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 } }
+			textbox = { position = { 4 0 } size = { 182 40 } align = hcenter|vcenter|nobaseline text = "HB_IX_BUY" alwaystransparent = yes elide = right }
 
-			widget = { position = { 0 0 } size = { 190 40 } visible = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_side').GetValue, '(CFixedPoint)0')]" alwaystransparent = yes icon = { using = highlighted_square_selection alwaystransparent = yes } }
+			button = { size = { 100% 100% } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" onclick = "[GetScriptedGui('hb_ui_ix_side').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)1')).End)]" state = { name = _mouse_hierarchy_enter alpha = 0.14 duration = 0.1 } state = { name = _mouse_hierarchy_leave alpha = 0 duration = 0.1 } }
 		}
-		button = {
+		widget = {
 			position = { 212 396 }
 			size = { 192 40 }
-			using = default_button
-			using = tooltip_ne
-			tooltip = "HB_IX_HAVE"
-			enabled = "[GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_s_val').GetValue, '(CFixedPoint)1')]"
-			onclick = "[GetScriptedGui('hb_ui_ix_side').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)-1')).End)]"
-			textbox = { position = { 4 0 } size = { 184 40 } align = hcenter|vcenter|nobaseline text = "HB_IX_SELL" alwaystransparent = yes elide = right fontsize_min = 11 alpha = "[Select_float(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_s_val').GetValue, '(CFixedPoint)1'), '(float)1', '(float)0.7')]" }
+			widget = { size = { 100% 100% } alwaystransparent = yes visible = "[Not(Not(GreaterThan_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_side').GetValue, '(CFixedPoint)0')))]" background = { texture = "gfx/interface/hb_kit/btn.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 } }
+			widget = { size = { 100% 100% } alwaystransparent = yes visible = "[Not(GreaterThan_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_side').GetValue, '(CFixedPoint)0'))]" background = { texture = "gfx/interface/hb_kit/btn_teal.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 } }
+			widget = { size = { 100% 100% } alwaystransparent = yes visible = "[Not(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_s_val').GetValue, '(CFixedPoint)1'))]" background = { texture = "gfx/interface/hb_kit/btn_off.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 } }
+			textbox = { alpha = "[Select_float(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_s_val').GetValue, '(CFixedPoint)1'), '(float)1', '(float)0.45')]" position = { 4 0 } size = { 184 40 } align = hcenter|vcenter|nobaseline text = "HB_IX_SELL" alwaystransparent = yes elide = right }
 
-			widget = { position = { 0 0 } size = { 192 40 } visible = "[Not(GreaterThan_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_side').GetValue, '(CFixedPoint)0'))]" alwaystransparent = yes icon = { using = highlighted_square_selection alwaystransparent = yes } }
+			button = { size = { 100% 100% } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" using = tooltip_ne tooltip = "HB_IX_HAVE" enabled = "[GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_s_val').GetValue, '(CFixedPoint)1')]" onclick = "[GetScriptedGui('hb_ui_ix_side').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)-1')).End)]" state = { name = _mouse_hierarchy_enter alpha = 0.14 duration = 0.1 } state = { name = _mouse_hierarchy_leave alpha = 0 duration = 0.1 } }
 		}
 		textbox = { position = { 16 446 } size = { 100 32 } align = left|vcenter|nobaseline text = "HB_IX_AMT" fontsize = 15 }
 		textbox = { position = { 120 442 } size = { 284 36 } align = right|vcenter|nobaseline raw_text = "@money![GetPlayer.MakeScope.Var('hb_ix_amt').GetValue|D]" default_format = "#variable" fontsize = 26 }
 		widget = {
 			position = { 20 482 }
 			size = { 380 24 }
-			gold_progressbar_horizontal = { position = { 0 7 } size = { 380 10 } alwaystransparent = yes blockoverride "values" { min = 0 max = 1 value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_o_pct').GetValue)]" } }
-			progressbar = { position = { 0 0 } size = { 380 24 } direction = horizontal min = 0 max = 1 value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_o_pct').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/clear.dds" spriteType = Corneredstretched spriteborder = { 0 0 } marker = { icon = { size = { 40 20 } widgetanchor = center parentanchor = vcenter texture = "gfx/interface/progressbar/progressbar_marker.dds" } } }
+			icon = { position = { 0 8 } size = { 380 8 } texture = "gfx/interface/hb_kit/track_dark.dds" spriteType = Corneredstretched spriteborder = { 3 3 } texture_density = 2 }
+			progressbar = { position = { 0 0 } size = { 380 24 } direction = horizontal min = 0 max = 1 value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('hb_ix_o_pct').GetValue)]" skip_initial_animation = yes alwaystransparent = yes noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" progresstexture = "gfx/interface/hb_kit/clear.dds" spriteType = Corneredstretched spriteborder = { 0 0 } marker = { icon = { size = { 14 22 } widgetanchor = center parentanchor = vcenter texture = "gfx/interface/hb_kit/ball.dds" } } }
 			button = { position = { 0 0 } size = { 10 24 } texture = "gfx/interface/icons/generic_icons/transparent.dds" effectname = "NoHighlight" using = tooltip_ne tooltip = "HB_IX_SLIDE_TT" onclick = "[GetScriptedGui('hb_ui_ix_pct').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)0')).End)]" }
 			button = { position = { 10 0 } size = { 18 24 } texture = "gfx/interface/icons/generic_icons/transparent.dds" effectname = "NoHighlight" using = tooltip_ne tooltip = "HB_IX_SLIDE_TT" onclick = "[GetScriptedGui('hb_ui_ix_pct').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)5')).End)]" }
 			button = { position = { 28 0 } size = { 20 24 } texture = "gfx/interface/icons/generic_icons/transparent.dds" effectname = "NoHighlight" using = tooltip_ne tooltip = "HB_IX_SLIDE_TT" onclick = "[GetScriptedGui('hb_ui_ix_pct').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)10')).End)]" }
@@ -2874,45 +2875,45 @@ widget = {
 			button = { position = { 352 0 } size = { 18 24 } texture = "gfx/interface/icons/generic_icons/transparent.dds" effectname = "NoHighlight" using = tooltip_ne tooltip = "HB_IX_SLIDE_TT" onclick = "[GetScriptedGui('hb_ui_ix_pct').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)95')).End)]" }
 			button = { position = { 370 0 } size = { 10 24 } texture = "gfx/interface/icons/generic_icons/transparent.dds" effectname = "NoHighlight" using = tooltip_ne tooltip = "HB_IX_SLIDE_TT" onclick = "[GetScriptedGui('hb_ui_ix_pct').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)100')).End)]" }
 		}
-		button = {
+		widget = {
 			position = { 16 514 }
 			size = { 73 38 }
-			using = default_button
-			onclick = "[GetScriptedGui('hb_ui_ix_add').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)10000')).End)]"
-			textbox = { position = { 4 0 } size = { 65 38 } align = hcenter|vcenter|nobaseline text = "HB_IX_A_1" fontsize = 14 alwaystransparent = yes elide = right fontsize_min = 11 }
+			widget = { size = { 100% 100% } alwaystransparent = yes background = { texture = "gfx/interface/hb_kit/btn.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 } }
+			textbox = { position = { 4 0 } size = { 65 38 } align = hcenter|vcenter|nobaseline text = "HB_IX_A_1" fontsize = 14 alwaystransparent = yes elide = right }
 
+			button = { size = { 100% 100% } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" onclick = "[GetScriptedGui('hb_ui_ix_add').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)10000')).End)]" state = { name = _mouse_hierarchy_enter alpha = 0.14 duration = 0.1 } state = { name = _mouse_hierarchy_leave alpha = 0 duration = 0.1 } }
 		}
-		button = {
+		widget = {
 			position = { 94 514 }
 			size = { 73 38 }
-			using = default_button
-			onclick = "[GetScriptedGui('hb_ui_ix_add').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)100000')).End)]"
-			textbox = { position = { 4 0 } size = { 65 38 } align = hcenter|vcenter|nobaseline text = "HB_IX_A_2" fontsize = 14 alwaystransparent = yes elide = right fontsize_min = 11 }
+			widget = { size = { 100% 100% } alwaystransparent = yes background = { texture = "gfx/interface/hb_kit/btn.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 } }
+			textbox = { position = { 4 0 } size = { 65 38 } align = hcenter|vcenter|nobaseline text = "HB_IX_A_2" fontsize = 14 alwaystransparent = yes elide = right }
 
+			button = { size = { 100% 100% } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" onclick = "[GetScriptedGui('hb_ui_ix_add').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)100000')).End)]" state = { name = _mouse_hierarchy_enter alpha = 0.14 duration = 0.1 } state = { name = _mouse_hierarchy_leave alpha = 0 duration = 0.1 } }
 		}
-		button = {
+		widget = {
 			position = { 172 514 }
 			size = { 73 38 }
-			using = default_button
-			onclick = "[GetScriptedGui('hb_ui_ix_add').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)1000000')).End)]"
-			textbox = { position = { 4 0 } size = { 65 38 } align = hcenter|vcenter|nobaseline text = "HB_IX_A_3" fontsize = 14 alwaystransparent = yes elide = right fontsize_min = 11 }
+			widget = { size = { 100% 100% } alwaystransparent = yes background = { texture = "gfx/interface/hb_kit/btn.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 } }
+			textbox = { position = { 4 0 } size = { 65 38 } align = hcenter|vcenter|nobaseline text = "HB_IX_A_3" fontsize = 14 alwaystransparent = yes elide = right }
 
+			button = { size = { 100% 100% } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" onclick = "[GetScriptedGui('hb_ui_ix_add').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)1000000')).End)]" state = { name = _mouse_hierarchy_enter alpha = 0.14 duration = 0.1 } state = { name = _mouse_hierarchy_leave alpha = 0 duration = 0.1 } }
 		}
-		button = {
+		widget = {
 			position = { 250 514 }
 			size = { 73 38 }
-			using = default_button
-			onclick = "[GetScriptedGui('hb_ui_ix_pct').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)100')).End)]"
-			textbox = { position = { 4 0 } size = { 65 38 } align = hcenter|vcenter|nobaseline text = "HB_IX_A_4" fontsize = 14 alwaystransparent = yes elide = right fontsize_min = 11 }
+			widget = { size = { 100% 100% } alwaystransparent = yes background = { texture = "gfx/interface/hb_kit/btn.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 } }
+			textbox = { position = { 4 0 } size = { 65 38 } align = hcenter|vcenter|nobaseline text = "HB_IX_A_4" fontsize = 14 alwaystransparent = yes elide = right }
 
+			button = { size = { 100% 100% } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" onclick = "[GetScriptedGui('hb_ui_ix_pct').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)100')).End)]" state = { name = _mouse_hierarchy_enter alpha = 0.14 duration = 0.1 } state = { name = _mouse_hierarchy_leave alpha = 0 duration = 0.1 } }
 		}
-		button = {
+		widget = {
 			position = { 328 514 }
 			size = { 73 38 }
-			using = default_button
-			onclick = "[GetScriptedGui('hb_ui_ix_pct').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)0')).End)]"
-			textbox = { position = { 4 0 } size = { 65 38 } align = hcenter|vcenter|nobaseline text = "HB_IX_A_5" fontsize = 14 alwaystransparent = yes elide = right fontsize_min = 11 }
+			widget = { size = { 100% 100% } alwaystransparent = yes background = { texture = "gfx/interface/hb_kit/btn.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 } }
+			textbox = { position = { 4 0 } size = { 65 38 } align = hcenter|vcenter|nobaseline text = "HB_IX_A_5" fontsize = 14 alwaystransparent = yes elide = right }
 
+			button = { size = { 100% 100% } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" onclick = "[GetScriptedGui('hb_ui_ix_pct').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)0')).End)]" state = { name = _mouse_hierarchy_enter alpha = 0.14 duration = 0.1 } state = { name = _mouse_hierarchy_leave alpha = 0 duration = 0.1 } }
 		}
 		widget = {
 			position = { 16 562 }
@@ -2959,25 +2960,40 @@ widget = {
 			textbox = { position = { 0 0 } size = { 220 27 } align = left|vcenter|nobaseline text = "HB_IX_O_SH" fontsize = 14 }
 			textbox = { position = { 200 0 } size = { 188 27 } align = right|vcenter|nobaseline raw_text = "[GetPlayer.MakeScope.Var('hb_ix_o_sh').GetValue|1]%" default_format = "#variable" fontsize = 14 }
 		}
-		button = {
+		widget = {
 			position = { 16 708 }
 			size = { 388 42 }
-			using = red_button
-			using = tooltip_ne
-			tooltip = "HB_IX_DO_TT"
-			enabled = "[GetScriptedGui('hb_ui_ix_do').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-			onclick = "[GetScriptedGui('hb_ui_ix_do').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+			widget = { size = { 100% 100% } alwaystransparent = yes background = { texture = "gfx/interface/hb_kit/btn_go.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 } }
+			widget = { size = { 100% 100% } alwaystransparent = yes visible = "[Not(GetScriptedGui('hb_ui_ix_do').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" background = { texture = "gfx/interface/hb_kit/btn_off.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 } }
+
 			textbox = { position = { 0 0 } size = { 388 42 } align = hcenter|vcenter|nobaseline text = "HB_IX_DO_0" fontsize = 17 visible = "[LessThan_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_amt').GetValue, '(CFixedPoint)1')]" alwaystransparent = yes }
 			textbox = { position = { 0 0 } size = { 388 42 } align = hcenter|vcenter|nobaseline text = "HB_IX_DO_1" fontsize = 17 visible = "[And(Not(LessThan_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_amt').GetValue, '(CFixedPoint)1')), GreaterThan_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_side').GetValue, '(CFixedPoint)0'))]" alwaystransparent = yes }
 			textbox = { position = { 0 0 } size = { 388 42 } align = hcenter|vcenter|nobaseline text = "HB_IX_DO_2" fontsize = 17 visible = "[And(Not(LessThan_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_amt').GetValue, '(CFixedPoint)1')), Not(GreaterThan_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_side').GetValue, '(CFixedPoint)0')))]" alwaystransparent = yes }
+			button = { size = { 100% 100% } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" using = tooltip_ne tooltip = "HB_IX_DO_TT" enabled = "[GetScriptedGui('hb_ui_ix_do').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('hb_ui_ix_do').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" state = { name = _mouse_hierarchy_enter alpha = 0.14 duration = 0.1 } state = { name = _mouse_hierarchy_leave alpha = 0 duration = 0.1 } }
 		}
 		widget = {
 			position = { 0 756 }
 			size = { 420 56 }
 			icon = { position = { 16 0 } size = { 388 1 } texture = "gfx/interface/hb_kit/bronze.dds" }
 			textbox = { position = { 16 0 } size = { 140 56 } align = left|vcenter|nobaseline text = "HB_IX_AUTO" fontsize = 15 }
-			button_icon_minus_action = { position = { 246 13 } size = { 30 30 } using = tooltip_ne tooltip = "HB_IX_AUTO_TT" enabled = "[GetScriptedGui('hb_ui_ix_auto').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)-1')).End)]" onclick = "[GetScriptedGui('hb_ui_ix_auto').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)-1')).End)]" }
-			button_icon_plus_action = { position = { 370 13 } size = { 30 30 } using = tooltip_ne tooltip = "HB_IX_AUTO_TT" enabled = "[GetScriptedGui('hb_ui_ix_auto').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)-1')).End)]" onclick = "[GetScriptedGui('hb_ui_ix_auto').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)1')).End)]" }
+			widget = {
+				position = { 240 9 }
+				size = { 38 38 }
+				widget = { size = { 100% 100% } alwaystransparent = yes background = { texture = "gfx/interface/hb_kit/btn.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 } }
+				widget = { size = { 100% 100% } alwaystransparent = yes visible = "[Not(GetScriptedGui('hb_ui_ix_auto').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)-1')).End))]" background = { texture = "gfx/interface/hb_kit/btn_off.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 } }
+				textbox = { alpha = "[Select_float(GetScriptedGui('hb_ui_ix_auto').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)-1')).End), '(float)1', '(float)0.45')]" position = { 4 0 } size = { 30 38 } align = hcenter|vcenter|nobaseline raw_text = "−" alwaystransparent = yes elide = right }
+
+				button = { size = { 100% 100% } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" using = tooltip_ne tooltip = "HB_IX_AUTO_TT" enabled = "[GetScriptedGui('hb_ui_ix_auto').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)-1')).End)]" onclick = "[GetScriptedGui('hb_ui_ix_auto').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)-1')).End)]" state = { name = _mouse_hierarchy_enter alpha = 0.14 duration = 0.1 } state = { name = _mouse_hierarchy_leave alpha = 0 duration = 0.1 } }
+			}
+			widget = {
+				position = { 366 9 }
+				size = { 38 38 }
+				widget = { size = { 100% 100% } alwaystransparent = yes background = { texture = "gfx/interface/hb_kit/btn.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 } }
+				widget = { size = { 100% 100% } alwaystransparent = yes visible = "[Not(GetScriptedGui('hb_ui_ix_auto').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)-1')).End))]" background = { texture = "gfx/interface/hb_kit/btn_off.dds" spriteType = Corneredstretched spriteborder = { 8 8 } texture_density = 2 } }
+				textbox = { alpha = "[Select_float(GetScriptedGui('hb_ui_ix_auto').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)-1')).End), '(float)1', '(float)0.45')]" position = { 4 0 } size = { 30 38 } align = hcenter|vcenter|nobaseline raw_text = "+" alwaystransparent = yes elide = right }
+
+				button = { size = { 100% 100% } texture = "gfx/interface/hb_kit/glow.dds" alpha = 0 effectname = "NoHighlight" using = tooltip_ne tooltip = "HB_IX_AUTO_TT" enabled = "[GetScriptedGui('hb_ui_ix_auto').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)-1')).End)]" onclick = "[GetScriptedGui('hb_ui_ix_auto').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('v', MakeScopeValue('(CFixedPoint)1')).End)]" state = { name = _mouse_hierarchy_enter alpha = 0.14 duration = 0.1 } state = { name = _mouse_hierarchy_leave alpha = 0 duration = 0.1 } }
+			}
 			textbox = { position = { 280 0 } size = { 84 56 } align = hcenter|vcenter|nobaseline text = "HB_IX_AUTO_0" fontsize = 15 visible = "[LessThan_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_s_au').GetValue, '(CFixedPoint)1')]" }
 			textbox = { position = { 280 0 } size = { 84 56 } align = hcenter|vcenter|nobaseline raw_text = "@money![GetPlayer.MakeScope.Var('hb_ix_s_au').GetValue|D]" fontsize = 15 visible = "[Not(LessThan_CFixedPoint(GetPlayer.MakeScope.Var('hb_ix_s_au').GetValue, '(CFixedPoint)1'))]" }
 		}

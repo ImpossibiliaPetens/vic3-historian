@@ -4,7 +4,9 @@
 """
 from pathlib import Path
 
-from hubu_ui_kit import SLOPES, T, WIN, both, box, btn, cmp, img, ind, line, nine, num, pm, sgui, slider, txt, var
+import hubu_ui_kit as van
+from hubu_ui_kit import SLOPES, T, both, box, cmp, img, ind, line, num, sgui, txt, var
+from hubu_ui_own import bg, btn, nine, slider
 
 ROOT = Path(__file__).resolve().parent.parent
 MOD = ROOT / "mod/hubu"
@@ -553,7 +555,7 @@ def wall() -> str:
     s += chart(250, 20, 483, 72, "m")
     n, y = 1, 137
     for g, (_, l) in enumerate(IND):
-        s += nine(0, y, 52, 86, "slab", 4) + txt(0, y, 52, 86, f"HB_IX_V_{g}", "hcenter", fmt="#b", size=16, multiline="yes")
+        s += nine(0, y, 52, 86, "slab", 4) + img(1, y + 1, 50, 84, "bar", alpha=0.9) + txt(0, y, 52, 86, f"HB_IX_V_{g}", "hcenter", fmt="#b", size=16, multiline="yes")
         for j, i in enumerate(l):
             s += tile(n, i[0], i[2], 60 + j * 94 - (1 if j else 0), y)
             n += 1
@@ -608,7 +610,7 @@ def auto(x, y) -> str:
     s = img(16, 0, 388, 1, "bronze") + txt(16, 0, 140, 56, "HB_IX_AUTO", size=15)
     o, a = sgui("hb_ui_ix_auto", val=-1)
     _, b = sgui("hb_ui_ix_auto", val=1)
-    s += pm(246, 13, 30, plus=False, tip="HB_IX_AUTO_TT", act=a, ok=o) + pm(370, 13, 30, tip="HB_IX_AUTO_TT", act=b, ok=o)
+    s += btn(240, 9, 38, 38, "−", "HB_IX_AUTO_TT", a, ok=o) + btn(366, 9, 38, 38, "+", "HB_IX_AUTO_TT", b, ok=o)
     z = cmp("lt", "hb_ix_s_au", 1)
     s += txt(280, 0, 84, 56, "HB_IX_AUTO_0", "hcenter", size=15, visible=f'"[{z}]"') + txt(280, 0, 84, 56, "@money!" + var("hb_ix_s_au", "D"), "hcenter", size=15, visible=f'"[Not({z})]"')
     return box(x, y, 420, 56, s)
@@ -654,7 +656,7 @@ def tape() -> str:
     one = "".join(f'widget = {{ visible = "[{cmp("ge", f"hb_ix_age_{i[0]}", 3)}]" size = {{ 150 32 }} alwaystransparent = yes\n'
                   + ind(txt(0, 0, 50, 32, f"HB_IX_N_{i[0]}", size=14) + txt(50, 0, 34, 32, var(f"hb_ix_px_{i[0]}"), size=14) + pct(84, 0, 62, 32, f"hb_ix_pc_{i[0]}", size=14)) + "}\n" for i in ALL)
     row = "flowcontainer = {\n\tignoreinvisible = yes\n" + ind(one) + "}\n"
-    return ('widget = {\n\tposition = { 2 78 }\n\tsize = { 1282 32 }\n\tscissor = yes\n\talwaystransparent = yes\n' + ind("icon = { size = { 1282 32 } using = dark_area alwaystransparent = yes }\n" + img(0, 31, 1282, 1, "rule")
+    return ('widget = {\n\tposition = { 2 78 }\n\tsize = { 1282 32 }\n\tscissor = yes\n\talwaystransparent = yes\n' + ind(img(0, 0, 1282, 32, "pit_flat") + img(0, 31, 1282, 1, "rule")
             + "flowcontainer = {\n\tstate = { name = go next = back trigger_on_create = yes duration = 110 position = { -5400 0 } }\n\tstate = { name = back next = go duration = 0 position = { 0 0 } }\n" + ind(row * 5) + "}\n") + "}\n")
 
 
@@ -662,7 +664,7 @@ def gui() -> str:
     ok = "And(And(IsInGame, And(Not(IsPauseMenuShown), GetMetaPlayer.GetPlayedOrObservedCountry.IsValid)), And(GetPlayer.MakeScope.Var('hb_ix_v2').IsSet, {}))"
     tab = lambda n: f"GetVariableSystem.HasValue('hb_ix_tab', '{n}')"
     first = f"Not(Or({tab(1)}, {tab(2)}))"
-    s = nine(2, 2, 1282, 76, "bar")
+    s = img(2, 2, 1282, 76, "bar", spriteType="Corneredstretched", spriteborder="{ 0 4 }", texture_density=2)
     s += f'icon = {{ position = {{ 2 4 }} size = {{ 1282 72 }} texture = "gfx/interface/backgrounds/fancy_pattern.dds" spriteType = Corneredtiled spriteborder = {{ 0 0 }} texture_density = 2 alpha = 0.1 alwaystransparent = yes }}\n'
     s += txt(22, 8, 130, 62, "HB_IX_NAME", fmt="#header", size=32)
     for x, w, k, v in ((170, 160, "DAY", "[TimeKeeper.GetCurrentDate.Format('y年 m月 d日')]"), (330, 130, "CASH", "@money!" + var("hb_ix_cash", "D")), (470, 100, "RATE", var("hb_felt", "1") + "%"), (580, 150, "HOLD", "@money!" + var("hb_ix_val", "D"))):
@@ -683,7 +685,7 @@ widget = {{
 	layer = windows_layer
 	alwaystransparent = yes
 	visible = "[{ok.format("GetVariableSystem.Exists('hb_open')")}]"
-{ind(btn(120, 120, 72, 34, "HB_IX_NAME", "HB_IX_TT", "GetVariableSystem.Toggle('hb_ix_open')", on="GetVariableSystem.Exists('hb_ix_open')"))}}}
+{ind(van.btn(120, 120, 72, 34, "HB_IX_NAME", "HB_IX_TT", "GetVariableSystem.Toggle('hb_ix_open')", on="GetVariableSystem.Exists('hb_ix_open')"))}}}
 widget = {{
 	name = "hb_ix_window"
 	size = {{ 1286 1000 }}
@@ -691,7 +693,7 @@ widget = {{
 	parentanchor = left|top
 	layer = windows_layer
 	visible = "[{ok.format("And(GetVariableSystem.Exists('hb_open'), GetVariableSystem.Exists('hb_ix_open'))")}]"
-{ind(WIN + s)}	close_button_large = {{
+{ind(bg("slab", 4) + s)}	close_button_large = {{
 		position = {{ -10 12 }}
 		parentanchor = right|top
 		onclick = "[GetVariableSystem.Clear('hb_ix_open')]"
